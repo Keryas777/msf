@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-11-28T08:08:21.644Z",
-  "revision": "972a770802d898e634d3",
-  "total": 143,
-  "count": 143,
+  "updatedAt": "2026-11-28T21:05:14.489Z",
+  "revision": null,
+  "total": 147,
+  "count": 147,
   "pages": 2,
   "events": [
     {
@@ -339,15 +339,6 @@
       }
     },
     {
-      "id": "6b03544c2c6b04c8d8a6374e",
-      "type": "raid",
-      "startTime": 1795899600,
-      "endTime": 1795985700,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
       "id": "6b03544d2c6b04c8d8a63755",
       "type": "milestone",
       "startTime": 1795381200,
@@ -493,15 +484,6 @@
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
-      "id": "6b0202cc2c6b04c8d8a63369",
-      "type": "raid",
-      "startTime": 1795813200,
-      "endTime": 1795899300,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
       "id": "6b09ebccfbfcb2dfafa6587a",
       "type": "raid",
       "startTime": 1796331600,
@@ -509,6 +491,60 @@
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b0b3d4cfbfcb2dfafa65cd0",
+      "type": "raid",
+      "startTime": 1796418000,
+      "endTime": 1796504100,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b03544c2c6b04c8d8a6374e",
+      "type": "raid",
+      "startTime": 1795899600,
+      "endTime": 1795985700,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b09ebccfbfcb2dfafa65878",
+      "type": "milestone",
+      "startTime": 1795813200,
+      "endTime": 1795899600,
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
     },
     {
       "id": "6b09ebccfbfcb2dfafa6587b",
@@ -579,91 +615,10 @@
       }
     },
     {
-      "id": "6b09ebccfbfcb2dfafa65878",
+      "id": "6b0b3d4cfbfcb2dfafa65cd1",
       "type": "milestone",
-      "startTime": 1795813200,
-      "endTime": 1795899600,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b00b14c2c6b04c8d8a62d24",
-      "type": "raid",
-      "startTime": 1795726800,
-      "endTime": 1795812900,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653d3",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653d6",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
+      "startTime": 1795899600,
+      "endTime": 1795986000,
       "name": "Phases quotidiennes exclusives du web",
       "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
@@ -728,14 +683,85 @@
       }
     },
     {
-      "id": "6b049b402c6b04c8d8a63cff",
-      "type": "blitz",
-      "startTime": 1795467600,
+      "id": "6b0b3d4cfbfcb2dfafa65cce",
+      "type": "milestone",
+      "startTime": 1795899600,
+      "endTime": 1795986000,
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0202cc2c6b04c8d8a63369",
+      "type": "raid",
+      "startTime": 1795813200,
+      "endTime": 1795899300,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b089a4cfbfcb2dfafa653d3",
+      "type": "milestone",
+      "startTime": 1795726800,
       "endTime": 1795813200,
-      "name": "Guerrier mystérieux",
-      "subName": "Gagnez des éclats de Void Knight !",
-      "details": "Affrontez des équipes d'autres joueurs pour gagner des récompenses de phase, avec une chance d'obtenir des éclats de Void Knight !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_SymbioteSilverSurfer_Card_66dfbd973cdbe58bc5078ab45c04db9dcc2b.jpg"
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
     },
     {
       "id": "62e474807f21453ddbe853fa",
@@ -823,16 +849,58 @@
       }
     },
     {
-      "id": "6afb6b4dfb365c004bfbcc91",
-      "type": "battlePass",
-      "startTime": 1794862800,
-      "endTime": 1796072400,
-      "name": "Battle Pass du chapitre",
-      "subName": "Aperçu du Black Friday pour le palier d'équipement 21 !",
-      "details": "Aperçu du Black Friday pour le palier d'équipement 21 !",
-      "locationHints": [
-        "lohub_battlepass"
-      ]
+      "id": "6b04a5cd2c6b04c8d8a63d3b",
+      "type": "episodic",
+      "startTime": 1795467600,
+      "endTime": 1796677200,
+      "name": "Hors-d'œuvre incroyables",
+      "subName": "Gagnez de l’or !",
+      "details": "Dépensez votre énergie de pain pour gagner des orbes de festin - pain, qui contiennent de l'or et des éclats de personnage. Dépensez plus d'énergie de pain pour gagner plus de récompenses !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_AUNTMAY_A"
+        ]
+      }
+    },
+    {
+      "id": "6afcc17cfb365c004bfbd4d9",
+      "type": "episodic",
+      "startTime": 1795640700,
+      "endTime": 1802811900,
+      "name": "LA PEUR DÉCHAÎNÉE",
+      "subName": "Partie 2 (se débloque le 25 nov.)",
+      "details": "Découvrez jusqu’où Fatalis est prêt à aller lorsqu’il est poussé à bout et révélez le secret choquant au cœur de l’ère de la peur !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_DOOMINCURSION_B"
+        ]
+      }
+    },
+    {
+      "id": "6b04a5cd2c6b04c8d8a63d3a",
+      "type": "info",
+      "startTime": 1795467600,
+      "endTime": 1796677200,
+      "name": "Festin de quartier",
+      "subName": "Gagnez des tonnes de récompenses !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_AuntMay_TopCard_6b00e4d5c3833079720202678c06dd85a798.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_AuntMay_InboxBanner_6b00e8b4c3833079720202760246eaa09a84.jpg"
+    },
+    {
+      "id": "6b09e140fbfcb2dfafa6585d",
+      "type": "blitz",
+      "startTime": 1795813200,
+      "endTime": 1795986000,
+      "name": "Rixe rapide",
+      "subName": "Pièces de catalyseur de base",
+      "details": "Affrontez des équipes d'autres joueurs pour gagner des récompenses spéciales grâce à la phase de Rixe rapide !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_Splash_Card_01_626ac1ef0dc527c8466f2bdaa1c6b29bf38a.jpg"
     },
     {
       "id": "6aff55402c6b04c8d8a6240a",
@@ -1323,58 +1391,16 @@
       }
     },
     {
-      "id": "6b04a5cd2c6b04c8d8a63d3b",
-      "type": "episodic",
-      "startTime": 1795467600,
-      "endTime": 1796677200,
-      "name": "Hors-d'œuvre incroyables",
-      "subName": "Gagnez de l’or !",
-      "details": "Dépensez votre énergie de pain pour gagner des orbes de festin - pain, qui contiennent de l'or et des éclats de personnage. Dépensez plus d'énergie de pain pour gagner plus de récompenses !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_AUNTMAY_A"
-        ]
-      }
-    },
-    {
-      "id": "6afcc17cfb365c004bfbd4d9",
-      "type": "episodic",
-      "startTime": 1795640700,
-      "endTime": 1802811900,
-      "name": "LA PEUR DÉCHAÎNÉE",
-      "subName": "Partie 2 (se débloque le 25 nov.)",
-      "details": "Découvrez jusqu’où Fatalis est prêt à aller lorsqu’il est poussé à bout et révélez le secret choquant au cœur de l’ère de la peur !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_DOOMINCURSION_B"
-        ]
-      }
-    },
-    {
-      "id": "6b04a5cd2c6b04c8d8a63d3a",
-      "type": "info",
-      "startTime": 1795467600,
-      "endTime": 1796677200,
-      "name": "Festin de quartier",
-      "subName": "Gagnez des tonnes de récompenses !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_AuntMay_TopCard_6b00e4d5c3833079720202678c06dd85a798.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_AuntMay_InboxBanner_6b00e8b4c3833079720202760246eaa09a84.jpg"
-    },
-    {
-      "id": "6b09e140fbfcb2dfafa6585d",
-      "type": "blitz",
-      "startTime": 1795813200,
-      "endTime": 1795986000,
-      "name": "Rixe rapide",
-      "subName": "Pièces de catalyseur de base",
-      "details": "Affrontez des équipes d'autres joueurs pour gagner des récompenses spéciales grâce à la phase de Rixe rapide !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_Splash_Card_01_626ac1ef0dc527c8466f2bdaa1c6b29bf38a.jpg"
+      "id": "6afb6b4dfb365c004bfbcc91",
+      "type": "battlePass",
+      "startTime": 1794862800,
+      "endTime": 1796072400,
+      "name": "Battle Pass du chapitre",
+      "subName": "Aperçu du Black Friday pour le palier d'équipement 21 !",
+      "details": "Aperçu du Black Friday pour le palier d'équipement 21 !",
+      "locationHints": [
+        "lohub_battlepass"
+      ]
     },
     {
       "id": "6320e902d139a267582c160b",
@@ -2818,10 +2844,67 @@
       }
     },
     {
-      "id": "6b09ebcdfbfcb2dfafa6588a",
+      "id": "6b0b3d4cfbfcb2dfafa65cd2",
       "type": "milestone",
-      "startTime": 1795813200,
-      "endTime": 1795899600,
+      "startTime": 1795899600,
+      "endTime": 1795986000,
+      "name": "Briseur de volontés - Plan de bataille du mois 1",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
+      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec la Torche humaine (Jim)",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Whiplash",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages Menace",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b3d4cfbfcb2dfafa65cd5",
+      "type": "milestone",
+      "startTime": 1795899600,
+      "endTime": 1795986000,
       "name": "Battle Pass du chapitre : Objectifs quotidiens",
       "subName": "Aperçu du Black Friday pour le palier d'équipement 21 !",
       "details": "Aperçu du Black Friday pour le palier d'équipement 21 !",
@@ -2860,359 +2943,6 @@
               "methods": [
                 {
                   "description": "Jouer dans l’arène, en guerre, en arène en temps réel ou dans l’Épreuve",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653db",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
-      "name": "Festin de quartier amical",
-      "subName": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-      "details": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 8
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 9
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 10,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 11
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 12
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 13,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 14
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 15
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 16,
-              "isPremium": true
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653d9",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653d8",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653d7",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot)",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages West Coast Avenger",
                   "points": 1
                 }
               ],
@@ -3566,6 +3296,302 @@
               "methods": [
                 {
                   "description": "Combattre avec des personnages Nightreaver",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b3d4cfbfcb2dfafa65cd3",
+      "type": "milestone",
+      "startTime": 1795899600,
+      "endTime": 1795986000,
+      "name": "Briseur de volontés - Plan de bataille du mois 1",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
+      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b3d4cfbfcb2dfafa65cd6",
+      "type": "milestone",
+      "startTime": 1795899600,
+      "endTime": 1795986000,
+      "name": "Festin de quartier amical",
+      "subName": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
+      "details": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages technos",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages technos",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 75,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages technos",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4,
+              "isPremium": true
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages biotechniques",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 5
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages biotechniques",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 6
+            },
+            {
+              "cap": 75,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages biotechniques",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 7,
+              "isPremium": true
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages expertises",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 8
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages expertises",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 9
+            },
+            {
+              "cap": 75,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages expertises",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 10,
+              "isPremium": true
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages mystiques",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 11
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages mystiques",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 12
+            },
+            {
+              "cap": 75,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages mystiques",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 13,
+              "isPremium": true
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages mutants",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 14
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages mutants",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 15
+            },
+            {
+              "cap": 75,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages mutants",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 16,
+              "isPremium": true
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b3d4cfbfcb2dfafa65cd4",
+      "type": "milestone",
+      "startTime": 1795899600,
+      "endTime": 1795986000,
+      "name": "Briseur de volontés - Plan de bataille du mois 1",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
+      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
                   "points": 1
                 }
               ],
@@ -4963,6 +4989,36 @@
       }
     },
     {
+      "id": "6b0b3d4cfbfcb2dfafa65ccf",
+      "type": "milestone",
+      "startTime": 1795899600,
+      "endTime": 1795986000,
+      "name": "Sauvez le monde !",
+      "subName": "Dépensez de l’énergie de campagne",
+      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
+          "methods": [
+            {
+              "description": "Dépensez 1 point d’énergie de campagne",
+              "points": 5
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "6b09ebccfbfcb2dfafa65879",
       "type": "milestone",
       "startTime": 1795813200,
@@ -4993,29 +5049,139 @@
       }
     },
     {
-      "id": "6b089a4cfbfcb2dfafa653d4",
-      "type": "milestone",
-      "startTime": 1795726800,
-      "endTime": 1795813200,
-      "name": "Sauvez le monde !",
-      "subName": "Dépensez de l’énergie de campagne",
-      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
-          "methods": [
-            {
-              "description": "Dépensez 1 point d’énergie de campagne",
-              "points": 5
-            }
-          ],
-          "cappedScorings": []
-        },
+      "id": "6b0b40d0fbfcb2dfafa65cdc",
+      "type": "pickYourPoison",
+      "startTime": 1796072400,
+      "endTime": 1796677200,
+      "name": "PESTILENCE",
+      "subName": "Éclats de Morgan Le Fay",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/4Horsemen_MorganleFay_Card_637d3e1a764462595ad479a679ffb5612dea.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
         "brackets": [
+          {
+            "id": "victor"
+          },
+          {
+            "id": "6star"
+          },
+          {
+            "id": "5star"
+          },
+          {
+            "id": "4star"
+          },
+          {
+            "id": "3star"
+          },
+          {
+            "id": "2star"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b40d0fbfcb2dfafa65cdf",
+      "type": "pickYourPoison",
+      "startTime": 1796072400,
+      "endTime": 1796677200,
+      "name": "FAMINE",
+      "subName": "Éclats de Malicia",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Scourge_Famine_Card_628fa4a22ab316ad52fb5d2bdb3cb315b68d.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "victor"
+          },
+          {
+            "id": "6star"
+          },
+          {
+            "id": "5star"
+          },
+          {
+            "id": "4star"
+          },
+          {
+            "id": "3star"
+          },
+          {
+            "id": "2star"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b40d0fbfcb2dfafa65cde",
+      "type": "pickYourPoison",
+      "startTime": 1796072400,
+      "endTime": 1796677200,
+      "name": "GUERRE",
+      "subName": "Éclats de Hulk rouge",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Scourge_War_Card_6307b4cde67786a6e418ce96c5093b1aae5c.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "victor"
+          },
+          {
+            "id": "6star"
+          },
+          {
+            "id": "5star"
+          },
+          {
+            "id": "4star"
+          },
+          {
+            "id": "3star"
+          },
+          {
+            "id": "2star"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0b40d0fbfcb2dfafa65cdd",
+      "type": "pickYourPoison",
+      "startTime": 1796072400,
+      "endTime": 1796677200,
+      "name": "MORT",
+      "subName": "Éclats d'Archangel",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Scourge_Death_Card_63698d66f3a688aa8aeada9e879777de82a5.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "victor"
+          },
+          {
+            "id": "6star"
+          },
+          {
+            "id": "5star"
+          },
+          {
+            "id": "4star"
+          },
+          {
+            "id": "3star"
+          },
+          {
+            "id": "2star"
+          },
           {
             "id": "default"
           }
@@ -5268,7 +5434,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 697,
-  "localizedAt": "2026-11-28T08:08:21.644Z",
-  "lastChangedAt": "2026-11-28T00:41:03.095Z"
+  "localizedFields": 704,
+  "localizedAt": "2026-11-28T21:05:14.489Z",
+  "lastChangedAt": "2026-11-28T21:05:14.489Z"
 }
