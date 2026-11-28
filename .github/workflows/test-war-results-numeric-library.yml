@@ -32,3 +32,19 @@ jobs:
           node-version: 20
       - name: Run War Results Vision automated tests
         run: node --test experiments/war-result-recognition/tests/*.test.*
+
+  template-matching-webkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.54.0
+      - name: Install WebKit and system dependencies
+        run: npx playwright install --with-deps webkit
+      - name: Run real import-to-export WebKit flow (normal and FileReader fallback)
+        env:
+          PLAYWRIGHT_WEBKIT: '1'
+        run: node --test experiments/war-result-recognition/tests/war-results-template-matching-browser.test.mjs
