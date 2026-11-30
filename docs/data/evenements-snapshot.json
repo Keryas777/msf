@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-11-29T21:05:12.339Z",
-  "revision": "d47cb44bb9b76f8660d7",
-  "total": 151,
-  "count": 151,
+  "updatedAt": "2026-11-30T04:00:17.803Z",
+  "revision": "e76575c8a76b48f625cb",
+  "total": 150,
+  "count": 150,
   "pages": 2,
   "events": [
     {
@@ -648,6 +648,15 @@
       }
     },
     {
+      "id": "6b03544c2c6b04c8d8a6374e",
+      "type": "raid",
+      "startTime": 1795899600,
+      "endTime": 1795985700,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
       "id": "6b0b3d4cfbfcb2dfafa65cce",
       "type": "milestone",
       "startTime": 1795899600,
@@ -682,15 +691,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "6b03544c2c6b04c8d8a6374e",
-      "type": "raid",
-      "startTime": 1795899600,
-      "endTime": 1795985700,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b0b3d4cfbfcb2dfafa65cd1",
@@ -754,42 +754,6 @@
           ]
         },
         "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b09ebccfbfcb2dfafa65878",
-      "type": "milestone",
-      "startTime": 1795813200,
-      "endTime": 1795899600,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
           {
             "id": "default"
           }
@@ -895,23 +859,6 @@
         "id": "",
         "ids": [
           "ECM_AUNTMAY_A"
-        ]
-      }
-    },
-    {
-      "id": "6afcc17cfb365c004bfbd4d9",
-      "type": "episodic",
-      "startTime": 1795640700,
-      "endTime": 1802811900,
-      "name": "LA PEUR DÉCHAÎNÉE",
-      "subName": "Partie 2 (se débloque le 25 nov.)",
-      "details": "Découvrez jusqu’où Fatalis est prêt à aller lorsqu’il est poussé à bout et révélez le secret choquant au cœur de l’ère de la peur !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_DOOMINCURSION_B"
         ]
       }
     },
@@ -1424,6 +1371,23 @@
       "locationHints": [
         "lohub_battlepass"
       ]
+    },
+    {
+      "id": "6afcc17cfb365c004bfbd4d9",
+      "type": "episodic",
+      "startTime": 1795640700,
+      "endTime": 1802811900,
+      "name": "LA PEUR DÉCHAÎNÉE",
+      "subName": "Partie 2 (se débloque le 25 nov.)",
+      "details": "Découvrez jusqu’où Fatalis est prêt à aller lorsqu’il est poussé à bout et révélez le secret choquant au cœur de l’ère de la peur !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_DOOMINCURSION_B"
+        ]
+      }
     },
     {
       "id": "6b09e140fbfcb2dfafa6585d",
@@ -5389,22 +5353,22 @@
       "endTime": 1796587200
     },
     {
-      "id": "6b08b9f1fbfcb2dfafa65464",
+      "id": "6b0a0b70fbfcb2dfafa65960",
       "type": "donation",
-      "startTime": 1795737600,
-      "endTime": 1795824000
+      "startTime": 1795824000,
+      "endTime": 1795910400
+    },
+    {
+      "id": "6b0cae73fbfcb2dfafa660a5",
+      "type": "donation",
+      "startTime": 1795996800,
+      "endTime": 1796083200
     },
     {
       "id": "6b0b5cf0fbfcb2dfafa65d5d",
       "type": "donation",
       "startTime": 1795910400,
       "endTime": 1795996800
-    },
-    {
-      "id": "6b0a0b70fbfcb2dfafa65960",
-      "type": "donation",
-      "startTime": 1795824000,
-      "endTime": 1795910400
     },
     {
       "id": "6580b1fe9746d7f21414ca51",
@@ -5559,7 +5523,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 724,
-  "localizedAt": "2026-11-29T21:05:12.339Z",
-  "lastChangedAt": "2026-11-29T21:05:12.339Z"
+  "localizedFields": 720,
+  "localizedAt": "2026-11-30T04:00:17.803Z",
+  "lastChangedAt": "2026-11-30T04:00:17.803Z"
 }
