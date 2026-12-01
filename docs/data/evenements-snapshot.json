@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-01T19:59:34.962Z",
-  "revision": "5226375e7f73fc0c37e8",
-  "total": 163,
-  "count": 163,
+  "updatedAt": "2026-12-01T20:16:05.853Z",
+  "revision": "5670a15926d0bbe38b14",
+  "total": 152,
+  "count": 152,
   "pages": 2,
   "events": [
     {
@@ -617,43 +617,6 @@
         "brackets": [
           {
             "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6ae8f64d80ca017386467c2d",
-      "type": "milestone",
-      "startTime": 1793653200,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "icon": "https://assets.marvelstrikeforce.com/key_art/2026-10-26_CommandCenter_AOF_Chapter3_Month1_Icon_6ae161dbd2977ce69a747b72efd2cfb75521.png",
-      "hubArt": [
-        "https://assets.marvelstrikeforce.com/key_art/2026-10-26_CommandCenter_AOF_Chapter3_Month1_Background_6ae161c0d2977ce69a747b6f82722455a232.jpg",
-        "https://assets.marvelstrikeforce.com/key_art/2026-10-26_CommandCenter_AOF_Chapter3_Month1_Foreground_6ae161cdd2977ce69a747b70b76b5ab34495.png"
-      ],
-      "locationHints": [
-        "lohub_wrapper"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-          "methods": [],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "65_and_up"
-          },
-          {
-            "id": "85_and_up"
           },
           {
             "id": "default"
@@ -1405,6 +1368,361 @@
                 {
                   "description": "Combattre en choc avec Deadpool au palier d’équipement 21",
                   "points": 10000
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "loa_bracket"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b0f2740ec4478b1650d3f85",
+      "type": "milestone",
+      "startTime": 1796158800,
+      "endTime": 1797022800,
+      "name": "Séquence de défi",
+      "subName": "Earn 5-Diamond Human Torch (Jim)",
+      "details": "<color=#fff568>Defiance Sequence</color> MilestoneGain progress in this event by: - Logging in every day.- Spending Power Cores.- Upgrading characters to Level 100 and 110.- Upgrading characters to Gear Tier 19 and Gear Tier 21.- Upgrading characters to T4 Level 3 Iso-8.- Play Blitz with A.I. Avenger characters, Savage Land characters and Sabretooth (Breaker) at 7 Yellow Stars or Gear Tier 21.- Earning Defiance Sequence Milestone Points from offers, and from daily Web Free Claims.Earn fantastic rewards including 4-Diamond Sabretooth (Breaker), 2-Diamond Cyclops (Mighty), Orange Iso-8, and Power Cores.Keep up with the leaderboard for a chance to earn <color=#fff568>5-Diamond Human Torch (Jim), 5-Diamond Hawkeye (Robot), and 5-Diamond Jocasta</color>!",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_HumanTorchJim_Card_6b090758c907676bd25b49a867334f21b296.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_HumanTorchJim_Banner_6b09076dc907676bd25b49a9bc9122a21957.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Earn 5-Diamond Human Torch (Jim)",
+          "methods": [
+            {
+              "description": "Upgrade any character Level to 100",
+              "points": 20000
+            },
+            {
+              "description": "Faire monter n'importe quel personnage au niveau 110",
+              "points": 100000
+            },
+            {
+              "description": "Faire monter n'importe quel personnage au palier d’équipement 19",
+              "points": 10000
+            },
+            {
+              "description": "Faire monter n'importe quel personnage au palier d’équipement 21",
+              "points": 200000
+            },
+            {
+              "description": "Améliorer n'importe quel personnage à l’iso-8 P4 niveau 3",
+              "points": 200000
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 20
+            },
+            {
+              "description": "Earn Defiance Sequence Milestone Points in select Offers",
+              "points": 1
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 20000,
+              "methods": [
+                {
+                  "description": "Se connecter quotidiennement",
+                  "points": 2000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Jocasta",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Jocaste à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Jocaste au palier d’équipement 21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Hawkeye (Robot)",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Hawkeye (Robot) à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Hawkeye (Robot) au palier d'équipement 21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Jouer avec la Torche humaine (Jim)",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec la Torche humaine (Jim) à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec la Torche humaine (Jim) au palier d’équipement 21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Vision",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Vision à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Vision au palier d’équipement 21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Ultron",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Ultron à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Ultron au palier d’équipement 21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Ka-Zar",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Ka-Zar at 7 Yellow Stars",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Ka-Zar at GT21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Jouer avec Cyclope (Puissant)",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Cyclops (Mighty) at 7 Yellow Stars",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Cyclops (Mighty) at GT21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Sauron",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Sauron at 7 Yellow Stars",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Sauron at GT21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with Rogue",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Rogue at 7 Yellow Stars",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Rogue at GT21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 13000,
+              "methods": [
+                {
+                  "description": "Play with X-23",
+                  "points": 1000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Play Blitz with X-23 at 7 Yellow Stars",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Play Blitz with X-23 at GT21",
+                  "points": 8000
+                }
+              ]
+            },
+            {
+              "cap": 30000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Sabretooth (Breaker) at 7 Yellow Stars",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Play Blitz with Sabretooth (Breaker) at GT21",
+                  "points": 8000
                 }
               ]
             }
@@ -3206,820 +3524,6 @@
                 }
               ],
               "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6ae8f64d80ca017386467c37",
-      "type": "milestone",
-      "startTime": 1793653200,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Combattre dans l’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6ae8f64d80ca017386467c34",
-      "type": "milestone",
-      "startTime": 1793653200,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres de Nightreaver",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres de Menace",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres des Avengers I.A.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres des Fantassins de fer",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6ae8f64d80ca017386467c31",
-      "type": "milestone",
-      "startTime": 1793653200,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Cyclope (Puissant)",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6ae8f64d80ca017386467c30",
-      "type": "milestone",
-      "startTime": 1793653200,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 5,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Terre Sauvage",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Dents-de-sabre (Briseur)",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres de Menace",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres de Nightreaver",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres des Avengers I.A.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec tous les membres des Fantassins de fer",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b0c8eccfbfcb2dfafa65ffd",
-      "type": "milestone",
-      "startTime": 1795986000,
-      "endTime": 1796072400,
-      "name": "Festin de quartier amical",
-      "subName": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-      "details": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 8
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 9
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 10,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 11
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 12
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 13,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 14
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 15
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 16,
-              "isPremium": true
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b0c8eccfbfcb2dfafa65ffb",
-      "type": "milestone",
-      "startTime": 1795986000,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b0c8eccfbfcb2dfafa65ffa",
-      "type": "milestone",
-      "startTime": 1795986000,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b0c8eccfbfcb2dfafa65ff9",
-      "type": "milestone",
-      "startTime": 1795986000,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Avenger I.A.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Fantassin de fer",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Combattant de la tour IV",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b04a5cd2c6b04c8d8a63d3f",
-      "type": "milestone",
-      "startTime": 1795467600,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Éliminer des vagues sur Battleworld",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie de Doomsday dans Doomsday : Incursion",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie préhistorique dans la campagne Terre Sauvage",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot) au palier d'équipement 19",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger au palier d’équipement 19",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot) au palier d'équipement 20",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger au palier d’équipement 20",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 8
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot) au palier d'équipement 21",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 9,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger au palier d’équipement 21",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 10,
-              "isPremium": true
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b04a5cd2c6b04c8d8a63d37",
-      "type": "milestone",
-      "startTime": 1795467600,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 50,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie de campagne",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 6,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 14,
-              "methods": [
-                {
-                  "description": "Combattre en choc",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b04a5cd2c6b04c8d8a63d35",
-      "type": "milestone",
-      "startTime": 1795467600,
-      "endTime": 1796072400,
-      "name": "Briseur de volontés - Plan de bataille du mois 1",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et Cyclope (Puissant) !",
-      "details": "Jouez tout au long du mois pour gagner de l’équipement, des éclats de personnage et bien plus encore.",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 24,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 5,
-              "methods": [
-                {
-                  "description": "Combattre en guerre",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Combattre dans l'Épreuve",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
             }
           ]
         },
@@ -6333,7 +5837,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 768,
-  "localizedAt": "2026-12-01T19:59:34.962Z",
-  "lastChangedAt": "2026-12-01T09:04:32.696Z"
+  "localizedFields": 697,
+  "localizedAt": "2026-12-01T20:16:05.853Z",
+  "lastChangedAt": "2026-12-01T20:16:05.853Z"
 }
