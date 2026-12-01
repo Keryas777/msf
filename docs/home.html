@@ -39,7 +39,8 @@
       <header class="header homeHeader" aria-label="Accueil LoSP"></header>
 
       <section class="homeRosterUpdate" role="status" aria-live="polite">
-        <span id="homeRosterUpdatedAt">Actualisation des rosters : vérification…</span>
+        <div id="homeRosterUpdatedAt">Fraîcheur des données : vérification…</div>
+        <div id="homeInfosFreshness"></div>
       </section>
 
       <section class="homeGrid" aria-label="Outils">
@@ -245,65 +246,54 @@
         const el = document.getElementById("homeRosterUpdatedAt");
         if (!el) return;
 
-        const parisDateParts = new Intl.DateTimeFormat("fr-FR", {
-          timeZone: "Europe/Paris",
-          year: "numeric", month: "2-digit", day: "2-digit"
-        });
-
-        function parisDayKey(date) {
-          const parts = parisDateParts.formatToParts(date);
-          const part = (name) => parts.find((p) => p.type === name).value;
-          return part("year") + "-" + part("month") + "-" + part("day");
-        }
-
-        function formatRosterDate(date) {
-          const todayKey = parisDayKey(new Date());
-          const yesterday = new Date(Date.parse(todayKey + "T00:00:00Z") - 86400000);
-          const updateKey = parisDayKey(date);
-
-          if (updateKey === todayKey || updateKey === yesterday.toISOString().slice(0, 10)) {
-            const clock = new Intl.DateTimeFormat("fr-FR", {
-              hour: "2-digit", minute: "2-digit",
-              hourCycle: "h23", timeZone: "Europe/Paris"
-            }).formatToParts(date);
-            const hour = clock.find((p) => p.type === "hour").value;
-            const minute = clock.find((p) => p.type === "minute").value;
-            const label = updateKey === todayKey ? "aujourd'hui" : "hier";
-            return "Rosters actualisés " + label + " à " + hour + "h" + minute;
-          }
-
-          const full = new Intl.DateTimeFormat("fr-FR", {
-            day: "2-digit", month: "2-digit", year: "numeric",
-            hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"
-          }).format(date);
-          return "Rosters actualisés le " + full;
-        }
-
         let refreshCounter = 0;
+        function summarizeFreshness(alliances, field, label) {
+          const now = Date.now();
+          const observed = alliances.map((alliance) => {
+            const raw = alliance[field];
+            const time = typeof raw === "string" ? Date.parse(raw) : NaN;
+            return Number.isFinite(time) && time <= now ? time : null;
+          }).filter((time) => time !== null);
+          const recent = observed.filter((time) => now - time <= 86400000).length;
+          const oldest = observed.length ? Math.min(...observed) : null;
+          const date = oldest === null ? "aucune collecte valide connue" :
+            "source la plus ancienne " + new Intl.DateTimeFormat("fr-FR", {
+              day: "2-digit", month: "2-digit", year: "numeric",
+              hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"
+            }).format(new Date(oldest));
+          return label + " : " + recent + "/" + alliances.length +
+            " alliances collectées sur 24 h · " + date;
+        }
 
         async function refreshRosterDate() {
           const current = ++refreshCounter;
-          el.textContent = "Actualisation des rosters : vérification en ligne…";
+          const infosEl = document.getElementById("homeInfosFreshness");
+          el.textContent = "Fraîcheur des données : vérification en ligne…";
+          if (infosEl) infosEl.textContent = "";
 
           try {
-            // Un URL unique par lecture évite tout fallback en cache,
-            // y compris avec un ancien service worker encore actif sur iOS.
-            const url = new URL("./data/rosters-meta.json", location.href);
+            const url = new URL("./data/member-data-freshness.json", location.href);
             url.searchParams.set("_live", Date.now() + "-" + current);
             const response = await fetch(url.href, { cache: "no-store" });
-            if (!response.ok) throw new Error("Roster metadata unavailable");
-
-            const { updatedAt } = await response.json();
-            if (typeof updatedAt !== "string") throw new Error("Missing roster date");
-            const date = new Date(updatedAt);
-            if (Number.isNaN(date.getTime())) throw new Error("Invalid roster date");
+            if (!response.ok) throw new Error("Member freshness unavailable");
+            const data = await response.json();
+            const registryResponse = await fetch("./data/alliances.json", { cache: "no-store" });
+            if (!registryResponse.ok) throw new Error("Alliance registry unavailable");
+            const registry = await registryResponse.json();
+            if (data.version !== 1 || !data.alliances || !Array.isArray(registry))
+              throw new Error("Invalid member freshness data");
+            const active = registry.filter((alliance) => alliance.active !== false && alliance.group);
+            const rows = active.map((alliance) => data.alliances[alliance.key] || {});
 
             if (current === refreshCounter) {
-              el.textContent = formatRosterDate(date);
+              el.textContent = summarizeFreshness(rows, "rostersCapturedAt", "Rosters partagés");
+              if (infosEl) infosEl.textContent = summarizeFreshness(rows,
+                "infosCapturedAt", "Infos et composition des alliances");
             }
           } catch (_) {
             if (current === refreshCounter) {
-              el.textContent = "Actualisation des rosters indisponible (connexion requise)";
+              el.textContent = "Fraîcheur des rosters indisponible";
+              if (infosEl) infosEl.textContent = "Fraîcheur des Infos et effectifs indisponible";
             }
           }
         }
