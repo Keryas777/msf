@@ -78,14 +78,39 @@ export function validateInfoSnapshot(snapshot,fp,campaign,alliance,now=Date.now(
   });
 }
 export function assertNoAmbiguousPlayers(byAlliance){
-  // Avoid a transfer appearing in two alliances when one R2 snapshot is stale.
+  // A complete, same-campaign cohort must never publish one player twice.
   const players=new Map();
   for(const [alliance,rows] of byAlliance){
     for(const row of rows){
       const key=keyOf(row.name),before=players.get(key);
       if(before&&before!==alliance)
-        throw Error("Player listed in multiple alliances: "+key);
+        throw Error("Ambiguous membership in complete Info cohort");
       players.set(key,alliance);
     }
   }
+}
+
+export function completeInfoCohort(byAlliance,expectedKeys){
+  if(!(byAlliance instanceof Map)||!Array.isArray(expectedKeys)||
+     !expectedKeys.length||new Set(expectedKeys).size!==expectedKeys.length||
+     expectedKeys.some(key=>typeof key!=="string"||!key))
+    throw Error("Invalid complete Info cohort");
+  const missing=expectedKeys.filter(key=>!byAlliance.has(key));
+  if(missing.length)return {status:"incomplete",missing};
+  const current=new Map(expectedKeys.map(key=>{
+    const rows=byAlliance.get(key);
+    if(!Array.isArray(rows))throw Error("Invalid complete Info cohort rows");
+    return [key,rows];
+  }));
+  assertNoAmbiguousPlayers(current);
+  return {status:"complete",byAlliance:current};
+}
+
+export function currentPlayerDirectory(byAlliance,expectedKeys){
+  const cohort=completeInfoCohort(byAlliance,expectedKeys);
+  if(cohort.status!=="complete")return cohort;
+  const players=[];
+  for(const [alliance,rows] of cohort.byAlliance)
+    for(const row of rows)players.push({player:row.name,alliance:row.alliance||alliance});
+  return {status:"complete",players};
 }

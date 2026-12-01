@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {infoCampaign,validateInfoSnapshot,assertNoAmbiguousPlayers,publishedInfosAlliances}
+import {infoCampaign,validateInfoSnapshot,assertNoAmbiguousPlayers,
+  completeInfoCohort,currentPlayerDirectory,publishedInfosAlliances}
   from "../scripts/lib/infos-r2-import.mjs";
 
 const fp="a".repeat(64);
@@ -55,10 +56,51 @@ test("rejects stale, mismatched or duplicate campaign members",()=>{
 test("fail closed on a transfer into one newly published alliance",()=>{
   assert.throws(()=>assertNoAmbiguousPlayers(new Map([
     ["kronos",[{name:"Edge"}]],["dionysos",[{name:"Edge"}]]
-  ])),/multiple alliances/);
+  ])),/Ambiguous membership/);
   assert.doesNotThrow(()=>assertNoAmbiguousPlayers(new Map([
     ["kronos",[{name:"Eki"}]],["dionysos",[{name:"Edge"}]]
   ])));
+});
+
+test("an incomplete collection cannot publish or remove anyone",()=>{
+  const rows=new Map([["zeus",[{name:"Stay",alliance:"Zeus"}]],
+    ["kronos",[{name:"Edge",alliance:"Kronos"}]]]);
+  const result=currentPlayerDirectory(rows,["zeus","kronos","dionysos"]);
+  assert.equal(result.status,"incomplete");
+  assert.deepEqual(result.missing,["dionysos"]);
+  assert.equal(result.players,undefined);
+});
+
+test("complete authoritative lists apply arrival, departure, and transfer together",()=>{
+  const current=new Map([
+    ["zeus",[{name:"Alex",alliance:"Zeus"}]],
+    ["kronos",[{name:"Edge",alliance:"Kronos"}]],
+    ["dionysos",[{name:"Predator",alliance:"Dionysos"},
+      {name:"NewMember",alliance:"Dionysos"}]]
+  ]);
+  const expected=["zeus","kronos","dionysos"];
+  assert.equal(completeInfoCohort(current,expected).status,"complete");
+  const result=currentPlayerDirectory(current,expected);
+  assert.equal(result.status,"complete");
+  assert.deepEqual(result.players,[
+    {player:"Alex",alliance:"Zeus"},
+    {player:"Edge",alliance:"Kronos"},
+    {player:"Predator",alliance:"Dionysos"},
+    {player:"NewMember",alliance:"Dionysos"}
+  ]);
+  assert.equal(result.players.filter(row=>row.player==="Edge").length,1);
+  assert.equal(result.players.some(row=>row.player==="Departed"),false);
+});
+
+test("a same-campaign duplicate membership blocks the whole cohort without names",()=>{
+  assert.throws(()=>completeInfoCohort(new Map([
+    ["zeus",[{name:"Transfer",alliance:"Zeus"}]],
+    ["kronos",[{name:"Transfer",alliance:"Kronos"}]]
+  ]),["zeus","kronos"]),error=>{
+    assert.match(error.message,/Ambiguous membership/);
+    assert.doesNotMatch(error.message,/Transfer/i);
+    return true;
+  });
 });
 
 test("CLI accepts --write and reaches private configuration validation",async()=>{

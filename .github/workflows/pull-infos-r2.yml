@@ -1,4 +1,4 @@
-name: Import enriched alliance Infos from private R2
+name: Publish complete alliance membership from private R2
 
 on:
   schedule:
@@ -41,13 +41,14 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate Infos importer and existing merge
+      - name: Validate complete membership publisher and existing merge
         run: |
           node --check scripts/pull-infos-r2.mjs
           node --check scripts/lib/infos-r2-import.mjs
-          node --test tests/infos-r2-import.test.mjs tests/merge-alliance-data.test.mjs
+          node --check scripts/lib/guest-player-directory.mjs
+          node --test tests/infos-r2-import.test.mjs tests/guest-player-directory.test.mjs tests/merge-alliance-data.test.mjs
 
-      - name: Import completed private AM/PM snapshots
+      - name: Publish only a complete same-campaign membership cohort
         env:
           LOSP_R2_ACCOUNT_ID: ${{ secrets.LOSP_R2_ACCOUNT_ID }}
           LOSP_R2_ACCESS_KEY_ID: ${{ secrets.LOSP_R2_ACCESS_KEY_ID }}
@@ -58,20 +59,14 @@ jobs:
           INPUT_PERIOD: ${{ inputs.period }}
         run: node scripts/pull-infos-r2.mjs --write
 
-      - name: Merge Infos and joueurs only when alliance infos changed
-        shell: bash
-        run: |
-          if git diff --quiet -- docs/data/infos_*.json; then
-            echo "No modified alliance infos files; nothing to merge"
-          else
-            node scripts/merge-infos.mjs
-          fi
+      - name: Merge validated LoSP Infos and current guest names
+        run: node scripts/merge-infos.mjs
 
       - name: Verify write scope
         shell: bash
         run: |
           unexpected="$(git status --porcelain --untracked-files=all | sed 's/^...//' |
-            grep -Ev '^(docs/data/infos(_[a-z0-9-]+)?[.]json|docs/data/joueurs[.]json|[.]github/infos-r2-import-state[.]json)$' || true)"
+            grep -Ev '^(docs/data/infos(_[a-z0-9-]+)?[.]json|docs/data/joueurs[.]json|[.]github/(infos-r2-import-state|guest-joueurs-publication-state)[.]json)$' || true)"
           if [ -n "$unexpected" ]; then
             echo "Unexpected modifications:"
             echo "$unexpected"
@@ -86,6 +81,9 @@ jobs:
           git add docs/data/infos.json docs/data/joueurs.json docs/data/infos_*.json
           if [ -f .github/infos-r2-import-state.json ]; then
             git add .github/infos-r2-import-state.json
+          fi
+          if [ -f .github/guest-joueurs-publication-state.json ]; then
+            git add .github/guest-joueurs-publication-state.json
           fi
           if git diff --cached --quiet; then
             echo "No new published Info data"

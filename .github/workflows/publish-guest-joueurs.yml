@@ -1,9 +1,23 @@
-name: Publish shared player directory from private R2
+name: Publish complete membership from private R2 (guest schedule)
 
 on:
   schedule:
     - cron: "55 5,17 * * *"
   workflow_dispatch:
+    inputs:
+      date:
+        description: "UTC date YYYY-MM-DD (blank = today)"
+        required: false
+        default: ""
+      period:
+        description: "AM or PM campaign (auto = based on current UTC time)"
+        required: false
+        type: choice
+        options:
+          - auto
+          - am
+          - pm
+        default: auto
 
 permissions:
   contents: write
@@ -14,6 +28,9 @@ concurrency:
 
 jobs:
   publish:
+    # This workflow shares the approved LoSP Infos publication gate because it
+    # now commits the same atomic all-alliance membership cohort.
+    if: vars.LOSP_R2_INFOS_PUBLICATION_APPROVED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,12 +40,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Validate minimal guest directory publisher
+      - name: Validate complete membership publisher and existing merge
         run: |
+          node --check scripts/lib/infos-r2-import.mjs
           node --check scripts/lib/guest-player-directory.mjs
-          node --check scripts/pull-guest-joueurs-r2.mjs
-          node --check scripts/diagnose-qp-infos-receipt.mjs
-          node --test tests/guest-player-directory.test.mjs tests/merge-alliance-data.test.mjs
+          node --check scripts/pull-infos-r2.mjs
+          node --test tests/infos-r2-import.test.mjs tests/guest-player-directory.test.mjs tests/merge-alliance-data.test.mjs
       - name: Diagnose QP Info receipt timing (manual runs only, R2 read-only)
         if: github.event_name == 'workflow_dispatch'
         env:
@@ -37,29 +54,38 @@ jobs:
           LOSP_R2_SECRET_ACCESS_KEY: ${{ secrets.LOSP_R2_SECRET_ACCESS_KEY }}
           LOSP_R2_BUCKET: ${{ secrets.LOSP_R2_BUCKET }}
         run: node scripts/diagnose-qp-infos-receipt.mjs
-      - name: Read verified guest Info receipts from R2
+      - name: Publish only a complete same-campaign membership cohort
         env:
           LOSP_R2_ACCOUNT_ID: ${{ secrets.LOSP_R2_ACCOUNT_ID }}
           LOSP_R2_ACCESS_KEY_ID: ${{ secrets.LOSP_R2_ACCESS_KEY_ID }}
           LOSP_R2_SECRET_ACCESS_KEY: ${{ secrets.LOSP_R2_SECRET_ACCESS_KEY }}
           LOSP_R2_BUCKET: ${{ secrets.LOSP_R2_BUCKET }}
-        run: node scripts/pull-guest-joueurs-r2.mjs --write
+          LOSP_R2_ALLIANCE_MAP_JSON: ${{ secrets.LOSP_R2_ALLIANCE_MAP_JSON }}
+          INPUT_DAY: ${{ inputs.date }}
+          INPUT_PERIOD: ${{ inputs.period }}
+        run: node scripts/pull-infos-r2.mjs --write
+      - name: Merge validated LoSP Infos and current guest names
+        run: node scripts/merge-infos.mjs
       - name: Verify write scope
+        shell: bash
         run: |
           unexpected="$(git status --porcelain --untracked-files=all | sed 's/^...//' |
-            grep -Ev '^(docs/data/joueurs[.]json|[.]github/guest-joueurs-publication-state[.]json)$' || true)"
+            grep -Ev '^(docs/data/infos(_[a-z0-9-]+)?[.]json|docs/data/joueurs[.]json|[.]github/(infos-r2-import-state|guest-joueurs-publication-state)[.]json)$' || true)"
           if [ -n "$unexpected" ]; then
-            echo "Unexpected changes: $unexpected"
+            echo "Unexpected changes:"
+            echo "$unexpected"
             exit 1
           fi
-      - name: Commit only updated public directory and state
+      - name: Commit all validated Infos, names, and state together
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/joueurs.json .github/guest-joueurs-publication-state.json
+          git add docs/data/infos.json docs/data/joueurs.json docs/data/infos_*.json
+          git add .github/infos-r2-import-state.json .github/guest-joueurs-publication-state.json
           if git diff --cached --quiet; then
-            echo "No directory update"
+            echo "No new complete membership cohort"
             exit 0
           fi
-          git commit -m "data: refresh unified player directory"
+          git commit -m "data: publish complete alliance membership cohort"
           git push origin HEAD:main
