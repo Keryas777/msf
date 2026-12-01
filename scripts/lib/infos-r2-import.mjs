@@ -22,19 +22,21 @@ export function publishedInfosAlliances(registry){
 }
 export function infoCampaign(day,period){
   if(!DAY.test(day)||new Date(day+"T00:00:00Z").toISOString().slice(0,10)!==day||
-     !["am","pm"].includes(period))throw Error("Invalid infos campaign");
+     !["am","pm","reward"].includes(period))throw Error("Invalid infos campaign");
   return day+"-"+period;
 }
 export function validateInfoSnapshot(snapshot,fp,campaign,alliance,now=Date.now()){
+  const day=campaign.slice(0,10),period=campaign.slice(11);
+  const kind=period==="reward"?"alliance-infos-reward":"alliance-infos-campaign";
   if(!FP.test(fp)||!object(snapshot)||snapshot.version!==1||
-     snapshot.kind!=="alliance-infos-campaign"||
+     snapshot.kind!==kind||
      snapshot.allianceFingerprint!==fp||snapshot.campaign!==campaign||
      typeof snapshot.allianceName!=="string"||!snapshot.allianceName.trim()||
      !Array.isArray(snapshot.rows)||snapshot.rows.length<1||
      snapshot.rows.length>100)throw Error("Invalid infos campaign receipt");
-  const day=campaign.slice(0,10),period=campaign.slice(11);
-  const start=Date.parse(day+(period==="am"?"T02:00:00Z":"T14:00:00Z"));
-  const end=start+2*3600000;
+  const start=Date.parse(day+(period==="am"?"T02:00:00Z":
+    period==="pm"?"T14:00:00Z":"T16:01:00Z"));
+  const end=period==="reward"?start+30*60000:start+2*3600000;
   const captured=Date.parse(snapshot.capturedAt||"");
   // Distinguish private receipt timing failures without exposing player data.
   // Preserve the exact acceptance window and fail-closed behavior.
@@ -77,15 +79,45 @@ export function validateInfoSnapshot(snapshot,fp,campaign,alliance,now=Date.now(
     return result;
   });
 }
+export async function newestInfoReceipt(reader,fp,alliance,upperDay,
+                                        requestedPeriod=null,now=Date.now()){
+  if(!reader?.getJSON||!FP.test(fp)||!DAY.test(upperDay)||
+     !Number.isFinite(now)||
+     (requestedPeriod!==null&&!['am','pm','reward'].includes(requestedPeriod)))
+    throw Error('Invalid Info receipt selection');
+  const upper=Date.parse(upperDay+'T00:00:00Z');
+  const first=requestedPeriod?upper:upper-6*86400000;
+  if(!Number.isFinite(upper)||new Date(upper).toISOString().slice(0,10)!==upperDay)
+    throw Error('Invalid Info receipt upper day');
+  for(let dayTime=upper;dayTime>=first;dayTime-=86400000){
+    const day=new Date(dayTime).toISOString().slice(0,10);
+    const candidates=[];
+    for(const period of requestedPeriod?[requestedPeriod]:['reward','pm','am']){
+      const campaign=infoCampaign(day,period);
+      const snapshot=await reader.getJSON('roster-batches/v1/'+fp+
+        '/campaigns/'+campaign+'-infos.json',200000);
+      if(!snapshot)continue;
+      try{
+        candidates.push({campaign,capturedAt:snapshot.capturedAt,
+          rows:validateInfoSnapshot(snapshot,fp,campaign,alliance,now)});
+      }catch(error){
+        console.warn('Ignored invalid Info receipt '+campaign+': '+error.message);
+      }
+    }
+    if(candidates.length)return candidates.sort((a,b)=>Date.parse(b.capturedAt)-
+      Date.parse(a.capturedAt))[0];
+  }
+  return null;
+}
+// Duplicate pseudonyms across alliances are not proof of shared identity.
+// Only duplicate normalized names inside one alliance receipt are rejected.
 export function assertNoAmbiguousPlayers(byAlliance){
-  // Avoid a transfer appearing in two alliances when one R2 snapshot is stale.
-  const players=new Map();
   for(const [alliance,rows] of byAlliance){
+    const seen=new Set();
     for(const row of rows){
-      const key=keyOf(row.name),before=players.get(key);
-      if(before&&before!==alliance)
-        throw Error("Player listed in multiple alliances: "+key);
-      players.set(key,alliance);
+      const key=keyOf(row.name);
+      if(!key||seen.has(key))throw Error("Duplicate player in alliance: "+alliance);
+      seen.add(key);
     }
   }
 }

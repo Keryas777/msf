@@ -26,18 +26,27 @@ test("LoSP, inactive, and unbound records are excluded",()=>{
 });
 test("absent and withdrawn rosterShare consent are never exportable",()=>{
   const base={version:1,kind:"alliance-infos-campaign",allianceFingerprint:fp,
-    campaign:"2026-11-09-am",capturedAt:"2026-11-09T10:00:00Z",
-    expiresAt:"2026-11-15T10:00:00Z"};
+    campaign:"2026-11-09-am",capturedAt:"2026-11-09T03:15:00Z",
+    expiresAt:"2026-11-16T03:15:00Z"};
   assert.equal(validateConsent({...base,rows:[{name:"A"}]},fp,now),null);
   const revoked=validateConsent({...base,rows:[{name:"A",rosterShare:false}]},fp,now);
   assert.equal(revoked.sharers.size,0);
 });
 test("valid consent selects only sharing players",()=>{
   const source={version:1,kind:"alliance-infos-campaign",allianceFingerprint:fp,
-    campaign:"2026-11-09-am",capturedAt:"2026-11-09T10:00:00Z",
-    expiresAt:"2026-11-15T10:00:00Z",rows:[
+    campaign:"2026-11-09-am",capturedAt:"2026-11-09T03:15:00Z",
+    expiresAt:"2026-11-16T03:15:00Z",rows:[
       {name:"Share",rosterShare:true},{name:"Private",rosterShare:false}]};
   assert.deepEqual([...validateConsent(source,fp,now).sharers],["share"]);
+});
+test("reward Info receipt is valid consent only in its post-reward window",()=>{
+  const source={version:1,kind:"alliance-infos-reward",allianceFingerprint:fp,
+    campaign:"2026-11-09-reward",capturedAt:"2026-11-09T16:05:00Z",
+    expiresAt:"2026-11-16T16:05:00Z",rows:[
+      {name:"Share",rosterShare:true},{name:"Private",rosterShare:false}]};
+  const afterReward=Date.parse("2026-11-09T17:00:00Z");
+  assert.deepEqual([...validateConsent(source,fp,afterReward).sharers],["share"]);
+  assert.equal(validateConsent({...source,capturedAt:"2026-11-09T16:31:00Z"},fp,afterReward),null);
 });
 test("cumulative index and archive integrity require exact real checkpoints",()=>{
   const index={version:1,fingerprint:fp,allianceKey:"new-guest",
