@@ -29,14 +29,13 @@
     <link rel="stylesheet" href="./hub-chantier.css?v=1" />
     <style>
       .homeTile[hidden], .homeRosterUpdate[hidden] { display: none !important; }
-      .homeRosterUpdate { text-align: left; }
-      .homeFreshnessRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .homeRosterUpdate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; text-align: center; }
+      .homeFreshnessRow { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; line-height: 1.25; }
+      .homeFreshnessLabel { white-space: nowrap; font-size: clamp(11px, 3.5vw, 14px); }
       .homeFreshnessRow[data-state="complete"] .homeFreshnessLabel { color: #86e6a3; }
       .homeFreshnessRow[data-state="partial"] .homeFreshnessLabel { color: #ffbf55; }
       .homeFreshnessRow[data-state="empty"] .homeFreshnessLabel { color: #ff8989; }
-      .homeFreshnessDate { white-space: nowrap; }
-      .homeFreshnessDetails { margin-top: 4px; }
-      .homeFreshnessDetails summary { cursor: pointer; }
+      .homeFreshnessDate { white-space: nowrap; font-size: 0.85em; }
     </style>
 
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -51,10 +50,6 @@
       <section class="homeRosterUpdate" role="status" aria-live="polite">
         <div id="homeRosterUpdatedAt">Fraîcheur des données : vérification…</div>
         <div id="homeInfosFreshness"></div>
-        <details class="homeFreshnessDetails" id="homeFreshnessDetails" hidden>
-          <summary>Détails (24 h)</summary>
-          <div id="homeFreshnessExplanation"></div>
-        </details>
       </section>
 
       <section class="homeGrid" aria-label="Outils">
@@ -301,11 +296,8 @@
         async function refreshRosterDate() {
           const current = ++refreshCounter;
           const infosEl = document.getElementById("homeInfosFreshness");
-          const details = document.getElementById("homeFreshnessDetails");
-          const explanation = document.getElementById("homeFreshnessExplanation");
           el.removeAttribute("aria-label");
           if (infosEl) infosEl.removeAttribute("aria-label");
-          details.hidden = true;
           el.textContent = "Fraîcheur : vérification…";
           if (infosEl) infosEl.textContent = "";
 
@@ -328,8 +320,6 @@
               const infos = summarizeFreshness(rows, "infosCapturedAt", "Infos");
               renderFreshness(el, rosters);
               if (infosEl) renderFreshness(infosEl, infos);
-              explanation.textContent = rosters.detail + " — " + infos.detail;
-              details.hidden = false;
             }
           } catch (_) {
             if (current === refreshCounter) {
