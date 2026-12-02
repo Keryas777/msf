@@ -27,7 +27,17 @@
     <link rel="stylesheet" href="./style.css?v=4" />
     <link rel="stylesheet" href="./home.css?v=17" />
     <link rel="stylesheet" href="./hub-chantier.css?v=1" />
-    <style>.homeTile[hidden], .homeRosterUpdate[hidden] { display: none !important; }</style>
+    <style>
+      .homeTile[hidden], .homeRosterUpdate[hidden] { display: none !important; }
+      .homeRosterUpdate { text-align: left; }
+      .homeFreshnessRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .homeFreshnessRow[data-state="complete"] .homeFreshnessLabel { color: #86e6a3; }
+      .homeFreshnessRow[data-state="partial"] .homeFreshnessLabel { color: #ffbf55; }
+      .homeFreshnessRow[data-state="empty"] .homeFreshnessLabel { color: #ff8989; }
+      .homeFreshnessDate { white-space: nowrap; }
+      .homeFreshnessDetails { margin-top: 4px; }
+      .homeFreshnessDetails summary { cursor: pointer; }
+    </style>
 
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-512.PNG" />
@@ -41,6 +51,10 @@
       <section class="homeRosterUpdate" role="status" aria-live="polite">
         <div id="homeRosterUpdatedAt">Fraîcheur des données : vérification…</div>
         <div id="homeInfosFreshness"></div>
+        <details class="homeFreshnessDetails" id="homeFreshnessDetails" hidden>
+          <summary>Détails (24 h)</summary>
+          <div id="homeFreshnessExplanation"></div>
+        </details>
       </section>
 
       <section class="homeGrid" aria-label="Outils">
@@ -261,14 +275,38 @@
               day: "2-digit", month: "2-digit", year: "numeric",
               hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"
             }).format(new Date(oldest));
-          return label + " : " + recent + "/" + alliances.length +
-            " alliances collectées sur 24 h · " + date;
+          return { label, recent, total: alliances.length, oldest, detail: label + " : " + recent + "/" + alliances.length +
+            " alliances collectées sur 24 h · " + date };
+        }
+
+        function renderFreshness(target, info) {
+          const state = !info.total ? "unknown" : !info.recent ? "empty" :
+            info.recent === info.total ? "complete" : "partial";
+          const label = document.createElement("span");
+          label.className = "homeFreshnessLabel";
+          label.textContent = ({complete:"🟢", partial:"🟠", empty:"🔴", unknown:"⚪"})[state] +
+            " " + info.label + " : " + info.recent + "/" + info.total;
+          const date = document.createElement("span");
+          date.className = "homeFreshnessDate";
+          date.textContent = info.oldest === null ? "—" : new Intl.DateTimeFormat("fr-FR", {
+            day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+            timeZone: "Europe/Paris"
+          }).format(new Date(info.oldest));
+          target.className = "homeFreshnessRow";
+          target.dataset.state = state;
+          target.replaceChildren(label, date);
+          target.setAttribute("aria-label", info.detail);
         }
 
         async function refreshRosterDate() {
           const current = ++refreshCounter;
           const infosEl = document.getElementById("homeInfosFreshness");
-          el.textContent = "Fraîcheur des données : vérification en ligne…";
+          const details = document.getElementById("homeFreshnessDetails");
+          const explanation = document.getElementById("homeFreshnessExplanation");
+          el.removeAttribute("aria-label");
+          if (infosEl) infosEl.removeAttribute("aria-label");
+          details.hidden = true;
+          el.textContent = "Fraîcheur : vérification…";
           if (infosEl) infosEl.textContent = "";
 
           try {
@@ -286,14 +324,17 @@
             const rows = active.map((alliance) => data.alliances[alliance.key] || {});
 
             if (current === refreshCounter) {
-              el.textContent = summarizeFreshness(rows, "rostersCapturedAt", "Rosters partagés");
-              if (infosEl) infosEl.textContent = summarizeFreshness(rows,
-                "infosCapturedAt", "Infos et composition des alliances");
+              const rosters = summarizeFreshness(rows, "rostersCapturedAt", "Rosters");
+              const infos = summarizeFreshness(rows, "infosCapturedAt", "Infos");
+              renderFreshness(el, rosters);
+              if (infosEl) renderFreshness(infosEl, infos);
+              explanation.textContent = rosters.detail + " — " + infos.detail;
+              details.hidden = false;
             }
           } catch (_) {
             if (current === refreshCounter) {
-              el.textContent = "Fraîcheur des rosters indisponible";
-              if (infosEl) infosEl.textContent = "Fraîcheur des Infos et effectifs indisponible";
+              el.textContent = "Rosters : indisponibles";
+              if (infosEl) infosEl.textContent = "Infos : indisponibles";
             }
           }
         }
