@@ -312,7 +312,28 @@
             const registry = await registryResponse.json();
             if (data.version !== 1 || !data.alliances || !Array.isArray(registry))
               throw new Error("Invalid member freshness data");
-            const active = registry.filter((alliance) => alliance.active !== false && alliance.group);
+            const scopeResponse = await fetch("https://losp-roster-service.deliriousfan7.workers.dev/api/public/collectable-alliances", {
+              cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined
+            });
+            if (!scopeResponse.ok) throw new Error("Collectable scope unavailable");
+            const scope = await scopeResponse.json();
+            if (scope.status !== "ok" || scope.version !== 1 || !Array.isArray(scope.alliances))
+              throw new Error("Invalid collectable scope");
+            const eligible = registry.filter((alliance) => alliance.active !== false && alliance.group);
+            const normalize = (value) => String(value || "").replace(/<[^>]*>/g, "")
+              .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+            const keys = new Set();
+            for (const entry of scope.alliances) {
+              const matches = eligible.filter((alliance) => entry.allianceKey ?
+                alliance.key === entry.allianceKey && alliance.group !== "losp" :
+                alliance.group === "losp" && typeof entry.name === "string" &&
+                [alliance.name, ...(alliance.aliases || []), (alliance.displayParts || []).join("")]
+                  .some((name) => normalize(name) === normalize(entry.name)));
+              if (matches.length !== 1 || keys.has(matches[0].key))
+                throw new Error("Unresolved collectable alliance");
+              keys.add(matches[0].key);
+            }
+            const active = eligible.filter((alliance) => keys.has(alliance.key));
             const rows = active.map((alliance) => data.alliances[alliance.key] || {});
 
             if (current === refreshCounter) {
