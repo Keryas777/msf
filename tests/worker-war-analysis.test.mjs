@@ -292,7 +292,10 @@ test("23 valides et 1 manquante complètent uniquement le rang absent", async ()
   assert.equal(calls[1].messages[0].content.includes('"name":"Joueur 1"'), false);
   assert.match(calls[1].messages[0].content, /requête de complétion, et aucun autre joueur/);
   assertWorkersAiAnalysisResponseFormat(calls[1].response_format);
-  assert.deepEqual(calls[1].response_format, calls[0].response_format);
+  assert.equal(calls[0].response_format.json_schema.schema.properties.analyses.minItems, 24);
+  assert.equal(calls[0].response_format.json_schema.schema.properties.analyses.maxItems, 24);
+  assert.equal(calls[1].response_format.json_schema.schema.properties.analyses.minItems, 1);
+  assert.equal(calls[1].response_format.json_schema.schema.properties.analyses.maxItems, 1);
 });
 
 test("le chemin Workers AI ne contient pas l’ancien JSON Object Mode", async () => {
