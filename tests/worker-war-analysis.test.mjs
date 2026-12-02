@@ -241,7 +241,7 @@ test("24 analyses valides utilisent un seul appel et conservent le contrat", asy
   assert.deepEqual(Object.keys(await response.clone().json()), ["analyses"]);
   assert.equal((await response.json()).analyses.length, 24);
   assert.equal(calls[0].model, WAR_ANALYSIS_MODEL);
-  assert.equal(calls[0].model, "@cf/meta/llama-4-scout-17b-16e-instruct");
+  assert.equal(calls[0].model, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.equal(calls[0].temperature, 0.55);
   assert.equal(calls[0].max_tokens, 10000);
   assertWorkersAiAnalysisResponseFormat(calls[0].response_format);
@@ -735,4 +735,39 @@ test("une complétion encore trop forte liste précisément le rang", async () =
   ]);
   assert.equal(response.status, 500);
   assert.match((await response.json()).error, /rangs 1\.$/);
+});
+
+test("un tableau vide déclenche le modèle de secours", async () => {
+  const body = requestBody();
+  const { response, calls } = await callWorker(body, [
+    workersAiResult([]), workersAiResult(entriesFor(body))
+  ]);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { analyses: entriesFor(body) });
+  assert.deepEqual(calls.map(c => c.model), [
+    WAR_ANALYSIS_MODEL, "@cf/meta/llama-4-scout-17b-16e-instruct"
+  ]);
+});
+
+test("une complétion vide bascule sans perdre les analyses validées", async () => {
+  const body = requestBody(2);
+  const { response, calls } = await callWorker(body, [
+    workersAiResult(entriesFor(body, [1])),
+    workersAiResult([]),
+    workersAiResult(entriesFor(body, [2]))
+  ]);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { analyses: entriesFor(body) });
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].model, "@cf/meta/llama-4-scout-17b-16e-instruct");
+  assert.deepEqual(promptBody(calls[2]).report.players.map(p => p.rank), [2]);
+});
+
+test("deux tableaux vides restent une erreur sans faux succès", async () => {
+  const { response, calls } = await callWorker(requestBody(1), [
+    workersAiResult([]), workersAiResult([])
+  ]);
+  assert.equal(response.status, 500);
+  assert.equal(calls.length, 2);
+  assert.equal((await response.json()).code, "WORKERS_AI_ERROR");
 });
