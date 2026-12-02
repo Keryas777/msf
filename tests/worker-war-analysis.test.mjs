@@ -771,3 +771,28 @@ test("deux tableaux vides restent une erreur sans faux succès", async () => {
   assert.equal(calls.length, 2);
   assert.equal((await response.json()).code, "WORKERS_AI_ERROR");
 });
+
+test("le schéma impose exactement le nombre de joueurs à chaque appel, y compris en secours", async () => {
+  const body = requestBody(24);
+  const { response, calls } = await callWorker(body, [
+    workersAiResult(entriesFor(body, Array.from({ length: 23 }, (_, i) => i + 1))),
+    workersAiResult([]),
+    workersAiResult(entriesFor(body, [24]))
+  ]);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { analyses: entriesFor(body) });
+  assert.deepEqual(calls.map(c => {
+    const a = c.response_format.json_schema.schema.properties.analyses;
+    return [a.minItems, a.maxItems];
+  }), [[24, 24], [1, 1], [1, 1]]);
+  assert.equal(WORKERS_AI_ANALYSES_RESPONSE_FORMAT.json_schema.schema.properties.analyses.minItems, undefined);
+});
+
+test("une alliance de 23 joueurs reçoit un schéma de 23 analyses", async () => {
+  const body = requestBody(23);
+  const { response, calls } = await callWorker(body, [workersAiResult(entriesFor(body))]);
+  assert.equal(response.status, 200);
+  const a = calls[0].response_format.json_schema.schema.properties.analyses;
+  assert.equal(a.minItems, 23);
+  assert.equal(a.maxItems, 23);
+});
