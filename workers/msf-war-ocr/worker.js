@@ -853,6 +853,9 @@ async function requestWorkersAiAnalyses(prompt, ai, trace) {
       if (!isPlainObject(parsed) || !Array.isArray(parsed.analyses)) {
         throw new Error("Workers AI a renvoyé une structure d’analyses invalide.");
       }
+      if (parsed.analyses.length === 0) {
+        throw new Error("Workers AI a renvoyé un tableau d’analyses vide.");
+      }
       console.log("WAR_ANALYSIS_AI_SUCCESS", {
         request_id: trace.requestId,
         model,
