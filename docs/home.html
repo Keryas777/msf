@@ -29,13 +29,13 @@
     <link rel="stylesheet" href="./hub-chantier.css?v=1" />
     <style>
       .homeTile[hidden], .homeRosterUpdate[hidden] { display: none !important; }
-      .homeRosterUpdate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; text-align: center; }
-      .homeFreshnessRow { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; line-height: 1.25; }
-      .homeFreshnessLabel { white-space: nowrap; font-size: clamp(11px, 3.5vw, 14px); }
+      .homeRosterUpdate { display: flex; flex-wrap: nowrap; justify-content: space-evenly; align-items: center; gap: 4px; text-align: center; padding-inline: 4px; container-type: inline-size; white-space: nowrap; }
+      .homeFreshnessRow { display: flex; align-items: baseline; justify-content: center; gap: 2px; flex: 0 0 auto; line-height: 1.25; }
+      .homeFreshnessLabel { white-space: nowrap; font-size: min(14px, 2.8cqw); }
       .homeFreshnessRow[data-state="complete"] .homeFreshnessLabel { color: #86e6a3; }
       .homeFreshnessRow[data-state="partial"] .homeFreshnessLabel { color: #ffbf55; }
       .homeFreshnessRow[data-state="empty"] .homeFreshnessLabel { color: #ff8989; }
-      .homeFreshnessDate { white-space: nowrap; font-size: 0.85em; }
+      .homeFreshnessDate { white-space: nowrap; font-size: min(12px, 2.5cqw); }
     </style>
 
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -280,7 +280,7 @@
           const label = document.createElement("span");
           label.className = "homeFreshnessLabel";
           label.textContent = ({complete:"🟢", partial:"🟠", empty:"🔴", unknown:"⚪"})[state] +
-            " " + info.label + " : " + info.recent + "/" + info.total;
+            " " + info.label + " " + info.recent + "/" + info.total;
           const date = document.createElement("span");
           date.className = "homeFreshnessDate";
           date.textContent = info.oldest === null ? "—" : new Intl.DateTimeFormat("fr-FR", {
