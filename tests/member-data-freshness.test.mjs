@@ -27,7 +27,7 @@ test("home freshness labels use per-alliance source captures, not merge publicat
   assert.match(html,/member-data-freshness[.]json/);
   assert.match(html,/infosCapturedAt/);
   assert.match(html,/rostersCapturedAt/);
-  assert.match(html,/Infos et composition des alliances/);
-  assert.match(html,/Rosters partagés/);
+  assert.match(html,/summarizeFreshness\(rows,\s*"infosCapturedAt",\s*"Infos"\)/);
+  assert.match(html,/summarizeFreshness\(rows,\s*"rostersCapturedAt",\s*"Rosters"\)/);
   assert.doesNotMatch(html,/rosters-meta[.]json/);
 });
