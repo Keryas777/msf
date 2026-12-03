@@ -253,10 +253,16 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.equal(diagnostic.pendingPreviews,0);
     assert.equal(diagnostic.copyEnabled,true);
     assert.equal(diagnostic.exportEnabled,true);
+    assert.equal(diagnostic.encodingFailure,null,'normal permanent-corpus rendering has no btoa/atob failures');
+    assert.deepEqual(diagnostic.encodingCalls,[]);
     for(let i=0;i<captures.length;i++){
       const rows=page.locator('#templateMatchingResults details.tm-field').filter({hasText:captures[i].name});
       assert.equal(await rows.count(),4,`${captures[i].name} has all four numeric fields`);
-      for(let f=0;f<4;f++) await rows.nth(f).locator('[data-tm-truth]').fill([captures[i].truth.score,captures[i].truth.rival,captures[i].truth.trophy,captures[i].truth.rivalTrophy][f]);
+      for(let f=0;f<4;f++) {
+        const row=rows.nth(f);
+        if(!await row.evaluate(element=>element.open)) await row.locator('summary').first().click();
+        await row.locator('[data-tm-truth]').fill([captures[i].truth.score,captures[i].truth.rival,captures[i].truth.trophy,captures[i].truth.rivalTrophy][f]);
+      }
     }
     const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const download=await downloadPromise, filepath=await download.path(); assert.ok(filepath);
