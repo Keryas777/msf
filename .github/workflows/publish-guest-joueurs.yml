@@ -3,6 +3,8 @@ name: Publish shared player directory from private R2
 on:
   schedule:
     - cron: "55 5,17 * * *"
+    # Independent catch-up after the primary publication window; importers are idempotent.
+    - cron: "43 7,19 * * *"
   workflow_dispatch:
 
 permissions:
