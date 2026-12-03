@@ -298,6 +298,23 @@
     for (const b of bytes) hash = Math.imul(hash ^ b, 16777619);
     return `fnv1a-${(hash >>> 0).toString(16).padStart(8, "0")}`;
   }
+  async function readFileBytes(file, { BlobCtor = globalThis.Blob, FileReaderCtor = globalThis.FileReader } = {}) {
+    if (!file || typeof file !== "object" || typeof BlobCtor !== "function" || !(file instanceof BlobCtor)) {
+      throw new TypeError("La capture importée n’est pas un fichier Blob/File valide.");
+    }
+    if (typeof file.arrayBuffer === "function") return new Uint8Array(await file.arrayBuffer());
+    if (typeof FileReaderCtor !== "function") throw new Error("Lecture binaire indisponible : ni Blob.arrayBuffer() ni FileReader ne sont disponibles.");
+    return new Promise((resolve, reject) => {
+      const reader = new FileReaderCtor();
+      reader.onerror = () => reject(reader.error || new Error("Impossible de lire les octets du fichier importé."));
+      reader.onabort = () => reject(new Error("Lecture du fichier importé interrompue."));
+      reader.onload = () => {
+        if (!(reader.result instanceof ArrayBuffer)) return reject(new Error("FileReader n’a pas retourné un ArrayBuffer."));
+        resolve(new Uint8Array(reader.result));
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  }
   async function createReference(glyph, digit, provenance, cryptoObject) {
     if (!/^\d$/.test(String(digit))) throw new TypeError("L’identification doit être un chiffre de 0 à 9.");
     if (provenance?.synthetic === true) throw new TypeError("Les références synthétiques sont interdites dans la bibliothèque.");
@@ -489,7 +506,7 @@
       try {
         const located = await root.WarResultsVisionEngine.locateNumericFields(entry.file, [field]);
         const localization = located.fields?.[field], rect = localization?.finalRect;
-        const image = await decodeFile(entry.file), captureHash = await sha256(new Uint8Array(await entry.file.arrayBuffer()));
+        const image = await decodeFile(entry.file), captureHash = await sha256(await readFileBytes(entry.file));
         reviewedCaptures.add(captureHash);
         const imageData = rect ? (() => {
           const canvas = root.document.createElement("canvas"); canvas.width = Math.max(1, Math.round(rect.width)); canvas.height = Math.max(1, Math.round(rect.height));
@@ -627,6 +644,6 @@
   }
 
   return { schema: SCHEMA, schemaVersion: SCHEMA_VERSION, familyId: FAMILY_ID, normalizationVersion: NORMALIZATION_VERSION, target: TARGET,
-    normalizeGlyph, estimateShear, shearGlyph, componentLabels, extractGlyphs, extractGlyphsFromBounds, componentReaderForField,
+    normalizeGlyph, estimateShear, shearGlyph, componentLabels, extractGlyphs, extractGlyphsFromBounds, componentReaderForField, readFileBytes,
     validateGlyphSelection, validateManualValue, sha256, createReference, emptyLibrary, exportLibrary, parseLibrary, validateLibrary, mergeLibraries, summarize, createStore, init };
 });

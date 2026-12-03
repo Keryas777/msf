@@ -24,7 +24,7 @@
     });
     return libraryPromise;
   }
-  async function bytesFor(file) { return new Uint8Array(await file.arrayBuffer()); }
+  async function bytesFor(file) { return root.WarResultsNumericLibrary.readFileBytes(file); }
   async function hash(bytes) {
     const digest = await root.crypto.subtle.digest("SHA-256", bytes);
     return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -132,12 +132,13 @@
         library: { totalReferences: library.references.length, excludedReferencesByCapture: {}, referencesByDigit: {}, version: library.schemaVersion }, fields: [], elapsedMs: 0 };
       for (const d of "0123456789") report.library.referencesByDigit[d] = references.filter((r) => r.digit === d).length;
       const started = performance.now();
-      for (const file of files) {
+      for (const capture of files) {
+        const file = capture.file, fileName = capture.name || file.name;
         const fileBytes = await bytesFor(file), captureId = await hash(fileBytes);
         report.library.excludedReferencesByCapture[captureId] = references.filter((r) => r.source.captureId === captureId).length;
         for (const field of selected) {
-          status(`Localisation et segmentation sans OCR · ${file.name} · ${labels[field]}…`);
-          const extraction = await extract(file, field), row = { id: `${captureId}:${field}`, captureId, fileName: file.name, field, truth: "", elapsedMs: 0, configurations: [] };
+          status(`Localisation et segmentation sans OCR · ${fileName} · ${labels[field]}…`);
+          const extraction = await extract(file, field), row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [] };
           if (extraction.error) { row.error = extraction.error; row.localizationStatus = "blocked"; row.glyphCount = 0; report.fields.push(row); continue; }
           row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect; row.glyphCount = extraction.extracted.glyphs.length;
           fieldPreviews.set(row.id, extraction.cropPreview);
