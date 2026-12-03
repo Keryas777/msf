@@ -3,6 +3,8 @@ name: Import enriched alliance Infos from private R2
 on:
   schedule:
     - cron: "40 4,16 * * *"
+    # Independent catch-up after the primary publication window; importers are idempotent.
+    - cron: "23 6,18 * * *"
   workflow_dispatch:
     inputs:
       date:
