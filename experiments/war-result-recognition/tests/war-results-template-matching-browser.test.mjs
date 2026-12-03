@@ -169,11 +169,11 @@ const fullDigits = {
 async function makePermanentCorpusCaptures(page) {
   const encodings = await page.evaluate((digits) => {
     const values = [
-      { score:'192659', rival:'205371', trophy:'2612', rivalTrophy:'2718' },
-      { score:'285741', rival:'192659', trophy:'2741', rivalTrophy:'2608' },
-      { score:'143208', rival:'285741', trophy:'2593', rivalTrophy:'2741' },
-      { score:'306592', rival:'143208', trophy:'2810', rivalTrophy:'2593' },
-      { score:'257149', rival:'306592', trophy:'2718', rivalTrophy:'2612' }
+      { score:'192659', rival:'205371', trophy:'3014', rivalTrophy:'2789' },
+      { score:'285741', rival:'192659', trophy:'3014', rivalTrophy:'2789' },
+      { score:'143208', rival:'285741', trophy:'3014', rivalTrophy:'2789' },
+      { score:'306592', rival:'143208', trophy:'3014', rivalTrophy:'2789' },
+      { score:'257149', rival:'306592', trophy:'3014', rivalTrophy:'2789' }
     ];
     const captures = values.map((value, index) => {
       const canvas = document.createElement('canvas'); canvas.width=1400; canvas.height=1900;
