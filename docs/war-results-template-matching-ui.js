@@ -24,7 +24,7 @@
     });
     return libraryPromise;
   }
-  async function bytesFor(file) { return new Uint8Array(await file.arrayBuffer()); }
+  async function bytesFor(file) { return root.WarResultsNumericLibrary.readFileBytes(file); }
   async function hash(bytes) {
     const digest = await root.crypto.subtle.digest("SHA-256", bytes);
     return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
