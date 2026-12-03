@@ -37,7 +37,13 @@ async function makeCapture(page) {
     const ctx = canvas.getContext('2d'); ctx.fillStyle = '#10101a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     const digits = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
     const write = (value, x, y, color) => { ctx.fillStyle = color; for (const d of String(value)) { const rows = digits[d]; for (let r=0;r<rows.length;r++) for(let c=0;c<3;c++) if(rows[r][c]==='1') ctx.fillRect(x+c*2,y+r*3,2,3); x+=11; } };
-    write('3014', 224, 532, 'rgb(170,170,230)'); write('2789', 952, 532, 'rgb(170,170,230)');
+    // The fallback score zone for this image is x=336..602, y=646..798.
+    // Paint separated score-colored components inside it so the production score
+    // localizer and glyph extractor receive the same kind of pixel evidence as
+    // their targeted fixtures, while the image still enters through file input.
+    ctx.fillStyle = 'rgb(244,205,79)';
+    for (const [index, width] of [8, 10, 9, 8].entries()) { ctx.fillRect(360 + index * 15, 700 + index % 2, width, 14); }
+    write('2789', 952, 532, 'rgb(170,170,230)');
     write('411597',224,1311,'rgb(230,200,120)'); write('257149',952,1311,'rgb(230,200,120)');
     return canvas.toDataURL('image/png').split(',')[1];
   });
