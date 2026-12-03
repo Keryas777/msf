@@ -100,3 +100,15 @@ test('numeric reconstruction preserves abstentions and diagnostics JSON round-tr
   assert.deepEqual(JSON.parse(tm.serializeReport(report)), report);
   assert.throws(() => tm.serializeReport({}), /Rapport/);
 });
+
+test('capture reader preserves the original Blob bytes and uses FileReader fallback for File-like WebKit Blob objects', async () => {
+  const expected = Uint8Array.from([0, 1, 2, 127, 255]);
+  const original = new Blob([expected]);
+  assert.deepEqual(await globalThis.WarResultsNumericLibrary.readFileBytes(original), expected);
+  assert.equal(await globalThis.WarResultsNumericLibrary.sha256(await globalThis.WarResultsNumericLibrary.readFileBytes(original)), createHash('sha256').update(expected).digest('hex'));
+  const legacy = new Blob([expected]); Object.defineProperty(legacy, 'arrayBuffer', { value: undefined });
+  class Reader { readAsArrayBuffer(blob) { assert.ok(blob instanceof Blob); this.result = blob._bytes; queueMicrotask(() => this.onload()); } }
+  legacy._bytes = expected.buffer.slice(expected.byteOffset, expected.byteOffset + expected.byteLength);
+  assert.deepEqual(await globalThis.WarResultsNumericLibrary.readFileBytes(legacy, { BlobCtor: Blob, FileReaderCtor: Reader }), expected);
+  await assert.rejects(globalThis.WarResultsNumericLibrary.readFileBytes({ arrayBuffer: async () => expected.buffer }, { BlobCtor: Blob, FileReaderCtor: Reader }), /Blob\/File valide/);
+});
