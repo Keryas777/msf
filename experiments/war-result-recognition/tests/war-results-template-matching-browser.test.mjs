@@ -114,6 +114,10 @@ async function runImportFlow(useFallback) {
     const statusText = await page.locator('#templateMatchingStatus').innerText();
     const readerProbe = await page.evaluate(() => window.__tmReadBytesProbe);
     assert.match(statusText, /Comparaison terminée/, `comparaison status: ${statusText}; reader probe: ${JSON.stringify(readerProbe)}`);
+    const fieldResult = page.locator('#templateMatchingResults details.tm-field').first();
+    await fieldResult.locator('summary').click();
+    const configResult = fieldResult.locator('details.tm-config').first();
+    await configResult.locator('summary').click();
     const results = await page.locator('#templateMatchingResults').innerText();
     assert.match(results, /capture source exclue/);
     assert.match(results, /bibliothèque complète/);
