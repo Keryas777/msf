@@ -218,7 +218,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       };
       const originalBtoa=window.btoa.bind(window), originalAtob=window.atob.bind(window);
       window.btoa=(value)=>{try{return originalBtoa(value);}catch(error){describe('btoa',value,error);throw error;}};
-      window.atob=(value)=>{const input=window.__tmForceInvalidAtob?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
+      window.atob=(value)=>{const fromPreview=window.__tmForceInvalidAtob&&new Error().stack.includes('renderPreviewCanvases');const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const captures=await makePermanentCorpusCaptures(page);
