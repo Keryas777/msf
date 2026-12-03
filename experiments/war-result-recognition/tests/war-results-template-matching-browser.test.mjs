@@ -169,17 +169,17 @@ const fullDigits = {
 async function makePermanentCorpusCaptures(page) {
   const encodings = await page.evaluate((digits) => {
     const values = [
-      { score:'192659', rival:'205371', trophy:'3014', rivalTrophy:'2789' },
-      { score:'285741', rival:'192659', trophy:'3014', rivalTrophy:'2789' },
-      { score:'143208', rival:'285741', trophy:'3014', rivalTrophy:'2789' },
-      { score:'306592', rival:'143208', trophy:'3014', rivalTrophy:'2789' },
-      { score:'257149', rival:'306592', trophy:'3014', rivalTrophy:'2789' }
+      { score:'192659', rival:'205371', trophy:'3014', rivalTrophy:'3014' },
+      { score:'285741', rival:'192659', trophy:'3014', rivalTrophy:'3014' },
+      { score:'143208', rival:'285741', trophy:'3014', rivalTrophy:'3014' },
+      { score:'306592', rival:'143208', trophy:'3014', rivalTrophy:'3014' },
+      { score:'257149', rival:'306592', trophy:'3014', rivalTrophy:'3014' }
     ];
     const captures = values.map((value, index) => {
       const canvas = document.createElement('canvas'); canvas.width=1400; canvas.height=1900;
       const ctx=canvas.getContext('2d'); ctx.fillStyle=`rgb(${18+index},${25+index},${39+index})`; ctx.fillRect(0,0,canvas.width,canvas.height);
       const write=(text,x,y,color)=>{ctx.fillStyle=color;for(const digit of text){for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(digits[digit][row][col]==='1')ctx.fillRect(x+col*2,y+row*3,2,3);x+=11;}};
-      write(value.trophy,224,760,'rgb(170,170,230)'); write(value.rivalTrophy,952,760,'rgb(170,170,230)');
+      write(value.trophy,224,760,'rgb(170,170,230)'); write(value.rivalTrophy,952,532,'rgb(170,170,230)');
       // Match the production score locator's proportional fallback score row.
       write(value.score,360,700,'rgb(244,205,79)'); write(value.rival,952,700,'rgb(244,205,79)');
       return { data:canvas.toDataURL('image/png').split(',')[1], value };
@@ -205,7 +205,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   try{
     await page.addInitScript(()=>{
-      window.__tmEncodingCalls=[]; window.__tmEncodingFailure=null;
+      window.__tmEncodingCalls=[]; window.__tmEncodingFailure=null; window.__tmForceInvalidAtob=false;
       const describe=(fn,value,error)=>{
         const text=String(value), allowed=fn==='atob'?/^[A-Za-z0-9+/]*={0,2}$/:null;
         const invalid=[];
@@ -218,7 +218,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       };
       const originalBtoa=window.btoa.bind(window), originalAtob=window.atob.bind(window);
       window.btoa=(value)=>{try{return originalBtoa(value);}catch(error){describe('btoa',value,error);throw error;}};
-      window.atob=(value)=>{try{return originalAtob(value);}catch(error){describe('atob',value,error);throw error;}};
+      window.atob=(value)=>{const input=window.__tmForceInvalidAtob?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const captures=await makePermanentCorpusCaptures(page);
@@ -268,6 +268,32 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.representation)))].sort(),['native','normalized','sheared']);
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
     assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
+
+    // Test-only fault injection at the browser decoder reproduces the observed
+    // WebKit InvalidCharacterError after recognition, during preview painting.
+    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;});
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:60000});
+    const partialStatus=await page.locator('#templateMatchingStatus').innerText();
+    assert.match(partialStatus,/Rapport incomplet/);
+    assert.equal(await page.locator('#copyTemplateMatchingJsonButton').isEnabled(),true);
+    assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true);
+    const partialDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const partialDownload=await partialDownloadPromise, partialPath=await partialDownload.path(); assert.ok(partialPath);
+    const partial=JSON.parse(await readFile(partialPath,'utf8'));
+    assert.equal(partial.reportStatus,'incomplete');
+    assert.equal(partial.analysisCompleted,true,'recognition completed before the injected preview decoder failure');
+    assert.ok(partial.fields.length>0&&partial.fields.every(field=>field.configurations.length===18),'partial report retains completed field configurations');
+    const failure=partial.failure;
+    assert.equal(failure.stage,'preview-decode');
+    assert.equal(failure.functionName,'decodeBase64 → atob');
+    assert.ok(failure.capture&&failure.fileName&&failure.field&&failure.representation&&failure.corpus&&failure.exclusion);
+    assert.equal(failure.data.type,'base64 string'); assert.ok(failure.data.length>0&&failure.data.width>0&&failure.data.height>0);
+    assert.match(failure.error.message,/invalid characters/i);
+    assert.match(failure.error.stack,/atob|decodeBase64/);
+    const encodingFailure=await page.evaluate(()=>window.__tmEncodingFailure);
+    assert.equal(encodingFailure.function,'atob'); assert.equal(encodingFailure.prefix,'undefined');
+    assert.match(encodingFailure.callSite,/renderPreviewCanvases/);
     assert.deepEqual(pageErrors,[]);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });
