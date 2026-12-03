@@ -241,6 +241,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       configs:document.querySelectorAll('#templateMatchingResults details.tm-config').length,
       previewCanvases:document.querySelectorAll('#templateMatchingResults canvas.tm-reference-preview').length,
       pendingPreviews:document.querySelectorAll('#templateMatchingResults canvas[data-preview]').length,
+      fieldStates:[...document.querySelectorAll('#templateMatchingResults details.tm-field')].map(field=>({summary:field.querySelector('summary')?.innerText,configurationCount:field.querySelectorAll('details.tm-config').length,error:field.querySelector('.analysis-status')?.innerText||null})),
       copyEnabled:!document.querySelector('#copyTemplateMatchingJsonButton')?.disabled,
       exportEnabled:!document.querySelector('#exportTemplateMatchingJsonButton')?.disabled,
       encodingFailure:window.__tmEncodingFailure,encodingCalls:window.__tmEncodingCalls,pageErrors:window.__tmPageErrors||[]}));
