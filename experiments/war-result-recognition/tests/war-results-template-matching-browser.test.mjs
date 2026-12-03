@@ -180,7 +180,8 @@ async function makePermanentCorpusCaptures(page) {
       const ctx=canvas.getContext('2d'); ctx.fillStyle=`rgb(${18+index},${25+index},${39+index})`; ctx.fillRect(0,0,canvas.width,canvas.height);
       const write=(text,x,y,color)=>{ctx.fillStyle=color;for(const digit of text){for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(digits[digit][row][col]==='1')ctx.fillRect(x+col*2,y+row*3,2,3);x+=11;}};
       write(value.trophy,224,760,'rgb(170,170,230)'); write(value.rivalTrophy,952,760,'rgb(170,170,230)');
-      write(value.score,224,1470,'rgb(230,200,120)'); write(value.rival,952,1470,'rgb(230,200,120)');
+      // Match the production score locator's proportional fallback score row.
+      write(value.score,360,700,'rgb(244,205,79)'); write(value.rival,952,700,'rgb(244,205,79)');
       return { data:canvas.toDataURL('image/png').split(',')[1], value };
     });
     return captures;
