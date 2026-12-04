@@ -293,6 +293,13 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.equal(report.libraryManifestSha256,'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af');
     assert.equal(report.fields.length,20);
     assert.ok(report.fields.every(field=>field.configurations.length===18));
+    assert.ok(report.fields.every(field=>field.ownershipDiagnostics?.schema==='msf-component-ownership-diagnostics'),
+      'each imported field exports once-only ownership diagnostics from its source crop');
+    assert.ok(report.fields.flatMap(field=>field.ownershipDiagnostics.components).every(component=>
+      component.bounds&&Number.isInteger(component.foregroundPixelCount)&&Array.isArray(component.foregroundRuns)&&
+      Array.isArray(component.candidates)&&['assigned','ambiguous-tie','incomplete-overlap','unassigned-no-overlap'].includes(component.outcome)),
+      'component diagnostics include crop coordinates, exact foreground runs, candidate ownership scores, and outcome');
+    assert.ok(report.fields.flatMap(field=>field.ownershipDiagnostics.components).some(component=>component.outcome==='assigned'));
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.representation)))].sort(),['native','normalized','sheared']);
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
     assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
@@ -322,6 +329,8 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     const encodingFailure=await page.evaluate(()=>window.__tmEncodingFailure);
     assert.equal(encodingFailure.function,'atob'); assert.equal(encodingFailure.prefix,'undefined');
     assert.match(encodingFailure.callSite,/renderPreviewCanvases/);
+    assert.ok(partial.fields.every(field=>field.ownershipDiagnostics?.components),
+      'an interrupted render retains component ownership diagnostics in the partial report');
     assert.deepEqual(pageErrors,[]);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

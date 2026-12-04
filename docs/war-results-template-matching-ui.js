@@ -79,7 +79,8 @@
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), groups = groupsFor(field, result, rect);
       if (!groups.length) return { error: "physical-groups-unavailable" };
       const reader = root.WarResultsNumericLibrary.componentReaderForField(field, pixels);
-      const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBounds(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader);
+      const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBounds(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
+        { includeOwnershipDiagnostics: true });
       return { rect, extracted, cropPreview: canvas.toDataURL("image/png"), dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [] };
     } finally { image.close?.(); }
   }
@@ -224,6 +225,7 @@
           if (extraction.error) { row.error = extraction.error; row.localizationStatus = "blocked"; continue; }
           row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect; row.glyphCount = extraction.extracted.glyphs.length;
           row.extractionDimensions = extraction.dimensions; row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
+          row.ownershipDiagnostics = extraction.extracted.ownershipDiagnostics || null;
           fieldPreviews.set(row.id, extraction.cropPreview);
           const fieldStarted = performance.now();
           const exclusionModes = exclude ? ($( "#templateMatchingCompareFullCorpus").checked ? [true, false] : [true]) : [false];

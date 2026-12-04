@@ -172,7 +172,7 @@
   // selected localizer, then associates whole components with its groups by
   // bounding-box overlap/area. It never divides a connected component by
   // distance to a glyph center. Unresolvable ownership is reported and withheld.
-  function extractGlyphsFromBounds(imageData, category, bounds, reader) {
+  function extractGlyphsFromBounds(imageData, category, bounds, reader, options = {}) {
     assertImageData(imageData);
     if (!reader || typeof reader.foreground !== "function") throw new TypeError("Le masque colorimétrique MSF n’est pas disponible.");
     if (!Array.isArray(bounds) || !bounds.length || bounds.length > 32) return { glyphs: [], reason: "no-physical-glyph-groups", warnings: [] };
@@ -186,7 +186,8 @@
       return { index, sourceBounds: { ...box }, x, y, width: right - x, height: bottom - y,
         area: 0, pixels: [], componentIds: [], ambiguous: false, extendedComponentIds: [] };
     });
-    const warnings = [];
+    const warnings = [], includeOwnershipDiagnostics = options?.includeOwnershipDiagnostics === true;
+    const ownershipDiagnostics = [];
     for (let i = 1; i < groups.length; i++) {
       if (groups[i - 1].sourceBounds.x + groups[i - 1].sourceBounds.width > groups[i].sourceBounds.x)
         warnings.push(`overlapping-bounds:${i - 1}:${i}`);
@@ -197,9 +198,32 @@
       if (id) pixelsByComponent.get(id).push(pixel);
     }
     const unassigned = [];
+    const summarizePixels = (component, pixels, candidates, outcome, selectedGroupIndex = null) => {
+      if (!includeOwnershipDiagnostics) return;
+      const runs = [];
+      let runY = -1, runStart = -1, previousX = -2;
+      for (const pixel of pixels) {
+        const x = pixel % width, y = Math.floor(pixel / width);
+        if (y !== runY || x !== previousX + 1) {
+          if (runStart >= 0) runs.push([runY, runStart, previousX - runStart + 1]);
+          runY = y; runStart = x;
+        }
+        previousX = x;
+      }
+      if (runStart >= 0) runs.push([runY, runStart, previousX - runStart + 1]);
+      ownershipDiagnostics.push({ componentId: component.id,
+        bounds: { x: component.x, y: component.y, width: component.width, height: component.height },
+        foregroundPixelCount: pixels.length, outcome, selectedGroupIndex,
+        candidates: candidates.map((candidate) => ({ groupIndex: candidate.group.index, intersectionPixels: candidate.intersection,
+          componentCoverage: candidate.coverage, intersectionOverUnion: candidate.iou, areaAgreement: candidate.areaAgreement,
+          ownershipScore: candidate.score, eligible: candidate.coverage >= .6 })),
+        foregroundRuns: runs,
+        ...(outcome === "assigned" ? {} : { foregroundRgbaBase64: toBase64(Uint8Array.from(pixels.flatMap((pixel) =>
+          Array.from(imageData.data.subarray(pixel * 4, pixel * 4 + 4))))) }) });
+    };
     for (const component of components.boxes) {
       const componentArea = Math.max(1, component.width * component.height);
-      const candidates = groups.map((group) => {
+      const measuredCandidates = groups.map((group) => {
         const left = Math.max(component.x, group.x), top = Math.max(component.y, group.y);
         const right = Math.min(component.x + component.width, group.x + group.width);
         const bottom = Math.min(component.y + component.height, group.y + group.height);
@@ -211,28 +235,29 @@
         const areaAgreement = Number.isFinite(expectedArea) && expectedArea > 0
           ? 1 - Math.min(1, Math.abs(component.area - expectedArea) / Math.max(component.area, expectedArea)) : 0;
         return { group, coverage, iou, areaAgreement, score: .8 * iou + .2 * areaAgreement, intersection };
-      }).filter((candidate) => candidate.coverage >= .6).sort((a, b) => b.score - a.score);
+      });
+      const candidates = measuredCandidates.filter((candidate) => candidate.coverage >= .6).sort((a, b) => b.score - a.score);
+      const componentPixels = pixelsByComponent.get(component.id);
       if (!candidates.length) {
-        const partial = groups.map((group) => {
-          const intersection = Math.max(0, Math.min(component.x + component.width, group.x + group.width) - Math.max(component.x, group.x)) *
-            Math.max(0, Math.min(component.y + component.height, group.y + group.height) - Math.max(component.y, group.y));
-          return { group, coverage: intersection / componentArea };
-        }).filter((candidate) => candidate.coverage > 0);
+        const partial = measuredCandidates.filter((candidate) => candidate.intersection > 0);
         for (const { group } of partial) group.ambiguous = true;
         if (partial.length) warnings.push(`component-ownership-incomplete:${component.id}`);
-        unassigned.push({ component, pixelCount: pixelsByComponent.get(component.id).length, ambiguous: partial.length > 0 });
+        summarizePixels(component, componentPixels, measuredCandidates, partial.length ? "incomplete-overlap" : "unassigned-no-overlap");
+        unassigned.push({ component, pixelCount: componentPixels.length, ambiguous: partial.length > 0 });
         continue;
       }
       if (candidates.length > 1 && candidates[0].score - candidates[1].score < .08) {
         for (const candidate of candidates.filter((item) => candidates[0].score - item.score < .08)) candidate.group.ambiguous = true;
         warnings.push(`component-ownership-ambiguous:${component.id}`);
-        unassigned.push({ component, pixelCount: pixelsByComponent.get(component.id).length, ambiguous: true });
+        summarizePixels(component, componentPixels, measuredCandidates, "ambiguous-tie");
+        unassigned.push({ component, pixelCount: componentPixels.length, ambiguous: true });
         continue;
       }
       const { group } = candidates[0];
+      summarizePixels(component, componentPixels, measuredCandidates, "assigned", group.index);
       group.componentIds.push(component.id);
-      group.pixels.push(...pixelsByComponent.get(component.id));
-      group.area += pixelsByComponent.get(component.id).length;
+      group.pixels.push(...componentPixels);
+      group.area += componentPixels.length;
       const contained = component.x >= group.x && component.y >= group.y &&
         component.x + component.width <= group.x + group.width && component.y + component.height <= group.y + group.height;
       if (!contained) {
@@ -267,7 +292,10 @@
     return { glyphs, warnings: [...new Set(warnings)], reason: null, source: "shared-localizer-groups+connected-components",
       pixelMaskSource: reader.source || "provided-foreground-mask",
       componentCount: components.boxes.length, assignedComponentCount: groups.reduce((sum, group) => sum + group.componentIds.length, 0),
-      unassignedComponentCount: unassigned.length, unassignedPixelCount: unassigned.reduce((sum, item) => sum + item.pixelCount, 0) };
+      unassignedComponentCount: unassigned.length, unassignedPixelCount: unassigned.reduce((sum, item) => sum + item.pixelCount, 0),
+      ...(includeOwnershipDiagnostics ? { ownershipDiagnostics: { schema: "msf-component-ownership-diagnostics", schemaVersion: 1,
+        coordinateSpace: "field-crop-pixels", foregroundMask: reader.source || "provided-foreground-mask", rgbaEncoding: "base64-rgba-per-foreground-run-order",
+        components: ownershipDiagnostics } } : {}) };
   }
   function validateGlyphSelection(glyphs, labels, excluded, confirmedValue = "") {
     const value = String(confirmedValue ?? "").replace(/\D/g, ""), excludedSet = new Set(excluded || []);
