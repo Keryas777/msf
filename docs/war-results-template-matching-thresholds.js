@@ -18,7 +18,6 @@
     if (blockedReason && blockedReason !== "insufficient-class-separation") return { proposedDigit: null, reason: blockedReason };
     if (missingClasses.length) return { proposedDigit: null, reason: "missing-class-references" };
     if (!Array.isArray(glyph?.classes) || glyph.classes.filter((item) => item?.similarity != null).length < 2 || !Number.isFinite(gap)) {
-      if (glyph?.initialProposedDigit != null) return { proposedDigit: glyph.initialProposedDigit, reason: null };
       return { proposedDigit: null, reason: "insufficient-classes" };
     }
     // At zero, a tie is still unresolved and must remain an abstention.

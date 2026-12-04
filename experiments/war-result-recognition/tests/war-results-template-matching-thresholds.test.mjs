@@ -23,6 +23,8 @@ test('zero threshold keeps exact ties unresolved and never resolves missing clas
   assert.deepEqual(thresholds.decide(tied, 0), { proposedDigit: null, reason: 'insufficient-class-separation' });
   const missing = { ...rankedGlyph({ gap: 0.2 }), missingClasses: ['4'], initialProposedDigit: null, initialAmbiguity: 'missing-class-references' };
   assert.equal(thresholds.decide(missing, 0).reason, 'missing-class-references');
+  const singleClass = { ...rankedGlyph({ gap: 0.2 }), classes: [{ digit: '1', similarity: 0.9 }], initialProposedDigit: '1', initialAmbiguity: null };
+  assert.equal(thresholds.decide(singleClass, 0).proposedDigit, null, 'a lone class cannot become a recognition at zero threshold');
 });
 
 test('isolation and technical abstentions stay blocked at every threshold', () => {
