@@ -134,6 +134,7 @@ async function runImportFlow(useFallback) {
     assert.ok(rankCallsAfterRecognition > 0);
     assert.equal(report.configurations.initialAbstentionGap, 0.025);
     assert.equal(report.configurations.selectedThreshold, 0.025);
+    await page.locator('.tm-threshold-results > summary').click();
     assert.equal(await page.locator('#tmThresholdRows tr').count(), 6);
     assert.match(await page.locator('#templateMatchingThresholdSummary').innerText(), /capture exclue|bibliothèque complète/);
     await page.locator('#templateMatchingThresholdPreset').selectOption('0.005');
