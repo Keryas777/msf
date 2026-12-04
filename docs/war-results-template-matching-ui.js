@@ -4,9 +4,39 @@
   const fields = ["localScore", "opponentScore", "localTrophies", "opponentTrophies"];
   const labels = { localScore: "Score LoSP", opponentScore: "Score adverse", localTrophies: "Trophées LoSP", opponentTrophies: "Trophées adverses" };
   const reps = ["native", "normalized", "sheared"], corpora = ["score", "trophy", "mixed"];
+  const thresholdTools = root.WarResultsTemplateMatchingThresholds;
   const $ = (s) => root.document.querySelector(s);
   let files = [], lastReport = null, libraryPromise = null, fieldPreviews = new Map(), activeContext = { stage: "idle" };
   const status = (s, error = false) => { const el = $("#templateMatchingStatus"); if (el) { el.textContent = s; el.classList.toggle("is-error", error); } };
+  function selectedThreshold() {
+    const preset = $("#templateMatchingThresholdPreset")?.value || "0.025";
+    const value = Number(preset === "custom" ? $("#templateMatchingCustomThreshold")?.value : preset);
+    if (!Number.isFinite(value) || value < 0 || value > 0.1) throw new RangeError("Le seuil doit être compris entre 0 et 0,100.");
+    return value;
+  }
+  function updateThresholdResults() {
+    if (!lastReport || !thresholdTools) return;
+    let threshold;
+    try { threshold = selectedThreshold(); }
+    catch (error) { status(error.message, true); return; }
+    thresholdTools.applyThreshold(lastReport, threshold);
+    lastReport.configurations.selectedThreshold = threshold;
+    const fields = $("#templateMatchingResults").querySelectorAll("details.tm-field");
+    fields.forEach((fieldElement, fieldIndex) => {
+      const field = lastReport.fields[fieldIndex]; if (!field) return;
+      fieldElement.querySelectorAll("details.tm-config").forEach((configElement, configIndex) => {
+        const config = field.configurations[configIndex]; if (!config) return;
+        const summary = configElement.querySelector(":scope > summary");
+        if (summary) summary.textContent = `${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}`;
+        configElement.querySelectorAll("article.tm-glyph").forEach((article, glyphIndex) => {
+          const glyph = config.glyphResults[glyphIndex]; if (!glyph) return;
+          const strong = article.querySelector("strong"); if (strong) strong.textContent = `Position ${glyphIndex + 1}: ${glyph.proposedDigit ?? "abstention"}`;
+          const reason = article.querySelector("[data-tm-ambiguity]"); if (reason) reason.textContent = glyph.ambiguity || "";
+        });
+      });
+    });
+    evaluate(lastReport, lastReport.fields[0] || { configurations: [] });
+  }
   const b64 = (value) => root.WarResultsTemplateMatching.decodeBase64(value);
   const asMask = (data) => ({ mask: data.mask ? root.WarResultsTemplateMatching.decodeBytes(data.mask) : root.WarResultsTemplateMatching.maskFromRgba(data.rgba, data.width, data.height), width: data.width, height: data.height });
   async function loadLibrary() {
@@ -77,6 +107,7 @@
     }
   }
   function evaluate(report, fieldResult) {
+    thresholdTools.applyThreshold(report, Number(report.configurations.selectedThreshold ?? 0.025));
     const truth = String(fieldResult.truth || "").replace(/\D/g, "");
     for (const run of fieldResult.configurations) {
       run.evaluation = truth ? { truth, exactField: run.reconstructed === truth,
@@ -96,6 +127,7 @@
     }
     $("#templateMatchingSummary").textContent = `Champs ${report.fields.length} · glyphes évalués ${totals.glyphs} · exacts ${totals.correct}/${totals.glyphs} · erreurs ${totals.errors} · abstentions ${totals.abstentions} · ${report.elapsedMs} ms. Les scores sont des indices visuels, pas des probabilités.`;
     renderConfigurationSummary(report);
+    renderThresholdSummary(report);
   }
   function renderConfigurationSummary(report) {
     const target = $("#templateMatchingConfigurationSummary"); if (!target) return;
@@ -120,11 +152,35 @@
     if (!rows.length) { target.innerHTML = ""; return; }
     target.innerHTML = `<h4>Comparaison synthétique des configurations</h4><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Représentation</th><th>Corpus</th><th>Références</th><th>Glyphes exacts</th><th>Champs exacts</th><th>Erreurs</th><th>Abstentions</th><th>Temps cumulé</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${r.representation}</th><td>${r.corpus}</td><td>${r.exclusion === "capture" ? "capture exclue" : "complet"}</td><td>${r.correctGlyphs}/${r.evaluatedGlyphs}${r.evaluatedGlyphs ? ` (${Math.round(100 * r.correctGlyphs / r.evaluatedGlyphs)} %)` : ""}</td><td>${r.exactFields}/${r.evaluatedFields}${r.evaluatedFields ? ` (${Math.round(100 * r.exactFields / r.evaluatedFields)} %)` : ""}</td><td>${r.errors}</td><td>${r.abstentions}</td><td>${Math.round(r.elapsedMs)} ms</td></tr>`).join("")}</tbody></table></div>`;
   }
+  function renderThresholdSummary(report) {
+    const target = $("#templateMatchingThresholdSummary");
+    if (!target || !report.thresholdAnalysis) return;
+    const allRows = report.thresholdAnalysis.simulatedThresholds || [];
+    const configurations = allRows[0]?.configurations || [];
+    const previous = target.querySelector("#tmThresholdConfiguration")?.value;
+    const options = configurations.map((item) => {
+      const provenance = item.exclusion === "capture" ? "capture exclue" : "bibliothèque complète";
+      return `<option value="${item.representation}|${item.corpus}|${item.exclusion}">${item.representation} · ${item.corpus} · ${provenance}</option>`;
+    }).join("");
+    target.innerHTML = `<details class="tm-threshold-results"><summary>Comparer les seuils calculés · sans nouvelle reconnaissance</summary><label for="tmThresholdConfiguration">Configuration</label><select id="tmThresholdConfiguration">${options}</select><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Seuil</th><th>Positions</th><th>Exploitables</th><th>Meilleur candidat correct</th><th>Acceptés</th><th>Erreurs acceptées</th><th>Abstentions seuil</th><th>Isolation</th><th>Classes manquantes</th><th>Champs exacts</th><th>Précision</th><th>Couverture</th></tr></thead><tbody id="tmThresholdRows"></tbody></table></div></details>`;
+    const select = target.querySelector("#tmThresholdConfiguration");
+    if (previous && configurations.some((item) => `${item.representation}|${item.corpus}|${item.exclusion}` === previous)) select.value = previous;
+    const renderRows = () => {
+      const key = select.value;
+      const rows = allRows.map((snapshot) => ({ threshold: snapshot.threshold,
+        config: snapshot.configurations.find((item) => `${item.representation}|${item.corpus}|${item.exclusion}` === key) })).filter((row) => row.config);
+      target.querySelector("#tmThresholdRows").innerHTML = rows.map(({ threshold, config }) => {
+        const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(1)} %`;
+        return `<tr><th>${threshold.toFixed(3).replace(".", ",")}</th><td>${config.positionsExpected}</td><td>${config.glyphsExploitable}</td><td>${config.bestCandidatesCorrect}</td><td>${config.accepted}</td><td>${config.acceptedErrors}</td><td>${config.thresholdAbstentions}</td><td>${config.isolationAbstentions}</td><td>${config.missingClassAbstentions}</td><td>${config.exactFields}/${config.evaluatedFields || "—"}</td><td>${config.precisionAmongAccepted == null ? "—" : pct(config.precisionAmongAccepted)}</td><td>${config.coverage == null ? "—" : pct(config.coverage)}</td></tr>`;
+      }).join("");
+    };
+    select.addEventListener("change", renderRows); renderRows();
+  }
   function render(report) {
     const results = $("#templateMatchingResults");
     results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
       const previewContext = { capture: field.fileName, captureId: field.captureId, fileName: field.fileName, field: field.field, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion, glyphPosition: i + 1 };
-      return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small>${g.ambiguity || ""}</small></div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
+      return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small data-tm-ambiguity>${g.ambiguity || ""}</small></div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
     }).join("")}</div></details>`).join("")}</details>`).join("");
     renderPreviewCanvases(report);
     results.querySelectorAll("[data-tm-truth]").forEach((input) => input.addEventListener("input", () => {
@@ -133,15 +189,17 @@
       evaluate(report, row);
     }));
     $("#copyTemplateMatchingJsonButton").disabled = false; $("#exportTemplateMatchingJsonButton").disabled = false;
+    $("#exportTemplateMatchingSummaryJsonButton").disabled = false;
   }
   function referenceData(ref, representation) { return representation === "native" ? ref.native : representation === "sheared" ? ref.sheared : ref.normalized; }
   async function run() {
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus");
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length) { status("Importe des captures et sélectionne des champs, représentations et corpus.", true); return; }
+    try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
     const button = $("#runTemplateMatchingButton"); button.disabled = true; status("Chargement de la bibliothèque permanente…");
     const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
       startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
-        compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, initialAbstentionGap: .025, shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
+        compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
     lastReport = report;
     const started = performance.now();
@@ -203,6 +261,7 @@
         }
       }
       report.analysisCompleted = true; report.reportStatus = "complete"; report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
+      thresholdTools.applyThreshold(report, selectedThreshold());
       activeContext = { stage: "render-report", functionName: "render / renderPreviewCanvases", data: { type: "diagnostic report", fields: report.fields.length } };
       render(report); evaluate(report, report.fields[0] || { configurations: [] }); status(`Comparaison terminée · ${report.fields.length} champ(s). La valeur réelle n’a pas influencé la reconnaissance.`);
     } catch (error) {
@@ -213,6 +272,7 @@
       const where = [diagnostic.capture, labels[diagnostic.field] || diagnostic.field, diagnostic.representation, diagnostic.corpus, diagnostic.stage, diagnostic.functionName].filter(Boolean).join(" · ");
       status(`Rapport incomplet · ${where} · ${diagnostic.error.message}. Les diagnostics partiels peuvent être exportés en JSON.`, true);
       $("#copyTemplateMatchingJsonButton").disabled = false; $("#exportTemplateMatchingJsonButton").disabled = false;
+      $("#exportTemplateMatchingSummaryJsonButton").disabled = false;
     }
     finally { button.disabled = false; }
   }
@@ -221,6 +281,11 @@
   }
   function json() { return root.WarResultsTemplateMatching.serializeReport(lastReport); }
   function exportFile() { const blob = new Blob([json()], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a"); a.href = url; a.download = "msf-template-matching-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  function exportCompactFile() {
+    const compact = { schema: "msf-template-matching-numeric-summary", schemaVersion: 1, report: thresholdTools.compactReport(lastReport) };
+    const blob = new Blob([JSON.stringify(compact)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
+    a.href = url; a.download = "msf-template-matching-numeric-summary.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function updateButton() { $("#runTemplateMatchingButton").disabled = !files.length || !selectedFields().length; }
   function init() {
     const panel = $("#templateMatchingPanel"); if (!panel || panel.dataset.ready) return; panel.dataset.ready = "true";
@@ -229,6 +294,10 @@
     $("#runTemplateMatchingButton").addEventListener("click", run);
     $("#copyTemplateMatchingJsonButton").addEventListener("click", async () => { try { await root.navigator.clipboard.writeText(json()); status("Diagnostics JSON copié."); } catch (e) { status(`Copie indisponible : ${e.message}`, true); } });
     $("#exportTemplateMatchingJsonButton").addEventListener("click", exportFile);
+    $("#exportTemplateMatchingSummaryJsonButton").addEventListener("click", exportCompactFile);
+    const preset = $("#templateMatchingThresholdPreset"), custom = $("#templateMatchingCustomThreshold");
+    preset.addEventListener("change", () => { custom.disabled = preset.value !== "custom"; if (lastReport) updateThresholdResults(); });
+    custom.addEventListener("input", () => { if (preset.value === "custom" && lastReport) updateThresholdResults(); });
     updateButton();
   }
   if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", init, { once: true }); else init();
