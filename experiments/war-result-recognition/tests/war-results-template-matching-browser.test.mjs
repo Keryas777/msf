@@ -158,3 +158,148 @@ test('WebKit real import-to-export flow works with native arrayBuffer and FileRe
   assert.equal(normal.captureId, fallback.captureId);
   assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
 });
+
+const fullDigits = {
+  0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],
+  3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],
+  6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],
+  9:['111','101','111','001','111']
+};
+
+async function makePermanentCorpusCaptures(page) {
+  const encodings = await page.evaluate((digits) => {
+    const values = [
+      { score:'192659', rival:'205371', trophy:'3014', rivalTrophy:'3014' },
+      { score:'285741', rival:'192659', trophy:'3014', rivalTrophy:'3014' },
+      { score:'143208', rival:'285741', trophy:'3014', rivalTrophy:'3014' },
+      { score:'306592', rival:'143208', trophy:'3014', rivalTrophy:'3014' },
+      { score:'257149', rival:'306592', trophy:'3014', rivalTrophy:'3014' }
+    ];
+    const captures = values.map((value, index) => {
+      const canvas = document.createElement('canvas'); canvas.width=1400; canvas.height=1900;
+      const ctx=canvas.getContext('2d'); ctx.fillStyle=`rgb(${18+index},${25+index},${39+index})`; ctx.fillRect(0,0,canvas.width,canvas.height);
+      const write=(text,x,y,color)=>{ctx.fillStyle=color;for(const digit of text){for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(digits[digit][row][col]==='1')ctx.fillRect(x+col*2,y+row*3,2,3);x+=11;}};
+      write(value.trophy,224,760,'rgb(170,170,230)'); write(value.rivalTrophy,952,532,'rgb(170,170,230)');
+      // Match the production score locator's proportional fallback score row.
+      write(value.score,360,700,'rgb(244,205,79)'); write(value.rival,952,700,'rgb(244,205,79)');
+      return { data:canvas.toDataURL('image/png').split(',')[1], value };
+    });
+    return captures;
+  }, fullDigits);
+  return encodings.map((capture,index)=>({
+    name:['IMG_0052_écran.png','IMG_2178_été.png','Guerre_équipe_3.png','Capture_4_élan.png','Résultat_final_5.png'][index],
+    mimeType:'image/png', buffer:Buffer.from(capture.data,'base64'), truth:capture.value
+  }));
+}
+
+test('WebKit permanent-corpus batch preserves encoding diagnostics through all five captures and JSON export', { skip: !enabled, timeout: 600000 }, async () => {
+  const browser = await webkit.launch({ headless:true });
+  const page = await browser.newPage({ acceptDownloads:true });
+  const pageErrors=[]; page.on('pageerror',error=>pageErrors.push(error.message));
+  const server=createServer(async(req,res)=>{
+    const pathname=new URL(req.url,'http://127.0.0.1').pathname, base=path.resolve(root,'docs'), filePath=path.resolve(base,`.${pathname}`);
+    if(!filePath.startsWith(base+path.sep)){res.writeHead(403).end();return;}
+    try{const bytes=await readFile(filePath);res.writeHead(200,{'content-type':pathname.endsWith('.html')?'text/html':pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':pathname.endsWith('.json')?'application/json':'application/octet-stream'}).end(bytes);}
+    catch{res.writeHead(404).end('Not found');}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    await page.addInitScript(()=>{
+      window.__tmEncodingCalls=[]; window.__tmEncodingFailure=null; window.__tmForceInvalidAtob=false;
+      const describe=(fn,value,error)=>{
+        const text=String(value), allowed=fn==='atob'?/^[A-Za-z0-9+/]*={0,2}$/:null;
+        const invalid=[];
+        for(let i=0;i<text.length&&invalid.length<12;i++){
+          const code=text.charCodeAt(i);
+          if((fn==='btoa'&&code>255)||(allowed&&!/[A-Za-z0-9+/=]/.test(text[i]))) invalid.push({index:i,code,character:text[i]});
+        }
+        const detail={function:fn,inputLength:text.length,invalidCharacters:invalid,prefix:text.slice(0,32),suffix:text.slice(-16),message:error.message,name:error.name,stack:error.stack,callSite:new Error().stack};
+        window.__tmEncodingFailure=detail; window.__tmEncodingCalls.push(detail);
+      };
+      const originalBtoa=window.btoa.bind(window), originalAtob=window.atob.bind(window);
+      window.btoa=(value)=>{try{return originalBtoa(value);}catch(error){describe('btoa',value,error);throw error;}};
+      window.atob=(value)=>{const fromPreview=window.__tmForceInvalidAtob&&new Error().stack.includes('renderPreviewCanvases');const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
+    });
+    await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
+    const captures=await makePermanentCorpusCaptures(page);
+    await page.locator('#captureInput').setInputFiles(captures.map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    assert.equal(await page.locator('[data-lab-field]:checked').count(),4,'all four numerical fields are selected');
+    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('[data-tm-representation="native"]').check();
+    await page.locator('[data-tm-representation="sheared"]').check();
+    await page.locator('[data-tm-corpus="score"]').check();
+    await page.locator('[data-tm-corpus="trophy"]').check();
+    assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(),true);
+    assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(),true);
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>{
+      const status=document.querySelector('#templateMatchingStatus');
+      return status?.textContent.includes('Comparaison terminée')||status?.classList.contains('is-error');
+    },null,{timeout:540000});
+    const diagnostic=await page.evaluate(()=>({status:document.querySelector('#templateMatchingStatus')?.innerText,
+      summary:document.querySelector('#templateMatchingSummary')?.innerText,
+      fields:document.querySelectorAll('#templateMatchingResults details.tm-field').length,
+      configs:document.querySelectorAll('#templateMatchingResults details.tm-config').length,
+      previewCanvases:document.querySelectorAll('#templateMatchingResults canvas.tm-reference-preview').length,
+      pendingPreviews:document.querySelectorAll('#templateMatchingResults canvas[data-preview]').length,
+      fieldStates:[...document.querySelectorAll('#templateMatchingResults details.tm-field')].map(field=>({summary:field.querySelector('summary')?.innerText,configurationCount:field.querySelectorAll('details.tm-config').length,error:field.querySelector('.analysis-status')?.innerText||null})),
+      copyEnabled:!document.querySelector('#copyTemplateMatchingJsonButton')?.disabled,
+      exportEnabled:!document.querySelector('#exportTemplateMatchingJsonButton')?.disabled,
+      encodingFailure:window.__tmEncodingFailure,encodingCalls:window.__tmEncodingCalls,pageErrors:window.__tmPageErrors||[]}));
+    console.log(`TEMPLATE_MATCHING_ENCODING_DIAGNOSTIC ${JSON.stringify(diagnostic)}`);
+    assert.match(diagnostic.status,/Comparaison terminée/,`batch result: ${JSON.stringify(diagnostic)}`);
+    assert.equal(diagnostic.fields,20);
+    assert.equal(diagnostic.configs,360);
+    assert.equal(diagnostic.pendingPreviews,0);
+    assert.equal(diagnostic.copyEnabled,true);
+    assert.equal(diagnostic.exportEnabled,true);
+    assert.equal(diagnostic.encodingFailure,null,'normal permanent-corpus rendering has no btoa/atob failures');
+    assert.deepEqual(diagnostic.encodingCalls,[]);
+    for(let i=0;i<captures.length;i++){
+      const rows=page.locator('#templateMatchingResults details.tm-field').filter({hasText:captures[i].name});
+      assert.equal(await rows.count(),4,`${captures[i].name} has all four numeric fields`);
+      for(let f=0;f<4;f++) {
+        const row=rows.nth(f);
+        if(!await row.evaluate(element=>element.open)) await row.locator('summary').first().click();
+        await row.locator('[data-tm-truth]').fill([captures[i].truth.score,captures[i].truth.rival,captures[i].truth.trophy,captures[i].truth.rivalTrophy][f]);
+      }
+    }
+    const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const download=await downloadPromise, filepath=await download.path(); assert.ok(filepath);
+    const report=JSON.parse(await readFile(filepath,'utf8'));
+    assert.equal(report.library.totalReferences,88,'the permanent 88-glyph corpus was loaded from the local HTTP server');
+    assert.equal(report.libraryManifestSha256,'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af');
+    assert.equal(report.fields.length,20);
+    assert.ok(report.fields.every(field=>field.configurations.length===18));
+    assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.representation)))].sort(),['native','normalized','sheared']);
+    assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
+    assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
+
+    // Test-only fault injection at the browser decoder reproduces the observed
+    // WebKit InvalidCharacterError after recognition, during preview painting.
+    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;});
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:60000});
+    const partialStatus=await page.locator('#templateMatchingStatus').innerText();
+    assert.match(partialStatus,/Rapport incomplet/);
+    assert.equal(await page.locator('#copyTemplateMatchingJsonButton').isEnabled(),true);
+    assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true);
+    const partialDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const partialDownload=await partialDownloadPromise, partialPath=await partialDownload.path(); assert.ok(partialPath);
+    const partial=JSON.parse(await readFile(partialPath,'utf8'));
+    assert.equal(partial.reportStatus,'incomplete');
+    assert.equal(partial.analysisCompleted,true,'recognition completed before the injected preview decoder failure');
+    assert.ok(partial.fields.length>0&&partial.fields.every(field=>field.configurations.length===18),'partial report retains completed field configurations');
+    const failure=partial.failure;
+    assert.equal(failure.stage,'preview-decode');
+    assert.equal(failure.functionName,'decodeBase64 → atob');
+    assert.ok(failure.capture&&failure.fileName&&failure.field&&failure.representation&&failure.corpus&&failure.exclusion);
+    assert.equal(failure.data.type,'base64 string'); assert.ok(failure.data.length>0&&failure.data.width>0&&failure.data.height>0);
+    assert.match(failure.error.message,/invalid characters/i);
+    assert.match(failure.error.stack,/atob|decodeBase64/);
+    const encodingFailure=await page.evaluate(()=>window.__tmEncodingFailure);
+    assert.equal(encodingFailure.function,'atob'); assert.equal(encodingFailure.prefix,'undefined');
+    assert.match(encodingFailure.callSite,/renderPreviewCanvases/);
+    assert.deepEqual(pageErrors,[]);
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});

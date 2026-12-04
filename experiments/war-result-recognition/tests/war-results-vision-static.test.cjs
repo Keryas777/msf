@@ -8,7 +8,7 @@ assert.ok(fs.existsSync(path.join(root, 'data/numeric-references/manifest.json')
 assert.match(html, /war-counter-lab\.css/, 'reuses War Counter Vision styles');
 assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
 assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-assert.match(html, /war-results-template-matching-ui\.js\?v=1\.0\.3-capture-file-entry/);
+assert.match(html, /war-results-template-matching-ui\.js\?v=1\.0\.4-diagnostic-preview-fallback/);
 assert.match(html, /type="file"[^>]+multiple/, 'accepts multiple images');
 assert.match(html, /image\/png,image\/jpeg/, 'accepts PNG and JPEG');
 assert.match(html, /id="localizeNumericFieldsButton"/, 'the simplified lab exposes a localization-only action');
