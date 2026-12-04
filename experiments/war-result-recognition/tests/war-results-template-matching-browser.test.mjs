@@ -228,6 +228,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
   try{
     await page.addInitScript(()=>{
       window.__tmEncodingCalls=[]; window.__tmEncodingFailure=null; window.__tmForceInvalidAtob=false;
+      window.__tmPreviewDecodeCount=0; window.__tmForceInvalidAfterPreviewCount=0;
       const describe=(fn,value,error)=>{
         const text=String(value), allowed=fn==='atob'?/^[A-Za-z0-9+/]*={0,2}$/:null;
         const invalid=[];
@@ -240,7 +241,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       };
       const originalBtoa=window.btoa.bind(window), originalAtob=window.atob.bind(window);
       window.btoa=(value)=>{try{return originalBtoa(value);}catch(error){describe('btoa',value,error);throw error;}};
-      window.atob=(value)=>{const fromPreview=window.__tmForceInvalidAtob&&new Error().stack.includes('renderPreviewCanvases');const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
+      window.atob=(value)=>{const inPreview=new Error().stack.includes('renderPreviewCanvases');if(inPreview)window.__tmPreviewDecodeCount++;const fromPreview=window.__tmForceInvalidAtob&&inPreview&&window.__tmPreviewDecodeCount>window.__tmForceInvalidAfterPreviewCount;const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const captures=await makePermanentCorpusCaptures(page);
@@ -304,9 +305,12 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
     assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
 
-    // Test-only fault injection at the browser decoder reproduces the observed
-    // WebKit InvalidCharacterError after recognition, during preview painting.
-    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;});
+    // Keep one imported score field and fault the glyph preview after its
+    // mask preview. This preserves the full capture/field/configuration context
+    // while reproducing the WebKit InvalidCharacterError after recognition.
+    await page.locator('#captureInput').setInputFiles(captures.slice(0,1).map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    for(const input of await page.locator('[data-lab-field]').all()) if(await input.getAttribute('data-lab-field')!=='localScore'&&await input.isChecked()) await input.uncheck();
+    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;window.__tmForceInvalidAfterPreviewCount=1;window.__tmPreviewDecodeCount=0;});
     await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
     await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:60000});
     const partialStatus=await page.locator('#templateMatchingStatus').innerText();
@@ -367,13 +371,13 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     await page.locator('#templateMatchingOwnershipDiagnostics').check();
     assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(),true);
     await page.evaluate(()=>{
-      const library=window.WarResultsNumericLibrary, original=library.extractGlyphsFromBounds;
+      const library=window.WarResultsNumericLibrary, original=library.extractGlyphsFromBoundsWithStrategy;
       window.__ownershipParity=[];
       const signature=result=>JSON.stringify(result.glyphs.map(glyph=>({bounds:glyph.bounds,status:glyph.integrity?.status,reason:glyph.integrity?.reason,
         rgba:glyph.native?Array.from(glyph.native.rgba):null,mask:glyph.native?Array.from(glyph.native.mask):null,
         normalized:glyph.normalized?Array.from(glyph.normalized.rgba):null,sheared:glyph.sheared?Array.from(glyph.sheared.rgba):null})));
-      library.extractGlyphsFromBounds=function(image,category,bounds,reader,options){
-        const baseline=original.call(this,image,category,bounds,reader);
+      library.extractGlyphsFromBoundsWithStrategy=function(image,category,bounds,reader,options={}){
+        const baseline=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:false});
         const measured=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:true});
         window.__ownershipParity.push(signature(baseline)===signature(measured));
         return measured;
