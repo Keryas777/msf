@@ -71,6 +71,44 @@ test('adaptive score extraction preserves reference masks when they are already 
   assert.deepEqual(adaptive.glyphs.map(g => [...g.native.mask]), reference.glyphs.map(g => [...g.native.mask]));
 });
 
+test('adaptive Otsu fallback recovers missing score pixels only after objective quality checks', () => {
+  const width = 120, height = 24, data = new Uint8ClampedArray(width * height * 4), currentMask = new Uint8Array(width * height);
+  for (let p = 0; p < width * height; p++) data.set([12, 20, 8, 255], p * 4);
+  const bounds = [];
+  for (let index = 0; index < 6; index++) {
+    const x = 3 + index * 18, y = 6; bounds.push({ x, y, width: 9, height: 14 });
+    for (let yy = y; yy < y + 12; yy++) for (let xx = x + 1; xx < x + 6; xx++) {
+      const pixel = yy * width + xx; data.set([238, 205, 70, 255], pixel * 4);
+      if (index !== 2) currentMask[pixel] = 1;
+    }
+  }
+  const image = { width, height, data }, reader = { source: 'score-localizer-yellow-mask', foreground: () => currentMask };
+  const current = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'current', includeOwnershipDiagnostics: true });
+  const adaptive = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader,
+    { strategy: 'adaptive', includeOwnershipDiagnostics: true, currentExtraction: current });
+  assert.equal(current.glyphs.filter(glyph => glyph.native).length, 5);
+  assert.equal(adaptive.strategy, 'adaptive-green-otsu');
+  assert.equal(adaptive.strategyDiagnostics.alternative.accepted, true);
+  assert.equal(adaptive.strategyDiagnostics.alternative.unassigned, 0);
+  assert.equal(adaptive.glyphs.filter(glyph => glyph.native).length, 6);
+  assert.equal(adaptive.glyphs[2].integrity.status, 'isolated');
+  const trophy = api.extractGlyphsFromBoundsWithStrategy(image, 'trophy', bounds, reader,
+    { strategy: 'adaptive', includeOwnershipDiagnostics: true, currentExtraction: current });
+  assert.equal(trophy.strategy, 'current', 'the green Otsu fallback is score-only');
+  assert.deepEqual(trophy.glyphs.map(glyph => glyph.native?.mask || null), current.glyphs.map(glyph => glyph.native?.mask || null));
+});
+
+test('the strategy wrapper reuses the supplied current extraction without changing its masks', () => {
+  const image = makeDigits('25');
+  for (let p = 0; p < image.width * image.height; p++) if (image.data[p * 4 + 3]) image.data.set([250, 220, 100, 255], p * 4);
+  const bounds = [{ x: 5, y: 5, width: 10, height: 14 }, { x: 17, y: 5, width: 10, height: 14 }];
+  const reader = api.componentReaderForField('localScore', image);
+  const current = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'current' });
+  const repeated = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'adaptive', currentExtraction: current });
+  assert.deepEqual(repeated.strategyDiagnostics.current, { invalid: 0, componentCount: 2, assigned: 2, unassigned: 0 });
+  assert.deepEqual(repeated.glyphs.map(g => [...g.native.mask]), current.glyphs.map(g => [...g.native.mask]));
+});
+
 test('existing segmenter extracts original isolated color pixels and per-glyph masks for varying lengths', () => {
   for (const value of ['251','2590','278932']) {
     const extracted = api.extractGlyphs(makeDigits(value), 'trophy', value.length, reader);
@@ -325,10 +363,10 @@ test('static page exposes a single repliable library section without changing pr
   const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
   const library = await readFile(new URL('../../../docs/war-results-numeric-library.js', import.meta.url), 'utf8');
   assert.match(html, /<details id="numericGlyphLibrary"/); assert.match(html, /Bibliothèque numérique MSF/);
-  assert.match(html, /war-results-numeric-library\.js\?v=2\.2\.0-isolation-export/);
-  assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
+  assert.match(html, /war-results-numeric-library\.js\?v=2\.3\.0-green-otsu-strategies/);
+  assert.match(html, /war-results-numeric-library\.css\?v=2\.2\.0-mask-comparison/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.3\.0-targeted-isolation-export/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.4\.0-mask-strategy-comparison/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);

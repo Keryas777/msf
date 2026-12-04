@@ -27,7 +27,7 @@
       fieldElement.querySelectorAll("details.tm-config").forEach((configElement, configIndex) => {
         const config = field.configurations[configIndex]; if (!config) return;
         const summary = configElement.querySelector(":scope > summary");
-        if (summary) summary.textContent = `${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}`;
+        if (summary) summary.textContent = `${strategyLabel(config.maskStrategy)} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}`;
         configElement.querySelectorAll("article.tm-glyph").forEach((article, glyphIndex) => {
           const glyph = config.glyphResults[glyphIndex]; if (!glyph) return;
           const strong = article.querySelector("strong"); if (strong) strong.textContent = `Position ${glyphIndex + 1}: ${glyph.proposedDigit ?? "abstention"}`;
@@ -74,8 +74,8 @@
     const bounds = localized.diagnostics?.segmentation?.bounds, band = localized.diagnostics?.segmentationBandRect;
     return Array.isArray(bounds) && band ? bounds.map((b) => ({ ...b, x: band.x + b.x - rect.x, y: band.y + b.y - rect.y })) : [];
   }
-  async function extract(file, field, includeOwnershipDiagnostics = false) {
-    const located = await root.WarResultsVisionEngine.locateNumericFields(file, [field]);
+  async function extract(file, field, includeOwnershipDiagnostics = false, strategy = "current", localizedOverride = null, currentExtraction = null) {
+    const located = localizedOverride ? { fields: { [field]: localizedOverride } } : await root.WarResultsVisionEngine.locateNumericFields(file, [field]);
     const result = located.fields?.[field], rect = result?.finalRect;
     if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed" };
     const image = await decode(file);
@@ -85,8 +85,8 @@
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), groups = groupsFor(field, result, rect);
       if (!groups.length) return { error: "physical-groups-unavailable" };
       const reader = root.WarResultsNumericLibrary.componentReaderForField(field, pixels);
-      const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBounds(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
-        includeOwnershipDiagnostics ? { includeOwnershipDiagnostics: true } : undefined);
+      const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBoundsWithStrategy(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
+        { strategy, includeOwnershipDiagnostics, currentExtraction });
       let ownershipDiagnostics = null;
       if (includeOwnershipDiagnostics && extracted.ownershipDiagnostics) {
         const measured = extracted.ownershipDiagnostics, scaleX = rect.width / canvas.width, scaleY = rect.height / canvas.height;
@@ -109,6 +109,29 @@
   }
   function checked(attr) { return [...root.document.querySelectorAll(`[${attr}]:checked`)].map((e) => e.getAttribute(attr)); }
   function selectedFields() { return [...root.document.querySelectorAll("#laboratoryFields input[data-lab-field]:checked")].map((e) => e.dataset.labField).filter((f) => fields.includes(f)); }
+  const strategyLabels = { current: "Masque actuel — référence", "green-otsu": "Canal vert + Otsu", adaptive: "Masque adaptatif" };
+  function strategyLabel(strategy) { return strategyLabels[strategy] || strategy || strategyLabels.current; }
+  function pixelDifference(referenceRuns, comparisonRuns, width, height) {
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) return null;
+    const reference = new Uint8Array(width * height), comparison = new Uint8Array(width * height);
+    const paint = (mask, runs) => { for (const [y, x, length] of runs || []) if (y >= 0 && y < height)
+      mask.fill(1, y * width + Math.max(0, x), y * width + Math.min(width, x + length)); };
+    paint(reference, referenceRuns); paint(comparison, comparisonRuns);
+    let added = 0, removed = 0;
+    for (let index = 0; index < reference.length; index++) {
+      if (comparison[index] && !reference[index]) added++;
+      else if (reference[index] && !comparison[index]) removed++;
+    }
+    return { added, removed };
+  }
+  function maskPreview(diagnostics) {
+    const raster = diagnostics?.fieldRaster; if (!raster?.rgbaBase64) return null;
+    const pixels = new Uint8Array(raster.width * raster.height * 4);
+    for (const [y, x, length] of diagnostics.foregroundRuns || []) for (let dx = 0; dx < length; dx++) {
+      const offset = (y * raster.width + x + dx) * 4; pixels.set([255, 201, 72, 255], offset);
+    }
+    return bytesToBase64(pixels);
+  }
   function canvasPreview(bytes, width, height, context = {}) {
     if (typeof bytes !== "string" || !bytes) return `<span class="tm-preview-unavailable" role="img" aria-label="Aperçu indisponible">Aperçu indisponible · ${context.reason || "données graphiques absentes"}</span>`;
     const encodedContext = encodeURIComponent(JSON.stringify(context));
@@ -157,8 +180,8 @@
     const target = $("#templateMatchingConfigurationSummary"); if (!target) return;
     const groups = new Map();
     for (const field of report.fields) for (const config of field.configurations || []) {
-      const key = [config.representation, config.corpus, config.exclusion].join("|");
-      if (!groups.has(key)) groups.set(key, { representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
+      const key = [config.maskStrategy || "current", config.representation, config.corpus, config.exclusion].join("|");
+      if (!groups.has(key)) groups.set(key, { maskStrategy: config.maskStrategy || "current", representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
         exactFields: 0, evaluatedFields: 0, evaluatedGlyphs: 0, correctGlyphs: 0, errors: 0, abstentions: 0, elapsedMs: 0 });
       const total = groups.get(key), truth = String(field.truth || "").replace(/\D/g, "");
       total.elapsedMs += Number(config.elapsedMs) || 0;
@@ -174,7 +197,7 @@
     }
     const rows = [...groups.values()];
     if (!rows.length) { target.innerHTML = ""; return; }
-    target.innerHTML = `<h4>Comparaison synthétique des configurations</h4><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Représentation</th><th>Corpus</th><th>Références</th><th>Glyphes exacts</th><th>Champs exacts</th><th>Erreurs</th><th>Abstentions</th><th>Temps cumulé</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${r.representation}</th><td>${r.corpus}</td><td>${r.exclusion === "capture" ? "capture exclue" : "complet"}</td><td>${r.correctGlyphs}/${r.evaluatedGlyphs}${r.evaluatedGlyphs ? ` (${Math.round(100 * r.correctGlyphs / r.evaluatedGlyphs)} %)` : ""}</td><td>${r.exactFields}/${r.evaluatedFields}${r.evaluatedFields ? ` (${Math.round(100 * r.exactFields / r.evaluatedFields)} %)` : ""}</td><td>${r.errors}</td><td>${r.abstentions}</td><td>${Math.round(r.elapsedMs)} ms</td></tr>`).join("")}</tbody></table></div>`;
+    target.innerHTML = `<h4>Comparaison synthétique des configurations</h4><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Masque</th><th>Représentation</th><th>Corpus</th><th>Références</th><th>Glyphes exacts</th><th>Champs exacts</th><th>Erreurs</th><th>Abstentions</th><th>Temps cumulé</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${strategyLabel(r.maskStrategy)}</th><td>${r.representation}</td><td>${r.corpus}</td><td>${r.exclusion === "capture" ? "capture exclue" : "complet"}</td><td>${r.correctGlyphs}/${r.evaluatedGlyphs}${r.evaluatedGlyphs ? ` (${Math.round(100 * r.correctGlyphs / r.evaluatedGlyphs)} %)` : ""}</td><td>${r.exactFields}/${r.evaluatedFields}${r.evaluatedFields ? ` (${Math.round(100 * r.exactFields / r.evaluatedFields)} %)` : ""}</td><td>${r.errors}</td><td>${r.abstentions}</td><td>${Math.round(r.elapsedMs)} ms</td></tr>`).join("")}</tbody></table></div>`;
   }
   function renderThresholdSummary(report) {
     const target = $("#templateMatchingThresholdSummary");
@@ -184,15 +207,15 @@
     const previous = target.querySelector("#tmThresholdConfiguration")?.value;
     const options = configurations.map((item) => {
       const provenance = item.exclusion === "capture" ? "capture exclue" : "bibliothèque complète";
-      return `<option value="${item.representation}|${item.corpus}|${item.exclusion}">${item.representation} · ${item.corpus} · ${provenance}</option>`;
+      return `<option value="${item.maskStrategy || "current"}|${item.representation}|${item.corpus}|${item.exclusion}">${strategyLabel(item.maskStrategy)} · ${item.representation} · ${item.corpus} · ${provenance}</option>`;
     }).join("");
     target.innerHTML = `<details class="tm-threshold-results"><summary>Comparer les seuils calculés · sans nouvelle reconnaissance</summary><label for="tmThresholdConfiguration">Configuration</label><select id="tmThresholdConfiguration">${options}</select><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Seuil</th><th>Positions</th><th>Exploitables</th><th>Meilleur candidat correct</th><th>Acceptés</th><th>Erreurs acceptées</th><th>Abstentions seuil</th><th>Isolation</th><th>Classes manquantes</th><th>Champs exacts</th><th>Précision</th><th>Couverture</th></tr></thead><tbody id="tmThresholdRows"></tbody></table></div></details>`;
     const select = target.querySelector("#tmThresholdConfiguration");
-    if (previous && configurations.some((item) => `${item.representation}|${item.corpus}|${item.exclusion}` === previous)) select.value = previous;
+    if (previous && configurations.some((item) => `${item.maskStrategy || "current"}|${item.representation}|${item.corpus}|${item.exclusion}` === previous)) select.value = previous;
     const renderRows = () => {
       const key = select.value;
       const rows = allRows.map((snapshot) => ({ threshold: snapshot.threshold,
-        config: snapshot.configurations.find((item) => `${item.representation}|${item.corpus}|${item.exclusion}` === key) })).filter((row) => row.config);
+        config: snapshot.configurations.find((item) => `${item.maskStrategy || "current"}|${item.representation}|${item.corpus}|${item.exclusion}` === key) })).filter((row) => row.config);
       target.querySelector("#tmThresholdRows").innerHTML = rows.map(({ threshold, config }) => {
         const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(1)} %`;
         return `<tr><th>${threshold.toFixed(3).replace(".", ",")}</th><td>${config.positionsExpected}</td><td>${config.glyphsExploitable}</td><td>${config.bestCandidatesCorrect}</td><td>${config.accepted}</td><td>${config.acceptedErrors}</td><td>${config.thresholdAbstentions}</td><td>${config.isolationAbstentions}</td><td>${config.missingClassAbstentions}</td><td>${config.exactFields}/${config.evaluatedFields || "—"}</td><td>${config.precisionAmongAccepted == null ? "—" : pct(config.precisionAmongAccepted)}</td><td>${config.coverage == null ? "—" : pct(config.coverage)}</td></tr>`;
@@ -202,10 +225,43 @@
   }
   function render(report) {
     const results = $("#templateMatchingResults");
-    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
+    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
       const previewContext = { capture: field.fileName, captureId: field.captureId, fileName: field.fileName, field: field.field, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion, glyphPosition: i + 1 };
       return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small data-tm-ambiguity>${g.ambiguity || ""}</small></div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
     }).join("")}</div></details>`).join("")}</details>`).join("");
+    results.querySelectorAll(".tm-field").forEach((details, index) => {
+      const field = report.fields[index], comparisons = field?.isolationComparisons || [];
+      if (!comparisons.length) return;
+      const panel = root.document.createElement("section"); panel.className = "tm-mask-comparisons";
+      panel.innerHTML = "<h4>Masques et isolation</h4>";
+      const currentRuns = comparisons.find((item) => item.requestedStrategy === "current")?.ownershipDiagnostics?.foregroundRuns || [];
+      const raster = field.ownershipDiagnostics?.fieldRaster;
+      for (const comparison of comparisons) {
+        const diagnostics = comparison.ownershipDiagnostics || {};
+        const summary = root.document.createElement("details"), componentCount = diagnostics.components?.length ?? 0;
+        const ambiguous = (diagnostics.components || []).filter((item) => item.outcome !== "assigned").length;
+        const positions = diagnostics.positions || [], isolated = comparison.isolatedGlyphCount ?? 0;
+        const chosen = comparison.selectedStrategy === "green-otsu" || comparison.usedStrategy === "adaptive-green-otsu";
+        const delta = comparison.requestedStrategy === "current" || !raster ? null : pixelDifference(currentRuns, diagnostics.foregroundRuns, raster.width, raster.height);
+        const strategyDetail = comparison.strategyDiagnostics || {};
+        const reason = strategyDetail.alternative?.reason || (chosen ? "Masque Otsu retenu après échec du contrôle de qualité du masque actuel." :
+          comparison.requestedStrategy === "adaptive" ? "Le masque actuel est conservé : il passe le contrôle de qualité ou le masque alternatif ne satisfait pas tous les garde-fous." : "Masque actuel de référence.");
+        summary.innerHTML = `<summary>${strategyLabel(comparison.requestedStrategy)} · utilisé : ${comparison.usedStrategy} · ${isolated}/${comparison.glyphCount} glyphes isolés · ${componentCount} composantes · ${ambiguous} ambiguës/non attribuées · ${Number(comparison.elapsedMs || 0).toFixed(1)} ms</summary>`;
+        const detail = root.document.createElement("div");
+        const componentRows = (diagnostics.components || []).map((component) => {
+          const candidates = (component.candidates || []).filter((item) => item.intersectionPixels > 0)
+            .map((item) => `pos. ${item.groupIndex + 1}: recouvrement ${item.componentCoverage.toFixed(3)}, IoU ${item.intersectionOverUnion.toFixed(3)}, score ${item.ownershipScore.toFixed(3)}${item.eligible ? " (éligible)" : ""}`).join("; ");
+          return `C${component.componentId} · ${component.outcome} · ${component.foregroundPixelCount} px · ${component.bounds.x},${component.bounds.y} ${component.bounds.width}×${component.bounds.height}${candidates ? ` · candidats ${candidates}` : ""}${component.reason ? ` · ${component.reason}` : ""}`;
+        });
+        const geometry = strategyDetail.alternative ? `Seuil Otsu ${strategyDetail.alternative.threshold ?? "indisponible"} · ${strategyDetail.alternative.componentCount ?? 0} composantes · ${strategyDetail.alternative.assigned ?? 0} attribuées · ${strategyDetail.alternative.unassigned ?? 0} non attribuées${strategyDetail.alternative.reason ? ` · garde-fou : ${strategyDetail.alternative.reason}` : ""}.` : "";
+        const deltaText = delta ? `Pixels ajoutés par rapport au masque actuel : ${delta.added} · pixels retirés : ${delta.removed}.` : "Référence pixel : masque actuel.";
+        detail.innerHTML = `<p>${reason}</p><p>${geometry} ${deltaText}</p><p>${positions.map((p) => `Position ${p.position}: ${p.status}${p.reason ? ` (${p.reason})` : ""} · ${p.foregroundPixelCount} px · ${p.clippedBounds.width}×${p.clippedBounds.height} px · rectangle ${p.clippedBounds.x},${p.clippedBounds.y}`).join("<br>")}</p><p>${componentRows.join("<br>")}</p>`;
+        if (raster) detail.innerHTML += canvasPreview(maskPreview({ ...diagnostics, fieldRaster: raster }), raster.width, raster.height,
+          { capture: field.fileName, field: field.field, maskStrategy: comparison.requestedStrategy, previewKind: "foreground-mask" });
+        summary.append(detail); panel.append(summary);
+      }
+      const firstConfig = details.querySelector(".tm-config"); details.insertBefore(panel, firstConfig || details.querySelector("img"));
+    });
     renderPreviewCanvases(report);
     results.querySelectorAll("[data-tm-truth]").forEach((input) => input.addEventListener("input", () => {
       const row = report.fields.find((f) => f.id === input.dataset.tmTruth); if (!row) return; row.truth = input.value;
@@ -218,13 +274,15 @@
   }
   function referenceData(ref, representation) { return representation === "native" ? ref.native : representation === "sheared" ? ref.sheared : ref.normalized; }
   async function run() {
-    const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus");
-    if (!files.length || !selected.length || !representations.length || !selectedCorpora.length) { status("Importe des captures et sélectionne des champs, représentations et corpus.", true); return; }
+    const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus"), strategies = checked("data-tm-mask-strategy");
+    if (!files.length || !selected.length || !representations.length || !selectedCorpora.length || !strategies.length) { status("Importe des captures et sélectionne des champs, représentations, stratégies de masque et corpus.", true); return; }
     try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
     const button = $("#runTemplateMatchingButton"); button.disabled = true;
-    $("#exportTemplateMatchingIsolationJsonButton").disabled = true; status("Chargement de la bibliothèque permanente…");
+    $("#copyTemplateMatchingJsonButton").disabled = true; $("#exportTemplateMatchingJsonButton").disabled = true;
+    $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
+    status("Chargement de la bibliothèque permanente…");
     const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
-      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
+      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
         compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
         initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
@@ -247,16 +305,42 @@
           const row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [], localizationStatus: "pending", glyphCount: 0 };
           report.fields.push(row);
           activeContext = { stage: "localize-and-extract", capture: fileName, field, functionName: "extract / locateNumericFields / extractGlyphsFromBounds", data: { type: "original image file", size: file?.size ?? null } };
-          const extraction = await extract(file, field, report.configurations.includeOwnershipDiagnostics);
-          if (extraction.error) { row.error = extraction.error; row.localizationStatus = "blocked"; continue; }
-          row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect; row.glyphCount = extraction.extracted.glyphs.length;
-          row.extractionDimensions = extraction.dimensions; row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
-          row.ownershipDiagnostics = extraction.ownershipDiagnostics;
-          fieldPreviews.set(row.id, extraction.cropPreview);
           const fieldStarted = performance.now();
           const exclusionModes = exclude ? ($( "#templateMatchingCompareFullCorpus").checked ? [true, false] : [true]) : [false];
+          const located = await root.WarResultsVisionEngine.locateNumericFields(file, [field]);
+          const localized = located.fields?.[field];
+          const fieldStrategies = field.endsWith("Score") ? [...new Set(["current", ...strategies])] : ["current"];
+          let currentExtraction = null;
+          for (const strategy of fieldStrategies) {
+          activeContext = { stage: "localize-and-extract", capture: fileName, field, maskStrategy: strategy,
+            functionName: "extract / extractGlyphsFromBoundsWithStrategy", data: { type: "original image file", size: file?.size ?? null } };
+          const extractionStarted = performance.now();
+          const extraction = await extract(file, field, report.configurations.includeOwnershipDiagnostics, strategy, localized, currentExtraction);
+          if (strategy === "current" && !extraction.error) currentExtraction = extraction.extracted;
+          const extractionElapsedMs = performance.now() - extractionStarted;
+          if (extraction.error) {
+            if (strategy === strategies[0]) { row.error = extraction.error; row.localizationStatus = "blocked"; }
+            row.isolationComparisons ||= []; row.isolationComparisons.push({ requestedStrategy: strategy, error: extraction.error }); continue;
+          }
+          if (strategy === strategies[0]) {
+            row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect;
+            row.glyphCount = extraction.extracted.glyphs.length; row.extractionDimensions = extraction.dimensions;
+            row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
+            row.ownershipDiagnostics = extraction.ownershipDiagnostics; fieldPreviews.set(row.id, extraction.cropPreview);
+          }
+          row.isolationComparisons ||= [];
+          const diagnostics = extraction.ownershipDiagnostics;
+          if (diagnostics?.fieldRaster && !row.ownershipDiagnostics?.fieldRaster) row.ownershipDiagnostics = diagnostics;
+          const { fieldRaster, ...maskDiagnostics } = diagnostics || {};
+          row.isolationComparisons.push({ requestedStrategy: strategy, usedStrategy: extraction.extracted.strategy,
+            selectedStrategy: extraction.extracted.strategyDiagnostics?.selected || "current",
+            strategyDiagnostics: extraction.extracted.strategyDiagnostics || null, glyphCount: extraction.extracted.glyphs.length,
+            isolatedGlyphCount: extraction.extracted.glyphs.filter((g) => g.native && !["ambiguous", "empty"].includes(g.integrity?.status)).length,
+            ownershipDiagnostics: maskDiagnostics, elapsedMs: extractionElapsedMs });
+          if (!strategies.includes(strategy) && !(field.endsWith("Trophies") && strategy === "current")) continue;
           for (const representation of representations) for (const corpus of selectedCorpora) for (const useExclusion of exclusionModes) {
-            const config = { representation, corpus, exclusion: useExclusion ? "capture" : "none", glyphResults: [] }, refs = references.filter((r) => corpus === "mixed" || r.source.fieldType === corpus);
+            const config = { maskStrategy: strategy, requestedMaskStrategy: field.endsWith("Score") ? strategy : "current",
+              usedMaskStrategy: extraction.extracted.strategy, representation, corpus, exclusion: useExclusion ? "capture" : "none", glyphResults: [] }, refs = references.filter((r) => corpus === "mixed" || r.source.fieldType === corpus);
             row.configurations.push(config);
             const excluded = useExclusion ? [captureId] : [];
             const excludedRefs = refs.filter((r) => excluded.includes(r.source.captureId));
@@ -284,6 +368,7 @@
               config.glyphResults.push(result);
             }
             config.missingDigits = rankedMissing(refs, excluded); config.reconstructed = root.WarResultsTemplateMatching.reconstructDigits(config.glyphResults); config.elapsedMs = config.glyphResults.reduce((n, g) => n + g.elapsedMs, 0);
+          }
           }
           row.elapsedMs = performance.now() - fieldStarted;
         }
@@ -320,12 +405,14 @@
       reportStatus: report?.reportStatus || "incomplete", analysisCompleted: Boolean(report?.analysisCompleted),
       createdAt: new Date().toISOString(), library: { version: report?.libraryVersion || null, manifestSha256: report?.libraryManifestSha256 || null },
       configurations: { representations: report?.configurations?.representations || [], corpora: report?.configurations?.corpora || [],
+        maskStrategies: report?.configurations?.maskStrategies || ["current"],
         excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
       fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics).map((field) => ({
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
         localizationWarnings: field.localizationWarnings || [], cropRect: field.cropRect || null,
-        cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics
+        cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics,
+        isolationComparisons: field.isolationComparisons || []
       })) };
   }
   function updateIsolationExportButton(report = lastReport) {
