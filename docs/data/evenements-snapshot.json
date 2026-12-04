@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-04T18:05:40.805Z",
-  "revision": "db33e1b8bd0ea01b2bf4",
-  "total": 136,
-  "count": 136,
+  "updatedAt": "2026-12-04T20:38:34.277Z",
+  "revision": "d698dc6636f629df943c",
+  "total": 133,
+  "count": 133,
   "pages": 2,
   "events": [
     {
@@ -738,6 +738,23 @@
       }
     },
     {
+      "id": "6b131bc0637a74f7d5c7fbef",
+      "type": "pickYourPoison",
+      "startTime": 1796418000,
+      "endTime": 1797541200,
+      "name": "SALLE DES DANGERS",
+      "subName": "La salle des dangers est ouverte.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_November_DangerRoom_TopCard_6b00753c63190c637623b58edd9e1613541f.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "62e474807f21453ddbe853fa",
       "type": "episodic",
       "startTime": 1659225600,
@@ -1249,6 +1266,16 @@
           }
         ]
       }
+    },
+    {
+      "id": "6b131bc0637a74f7d5c7fbed",
+      "type": "blitz",
+      "startTime": 1796418000,
+      "endTime": 1796590800,
+      "name": "Rixe rapide",
+      "subName": "Pièces de catalyseur de base",
+      "details": "Affrontez des équipes d'autres joueurs pour gagner des récompenses spéciales grâce à la phase de Rixe rapide !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_Splash_Card_01_626ac1ef0dc527c8466f2bdaa1c6b29bf38a.jpg"
     },
     {
       "id": "6320e902d139a267582c160b",
@@ -3117,396 +3144,6 @@
       }
     },
     {
-      "id": "6b10834eec4478b1650d48b2",
-      "type": "milestone",
-      "startTime": 1796245200,
-      "endTime": 1796331600,
-      "name": "Festin de quartier amical",
-      "subName": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-      "details": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Récupérez de la nourriture pour débloquer les missions du Festin du quartier !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages technos",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages biotechniques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 8
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 9
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages expertises",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 10,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 11
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 12
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mystiques",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 13,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 14
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 15
-            },
-            {
-              "cap": 75,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages mutants",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 16,
-              "isPremium": true
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b10834eec4478b1650d48b3",
-      "type": "milestone",
-      "startTime": 1796245200,
-      "endTime": 1796331600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Ulysses Klaue",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Jocaste",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Terre Sauvage",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b10834eec4478b1650d48b4",
-      "type": "milestone",
-      "startTime": 1796245200,
-      "endTime": 1796331600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b10834eec4478b1650d48b5",
-      "type": "milestone",
-      "startTime": 1796245200,
-      "endTime": 1796331600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b10834eec4478b1650d48b6",
-      "type": "milestone",
-      "startTime": 1796245200,
-      "endTime": 1796331600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie de campagne",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6ae67d7c80ca01738646722e",
       "type": "milestone",
       "startTime": 1793491200,
@@ -4853,7 +4490,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 613,
-  "localizedAt": "2026-12-04T18:05:40.805Z",
-  "lastChangedAt": "2026-12-04T13:56:17.020Z"
+  "localizedFields": 573,
+  "localizedAt": "2026-12-04T20:38:34.277Z",
+  "lastChangedAt": "2026-12-04T20:38:34.277Z"
 }
