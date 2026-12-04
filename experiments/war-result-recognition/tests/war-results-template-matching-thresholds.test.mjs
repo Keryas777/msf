@@ -72,6 +72,15 @@ test('threshold synthesis reports accepted errors, abstentions, provenance, prec
   assert.equal(grouped[0].acceptedErrors, 1);
 });
 
+test('threshold summaries keep independently selected mask strategies apart', () => {
+  const config = strategy => ({ maskStrategy: strategy, representation: 'native', corpus: 'score', exclusion: 'capture', glyphResults: [
+    { best: { digit: '1' }, gap: 0.04, classes: [{ digit: '1', similarity: 0.9 }, { digit: '7', similarity: 0.86 }] }
+  ] });
+  const summary = thresholds.summarize({ fields: [{ truth: '1', configurations: [config('current'), config('green-otsu'), config('adaptive')] }] }, 0.025);
+  assert.deepEqual(summary.map(row => row.maskStrategy), ['current', 'green-otsu', 'adaptive']);
+  assert.equal(new Set(summary.map(row => `${row.maskStrategy}|${row.representation}|${row.corpus}|${row.exclusion}`)).size, 3);
+});
+
 test('compact JSON keeps classes and provenance while removing graphical payloads', () => {
   const report = { fields: [{ configurations: [{ referenceSelection: { availableReferenceIds: ['a'] }, glyphResults: [{
     classes: [{ digit: '3', similarity: 0.9 }], glyphPreview: 'AAAA', bestPreview: { rgba: 'BBBB' },
@@ -86,10 +95,15 @@ test('compact JSON keeps classes and provenance while removing graphical payload
   assert.equal('bestPreview' in glyph, false);
   const component = { foregroundRuns: [[2, 4, 1]], foregroundRgbaBase64: 'AQIDBA==', fieldRaster: { rgbaBase64: 'AA==' } };
   const compactDiagnostics = thresholds.compactReport({ fields: [{ ownershipDiagnostics: { components: [component] } }] });
-  assert.deepEqual(compactDiagnostics.fields[0].ownershipDiagnostics.components[0].foregroundRuns, component.foregroundRuns);
-  assert.equal('foregroundRgbaBase64' in compactDiagnostics.fields[0].ownershipDiagnostics.components[0], false,
-    'compact export keeps exact mask runs but omits source-pixel color bytes');
-  assert.equal('rgbaBase64' in compactDiagnostics.fields[0].ownershipDiagnostics.components[0].fieldRaster, false,
-    'compact export removes the full pre-mask field raster');
-  assert.doesNotThrow(() => JSON.stringify(compact));
+  assert.equal('ownershipDiagnostics' in compactDiagnostics.fields[0], false,
+    'compact numeric exports omit optional graphics and component-raster diagnostics');
+  const compactStrategies = thresholds.compactReport({ configurations: { maskStrategies: ['current', 'green-otsu', 'adaptive'] }, fields: [{ configurations: [{
+    maskStrategy: 'adaptive', usedMaskStrategy: 'adaptive-green-otsu', referenceSelection: { excludedCaptureIds: ['source'] }, glyphResults: [{ classes: [{ digit: '8', similarity: .91 }], gap: .03 }]
+  }], isolationComparisons: [{ ownershipDiagnostics: component }] }] });
+  assert.deepEqual(compactStrategies.configurations.maskStrategies, ['current', 'green-otsu', 'adaptive']);
+  assert.equal(compactStrategies.fields[0].configurations[0].maskStrategy, 'adaptive');
+  assert.equal(compactStrategies.fields[0].configurations[0].usedMaskStrategy, 'adaptive-green-otsu');
+  assert.equal('isolationComparisons' in compactStrategies.fields[0], false);
+  assert.equal(compactStrategies.fields[0].configurations[0].glyphResults[0].classes[0].digit, '8');
+  assert.doesNotThrow(() => JSON.stringify(compactStrategies));
 });

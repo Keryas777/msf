@@ -62,8 +62,8 @@
   function summarize(report, threshold) {
     const groups = new Map();
     for (const field of report?.fields || []) for (const config of field.configurations || []) {
-      const key = [config.representation, config.corpus, config.exclusion].join("|");
-      if (!groups.has(key)) groups.set(key, { representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
+      const key = [config.maskStrategy || "current", config.representation, config.corpus, config.exclusion].join("|");
+      if (!groups.has(key)) groups.set(key, { maskStrategy: config.maskStrategy || "current", representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
         positionsExpected: 0, glyphsExploitable: 0, bestCandidatesCorrect: 0, accepted: 0, acceptedErrors: 0,
         thresholdAbstentions: 0, isolationAbstentions: 0, missingClassAbstentions: 0, otherAbstentions: 0, exactFields: 0, evaluatedFields: 0 });
       const total = groups.get(key), metrics = evaluateConfiguration(config, field.truth, threshold);
@@ -100,12 +100,14 @@
   }
 
   function compactReport(report) {
+    const omitted = new Set(["glyphPreview", "bestPreview", "rgba", "rgbaBase64", "mask", "cropPreview", "foregroundRgbaBase64",
+      "fieldRaster", "foregroundRuns", "ownershipDiagnostics", "isolationComparisons", "components"]);
     const strip = (value) => {
       if (Array.isArray(value)) return value.map(strip);
       if (!value || typeof value !== "object") return value;
       const out = {};
       for (const [key, child] of Object.entries(value)) {
-        if (["glyphPreview", "bestPreview", "rgba", "rgbaBase64", "mask", "cropPreview", "foregroundRgbaBase64"].includes(key)) continue;
+        if (omitted.has(key)) continue;
         out[key] = strip(child);
       }
       return out;
