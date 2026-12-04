@@ -178,7 +178,6 @@ test('opt-in ownership diagnostics expose exact ambiguous pixels without changin
   assert.deepEqual(measured.warnings, baseline.warnings);
   const diagnostic = measured.ownershipDiagnostics;
   assert.equal(diagnostic.schema, 'msf-component-ownership-diagnostics');
-  assert.equal(diagnostic.coordinateSpace, 'field-crop-pixels');
   assert.equal(diagnostic.foregroundMask, 'fixture-foreground-mask');
   assert.equal(diagnostic.components.length, 1);
   assert.equal(diagnostic.coordinateSpace, 'field-crop-raster-pixels');
