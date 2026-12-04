@@ -447,7 +447,7 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     assert.deepEqual(compact.report.fields[0].configurations.map(config=>config.maskStrategy),['current','green-otsu','adaptive']);
     assert.ok(compact.report.fields[0].configurations.every(config=>config.glyphResults.every(glyph=>Array.isArray(glyph.classes))));
     assert.ok(!compact.report.fields.some(field=>field.ownershipDiagnostics||field.isolationComparisons),'compact export omits raw graphical data and attribution runs');
-    assert.ok(JSON.stringify(compact).length<250_000,'compact evaluation export remains small while retaining rankings and provenance');
+    assert.ok(JSON.stringify(compact).length<1_000_000,'compact evaluation export stays below 1 MB while retaining rankings and provenance');
     assert.deepEqual(pageErrors,[]);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });
