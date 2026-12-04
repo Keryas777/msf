@@ -5,7 +5,7 @@
   const labels = { localScore: "Score LoSP", opponentScore: "Score adverse", localTrophies: "Trophées LoSP", opponentTrophies: "Trophées adverses" };
   const reps = ["native", "normalized", "sheared"], corpora = ["score", "trophy", "mixed"];
   const $ = (s) => root.document.querySelector(s);
-  let files = [], lastReport = null, libraryPromise = null, fieldPreviews = new Map();
+  let files = [], lastReport = null, libraryPromise = null, fieldPreviews = new Map(), activeContext = { stage: "idle" };
   const status = (s, error = false) => { const el = $("#templateMatchingStatus"); if (el) { el.textContent = s; el.classList.toggle("is-error", error); } };
   const b64 = (value) => root.WarResultsTemplateMatching.decodeBase64(value);
   const asMask = (data) => ({ mask: data.mask ? root.WarResultsTemplateMatching.decodeBytes(data.mask) : root.WarResultsTemplateMatching.maskFromRgba(data.rgba, data.width, data.height), width: data.width, height: data.height });
@@ -55,14 +55,25 @@
   }
   function checked(attr) { return [...root.document.querySelectorAll(`[${attr}]:checked`)].map((e) => e.getAttribute(attr)); }
   function selectedFields() { return [...root.document.querySelectorAll("#laboratoryFields input[data-lab-field]:checked")].map((e) => e.dataset.labField).filter((f) => fields.includes(f)); }
-  function canvasPreview(bytes, width, height) {
-    return `<canvas class="tm-reference-preview" width="${width}" height="${height}" data-preview="${bytes}" data-width="${width}" data-height="${height}"></canvas>`;
+  function canvasPreview(bytes, width, height, context = {}) {
+    if (typeof bytes !== "string" || !bytes) return `<span class="tm-preview-unavailable" role="img" aria-label="Aperçu indisponible">Aperçu indisponible · ${context.reason || "données graphiques absentes"}</span>`;
+    const encodedContext = encodeURIComponent(JSON.stringify(context));
+    return `<canvas class="tm-reference-preview" width="${width}" height="${height}" data-preview="${bytes}" data-width="${width}" data-height="${height}" data-preview-context="${encodedContext}"></canvas>`;
   }
-  function renderPreviewCanvases() {
+  function renderPreviewCanvases(report) {
     for (const canvas of root.document.querySelectorAll("canvas[data-preview]")) {
-      const bytes = b64(canvas.dataset.preview), w = Number(canvas.dataset.width), h = Number(canvas.dataset.height);
-      canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(bytes), w, h), 0, 0);
-      canvas.removeAttribute("data-preview");
+      const context = JSON.parse(decodeURIComponent(canvas.dataset.previewContext || "%7B%7D"));
+      const w = Number(canvas.dataset.width), h = Number(canvas.dataset.height), preview = canvas.dataset.preview;
+      activeContext = { ...context, stage: "preview-decode", functionName: "decodeBase64 → atob", data: { type: "base64 string", length: preview.length, width: w, height: h } };
+      try {
+        const bytes = b64(preview);
+        activeContext = { ...activeContext, stage: "preview-paint", functionName: "ImageData / putImageData", data: { type: bytes.constructor?.name || typeof bytes, length: bytes.length, width: w, height: h } };
+        canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(bytes), w, h), 0, 0);
+        canvas.removeAttribute("data-preview");
+      } catch (error) {
+        report.diagnostics.push({ ...activeContext, error: { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null } });
+        throw error;
+      }
     }
   }
   function evaluate(report, fieldResult) {
@@ -111,8 +122,11 @@
   }
   function render(report) {
     const results = $("#templateMatchingResults");
-    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight)}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small>${g.ambiguity || ""}</small></div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`).join("")}</div></details>`).join("")}</details>`).join("");
-    renderPreviewCanvases();
+    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
+      const previewContext = { capture: field.fileName, captureId: field.captureId, fileName: field.fileName, field: field.field, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion, glyphPosition: i + 1 };
+      return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small>${g.ambiguity || ""}</small></div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
+    }).join("")}</div></details>`).join("")}</details>`).join("");
+    renderPreviewCanvases(report);
     results.querySelectorAll("[data-tm-truth]").forEach((input) => input.addEventListener("input", () => {
       const row = report.fields.find((f) => f.id === input.dataset.tmTruth); if (!row) return; row.truth = input.value;
       for (const c of row.configurations) for (let i = 0; i < c.glyphResults.length; i++) c.glyphResults[i].truthDigit = row.truth.replace(/\D/g, "")[i] ?? null;
@@ -125,51 +139,81 @@
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus");
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length) { status("Importe des captures et sélectionne des champs, représentations et corpus.", true); return; }
     const button = $("#runTemplateMatchingButton"); button.disabled = true; status("Chargement de la bibliothèque permanente…");
+    const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
+      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
+        compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, initialAbstentionGap: .025, shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
+      library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
+    lastReport = report;
+    const started = performance.now();
     try {
-      const library = await loadLibrary(), references = root.WarResultsTemplateMatching.prepareReferences(library.references), exclude = $("#templateMatchingExcludeCapture").checked, report = { schema: "msf-template-matching-report", schemaVersion: 1,
-        engineVersion: root.WarResultsTemplateMatching.version, libraryVersion: library.manifest.libraryVersion, libraryManifestSha256: library.manifest.sha256, libraryExportedAt: library.exportedAt,
-        startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, excludeSourceCapture: exclude, compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, initialAbstentionGap: .025, shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
-        library: { totalReferences: library.references.length, excludedReferencesByCapture: {}, referencesByDigit: {}, version: library.schemaVersion }, fields: [], elapsedMs: 0 };
+      activeContext = { stage: "library-load", functionName: "loadLibrary", data: { type: "permanent library" } };
+      const library = await loadLibrary(), references = root.WarResultsTemplateMatching.prepareReferences(library.references), exclude = report.configurations.excludeSourceCapture;
+      Object.assign(report, { engineVersion: root.WarResultsTemplateMatching.version, libraryVersion: library.manifest.libraryVersion,
+        libraryManifestSha256: library.manifest.sha256, libraryExportedAt: library.exportedAt });
+      Object.assign(report.library, { totalReferences: library.references.length, version: library.schemaVersion });
       for (const d of "0123456789") report.library.referencesByDigit[d] = references.filter((r) => r.digit === d).length;
-      const started = performance.now();
       for (const capture of files) {
         const file = capture.file, fileName = capture.name || file.name;
+        activeContext = { stage: "capture-hash", capture: fileName, functionName: "readFileBytes / SHA-256", data: { type: Object.prototype.toString.call(file), size: file?.size ?? null, arrayBuffer: typeof file?.arrayBuffer } };
         const fileBytes = await bytesFor(file), captureId = await hash(fileBytes);
         report.library.excludedReferencesByCapture[captureId] = references.filter((r) => r.source.captureId === captureId).length;
         for (const field of selected) {
           status(`Localisation et segmentation sans OCR · ${fileName} · ${labels[field]}…`);
-          const extraction = await extract(file, field), row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [] };
-          if (extraction.error) { row.error = extraction.error; row.localizationStatus = "blocked"; row.glyphCount = 0; report.fields.push(row); continue; }
+          const row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [], localizationStatus: "pending", glyphCount: 0 };
+          report.fields.push(row);
+          activeContext = { stage: "localize-and-extract", capture: fileName, field, functionName: "extract / locateNumericFields / extractGlyphsFromBounds", data: { type: "original image file", size: file?.size ?? null } };
+          const extraction = await extract(file, field);
+          if (extraction.error) { row.error = extraction.error; row.localizationStatus = "blocked"; continue; }
           row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect; row.glyphCount = extraction.extracted.glyphs.length;
+          row.extractionDimensions = extraction.dimensions; row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
           fieldPreviews.set(row.id, extraction.cropPreview);
           const fieldStarted = performance.now();
           const exclusionModes = exclude ? ($( "#templateMatchingCompareFullCorpus").checked ? [true, false] : [true]) : [false];
           for (const representation of representations) for (const corpus of selectedCorpora) for (const useExclusion of exclusionModes) {
             const config = { representation, corpus, exclusion: useExclusion ? "capture" : "none", glyphResults: [] }, refs = references.filter((r) => corpus === "mixed" || r.source.fieldType === corpus);
+            row.configurations.push(config);
             const excluded = useExclusion ? [captureId] : [];
             const excludedRefs = refs.filter((r) => excluded.includes(r.source.captureId));
             config.referenceSelection = { availableReferenceIds: refs.filter((r) => !excluded.includes(r.source.captureId)).map((r) => r.id),
               excludedReferenceIds: excludedRefs.map((r) => r.id), excludedCaptureIds: excluded };
             for (let i = 0; i < extraction.extracted.glyphs.length; i++) {
               const glyph = extraction.extracted.glyphs[i], t0 = performance.now();
-              if (!glyph.native || glyph.integrity.status === "ambiguous") { config.glyphResults.push({ proposedDigit: null, ambiguity: glyph.integrity.reason || "invalid-glyph-mask", classes: [], elapsedMs: performance.now() - t0 }); continue; }
+              if (!glyph.native || glyph.integrity.status === "ambiguous") {
+                const reason = glyph.integrity?.reason || glyph.integrity?.status || "invalid-glyph-mask";
+                report.warnings.push({ stage: "glyph-preview", capture: fileName, field, representation, corpus, exclusion: config.exclusion,
+                  glyphPosition: i + 1, functionName: "extractGlyphsFromBounds", data: { type: "missing RGBA bytes", width: glyph.bounds?.width ?? null, height: glyph.bounds?.height ?? null }, reason });
+                config.glyphResults.push({ proposedDigit: null, ambiguity: reason, classes: [], elapsedMs: performance.now() - t0,
+                  glyphWidth: glyph.bounds?.width ?? null, glyphHeight: glyph.bounds?.height ?? null }); continue;
+              }
               const data = representation === "native" ? glyph.native : representation === "sheared" ? glyph.sheared : glyph.normalized;
+              activeContext = { stage: "template-match", capture: fileName, field, representation, corpus, exclusion: config.exclusion,
+                glyphPosition: i + 1, functionName: "rank / btoa", data: { type: data?.rgba?.constructor?.name || typeof data?.rgba, width: data?.width, height: data?.height, length: data?.rgba?.length, byteLength: data?.rgba?.byteLength } };
               const ranked = root.WarResultsTemplateMatching.rank(asMask(data), refs, { representation, category: corpus, excludeCaptureIds: excluded, shiftTolerance: 1 });
               const best = ranked.best?.references?.[0], source = best && library.references.find((r) => r.id === best.id), previewData = source && referenceData(source, representation);
+              const glyphPreview = btoa(String.fromCharCode(...glyph.native.rgba));
               const result = { ...ranked, similarity: ranked.best?.similarity ?? null, secondDigit: ranked.second?.digit ?? null, secondSimilarity: ranked.second?.similarity ?? null,
-                elapsedMs: performance.now() - t0, truthDigit: null, glyphPreview: btoa(String.fromCharCode(...glyph.native.rgba)), glyphWidth: glyph.native.width, glyphHeight: glyph.native.height,
+                elapsedMs: performance.now() - t0, truthDigit: null, glyphPreview, glyphWidth: glyph.native.width, glyphHeight: glyph.native.height,
                 bestReference: best ? { id: best.id, captureId: best.captureId, fieldType: best.fieldType, field: best.field, side: best.side } : null,
                 bestPreview: previewData ? { rgba: source[representation === "native" ? "native" : representation === "sheared" ? "sheared" : "normalized"].rgba, width: previewData.width, height: previewData.height } : null };
               config.glyphResults.push(result);
             }
-            config.missingDigits = rankedMissing(refs, excluded); config.reconstructed = root.WarResultsTemplateMatching.reconstructDigits(config.glyphResults); config.elapsedMs = config.glyphResults.reduce((n, g) => n + g.elapsedMs, 0); row.configurations.push(config);
+            config.missingDigits = rankedMissing(refs, excluded); config.reconstructed = root.WarResultsTemplateMatching.reconstructDigits(config.glyphResults); config.elapsedMs = config.glyphResults.reduce((n, g) => n + g.elapsedMs, 0);
           }
-          row.elapsedMs = performance.now() - fieldStarted; report.fields.push(row);
+          row.elapsedMs = performance.now() - fieldStarted;
         }
       }
-      report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString(); lastReport = report;
+      report.analysisCompleted = true; report.reportStatus = "complete"; report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
+      activeContext = { stage: "render-report", functionName: "render / renderPreviewCanvases", data: { type: "diagnostic report", fields: report.fields.length } };
       render(report); evaluate(report, report.fields[0] || { configurations: [] }); status(`Comparaison terminée · ${report.fields.length} champ(s). La valeur réelle n’a pas influencé la reconnaissance.`);
-    } catch (error) { status(error.message || String(error), true); }
+    } catch (error) {
+      const diagnostic = { ...activeContext, error: { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null } };
+      if (!report.diagnostics.some((entry) => entry.error?.stack === diagnostic.error.stack && entry.stage === diagnostic.stage)) report.diagnostics.push(diagnostic);
+      report.reportStatus = "incomplete"; report.completedAt = new Date().toISOString(); report.elapsedMs = performance.now() - started; report.failure = diagnostic;
+      lastReport = report;
+      const where = [diagnostic.capture, labels[diagnostic.field] || diagnostic.field, diagnostic.representation, diagnostic.corpus, diagnostic.stage, diagnostic.functionName].filter(Boolean).join(" · ");
+      status(`Rapport incomplet · ${where} · ${diagnostic.error.message}. Les diagnostics partiels peuvent être exportés en JSON.`, true);
+      $("#copyTemplateMatchingJsonButton").disabled = false; $("#exportTemplateMatchingJsonButton").disabled = false;
+    }
     finally { button.disabled = false; }
   }
   function rankedMissing(refs, excluded) {
