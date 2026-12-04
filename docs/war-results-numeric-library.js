@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 17073)
-Total output lines: 755
-
 /* Local MSF numeric glyph library builder. Does not participate in normal analysis. */
 (function (root, factory) {
   const api = factory();
@@ -431,7 +428,40 @@ Total output lines: 755
     const imageHash = await sha256(fingerprintBytes, cryptoObject);
     const unique = cryptoObject?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     const id = `glyph-${imageHash.slice(-16)}-${unique}`;
-    return { id, digit: String(digit), familyId: FAMILY_ID, source: { captureId: String(provenance.cap…1073 tokens truncated…w Map();
+    return { id, digit: String(digit), familyId: FAMILY_ID, source: { captureId: String(provenance.captureId), captureHash: String(provenance.captureHash), confirmedValue: String(provenance.confirmedValue || ""),
+      fileName: String(provenance.fileName || "capture"), field: String(provenance.field), fieldType: provenance.fieldType === "score" ? "score" : "trophy",
+      side: provenance.side === "opponent" ? "opponent" : "losp", captureDimensions: { width: Number(provenance.captureWidth), height: Number(provenance.captureHeight) },
+      position: Number(provenance.position), segmentIndex: Number(provenance.segmentIndex ?? provenance.position), isolationMethod: "shared-localizer-groups+whole-connected-components", sourceCropRect: provenance.sourceCropRect || null,
+      locatorVersion: String(provenance.locatorVersion || "unknown"), locatorMethod: String(provenance.locatorMethod || "unknown"),
+      localizationStatus: String(provenance.localizationStatus || "localized"), localizationWarnings: Array.isArray(provenance.localizationWarnings) ? provenance.localizationWarnings : [],
+      segmentation: provenance.segmentation || null, glyphBounds: provenance.glyphBounds || null },
+      native: { width: native.width, height: native.height, rgba: toBase64(native.rgba), mask: toBase64(native.mask) },
+      normalized: { width: normalized.width, height: normalized.height, rgba: toBase64(normalized.rgba), fit: normalized.fit, version: normalized.normalizationVersion },
+      sheared: { width: sheared.width, height: sheared.height, rgba: toBase64(sheared.rgba), estimate: sheared.shear },
+      metadata: { addedAt: new Date().toISOString(), status: "manually-validated", fingerprint: imageHash, normalizationVersion: NORMALIZATION_VERSION, synthetic: false } };
+  }
+  function emptyLibrary() { return { schema: SCHEMA, schemaVersion: SCHEMA_VERSION, familyId: FAMILY_ID, exportedAt: null, references: [] }; }
+  function referenceKey(ref) { return `${ref.metadata.fingerprint}:${ref.source.captureId}:${ref.source.field}:${ref.source.position}`; }
+  function exportLibrary(references) { const payload = { ...emptyLibrary(), exportedAt: new Date().toISOString(), references: [...references] }; validateLibrary(payload); return JSON.stringify(payload, null, 2); }
+  function parseLibrary(json) { const data = typeof json === "string" ? JSON.parse(json) : json; return validateLibrary(data); }
+  function validateLibrary(data) {
+    if (!data || data.schema !== SCHEMA || data.schemaVersion !== SCHEMA_VERSION || !Array.isArray(data.references)) throw new TypeError("Format de bibliothèque non reconnu.");
+    for (const ref of data.references) {
+      if (!ref || !ref.id || !/^\d$/.test(String(ref.digit)) || ref.metadata?.status !== "manually-validated" || ref.metadata?.synthetic ||
+          !ref.source?.captureId || !ref.source?.captureHash || !/^\d*$/.test(ref.source?.confirmedValue ?? "") || !["score", "trophy"].includes(ref.source.fieldType) ||
+          !["localScore", "opponentScore", "localTrophies", "opponentTrophies"].includes(ref.source.field) || !["losp", "opponent"].includes(ref.source.side) ||
+          !Number.isInteger(ref.source.position) || ref.source.position < 0 || !Number.isInteger(ref.source.segmentIndex) || ref.source.segmentIndex < 0 ||
+          !Number.isInteger(ref.source.captureDimensions?.width) || !Number.isInteger(ref.source.captureDimensions?.height) ||
+          !Number.isInteger(ref.native?.width) || !Number.isInteger(ref.native?.height) || !ref.native?.rgba || !ref.native?.mask ||
+          ref.normalized?.width !== TARGET.width || ref.normalized?.height !== TARGET.height || !ref.normalized?.rgba || !ref.sheared?.width || !ref.sheared?.height || !ref.sheared?.rgba) throw new TypeError("Référence incomplète ou non validée dans la bibliothèque.");
+      const n = ref.native.width * ref.native.height;
+      if (fromBase64(ref.native.rgba).length !== n * 4 || fromBase64(ref.native.mask).length !== n) throw new TypeError(`Masque ou pixels invalides pour ${ref.id}.`);
+      if (fromBase64(ref.normalized.rgba).length !== TARGET.width * TARGET.height * 4 || fromBase64(ref.sheared.rgba).length !== ref.sheared.width * ref.sheared.height * 4) throw new TypeError(`Représentation normalisée invalide pour ${ref.id}.`);
+    }
+    return data;
+  }
+  function mergeLibraries(...libraries) {
+    const references = new Map();
     for (const lib of libraries) {
       validateLibrary(lib);
       for (const ref of lib.references) if (!references.has(referenceKey(ref))) references.set(referenceKey(ref), ref);
