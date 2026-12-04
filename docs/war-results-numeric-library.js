@@ -113,8 +113,39 @@
     return { labels, boxes };
   }
   function sameBox(a, b) { return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height; }
-  function componentReaderForField(field, imageData) {
+  function otsuGreenMask(imageData) {
+    assertImageData(imageData);
+    const histogram = new Uint32Array(256), green = new Uint8Array(imageData.width * imageData.height);
+    let sum = 0, total = 0, min = 255, max = 0;
+    for (let p = 0; p < green.length; p++) {
+      const value = imageData.data[p * 4 + 1]; green[p] = value; histogram[value]++;
+      sum += value; total += 1; min = Math.min(min, value); max = Math.max(max, value);
+    }
+    if (max - min < 24) return { valid: false, reason: "green-distribution-insufficiently-separated", threshold: null };
+    let backgroundWeight = 0, backgroundSum = 0, bestVariance = -1, threshold = 0;
+    for (let value = 0; value < 256; value++) {
+      backgroundWeight += histogram[value]; backgroundSum += value * histogram[value];
+      const foregroundWeight = total - backgroundWeight;
+      if (!backgroundWeight || !foregroundWeight) continue;
+      const delta = backgroundSum / backgroundWeight - (sum - backgroundSum) / foregroundWeight;
+      const variance = backgroundWeight * foregroundWeight * delta * delta;
+      if (variance > bestVariance) { bestVariance = variance; threshold = value; }
+    }
+    const mask = new Uint8Array(green.length);
+    for (let p = 0; p < green.length; p++) if (green[p] > threshold) mask[p] = 1;
+    const components = componentLabels(mask, imageData.width, imageData.height).boxes;
+    const coverage = mask.reduce((n, value) => n + (value ? 1 : 0), 0) / mask.length;
+    const valid = coverage >= .02 && coverage <= .75 && components.length >= 3 && components.length <= 12 &&
+      components.every((box) => box.area >= 2 && box.width <= imageData.width * .45 && box.height <= imageData.height * .95);
+    return { valid, reason: valid ? null : "green-otsu-mask-quality-guard", threshold, mask, components, coverage };
+  }
+  function componentReaderForField(field, imageData, strategy = "current") {
     if (field.endsWith("Score")) {
+      if (strategy === "green-otsu") {
+        const alternative = otsuGreenMask(imageData);
+        return alternative.valid ? { source: "score-green-otsu", foreground: () => alternative.mask, diagnostics: alternative }
+          : { source: "score-green-otsu-rejected", foreground: () => new Uint8Array(imageData.width * imageData.height), diagnostics: alternative };
+      }
       const scoreLocator = globalThis.WarResultsScoreLocatorExperiment;
       if (typeof scoreLocator?.componentsInRegion !== "function") return null;
       const result = scoreLocator.componentsInRegion(imageData, { x: 0, y: 0, width: imageData.width, height: imageData.height },
@@ -127,6 +158,31 @@
     const mask = digitReader.foreground(imageData, "trophy");
     return mask instanceof Uint8Array && mask.length === imageData.width * imageData.height
       ? { source: "trophy-localizer-digit-reader-mask", foreground: () => mask } : null;
+  }
+  function extractGlyphsFromBoundsWithStrategy(imageData, category, bounds, reader, options = {}) {
+    const strategy = ["current", "green-otsu", "adaptive"].includes(options.strategy) ? options.strategy : "current";
+    const run = (selectedReader) => extractGlyphsFromBounds(imageData, category, bounds, selectedReader, options);
+    const current = run(reader);
+    const quality = (result) => {
+      const glyphs = result.glyphs || [], invalid = glyphs.filter((g) => !g.native || ["ambiguous", "empty"].includes(g.integrity?.status)).length;
+      return { invalid, componentCount: result.componentCount ?? result.ownershipDiagnostics?.components?.length ?? null,
+        assigned: result.assignedComponentCount ?? 0 };
+    };
+    const currentQuality = quality(current);
+    if (strategy === "current" || !String(reader?.source || "").startsWith("score-localizer"))
+      return { ...current, strategy: "current", strategyDiagnostics: { current: currentQuality } };
+    const alt = otsuGreenMask(imageData);
+    if (!alt.valid) return { ...current, strategy: "current", strategyDiagnostics: { current: currentQuality,
+      alternative: { accepted: false, reason: alt.reason, threshold: alt.threshold, componentCount: alt.components?.length ?? 0, coverage: alt.coverage ?? null } } };
+    const alternative = run({ source: "score-green-otsu", foreground: () => alt.mask });
+    const altQuality = quality(alternative), altPositionsValid = alternative.glyphs?.length === bounds.length &&
+      alternative.glyphs.every((g) => g.native && !["ambiguous", "empty"].includes(g.integrity?.status));
+    const chooseAlternative = strategy === "green-otsu" || (strategy === "adaptive" && currentQuality.invalid > 0 && altPositionsValid && altQuality.invalid < currentQuality.invalid);
+    const chosen = chooseAlternative ? alternative : current;
+    return { ...chosen, strategy: chooseAlternative ? (strategy === "adaptive" ? "adaptive-green-otsu" : "green-otsu") : "current",
+      strategyDiagnostics: { current: currentQuality, alternative: { ...altQuality, accepted: altPositionsValid,
+        reason: altPositionsValid ? null : "alternative-isolation-quality-guard", threshold: alt.threshold, coverage: alt.coverage },
+        selected: chooseAlternative ? "green-otsu" : "current" } };
   }
   function extractGlyphs(imageData, category, count, reader) {
     assertImageData(imageData);
@@ -688,6 +744,7 @@
   }
 
   return { schema: SCHEMA, schemaVersion: SCHEMA_VERSION, familyId: FAMILY_ID, normalizationVersion: NORMALIZATION_VERSION, target: TARGET,
-    normalizeGlyph, estimateShear, shearGlyph, componentLabels, extractGlyphs, extractGlyphsFromBounds, componentReaderForField, readFileBytes,
+    normalizeGlyph, estimateShear, shearGlyph, componentLabels, extractGlyphs, extractGlyphsFromBounds, extractGlyphsFromBoundsWithStrategy,
+    componentReaderForField, otsuGreenMask, readFileBytes,
     validateGlyphSelection, validateManualValue, sha256, createReference, emptyLibrary, exportLibrary, parseLibrary, validateLibrary, mergeLibraries, summarize, createStore, init };
 });
