@@ -8,9 +8,12 @@ assert.ok(fs.existsSync(path.join(root, 'data/numeric-references/manifest.json')
 assert.match(html, /war-counter-lab\.css/, 'reuses War Counter Vision styles');
 assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
 assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-assert.match(html, /war-results-template-matching-ui\.js\?v=1\.1\.0-threshold-recompute/);
+assert.match(html, /war-results-numeric-library\.js\?v=2\.2\.0-isolation-export/);
+assert.match(html, /war-results-template-matching-ui\.js\?v=1\.3\.0-targeted-isolation-export/);
 assert.match(html, /war-results-template-matching-thresholds\.js\?v=1\.0\.0-recompute-decisions/);
 assert.match(html, /templateMatchingThresholdPreset/);
+assert.match(html, /templateMatchingOwnershipDiagnostics/);
+assert.match(html, /exportTemplateMatchingIsolationJsonButton/);
 assert.match(html, /exportTemplateMatchingSummaryJsonButton/);
 assert.match(html, /type="file"[^>]+multiple/, 'accepts multiple images');
 assert.match(html, /image\/png,image\/jpeg/, 'accepts PNG and JPEG');
@@ -26,7 +29,7 @@ assert.match(html, /data-score-locator-variant="joint"/, 'joint fallback impleme
 assert.match(html, /war-results-score-locator-experiment\.js\?v=0\.1\.1-v020-measurement-api/);
 assert.match(html, /war-results-numeric-locator-experiment\.js/, 'the experimental pixel locator is loaded only by the vision page');
 assert.match(html, /war-results-vision-data\.js/, 'loads local data model');
-assert.match(html, /war-results-numeric-library\.js\?v=2\.0\.2-file-reader-fallback/);
+assert.match(html, /war-results-numeric-library\.js\?v=2\.2\.0-isolation-export/);
 assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
 assert.match(html, /war-results-vision\.css\?v=6\.8-numeric-lab-stable/);
 assert.match(fs.readFileSync(path.join(root, 'war-results-vision.css'), 'utf8'), /\[hidden\]\{display:none!important\}/, 'hidden legacy controls stay hidden despite display rules');

@@ -166,6 +166,41 @@ test('ambiguous component ownership is withheld and cannot be validated', () => 
   assert.equal(selection.valid, false);
 });
 
+test('opt-in ownership diagnostics expose exact ambiguous pixels without changing attribution', () => {
+  const width = 10, height = 10, data = new Uint8ClampedArray(width * height * 4), mask = new Uint8Array(width * height);
+  for (let y = 2; y < 8; y++) { const pixel = y * width + 4; mask[pixel] = 1; data.set([220, 225, 245, 255], pixel * 4); }
+  const image = { width, height, data }, group = { x: 4, y: 2, width: 1, height: 6, area: 6 };
+  const readerWithMask = { source: 'fixture-foreground-mask', foreground: () => mask };
+  const baseline = api.extractGlyphsFromBounds(image, 'trophy', [group, group], readerWithMask);
+  const measured = api.extractGlyphsFromBounds(image, 'trophy', [group, group], readerWithMask, { includeOwnershipDiagnostics: true });
+  assert.equal('ownershipDiagnostics' in baseline, false, 'diagnostics remain opt-in for other library callers');
+  assert.deepEqual(measured.glyphs, baseline.glyphs, 'diagnostics do not change glyph attribution or masks');
+  assert.deepEqual(measured.warnings, baseline.warnings);
+  const diagnostic = measured.ownershipDiagnostics;
+  assert.equal(diagnostic.schema, 'msf-component-ownership-diagnostics');
+  assert.equal(diagnostic.foregroundMask, 'fixture-foreground-mask');
+  assert.equal(diagnostic.components.length, 1);
+  assert.equal(diagnostic.coordinateSpace, 'field-crop-raster-pixels');
+  assert.equal(diagnostic.foregroundMaskEncoding, 'row-runs-y-x-length');
+  assert.equal(diagnostic.foregroundPixelCount, 6);
+  assert.deepEqual(diagnostic.foregroundRuns, [[2,4,1],[3,4,1],[4,4,1],[5,4,1],[6,4,1],[7,4,1]]);
+  assert.equal(diagnostic.positions.length, 2);
+  assert.deepEqual(diagnostic.positions.map(position => [position.position, position.status, position.reason]),
+    [[1,'ambiguous','component-ownership-not-unique'],[2,'ambiguous','component-ownership-not-unique']]);
+  assert.deepEqual(diagnostic.positions[0].foregroundRuns, []);
+  const component = diagnostic.components[0];
+  assert.equal(component.outcome, 'ambiguous-tie');
+  assert.equal(component.reason, 'component-ownership-not-unique');
+  assert.equal(component.foregroundPixelCount, 6);
+  assert.deepEqual(component.bounds, { x: 4, y: 2, width: 1, height: 6 });
+  assert.deepEqual(component.candidates.map(item => item.groupIndex), [0, 1]);
+  assert.ok(component.candidates.every(item => item.eligible && item.intersectionOverUnion === 1));
+  assert.deepEqual(component.foregroundRuns, [[2,4,1],[3,4,1],[4,4,1],[5,4,1],[6,4,1],[7,4,1]]);
+  const rgba = new Uint8Array(Buffer.from(component.foregroundRgbaBase64, 'base64'));
+  assert.equal(rgba.length, 6 * 4);
+  assert.deepEqual([...rgba.slice(0, 4)], [220, 225, 245, 255]);
+});
+
 test('new shared-localizer masks retain cavities and produce derived forms from that exact mask', () => {
   const image = makeDigits('8', 3, 2), mask = reader.foreground(image, 'trophy'), component = api.componentLabels(mask, image.width, image.height).boxes[0];
   const extraction = api.extractGlyphsFromBounds(image, 'trophy', [{ ...component }], reader), glyph = extraction.glyphs[0];
@@ -268,10 +303,10 @@ test('static page exposes a single repliable library section without changing pr
   const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
   const library = await readFile(new URL('../../../docs/war-results-numeric-library.js', import.meta.url), 'utf8');
   assert.match(html, /<details id="numericGlyphLibrary"/); assert.match(html, /Bibliothèque numérique MSF/);
-  assert.match(html, /war-results-numeric-library\.js\?v=2\.0\.2-file-reader-fallback/);
+  assert.match(html, /war-results-numeric-library\.js\?v=2\.2\.0-isolation-export/);
   assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.1\.0-threshold-recompute/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.3\.0-targeted-isolation-export/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);

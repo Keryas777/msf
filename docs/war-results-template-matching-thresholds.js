@@ -105,7 +105,7 @@
       if (!value || typeof value !== "object") return value;
       const out = {};
       for (const [key, child] of Object.entries(value)) {
-        if (["glyphPreview", "bestPreview", "rgba", "mask", "cropPreview"].includes(key)) continue;
+        if (["glyphPreview", "bestPreview", "rgba", "rgbaBase64", "mask", "cropPreview", "foregroundRgbaBase64"].includes(key)) continue;
         out[key] = strip(child);
       }
       return out;
