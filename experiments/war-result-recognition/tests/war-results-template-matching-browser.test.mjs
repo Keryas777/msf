@@ -136,7 +136,7 @@ async function runImportFlow(useFallback) {
     assert.equal(report.configurations.selectedThreshold, 0.025);
     await page.locator('.tm-threshold-results > summary').click();
     assert.equal(await page.locator('#tmThresholdRows tr').count(), 6);
-    assert.match(await page.locator('#templateMatchingThresholdSummary').innerText(), /capture exclue|bibliothèque complète/);
+    assert.match(await page.locator('#tmThresholdConfiguration').inputValue(), /\|(capture|none)$/);
     await page.locator('#templateMatchingThresholdPreset').selectOption('0.005');
     assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition, 'changing threshold must not rerun ranking');
     assert.equal(await page.locator('#exportTemplateMatchingSummaryJsonButton').isEnabled(), true);
