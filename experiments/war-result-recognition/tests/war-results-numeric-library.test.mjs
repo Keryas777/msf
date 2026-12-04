@@ -49,6 +49,28 @@ test('score glyph extraction reuses the score localizer color mask without chang
   assert.equal(api.componentReaderForField('localTrophies', image).source, 'trophy-localizer-digit-reader-mask');
 });
 
+test('green Otsu mask is deterministic and rejects an unseparated uniform raster', () => {
+  const image = { width: 20, height: 10, data: new Uint8ClampedArray(20 * 10 * 4) };
+  for (let p = 0; p < 200; p++) image.data.set([5, p < 120 ? 30 : 220, 8, 255], p * 4);
+  const first = api.otsuGreenMask(image), second = api.otsuGreenMask(image);
+  assert.equal(first.threshold, second.threshold); assert.deepEqual(first.mask, second.mask);
+  assert.equal(first.threshold, 30); assert.equal(first.valid, false, 'a one-component result fails the numeric-field geometry guard');
+  const uniform = { width: 10, height: 10, data: new Uint8ClampedArray(400) };
+  for (let p = 0; p < 100; p++) uniform.data.set([1, 120, 3, 255], p * 4);
+  assert.equal(api.otsuGreenMask(uniform).reason, 'green-distribution-insufficiently-separated');
+});
+
+test('adaptive score extraction preserves reference masks when they are already reliable', () => {
+  const image = makeDigits('25');
+  for (let p = 0; p < image.width * image.height; p++) if (image.data[p * 4 + 3]) image.data.set([250, 220, 100, 255], p * 4);
+  const bounds = [{ x: 5, y: 5, width: 10, height: 14 }, { x: 17, y: 5, width: 10, height: 14 }];
+  const reader = api.componentReaderForField('localScore', image);
+  const reference = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'current' });
+  const adaptive = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'adaptive' });
+  assert.equal(reference.strategy, 'current'); assert.equal(adaptive.strategy, 'current');
+  assert.deepEqual(adaptive.glyphs.map(g => [...g.native.mask]), reference.glyphs.map(g => [...g.native.mask]));
+});
+
 test('existing segmenter extracts original isolated color pixels and per-glyph masks for varying lengths', () => {
   for (const value of ['251','2590','278932']) {
     const extracted = api.extractGlyphs(makeDigits(value), 'trophy', value.length, reader);
