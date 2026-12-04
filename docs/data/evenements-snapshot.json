@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-03T21:06:02.016Z",
-  "revision": "d4390121b82cd3a464c8",
-  "total": 138,
-  "count": 138,
+  "updatedAt": "2026-12-04T04:06:33.144Z",
+  "revision": "3f6fdf744e5f594a2b2a",
+  "total": 137,
+  "count": 137,
   "pages": 2,
   "events": [
     {
@@ -625,6 +625,15 @@
       }
     },
     {
+      "id": "6b089a4cfbfcb2dfafa653d5",
+      "type": "raid",
+      "startTime": 1796245200,
+      "endTime": 1796331300,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
       "id": "6b10834dec4478b1650d48ab",
       "type": "milestone",
       "startTime": 1796245200,
@@ -659,15 +668,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "6b089a4cfbfcb2dfafa653d5",
-      "type": "raid",
-      "startTime": 1796245200,
-      "endTime": 1796331300,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b10834eec4478b1650d48b0",
@@ -731,42 +731,6 @@
           ]
         },
         "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b0f31ccec4478b1650d4184",
-      "type": "milestone",
-      "startTime": 1796158800,
-      "endTime": 1796245200,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
           {
             "id": "default"
           }
@@ -4749,22 +4713,22 @@
       "endTime": 1796587200
     },
     {
-      "id": "6b0dfff0ec4478b1650d3875",
+      "id": "6b0f5170ec4478b1650d42d5",
       "type": "donation",
-      "startTime": 1796083200,
-      "endTime": 1796169600
+      "startTime": 1796169600,
+      "endTime": 1796256000
+    },
+    {
+      "id": "6b11f470ec4478b1650d500d",
+      "type": "donation",
+      "startTime": 1796342400,
+      "endTime": 1796428800
     },
     {
       "id": "6b10a2f0ec4478b1650d499d",
       "type": "donation",
       "startTime": 1796256000,
       "endTime": 1796342400
-    },
-    {
-      "id": "6b0f5170ec4478b1650d42d5",
-      "type": "donation",
-      "startTime": 1796169600,
-      "endTime": 1796256000
     },
     {
       "id": "6580b1fe9746d7f21414ca51",
@@ -4919,7 +4883,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 622,
-  "localizedAt": "2026-12-03T21:06:02.016Z",
-  "lastChangedAt": "2026-12-03T21:06:02.016Z"
+  "localizedFields": 618,
+  "localizedAt": "2026-12-04T04:06:33.144Z",
+  "lastChangedAt": "2026-12-04T04:06:33.144Z"
 }
