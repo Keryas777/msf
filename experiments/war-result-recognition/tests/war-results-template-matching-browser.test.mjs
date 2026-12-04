@@ -228,6 +228,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
   try{
     await page.addInitScript(()=>{
       window.__tmEncodingCalls=[]; window.__tmEncodingFailure=null; window.__tmForceInvalidAtob=false;
+      window.__tmPreviewDecodeCount=0; window.__tmForceInvalidAfterPreviewCount=0;
       const describe=(fn,value,error)=>{
         const text=String(value), allowed=fn==='atob'?/^[A-Za-z0-9+/]*={0,2}$/:null;
         const invalid=[];
@@ -240,7 +241,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       };
       const originalBtoa=window.btoa.bind(window), originalAtob=window.atob.bind(window);
       window.btoa=(value)=>{try{return originalBtoa(value);}catch(error){describe('btoa',value,error);throw error;}};
-      window.atob=(value)=>{const fromPreview=window.__tmForceInvalidAtob&&new Error().stack.includes('renderPreviewCanvases');const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
+      window.atob=(value)=>{const inPreview=new Error().stack.includes('renderPreviewCanvases');if(inPreview)window.__tmPreviewDecodeCount++;const fromPreview=window.__tmForceInvalidAtob&&inPreview&&window.__tmPreviewDecodeCount>window.__tmForceInvalidAfterPreviewCount;const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const captures=await makePermanentCorpusCaptures(page);
@@ -304,9 +305,12 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
     assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
 
-    // Test-only fault injection at the browser decoder reproduces the observed
-    // WebKit InvalidCharacterError after recognition, during preview painting.
-    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;});
+    // Keep one imported score field and fault the glyph preview after its
+    // mask preview. This preserves the full capture/field/configuration context
+    // while reproducing the WebKit InvalidCharacterError after recognition.
+    await page.locator('#captureInput').setInputFiles(captures.slice(0,1).map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    for(const input of await page.locator('[data-lab-field]').all()) if(await input.getAttribute('data-lab-field')!=='localScore'&&await input.isChecked()) await input.uncheck();
+    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;window.__tmForceInvalidAfterPreviewCount=1;window.__tmPreviewDecodeCount=0;});
     await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
     await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:60000});
     const partialStatus=await page.locator('#templateMatchingStatus').innerText();
@@ -360,17 +364,20 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     await page.locator('[data-tm-corpus="score"]').check();
     await page.locator('[data-tm-corpus="trophy"]').uncheck();
     await page.locator('[data-tm-corpus="mixed"]').uncheck();
+    await page.locator('[data-tm-mask-strategy="current"]').check();
+    await page.locator('[data-tm-mask-strategy="green-otsu"]').check();
+    await page.locator('[data-tm-mask-strategy="adaptive"]').check();
     await page.locator('#templateMatchingCompareFullCorpus').uncheck();
     await page.locator('#templateMatchingOwnershipDiagnostics').check();
     assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(),true);
     await page.evaluate(()=>{
-      const library=window.WarResultsNumericLibrary, original=library.extractGlyphsFromBounds;
+      const library=window.WarResultsNumericLibrary, original=library.extractGlyphsFromBoundsWithStrategy;
       window.__ownershipParity=[];
       const signature=result=>JSON.stringify(result.glyphs.map(glyph=>({bounds:glyph.bounds,status:glyph.integrity?.status,reason:glyph.integrity?.reason,
         rgba:glyph.native?Array.from(glyph.native.rgba):null,mask:glyph.native?Array.from(glyph.native.mask):null,
         normalized:glyph.normalized?Array.from(glyph.normalized.rgba):null,sheared:glyph.sheared?Array.from(glyph.sheared.rgba):null})));
-      library.extractGlyphsFromBounds=function(image,category,bounds,reader,options){
-        const baseline=original.call(this,image,category,bounds,reader);
+      library.extractGlyphsFromBoundsWithStrategy=function(image,category,bounds,reader,options={}){
+        const baseline=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:false});
         const measured=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:true});
         window.__ownershipParity.push(signature(baseline)===signature(measured));
         return measured;
@@ -380,8 +387,9 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.textContent.includes('Comparaison terminée')||
       document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:120000});
     assert.match(await page.locator('#templateMatchingStatus').innerText(),/Comparaison terminée/);
-    assert.deepEqual(await page.evaluate(()=>window.__ownershipParity),[true,true],
-      'diagnostic instrumentation leaves both score-field glyph masks and derived representations identical');
+    const parity = await page.evaluate(()=>window.__ownershipParity);
+    assert.equal(parity.length,6,'the reference and Otsu masks are each compared with diagnostics on both fields');
+    assert.ok(parity.every(Boolean),'diagnostic instrumentation leaves score-field glyph masks and derived representations identical');
     assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(),true);
     assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true,'the existing full JSON export remains enabled');
     const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
@@ -393,6 +401,11 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     assert.equal(report.fields.length,2,'the focused export contains only the two selected score fields');
     assert.deepEqual(report.fields.map(field=>field.field),['localScore','opponentScore']);
     for(const field of report.fields){
+      assert.deepEqual(field.isolationComparisons.map(item=>item.requestedStrategy),['current','green-otsu','adaptive']);
+      assert.ok(field.isolationComparisons.every(item=>Number.isFinite(item.elapsedMs)&&item.elapsedMs>=0));
+      assert.equal(field.isolationComparisons[0].usedStrategy,'current');
+      assert.equal(field.isolationComparisons[1].usedStrategy,'green-otsu');
+      assert.ok(field.isolationComparisons[2].usedStrategy==='current'||field.isolationComparisons[2].usedStrategy==='adaptive-green-otsu');
       const diagnostics=field.ownershipDiagnostics;
       assert.equal(diagnostics.sourceImageDimensions.width,1400);
       assert.equal(diagnostics.sourceImageDimensions.height,1900);
@@ -412,8 +425,29 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
       assert.equal(diagnostics.components.reduce((sum,component)=>sum+component.foregroundPixelCount,0),diagnostics.foregroundMask.foregroundPixelCount);
       assert.ok(diagnostics.components.every(component=>Array.isArray(component.candidates)&&component.bounds&&component.foregroundRuns));
       assert.ok(diagnostics.positions.some(position=>position.status==='isolated'||position.status==='review'||position.status==='ambiguous'||position.status==='empty'));
+      const currentRuns=field.isolationComparisons[0].ownershipDiagnostics.foregroundRuns;
+      const alternativeRuns=field.isolationComparisons[1].ownershipDiagnostics.foregroundRuns;
+      assert.ok(Array.isArray(currentRuns)&&Array.isArray(alternativeRuns));
     }
     assert.ok(bytes.length<2_000_000,'focused two-field export stays compact and excludes the full recognition report');
+
+    const fullDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const fullDownload=await fullDownloadPromise, fullPath=await fullDownload.path(); assert.ok(fullPath);
+    const full=JSON.parse(await readFile(fullPath,'utf8'));
+    assert.equal(full.configurations.maskStrategies.length,3);
+    assert.deepEqual(full.fields[0].configurations.map(config=>config.maskStrategy),['current','green-otsu','adaptive']);
+    assert.deepEqual(full.fields[0].configurations.map(config=>config.requestedMaskStrategy),['current','green-otsu','adaptive']);
+    assert.equal(full.fields[0].configurations[0].usedMaskStrategy,'current');
+    assert.equal(full.fields[0].configurations[1].usedMaskStrategy,'green-otsu');
+
+    const compactDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+    const compactDownload=await compactDownloadPromise, compactPath=await compactDownload.path(); assert.ok(compactPath);
+    const compact=JSON.parse(await readFile(compactPath,'utf8'));
+    assert.deepEqual(compact.report.configurations.maskStrategies,['current','green-otsu','adaptive']);
+    assert.deepEqual(compact.report.fields[0].configurations.map(config=>config.maskStrategy),['current','green-otsu','adaptive']);
+    assert.ok(compact.report.fields[0].configurations.every(config=>config.glyphResults.every(glyph=>Array.isArray(glyph.classes))));
+    assert.ok(!compact.report.fields.some(field=>field.ownershipDiagnostics||field.isolationComparisons),'compact export omits raw graphical data and attribution runs');
+    assert.ok(JSON.stringify(compact).length<250_000,'compact evaluation export remains small while retaining rankings and provenance');
     assert.deepEqual(pageErrors,[]);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });
