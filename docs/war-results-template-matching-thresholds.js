@@ -6,6 +6,10 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   const PRESETS = [0.025, 0.020, 0.015, 0.010, 0.005, 0];
+  const ISOLATION_REASONS = new Set([
+    "component-ownership-not-unique", "invalid-glyph-mask", "no-foreground-components-matched-to-localizer-group",
+    "empty-isolated-mask", "no-physical-glyph-groups", "physical-groups-unavailable"
+  ]);
 
   function decide(glyph, threshold) {
     const gap = Number(glyph?.gap);
@@ -34,8 +38,7 @@
       reconstructed.push(decision.proposedDigit ?? "?");
       if (expected == null) continue;
       const best = glyph.best?.digit;
-      const structurallyBlocked = !Array.isArray(glyph.classes) || glyph.classes.length === 0 ||
-        ["component-ownership-not-unique", "invalid-glyph-mask", "no-foreground-components-matched-to-localizer-group"].includes(decision.reason);
+      const structurallyBlocked = !Array.isArray(glyph.classes) || glyph.classes.length === 0 || ISOLATION_REASONS.has(decision.reason);
       if (!structurallyBlocked && best != null) {
         metrics.glyphsExploitable++;
         if (best === expected) metrics.bestCandidatesCorrect++;
@@ -43,7 +46,7 @@
       if (decision.proposedDigit == null) {
         if (decision.reason === "insufficient-class-separation") metrics.thresholdAbstentions++;
         else if (decision.reason === "missing-class-references") metrics.missingClassAbstentions++;
-        else if (decision.reason === "component-ownership-not-unique" || decision.reason === "invalid-glyph-mask") metrics.isolationAbstentions++;
+        else if (ISOLATION_REASONS.has(decision.reason)) metrics.isolationAbstentions++;
         else metrics.otherAbstentions++;
       } else {
         metrics.accepted++;

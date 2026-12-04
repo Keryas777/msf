@@ -26,7 +26,7 @@ test('zero threshold keeps exact ties unresolved and never resolves missing clas
 });
 
 test('isolation and technical abstentions stay blocked at every threshold', () => {
-  for (const reason of ['component-ownership-not-unique', 'invalid-glyph-mask', 'decode-error']) {
+  for (const reason of ['component-ownership-not-unique', 'invalid-glyph-mask', 'no-foreground-components-matched-to-localizer-group', 'decode-error']) {
     const glyph = { ...rankedGlyph({ gap: 0.5 }), initialProposedDigit: null, initialAmbiguity: reason };
     assert.deepEqual(thresholds.decide(glyph, 0), { proposedDigit: null, reason });
   }
@@ -53,17 +53,18 @@ test('threshold synthesis reports accepted errors, abstentions, provenance, prec
   const accepted = rankedGlyph({ best: '2', gap: 0.04, ambiguity: null });
   const abstained = { ...rankedGlyph({ best: '2' }), initialProposedDigit: null, initialAmbiguity: 'insufficient-class-separation' };
   const isolated = { ...rankedGlyph({ gap: 0.7 }), initialProposedDigit: null, initialAmbiguity: 'component-ownership-not-unique' };
-  const config = { representation: 'native', corpus: 'score', exclusion: 'capture', glyphResults: [accepted, abstained, isolated] };
-  const summary = thresholds.evaluateConfiguration(config, '123', 0.005);
-  assert.equal(summary.positionsExpected, 3);
+  const emptyGroup = { ...rankedGlyph({ gap: 0.7 }), initialProposedDigit: null, initialAmbiguity: 'no-foreground-components-matched-to-localizer-group' };
+  const config = { representation: 'native', corpus: 'score', exclusion: 'capture', glyphResults: [accepted, abstained, isolated, emptyGroup] };
+  const summary = thresholds.evaluateConfiguration(config, '1234', 0.005);
+  assert.equal(summary.positionsExpected, 4);
   assert.equal(summary.glyphsExploitable, 2);
   assert.equal(summary.bestCandidatesCorrect, 1);
   assert.equal(summary.accepted, 2);
   assert.equal(summary.acceptedErrors, 1);
   assert.equal(summary.thresholdAbstentions, 0);
-  assert.equal(summary.isolationAbstentions, 1);
+  assert.equal(summary.isolationAbstentions, 2);
   assert.equal(summary.precisionAmongAccepted, 0.5);
-  assert.equal(summary.coverage, 2 / 3);
+  assert.equal(summary.coverage, 2 / 4);
   const grouped = thresholds.summarize({ fields: [{ truth: '123', configurations: [config] }] }, 0.005);
   assert.equal(grouped[0].exclusion, 'capture');
   assert.equal(grouped[0].acceptedErrors, 1);
