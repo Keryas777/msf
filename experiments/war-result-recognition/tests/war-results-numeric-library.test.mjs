@@ -271,7 +271,7 @@ test('static page exposes a single repliable library section without changing pr
   assert.match(html, /war-results-numeric-library\.js\?v=2\.0\.2-file-reader-fallback/);
   assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.0\.4-diagnostic-preview-fallback/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.1\.0-threshold-recompute/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);

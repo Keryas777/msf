@@ -93,6 +93,9 @@ async function runImportFlow(useFallback) {
           arrayBuffer: typeof file?.arrayBuffer });
         return read.call(this, file, options);
       };
+      const matcher = window.WarResultsTemplateMatching, rank = matcher.rank;
+      window.__tmRankCalls = 0;
+      matcher.rank = function (...args) { window.__tmRankCalls++; return rank.apply(this, args); };
     });
     const fieldOptions = page.locator('[data-lab-field]');
     for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
@@ -127,6 +130,25 @@ async function runImportFlow(useFallback) {
     const downloadPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const download = await downloadPromise, filepath = await download.path(); assert.ok(filepath);
     const report = JSON.parse(await readFile(filepath, 'utf8'));
+    const rankCallsAfterRecognition = await page.evaluate(() => window.__tmRankCalls);
+    assert.ok(rankCallsAfterRecognition > 0);
+    assert.equal(report.configurations.initialAbstentionGap, 0.025);
+    assert.equal(report.configurations.selectedThreshold, 0.025);
+    await page.locator('.tm-threshold-results > summary').click();
+    assert.equal(await page.locator('#tmThresholdRows tr').count(), 6);
+    assert.match(await page.locator('#tmThresholdConfiguration').inputValue(), /\|(capture|none)$/);
+    await page.locator('#templateMatchingThresholdPreset').selectOption('0.005');
+    assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition, 'changing threshold must not rerun ranking');
+    assert.equal(await page.locator('#exportTemplateMatchingSummaryJsonButton').isEnabled(), true);
+    const compactPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+    const compactFile = await compactPromise, compactPath = await compactFile.path(); assert.ok(compactPath);
+    const compact = JSON.parse(await readFile(compactPath, 'utf8'));
+    assert.equal(compact.schema, 'msf-template-matching-numeric-summary');
+    assert.equal(compact.report.configurations.selectedThreshold, 0.005);
+    assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].classes.length > 0);
+    const compactText = JSON.stringify(compact);
+    assert.doesNotMatch(compactText, /"(?:glyphPreview|bestPreview|rgba|mask)"\s*:/, 'compact export excludes graphical payloads');
+    assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition);
     assert.equal(report.fields.length, 1);
     assert.equal(report.fields[0].captureId, captureId);
     for (const field of report.fields) {

@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+await import('../../../docs/war-results-template-matching-thresholds.js');
+const thresholds = globalThis.WarResultsTemplateMatchingThresholds;
+
+const rankedGlyph = ({ best = '1', second = '7', gap = 0.02, ambiguity = 'insufficient-class-separation' } = {}) => ({
+  best: { digit: best, similarity: 0.91 }, second: { digit: second, similarity: 0.91 - gap }, gap,
+  classes: [{ digit: best, similarity: 0.91 }, { digit: second, similarity: 0.91 - gap }],
+  proposedDigit: ambiguity ? null : best, ambiguity
+});
+
+test('threshold decisions reuse cached ranking and only release class-separation abstentions', () => {
+  const ambiguous = rankedGlyph();
+  ambiguous.initialProposedDigit = null; ambiguous.initialAmbiguity = 'insufficient-class-separation';
+  assert.equal(thresholds.decide(ambiguous, 0.025).proposedDigit, null);
+  assert.equal(thresholds.decide(ambiguous, 0.020).proposedDigit, '1');
+  assert.equal(thresholds.decide(ambiguous, 0).proposedDigit, '1');
+  assert.equal(ambiguous.classes[0].digit, '1', 'ranking remains unchanged');
+});
+
+test('zero threshold keeps exact ties unresolved and never resolves missing classes', () => {
+  const tied = rankedGlyph({ gap: 0 }); tied.initialProposedDigit = null; tied.initialAmbiguity = 'insufficient-class-separation';
+  assert.deepEqual(thresholds.decide(tied, 0), { proposedDigit: null, reason: 'insufficient-class-separation' });
+  const missing = { ...rankedGlyph({ gap: 0.2 }), missingClasses: ['4'], initialProposedDigit: null, initialAmbiguity: 'missing-class-references' };
+  assert.equal(thresholds.decide(missing, 0).reason, 'missing-class-references');
+  const singleClass = { ...rankedGlyph({ gap: 0.2 }), classes: [{ digit: '1', similarity: 0.9 }], initialProposedDigit: '1', initialAmbiguity: null };
+  assert.equal(thresholds.decide(singleClass, 0).proposedDigit, null, 'a lone class cannot become a recognition at zero threshold');
+});
+
+test('isolation and technical abstentions stay blocked at every threshold', () => {
+  for (const reason of ['component-ownership-not-unique', 'invalid-glyph-mask', 'no-foreground-components-matched-to-localizer-group', 'decode-error']) {
+    const glyph = { ...rankedGlyph({ gap: 0.5 }), initialProposedDigit: null, initialAmbiguity: reason };
+    assert.deepEqual(thresholds.decide(glyph, 0), { proposedDigit: null, reason });
+  }
+});
+
+test('thresholds recalculate accepted decisions in both directions without reranking', () => {
+  const glyph = rankedGlyph({ gap: 0.04, ambiguity: null });
+  const report = { schema: 'msf-template-matching-report', schemaVersion: 1, configurations: {}, fields: [{ truth: '1', configurations: [{
+    representation: 'native', corpus: 'score', exclusion: 'capture', glyphResults: [glyph]
+  }] }] };
+  thresholds.applyThreshold(report, 0.025);
+  assert.equal(glyph.proposedDigit, '1');
+  const classesBefore = structuredClone(glyph.classes);
+  thresholds.applyThreshold(report, 0.05);
+  assert.equal(glyph.proposedDigit, null);
+  assert.equal(glyph.ambiguity, 'insufficient-class-separation');
+  thresholds.applyThreshold(report, 0.005);
+  assert.equal(glyph.proposedDigit, '1');
+  assert.deepEqual(glyph.classes, classesBefore);
+  assert.deepEqual(report.fields[0].configurations[0].glyphResults[0].classes, classesBefore);
+});
+
+test('threshold synthesis reports accepted errors, abstentions, provenance, precision and coverage', () => {
+  const accepted = rankedGlyph({ best: '2', gap: 0.04, ambiguity: null });
+  const abstained = { ...rankedGlyph({ best: '2' }), initialProposedDigit: null, initialAmbiguity: 'insufficient-class-separation' };
+  const isolated = { ...rankedGlyph({ gap: 0.7 }), initialProposedDigit: null, initialAmbiguity: 'component-ownership-not-unique' };
+  const emptyGroup = { ...rankedGlyph({ gap: 0.7 }), initialProposedDigit: null, initialAmbiguity: 'no-foreground-components-matched-to-localizer-group' };
+  const config = { representation: 'native', corpus: 'score', exclusion: 'capture', glyphResults: [accepted, abstained, isolated, emptyGroup] };
+  const summary = thresholds.evaluateConfiguration(config, '1234', 0.005);
+  assert.equal(summary.positionsExpected, 4);
+  assert.equal(summary.glyphsExploitable, 2);
+  assert.equal(summary.bestCandidatesCorrect, 1);
+  assert.equal(summary.accepted, 2);
+  assert.equal(summary.acceptedErrors, 1);
+  assert.equal(summary.thresholdAbstentions, 0);
+  assert.equal(summary.isolationAbstentions, 2);
+  assert.equal(summary.precisionAmongAccepted, 0.5);
+  assert.equal(summary.coverage, 2 / 4);
+  const grouped = thresholds.summarize({ fields: [{ truth: '123', configurations: [config] }] }, 0.005);
+  assert.equal(grouped[0].exclusion, 'capture');
+  assert.equal(grouped[0].acceptedErrors, 1);
+});
+
+test('compact JSON keeps classes and provenance while removing graphical payloads', () => {
+  const report = { fields: [{ configurations: [{ referenceSelection: { availableReferenceIds: ['a'] }, glyphResults: [{
+    classes: [{ digit: '3', similarity: 0.9 }], glyphPreview: 'AAAA', bestPreview: { rgba: 'BBBB' },
+    bestReference: { id: 'a', captureId: 'capture-a' }, ambiguity: null
+  }] }] }] };
+  const compact = thresholds.compactReport(report);
+  const glyph = compact.fields[0].configurations[0].glyphResults[0];
+  assert.deepEqual(glyph.classes, report.fields[0].configurations[0].glyphResults[0].classes);
+  assert.equal(glyph.bestReference.captureId, 'capture-a');
+  assert.deepEqual(compact.fields[0].configurations[0].referenceSelection.availableReferenceIds, ['a']);
+  assert.equal('glyphPreview' in glyph, false);
+  assert.equal('bestPreview' in glyph, false);
+  assert.doesNotThrow(() => JSON.stringify(compact));
+});
