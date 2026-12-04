@@ -59,6 +59,12 @@
     const digest = await root.crypto.subtle.digest("SHA-256", bytes);
     return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
+  function bytesToBase64(bytes) {
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000)
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    return root.btoa(binary);
+  }
   async function decode(file) {
     if (root.createImageBitmap) return root.createImageBitmap(file);
     return new Promise((resolve, reject) => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => { URL.revokeObjectURL(url); resolve(img); }; img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Capture illisible.")); }; img.src = url; });
@@ -68,7 +74,7 @@
     const bounds = localized.diagnostics?.segmentation?.bounds, band = localized.diagnostics?.segmentationBandRect;
     return Array.isArray(bounds) && band ? bounds.map((b) => ({ ...b, x: band.x + b.x - rect.x, y: band.y + b.y - rect.y })) : [];
   }
-  async function extract(file, field) {
+  async function extract(file, field, includeOwnershipDiagnostics = false) {
     const located = await root.WarResultsVisionEngine.locateNumericFields(file, [field]);
     const result = located.fields?.[field], rect = result?.finalRect;
     if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed" };
@@ -80,8 +86,25 @@
       if (!groups.length) return { error: "physical-groups-unavailable" };
       const reader = root.WarResultsNumericLibrary.componentReaderForField(field, pixels);
       const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBounds(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
-        { includeOwnershipDiagnostics: true });
-      return { rect, extracted, cropPreview: canvas.toDataURL("image/png"), dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [] };
+        includeOwnershipDiagnostics ? { includeOwnershipDiagnostics: true } : undefined);
+      let ownershipDiagnostics = null;
+      if (includeOwnershipDiagnostics && extracted.ownershipDiagnostics) {
+        const measured = extracted.ownershipDiagnostics, scaleX = rect.width / canvas.width, scaleY = rect.height / canvas.height;
+        const toCaptureBounds = (box) => ({ x: rect.x + box.x * scaleX, y: rect.y + box.y * scaleY,
+          width: box.width * scaleX, height: box.height * scaleY });
+        ownershipDiagnostics = { ...measured, captureCoordinateSpace: "original-image-pixels",
+          sourceImageDimensions: { width: image.width, height: image.height },
+          sourceCropRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+          rasterToSourceScale: { x: scaleX, y: scaleY },
+          fieldRaster: { width: canvas.width, height: canvas.height, pixelFormat: "RGBA8",
+            channelOrder: "RGBA", rowOrder: "top-to-bottom", encoding: "base64-row-major",
+            rgbaBase64: bytesToBase64(pixels.data) },
+          foregroundMask: { width: canvas.width, height: canvas.height, encoding: measured.foregroundMaskEncoding,
+            foregroundPixelCount: measured.foregroundPixelCount, runs: measured.foregroundRuns },
+          positions: measured.positions.map((position) => ({ ...position, captureBounds: toCaptureBounds(position.clippedBounds) })) };
+      }
+      return { rect, extracted, ownershipDiagnostics, cropPreview: canvas.toDataURL("image/png"),
+        dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [] };
     } finally { image.close?.(); }
   }
   function checked(attr) { return [...root.document.querySelectorAll(`[${attr}]:checked`)].map((e) => e.getAttribute(attr)); }
@@ -191,16 +214,19 @@
     }));
     $("#copyTemplateMatchingJsonButton").disabled = false; $("#exportTemplateMatchingJsonButton").disabled = false;
     $("#exportTemplateMatchingSummaryJsonButton").disabled = false;
+    updateIsolationExportButton(report);
   }
   function referenceData(ref, representation) { return representation === "native" ? ref.native : representation === "sheared" ? ref.sheared : ref.normalized; }
   async function run() {
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus");
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length) { status("Importe des captures et sélectionne des champs, représentations et corpus.", true); return; }
     try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
-    const button = $("#runTemplateMatchingButton"); button.disabled = true; status("Chargement de la bibliothèque permanente…");
+    const button = $("#runTemplateMatchingButton"); button.disabled = true;
+    $("#exportTemplateMatchingIsolationJsonButton").disabled = true; status("Chargement de la bibliothèque permanente…");
     const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
       startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
-        compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
+        compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
+        initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
     lastReport = report;
     const started = performance.now();
@@ -221,11 +247,11 @@
           const row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [], localizationStatus: "pending", glyphCount: 0 };
           report.fields.push(row);
           activeContext = { stage: "localize-and-extract", capture: fileName, field, functionName: "extract / locateNumericFields / extractGlyphsFromBounds", data: { type: "original image file", size: file?.size ?? null } };
-          const extraction = await extract(file, field);
+          const extraction = await extract(file, field, report.configurations.includeOwnershipDiagnostics);
           if (extraction.error) { row.error = extraction.error; row.localizationStatus = "blocked"; continue; }
           row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect; row.glyphCount = extraction.extracted.glyphs.length;
           row.extractionDimensions = extraction.dimensions; row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
-          row.ownershipDiagnostics = extraction.extracted.ownershipDiagnostics || null;
+          row.ownershipDiagnostics = extraction.ownershipDiagnostics;
           fieldPreviews.set(row.id, extraction.cropPreview);
           const fieldStarted = performance.now();
           const exclusionModes = exclude ? ($( "#templateMatchingCompareFullCorpus").checked ? [true, false] : [true]) : [false];
@@ -275,6 +301,7 @@
       status(`Rapport incomplet · ${where} · ${diagnostic.error.message}. Les diagnostics partiels peuvent être exportés en JSON.`, true);
       $("#copyTemplateMatchingJsonButton").disabled = false; $("#exportTemplateMatchingJsonButton").disabled = false;
       $("#exportTemplateMatchingSummaryJsonButton").disabled = false;
+      updateIsolationExportButton(report);
     }
     finally { button.disabled = false; }
   }
@@ -288,6 +315,29 @@
     const blob = new Blob([JSON.stringify(compact)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
     a.href = url; a.download = "msf-template-matching-numeric-summary.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  function isolationPayload(report) {
+    return { schema: "msf-template-matching-isolation-diagnostics", schemaVersion: 1,
+      reportStatus: report?.reportStatus || "incomplete", analysisCompleted: Boolean(report?.analysisCompleted),
+      createdAt: new Date().toISOString(), library: { version: report?.libraryVersion || null, manifestSha256: report?.libraryManifestSha256 || null },
+      configurations: { representations: report?.configurations?.representations || [], corpora: report?.configurations?.corpora || [],
+        excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
+        selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
+      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics).map((field) => ({
+        captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
+        localizationWarnings: field.localizationWarnings || [], cropRect: field.cropRect || null,
+        cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics
+      })) };
+  }
+  function updateIsolationExportButton(report = lastReport) {
+    const button = $("#exportTemplateMatchingIsolationJsonButton");
+    if (button) button.disabled = !report || !report.fields?.some((field) => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64);
+  }
+  function exportIsolationFile() {
+    const payload = isolationPayload(lastReport);
+    if (!payload.fields.length) { status("Aucun diagnostic d’isolation approfondi à exporter.", true); return; }
+    const blob = new Blob([JSON.stringify(payload)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
+    a.href = url; a.download = "msf-template-matching-isolation-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   function updateButton() { $("#runTemplateMatchingButton").disabled = !files.length || !selectedFields().length; }
   function init() {
     const panel = $("#templateMatchingPanel"); if (!panel || panel.dataset.ready) return; panel.dataset.ready = "true";
@@ -297,6 +347,7 @@
     $("#copyTemplateMatchingJsonButton").addEventListener("click", async () => { try { await root.navigator.clipboard.writeText(json()); status("Diagnostics JSON copié."); } catch (e) { status(`Copie indisponible : ${e.message}`, true); } });
     $("#exportTemplateMatchingJsonButton").addEventListener("click", exportFile);
     $("#exportTemplateMatchingSummaryJsonButton").addEventListener("click", exportCompactFile);
+    $("#exportTemplateMatchingIsolationJsonButton").addEventListener("click", exportIsolationFile);
     const preset = $("#templateMatchingThresholdPreset"), custom = $("#templateMatchingCustomThreshold");
     preset.addEventListener("change", () => { custom.disabled = preset.value !== "custom"; if (lastReport) updateThresholdResults(); });
     custom.addEventListener("input", () => { if (preset.value === "custom" && lastReport) updateThresholdResults(); });

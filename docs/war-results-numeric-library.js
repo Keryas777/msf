@@ -214,6 +214,9 @@
       ownershipDiagnostics.push({ componentId: component.id,
         bounds: { x: component.x, y: component.y, width: component.width, height: component.height },
         foregroundPixelCount: pixels.length, outcome, selectedGroupIndex,
+        reason: outcome === "ambiguous-tie" ? "component-ownership-not-unique" :
+          outcome === "incomplete-overlap" ? "component-ownership-incomplete" :
+          outcome === "unassigned-no-overlap" ? "component-no-localizer-group-overlap" : null,
         candidates: candidates.map((candidate) => ({ groupIndex: candidate.group.index, intersectionPixels: candidate.intersection,
           componentCoverage: candidate.coverage, intersectionOverUnion: candidate.iou, areaAgreement: candidate.areaAgreement,
           ownershipScore: candidate.score, eligible: candidate.coverage >= .6 })),
@@ -289,13 +292,26 @@
     });
     if (glyphs.some((glyph) => glyph.integrity.status === "empty")) warnings.push("one-or-more-localizer-groups-have-no-ink");
     if (glyphs.some((glyph) => glyph.integrity.status === "ambiguous")) warnings.push("ambiguous-components-withheld-from-glyph-masks");
+    const diagnosticRuns = (items) => items.flatMap((item) => item.foregroundRuns || []);
+    const positionDiagnostics = groups.map((group, index) => {
+      const owned = ownershipDiagnostics.filter((item) => item.outcome === "assigned" && item.selectedGroupIndex === index);
+      const glyph = glyphs[index];
+      return { position: index + 1, sourceBounds: { ...group.sourceBounds },
+        clippedBounds: { x: group.x, y: group.y, width: group.width, height: group.height },
+        status: glyph.integrity?.status || "unknown", reason: glyph.integrity?.reason || null,
+        componentIds: owned.map((item) => item.componentId),
+        foregroundPixelCount: owned.reduce((sum, item) => sum + item.foregroundPixelCount, 0),
+        foregroundRuns: diagnosticRuns(owned) };
+    });
     return { glyphs, warnings: [...new Set(warnings)], reason: null, source: "shared-localizer-groups+connected-components",
       pixelMaskSource: reader.source || "provided-foreground-mask",
       componentCount: components.boxes.length, assignedComponentCount: groups.reduce((sum, group) => sum + group.componentIds.length, 0),
       unassignedComponentCount: unassigned.length, unassignedPixelCount: unassigned.reduce((sum, item) => sum + item.pixelCount, 0),
       ...(includeOwnershipDiagnostics ? { ownershipDiagnostics: { schema: "msf-component-ownership-diagnostics", schemaVersion: 1,
-        coordinateSpace: "field-crop-pixels", foregroundMask: reader.source || "provided-foreground-mask", rgbaEncoding: "base64-rgba-per-foreground-run-order",
-        components: ownershipDiagnostics } } : {}) };
+        coordinateSpace: "field-crop-raster-pixels", foregroundMask: reader.source || "provided-foreground-mask",
+        foregroundMaskEncoding: "row-runs-y-x-length", foregroundPixelCount: ownershipDiagnostics.reduce((sum, item) => sum + item.foregroundPixelCount, 0),
+        foregroundRuns: diagnosticRuns(ownershipDiagnostics), positions: positionDiagnostics,
+        rgbaEncoding: "base64-rgba-per-foreground-run-order", components: ownershipDiagnostics } } : {}) };
   }
   function validateGlyphSelection(glyphs, labels, excluded, confirmedValue = "") {
     const value = String(confirmedValue ?? "").replace(/\D/g, ""), excludedSet = new Set(excluded || []);

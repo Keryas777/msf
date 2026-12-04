@@ -181,8 +181,17 @@ test('opt-in ownership diagnostics expose exact ambiguous pixels without changin
   assert.equal(diagnostic.coordinateSpace, 'field-crop-pixels');
   assert.equal(diagnostic.foregroundMask, 'fixture-foreground-mask');
   assert.equal(diagnostic.components.length, 1);
+  assert.equal(diagnostic.coordinateSpace, 'field-crop-raster-pixels');
+  assert.equal(diagnostic.foregroundMaskEncoding, 'row-runs-y-x-length');
+  assert.equal(diagnostic.foregroundPixelCount, 6);
+  assert.deepEqual(diagnostic.foregroundRuns, [[2,4,1],[3,4,1],[4,4,1],[5,4,1],[6,4,1],[7,4,1]]);
+  assert.equal(diagnostic.positions.length, 2);
+  assert.deepEqual(diagnostic.positions.map(position => [position.position, position.status, position.reason]),
+    [[1,'ambiguous','component-ownership-not-unique'],[2,'ambiguous','component-ownership-not-unique']]);
+  assert.deepEqual(diagnostic.positions[0].foregroundRuns, []);
   const component = diagnostic.components[0];
   assert.equal(component.outcome, 'ambiguous-tie');
+  assert.equal(component.reason, 'component-ownership-not-unique');
   assert.equal(component.foregroundPixelCount, 6);
   assert.deepEqual(component.bounds, { x: 4, y: 2, width: 1, height: 6 });
   assert.deepEqual(component.candidates.map(item => item.groupIndex), [0, 1]);
@@ -295,10 +304,10 @@ test('static page exposes a single repliable library section without changing pr
   const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
   const library = await readFile(new URL('../../../docs/war-results-numeric-library.js', import.meta.url), 'utf8');
   assert.match(html, /<details id="numericGlyphLibrary"/); assert.match(html, /Bibliothèque numérique MSF/);
-  assert.match(html, /war-results-numeric-library\.js\?v=2\.1\.0-component-ownership-diagnostics/);
+  assert.match(html, /war-results-numeric-library\.js\?v=2\.2\.0-isolation-export/);
   assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.2\.0-ownership-diagnostics/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.3\.0-targeted-isolation-export/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);

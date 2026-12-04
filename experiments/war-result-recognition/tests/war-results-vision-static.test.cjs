@@ -8,10 +8,12 @@ assert.ok(fs.existsSync(path.join(root, 'data/numeric-references/manifest.json')
 assert.match(html, /war-counter-lab\.css/, 'reuses War Counter Vision styles');
 assert.match(html, /war-results-numeric-library\.css\?v=2\.1\.1-template-matching-summary/);
 assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-assert.match(html, /war-results-numeric-library\.js\?v=2\.1\.0-component-ownership-diagnostics/);
-assert.match(html, /war-results-template-matching-ui\.js\?v=1\.2\.0-ownership-diagnostics/);
+assert.match(html, /war-results-numeric-library\.js\?v=2\.2\.0-isolation-export/);
+assert.match(html, /war-results-template-matching-ui\.js\?v=1\.3\.0-targeted-isolation-export/);
 assert.match(html, /war-results-template-matching-thresholds\.js\?v=1\.0\.0-recompute-decisions/);
 assert.match(html, /templateMatchingThresholdPreset/);
+assert.match(html, /templateMatchingOwnershipDiagnostics/);
+assert.match(html, /exportTemplateMatchingIsolationJsonButton/);
 assert.match(html, /exportTemplateMatchingSummaryJsonButton/);
 assert.match(html, /type="file"[^>]+multiple/, 'accepts multiple images');
 assert.match(html, /image\/png,image\/jpeg/, 'accepts PNG and JPEG');

@@ -84,10 +84,12 @@ test('compact JSON keeps classes and provenance while removing graphical payload
   assert.deepEqual(compact.fields[0].configurations[0].referenceSelection.availableReferenceIds, ['a']);
   assert.equal('glyphPreview' in glyph, false);
   assert.equal('bestPreview' in glyph, false);
-  const component = { foregroundRuns: [[2, 4, 1]], foregroundRgbaBase64: 'AQIDBA==' };
+  const component = { foregroundRuns: [[2, 4, 1]], foregroundRgbaBase64: 'AQIDBA==', fieldRaster: { rgbaBase64: 'AA==' } };
   const compactDiagnostics = thresholds.compactReport({ fields: [{ ownershipDiagnostics: { components: [component] } }] });
   assert.deepEqual(compactDiagnostics.fields[0].ownershipDiagnostics.components[0].foregroundRuns, component.foregroundRuns);
   assert.equal('foregroundRgbaBase64' in compactDiagnostics.fields[0].ownershipDiagnostics.components[0], false,
     'compact export keeps exact mask runs but omits source-pixel color bytes');
+  assert.equal('rgbaBase64' in compactDiagnostics.fields[0].ownershipDiagnostics.components[0].fieldRaster, false,
+    'compact export removes the full pre-mask field raster');
   assert.doesNotThrow(() => JSON.stringify(compact));
 });

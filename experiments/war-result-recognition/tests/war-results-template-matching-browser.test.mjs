@@ -334,3 +334,86 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.deepEqual(pageErrors,[]);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });
+
+test('WebKit targeted isolation export reconstructs two score fields from the permanent corpus', { skip: !enabled, timeout: 600000 }, async () => {
+  const browser = await webkit.launch({ headless:true });
+  const page = await browser.newPage({ acceptDownloads:true });
+  const pageErrors=[]; page.on('pageerror',error=>pageErrors.push(error.message));
+  const server=createServer(async(req,res)=>{
+    const pathname=new URL(req.url,'http://127.0.0.1').pathname, base=path.resolve(root,'docs'), filePath=path.resolve(base,`.${pathname}`);
+    if(!filePath.startsWith(base+path.sep)){res.writeHead(403).end();return;}
+    try{const bytes=await readFile(filePath);res.writeHead(200,{'content-type':pathname.endsWith('.html')?'text/html':pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':pathname.endsWith('.json')?'application/json':'application/octet-stream'}).end(bytes);}
+    catch{res.writeHead(404).end('Not found');}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
+    const capture=(await makePermanentCorpusCaptures(page))[3];
+    await page.locator('#captureInput').setInputFiles({name:'Athéna-diagnostic-technique.png',mimeType:capture.mimeType,buffer:capture.buffer});
+    await page.locator('[data-lab-field="localTrophies"]').uncheck();
+    await page.locator('[data-lab-field="opponentTrophies"]').uncheck();
+    assert.equal(await page.locator('[data-lab-field]:checked').count(),2);
+    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('[data-tm-representation="native"]').check();
+    await page.locator('[data-tm-representation="normalized"]').uncheck();
+    await page.locator('[data-tm-representation="sheared"]').uncheck();
+    await page.locator('[data-tm-corpus="score"]').check();
+    await page.locator('[data-tm-corpus="trophy"]').uncheck();
+    await page.locator('[data-tm-corpus="mixed"]').uncheck();
+    await page.locator('#templateMatchingCompareFullCorpus').uncheck();
+    await page.locator('#templateMatchingOwnershipDiagnostics').check();
+    assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(),true);
+    await page.evaluate(()=>{
+      const library=window.WarResultsNumericLibrary, original=library.extractGlyphsFromBounds;
+      window.__ownershipParity=[];
+      const signature=result=>JSON.stringify(result.glyphs.map(glyph=>({bounds:glyph.bounds,status:glyph.integrity?.status,reason:glyph.integrity?.reason,
+        rgba:glyph.native?Array.from(glyph.native.rgba):null,mask:glyph.native?Array.from(glyph.native.mask):null,
+        normalized:glyph.normalized?Array.from(glyph.normalized.rgba):null,sheared:glyph.sheared?Array.from(glyph.sheared.rgba):null})));
+      library.extractGlyphsFromBounds=function(image,category,bounds,reader,options){
+        const baseline=original.call(this,image,category,bounds,reader);
+        const measured=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:true});
+        window.__ownershipParity.push(signature(baseline)===signature(measured));
+        return measured;
+      };
+    });
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.textContent.includes('Comparaison terminée')||
+      document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:120000});
+    assert.match(await page.locator('#templateMatchingStatus').innerText(),/Comparaison terminée/);
+    assert.deepEqual(await page.evaluate(()=>window.__ownershipParity),[true,true],
+      'diagnostic instrumentation leaves both score-field glyph masks and derived representations identical');
+    assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(),true);
+    assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true,'the existing full JSON export remains enabled');
+    const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+    const download=await downloadPromise, filepath=await download.path(); assert.ok(filepath);
+    const bytes=await readFile(filepath); const report=JSON.parse(bytes.toString('utf8'));
+    assert.equal(report.schema,'msf-template-matching-isolation-diagnostics');
+    assert.equal(report.analysisCompleted,true);
+    assert.equal(report.library.manifestSha256,'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af');
+    assert.equal(report.fields.length,2,'the focused export contains only the two selected score fields');
+    assert.deepEqual(report.fields.map(field=>field.field),['localScore','opponentScore']);
+    for(const field of report.fields){
+      const diagnostics=field.ownershipDiagnostics;
+      assert.equal(diagnostics.sourceImageDimensions.width,1400);
+      assert.equal(diagnostics.sourceImageDimensions.height,1900);
+      assert.ok(diagnostics.sourceCropRect.width>0&&diagnostics.sourceCropRect.height>0);
+      assert.equal(diagnostics.fieldRaster.pixelFormat,'RGBA8');
+      assert.equal(diagnostics.fieldRaster.channelOrder,'RGBA');
+      const raster=Buffer.from(diagnostics.fieldRaster.rgbaBase64,'base64');
+      assert.equal(raster.length,diagnostics.fieldRaster.width*diagnostics.fieldRaster.height*4,'pre-mask RGBA reconstructs the exact crop raster');
+      assert.equal(diagnostics.foregroundMask.width,diagnostics.fieldRaster.width);
+      assert.equal(diagnostics.foregroundMask.height,diagnostics.fieldRaster.height);
+      assert.equal(diagnostics.foregroundMask.encoding,'row-runs-y-x-length');
+      assert.equal(diagnostics.positions.length,6);
+      assert.ok(diagnostics.positions.every((position,index)=>position.position===index+1&&position.captureBounds&&position.clippedBounds));
+      const mask=new Uint8Array(diagnostics.foregroundMask.width*diagnostics.foregroundMask.height);
+      for(const [y,x,length] of diagnostics.foregroundMask.runs) for(let dx=0;dx<length;dx++){const at=y*diagnostics.foregroundMask.width+x+dx;assert.equal(mask[at],0,'component mask runs never overlap');mask[at]=1;}
+      assert.equal(mask.reduce((sum,value)=>sum+value,0),diagnostics.foregroundMask.foregroundPixelCount);
+      assert.equal(diagnostics.components.reduce((sum,component)=>sum+component.foregroundPixelCount,0),diagnostics.foregroundMask.foregroundPixelCount);
+      assert.ok(diagnostics.components.every(component=>Array.isArray(component.candidates)&&component.bounds&&component.foregroundRuns));
+      assert.ok(diagnostics.positions.some(position=>position.status==='isolated'||position.status==='review'||position.status==='ambiguous'||position.status==='empty'));
+    }
+    assert.ok(bytes.length<2_000_000,'focused two-field export stays compact and excludes the full recognition report');
+    assert.deepEqual(pageErrors,[]);
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});
