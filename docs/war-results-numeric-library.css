@@ -61,3 +61,8 @@
 .tm-mask-comparisons summary{cursor:pointer;font-weight:600}
 .tm-mask-comparisons p{font-size:.82rem;line-height:1.45;margin:.45rem 0}
 .tm-mask-comparisons .tm-reference-preview{display:block;width:auto;max-width:min(100%,32rem);height:auto;max-height:14rem;margin:.4rem 0}
+.tm-trophy-locator-diagnostics{border-top:1px solid #3b466b;margin:.65rem 0;padding-top:.45rem;overflow-wrap:anywhere}
+.tm-trophy-locator-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem}
+.tm-trophy-locator-previews figure{min-width:0;margin:.35rem 0}
+.tm-trophy-locator-previews figcaption{font-size:.82rem;font-weight:600;margin-bottom:.3rem}
+.tm-trophy-locator-diagnostics pre{max-height:18rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.72rem}

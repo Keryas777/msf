@@ -43,13 +43,19 @@ async function makeCapture(page) {
     // their targeted fixtures, while the image still enters through file input.
     write('3014', 360, 700, 'rgb(244,205,79)', 3, 3, 5);
     write('2789', 952, 532, 'rgb(170,170,230)');
+    // A structural trophy marker anchors the total; a same-color bracketed
+    // variation follows it so the experimental locator must keep the first group.
+    ctx.fillStyle = 'rgb(170,170,230)'; ctx.fillRect(910, 526, 28, 27);
+    ctx.fillRect(1003, 530, 2, 20); ctx.fillRect(1011, 539, 7, 2); // bracket and minus sign
+    ctx.fillRect(1023, 532, 9, 15); ctx.fillRect(1039, 532, 9, 15);
+    ctx.fillRect(1056, 526, 2, 27);
     write('411597',224,1311,'rgb(230,200,120)'); write('257149',952,1311,'rgb(230,200,120)');
     return canvas.toDataURL('image/png').split(',')[1];
   });
   return Buffer.from(base64, 'base64');
 }
 
-async function runImportFlow(useFallback) {
+async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false) {
   const browser = await webkit.launch({ headless: true });
   const page = await browser.newPage({ acceptDownloads: true });
   const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
@@ -79,8 +85,10 @@ async function runImportFlow(useFallback) {
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const png = await makeCapture(page), captureId = createHash('sha256').update(png).digest('hex'), library = syntheticLibrary(captureId);
     let fallbackReads = 0;
-    await page.route('**/data/numeric-references/manifest.json', route => route.fulfill({ json: library.manifest }));
-    await page.route('**/data/numeric-references/library-v1.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: library.bytes }));
+    if (!usePermanentLibrary) {
+      await page.route('**/data/numeric-references/manifest.json', route => route.fulfill({ json: library.manifest }));
+      await page.route('**/data/numeric-references/library-v1.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: library.bytes }));
+    }
     await page.locator('#captureInput').setInputFiles({ name: 'synthetic-war.png', mimeType: 'image/png', buffer: png });
     const fileProbe = await page.evaluate(() => window.__tmFileProbe);
     assert.equal(fileProbe?.isBlob, true, `imported File should be a browser Blob: ${JSON.stringify(fileProbe)}`);
@@ -99,13 +107,14 @@ async function runImportFlow(useFallback) {
     });
     const fieldOptions = page.locator('[data-lab-field]');
     for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
-    await page.locator('[data-lab-field="localScore"]').check();
+    await page.locator(`[data-lab-field="${selectedField}"]`).check();
     assert.equal(await page.locator('[data-lab-field]:checked').count(), 1, 'one numeric field is selected for the actual comparison');
     await page.locator('#templateMatchingPanel > summary').click();
     await page.locator('[data-tm-representation="native"]').check();
     await page.locator('[data-tm-representation="sheared"]').check();
     await page.locator('[data-tm-corpus="score"]').check();
     await page.locator('[data-tm-corpus="trophy"]').check();
+    await page.locator('#templateMatchingTrophyLocatorStrategy').selectOption(trophyLocatorStrategy);
     assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(), true);
     assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(), true);
     await page.getByRole('button', { name: 'Comparer le Template Matching' }).click();
@@ -130,6 +139,19 @@ async function runImportFlow(useFallback) {
     const downloadPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const download = await downloadPromise, filepath = await download.path(); assert.ok(filepath);
     const report = JSON.parse(await readFile(filepath, 'utf8'));
+    if (selectedField.endsWith('Trophies')) {
+      assert.equal(report.configurations.trophyLocatorStrategy, trophyLocatorStrategy);
+      assert.equal(report.fields[0].requestedTrophyLocatorStrategy, trophyLocatorStrategy);
+      assert.equal(report.fields[0].usedTrophyLocatorStrategy, 'icon-anchored-total');
+      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4);
+      assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
+      const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+      const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
+      const isolation = JSON.parse(await readFile(isolationPath, 'utf8'));
+      assert.equal(isolation.configurations.trophyLocatorStrategy, 'icon-anchored-total');
+      assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
+      assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
+    }
     const rankCallsAfterRecognition = await page.evaluate(() => window.__tmRankCalls);
     assert.ok(rankCallsAfterRecognition > 0);
     assert.equal(report.configurations.initialAbstentionGap, 0.025);
@@ -156,19 +178,20 @@ async function runImportFlow(useFallback) {
       assert.equal(field.configurations.length, 18);
       const mixedExcluded = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'capture');
       const mixedComplete = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'none');
-      assert.equal(mixedComplete.referenceSelection.availableReferenceIds.length, 40);
-      assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
-      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, 20, 'all mixed-corpus references from the source capture are excluded');
+      assert.equal(mixedComplete.referenceSelection.availableReferenceIds.length, usePermanentLibrary ? 88 : 40);
+      if (!usePermanentLibrary) assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
+      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : 20, 'source-capture references are excluded when present');
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.length > 0, 'references from the independent capture remain available');
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.every(id => !id.startsWith(`${captureId}-`)), 'no source-capture reference remains in the excluded corpus');
       const excluded = field.configurations.find(c => c.corpus === 'score' && c.exclusion === 'capture');
       assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(captureId));
-      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, 10);
+      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : 10);
       assert.ok(excluded.glyphResults.length > 0);
     }
     if (useFallback) { fallbackReads = await page.evaluate(() => window.__tmFileReaderFallbackReads || 0); assert.ok(fallbackReads >= 1, 'FileReader fallback was actually invoked'); }
     assert.deepEqual(pageErrors, []);
-    return { fallback: useFallback, captureId, fallbackReads, glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length };
+    return { fallback: useFallback, captureId, fallbackReads, libraryReferences: report.library.totalReferences,
+      glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length };
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 
@@ -179,6 +202,12 @@ test('WebKit real import-to-export flow works with native arrayBuffer and FileRe
   assert.ok(fallback.fallbackReads > 0);
   assert.equal(normal.captureId, fallback.captureId);
   assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
+});
+
+test('WebKit template-matching UI runs the icon-anchored trophy locator and exports its diagnostics', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'opponentTrophies', 'icon-anchored-total', true);
+  assert.equal(result.libraryReferences, 88);
+  assert.ok(result.glyphs > 0);
 });
 
 const fullDigits = {

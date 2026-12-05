@@ -493,7 +493,7 @@
   // Localize selected numeric fields without creating or calling a Tesseract
   // worker. This composes the already validated score and trophy locators with
   // their fixed laboratory settings; it does not alter either algorithm.
-  async function locateNumericFields(file, fields, onProgress = () => {}) {
+  async function locateNumericFields(file, fields, onProgress = () => {}, options = {}) {
     const numericFields = new Set(["localScore", "opponentScore", "localTrophies", "opponentTrophies"]);
     const selected = [...new Set(Array.isArray(fields) ? fields : [])].filter((field) => numericFields.has(field));
     if (!selected.length) throw new Error("Sélectionne au moins un champ numérique.");
@@ -544,16 +544,59 @@
       if (trophyFields.length) {
         const prepared = makeCanvas(source, 2500000); trophyCanvas = prepared.canvas;
         const context = trophyCanvas.getContext("2d", { willReadFrequently: true });
-        const analysis = NUMERIC_LOCATOR.locate(context.getImageData(0, 0, trophyCanvas.width, trophyCanvas.height), trophyFields);
+        const trophyPixels = context.getImageData(0, 0, trophyCanvas.width, trophyCanvas.height);
+        const analysis = NUMERIC_LOCATOR.locate(trophyPixels, trophyFields);
         const scaleX = source.width / trophyCanvas.width, scaleY = source.height / trophyCanvas.height;
         const toSource = (rect) => rect && normalizeRect({ x: rect.x * scaleX, y: rect.y * scaleY,
           width: rect.width * scaleX, height: rect.height * scaleY }, source.width, source.height);
+        const toAnalysis = (rect) => rect && normalizeRect({ x: rect.x / scaleX, y: rect.y / scaleY,
+          width: rect.width / scaleX, height: rect.height / scaleY }, trophyCanvas.width, trophyCanvas.height);
+        const requestedTrophyStrategy = options.trophyStrategy === "icon-anchored-total" ? "icon-anchored-total" : "current";
         for (const field of trophyFields) {
           const fieldStarted = performance.now();
           onProgress({ status: `Localisation trophées — ${field}`, progress: .2 + .7 * (trophyFields.indexOf(field) + 1) / trophyFields.length });
           const correctedRect = toSource(analysis.fields?.[field]);
           const rawCandidates = analysis.candidates?.[field] || [];
           const candidates = rawCandidates.map((candidate) => ({ ...candidate, rect: toSource(candidate.rect), iconAnchor: toSource(candidate.iconAnchor) }));
+          if (requestedTrophyStrategy === "icon-anchored-total") {
+            const side = field === "localTrophies" ? "left" : "right";
+            const selectedPixelCandidate = rawCandidates.find((candidate) => candidate.selected) || null;
+            const analysisRect = analysis.fields?.[field] || toAnalysis(rects[field]);
+            const rowHint = analysisRect || toAnalysis(rects[field]);
+            const locatedTotal = TROPHY_LOCATOR.locateTrophyTotalByIcon(trophyPixels, side, {
+              rowHint, coarseRect: analysisRect, iconAnchor: selectedPixelCandidate?.iconAnchor || null,
+              paddingByGlyphHeight: .18, minimumPaddingPixels: 2
+            });
+            const finalRect = toSource(locatedTotal.rect);
+            const candidateGroups = (locatedTotal.candidates || []).map((candidate) => ({ ...candidate,
+              rect: toSource(candidate.rect), components: (candidate.components || []).map(toSource) }));
+            const segmentedBounds = (locatedTotal.segmentation?.bounds || []).map(toSource);
+            const safeSegmentation = locatedTotal.segmentation ? { ...locatedTotal.segmentation, bounds: segmentedBounds } : null;
+            const previewCanvas = finalRect ? crop(source, finalRect, 1, false) : null;
+            const preview = previewCanvas?.toDataURL("image/jpeg", .9) || "";
+            if (previewCanvas) previewCanvas.width = previewCanvas.height = 1;
+            fieldsResult[field] = {
+              field, method: "icon-anchored-total-experimental",
+              status: finalRect ? "localized" : candidateGroups.length || locatedTotal.icon ? "uncertain" : "failed",
+              localized: Boolean(finalRect), requestedStrategy: requestedTrophyStrategy,
+              usedStrategy: finalRect ? "icon-anchored-total" : "abstained",
+              initialRect: rects[field], proportionalRect: rects[field], correctedRect,
+              searchBand: toSource(locatedTotal.searchBand), finalRect, selectedRect: finalRect,
+              cropDimensions: finalRect ? { width: finalRect.width, height: finalRect.height } : null,
+              glyphs: segmentedBounds, warnings: finalRect ? [] : [locatedTotal.reason || "trophy-total-not-confidently-located"],
+              elapsedMs: Math.max(0, Math.round(performance.now() - fieldStarted)), marginPercent: 18,
+              locatorDiagnostics: { ...locatedTotal, rect: finalRect, searchBand: toSource(locatedTotal.searchBand),
+                icon: toSource(locatedTotal.icon), candidates: candidateGroups,
+                segmentation: safeSegmentation, segmentationCoordinateSpace: "capture-image-pixels",
+                coordinateTransform: { from: "analysis-image-pixels", to: "capture-image-pixels", scaleX, scaleY },
+                coarseCandidate: correctedRect, selectedPixelCandidate: selectedPixelCandidate ? {
+                  rect: toSource(selectedPixelCandidate.rect), iconAnchor: toSource(selectedPixelCandidate.iconAnchor),
+                  score: selectedPixelCandidate.score, geometryScore: selectedPixelCandidate.geometryScore
+                } : null },
+              preview
+            };
+            continue;
+          }
           let located = { rect: null, reason: analysis.reasons?.[field] || analysis.reason || "no-pixel-group", recovery: null };
           let searchBand = null;
           if (correctedRect) {

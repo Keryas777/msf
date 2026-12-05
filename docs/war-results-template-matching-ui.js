@@ -71,11 +71,14 @@
   }
   function groupsFor(field, localized, rect) {
     if (field.endsWith("Score")) return (localized.glyphs || []).map((b) => ({ ...b, x: b.x - rect.x, y: b.y - rect.y }));
+    if (localized.locatorDiagnostics?.segmentationCoordinateSpace === "capture-image-pixels") {
+      return (localized.locatorDiagnostics.segmentation?.bounds || []).map((b) => ({ ...b, x: b.x - rect.x, y: b.y - rect.y }));
+    }
     const bounds = localized.diagnostics?.segmentation?.bounds, band = localized.diagnostics?.segmentationBandRect;
     return Array.isArray(bounds) && band ? bounds.map((b) => ({ ...b, x: band.x + b.x - rect.x, y: band.y + b.y - rect.y })) : [];
   }
-  async function extract(file, field, includeOwnershipDiagnostics = false, strategy = "current", localizedOverride = null, currentExtraction = null) {
-    const located = localizedOverride ? { fields: { [field]: localizedOverride } } : await root.WarResultsVisionEngine.locateNumericFields(file, [field]);
+  async function extract(file, field, includeOwnershipDiagnostics = false, strategy = "current", localizedOverride = null, currentExtraction = null, trophyLocatorStrategy = "current") {
+    const located = localizedOverride ? { fields: { [field]: localizedOverride } } : await root.WarResultsVisionEngine.locateNumericFields(file, [field], () => {}, { trophyStrategy: trophyLocatorStrategy });
     const result = located.fields?.[field], rect = result?.finalRect;
     if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed" };
     const image = await decode(file);
@@ -231,6 +234,26 @@
     }).join("")}</div></details>`).join("")}</details>`).join("");
     results.querySelectorAll(".tm-field").forEach((details, index) => {
       const field = report.fields[index], comparisons = field?.isolationComparisons || [];
+      if (field?.field?.endsWith("Trophies") && field.locatorDiagnostics) {
+        const locatorPanel = root.document.createElement("section"); locatorPanel.className = "tm-trophy-locator-diagnostics";
+        const title = root.document.createElement("h4"); title.textContent = `Localisation trophées · demandé ${field.requestedTrophyLocatorStrategy || "current"} · utilisé ${field.usedTrophyLocatorStrategy || "current"}`;
+        locatorPanel.append(title);
+        const rectText = root.document.createElement("p"); rectText.textContent = `Découpe sélectionnée : ${JSON.stringify(field.cropRect || null)} · référence actuelle : ${JSON.stringify(field.referenceCropRect || field.locatorDiagnostics.coarseCandidate || null)}`;
+        locatorPanel.append(rectText);
+        if (field.referencePreview || field.selectedLocatorPreview) {
+          const previews = root.document.createElement("div"); previews.className = "tm-trophy-locator-previews";
+          for (const [label, src] of [["Localisateur actuel — référence", field.referencePreview], ["Localisateur demandé", field.selectedLocatorPreview]]) if (src) {
+            const figure = root.document.createElement("figure"), caption = root.document.createElement("figcaption"), image = root.document.createElement("img");
+            caption.textContent = label; image.src = src; image.alt = caption.textContent; image.className = "tm-field-crop"; figure.append(caption, image); previews.append(figure);
+          }
+          locatorPanel.append(previews);
+        }
+        const diagnostic = root.document.createElement("pre"); diagnostic.textContent = JSON.stringify({ searchBand: field.locatorDiagnostics.searchBand,
+          icon: field.locatorDiagnostics.icon, coarseCandidate: field.locatorDiagnostics.coarseCandidate,
+          selectedPixelCandidate: field.locatorDiagnostics.selectedPixelCandidate, candidates: field.locatorDiagnostics.candidates,
+          reason: field.locatorDiagnostics.reason }, null, 2);
+        locatorPanel.append(diagnostic); details.insertBefore(locatorPanel, details.querySelector(".tm-config"));
+      }
       if (!comparisons.length) return;
       const panel = root.document.createElement("section"); panel.className = "tm-mask-comparisons";
       panel.innerHTML = "<h4>Masques et isolation</h4>";
@@ -275,6 +298,7 @@
   function referenceData(ref, representation) { return representation === "native" ? ref.native : representation === "sheared" ? ref.sheared : ref.normalized; }
   async function run() {
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus"), strategies = checked("data-tm-mask-strategy");
+    const trophyLocatorStrategy = $("#templateMatchingTrophyLocatorStrategy")?.value === "icon-anchored-total" ? "icon-anchored-total" : "current";
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length || !strategies.length) { status("Importe des captures et sélectionne des champs, représentations, stratégies de masque et corpus.", true); return; }
     try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
     const button = $("#runTemplateMatchingButton"); button.disabled = true;
@@ -282,7 +306,7 @@
     $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
     status("Chargement de la bibliothèque permanente…");
     const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
-      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
+      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies, trophyLocatorStrategy, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
         compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
         initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
@@ -307,23 +331,41 @@
           activeContext = { stage: "localize-and-extract", capture: fileName, field, functionName: "extract / locateNumericFields / extractGlyphsFromBounds", data: { type: "original image file", size: file?.size ?? null } };
           const fieldStarted = performance.now();
           const exclusionModes = exclude ? ($( "#templateMatchingCompareFullCorpus").checked ? [true, false] : [true]) : [false];
-          const located = await root.WarResultsVisionEngine.locateNumericFields(file, [field]);
+      let referenceLocalization = null;
+      if (field.endsWith("Trophies") && trophyLocatorStrategy !== "current") {
+        const reference = await root.WarResultsVisionEngine.locateNumericFields(file, [field], () => {}, { trophyStrategy: "current" });
+        referenceLocalization = reference.fields?.[field] || null;
+      }
+      const located = await root.WarResultsVisionEngine.locateNumericFields(file, [field], () => {}, { trophyStrategy: trophyLocatorStrategy });
           const localized = located.fields?.[field];
+      row.requestedTrophyLocatorStrategy = field.endsWith("Trophies") ? trophyLocatorStrategy : "not-applicable";
+      row.usedTrophyLocatorStrategy = field.endsWith("Trophies") ? localized?.usedStrategy || "current" : "not-applicable";
+      row.localizationStatus = localized?.status || "failed";
+      row.localizationWarnings = localized?.warnings || [];
+      row.locatorDiagnostics = localized?.locatorDiagnostics || null;
+      if (referenceLocalization) {
+        row.referenceCropRect = referenceLocalization.finalRect || null;
+        row.referencePreview = referenceLocalization.preview || "";
+      }
+      row.selectedLocatorPreview = localized?.preview || "";
           const fieldStrategies = field.endsWith("Score") ? [...new Set(["current", ...strategies])] : ["current"];
           let currentExtraction = null;
           for (const strategy of fieldStrategies) {
           activeContext = { stage: "localize-and-extract", capture: fileName, field, maskStrategy: strategy,
             functionName: "extract / extractGlyphsFromBoundsWithStrategy", data: { type: "original image file", size: file?.size ?? null } };
           const extractionStarted = performance.now();
-          const extraction = await extract(file, field, report.configurations.includeOwnershipDiagnostics, strategy, localized, currentExtraction);
+          const extraction = await extract(file, field, report.configurations.includeOwnershipDiagnostics, strategy, localized, currentExtraction, trophyLocatorStrategy);
           if (strategy === "current" && !extraction.error) currentExtraction = extraction.extracted;
           const extractionElapsedMs = performance.now() - extractionStarted;
           if (extraction.error) {
             if (strategy === strategies[0]) { row.error = extraction.error; row.localizationStatus = "blocked"; }
-            row.isolationComparisons ||= []; row.isolationComparisons.push({ requestedStrategy: strategy, error: extraction.error }); continue;
+            row.isolationComparisons ||= []; row.isolationComparisons.push({ requestedStrategy: strategy,
+              requestedTrophyLocatorStrategy: field.endsWith("Trophies") ? trophyLocatorStrategy : "not-applicable",
+              error: extraction.error }); continue;
           }
           if (strategy === strategies[0]) {
             row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect;
+            row.locatorDiagnostics = localized?.locatorDiagnostics || null;
             row.glyphCount = extraction.extracted.glyphs.length; row.extractionDimensions = extraction.dimensions;
             row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
             row.ownershipDiagnostics = extraction.ownershipDiagnostics; fieldPreviews.set(row.id, extraction.cropPreview);
@@ -332,7 +374,10 @@
           const diagnostics = extraction.ownershipDiagnostics;
           if (diagnostics?.fieldRaster && !row.ownershipDiagnostics?.fieldRaster) row.ownershipDiagnostics = diagnostics;
           const { fieldRaster, ...maskDiagnostics } = diagnostics || {};
-          row.isolationComparisons.push({ requestedStrategy: strategy, usedStrategy: extraction.extracted.strategy,
+          row.isolationComparisons.push({ requestedStrategy: strategy,
+            requestedTrophyLocatorStrategy: field.endsWith("Trophies") ? trophyLocatorStrategy : "not-applicable",
+            usedTrophyLocatorStrategy: field.endsWith("Trophies") ? localized?.usedStrategy || "current" : "not-applicable",
+            usedStrategy: extraction.extracted.strategy,
             selectedStrategy: extraction.extracted.strategyDiagnostics?.selected || "current",
             strategyDiagnostics: extraction.extracted.strategyDiagnostics || null, glyphCount: extraction.extracted.glyphs.length,
             isolatedGlyphCount: extraction.extracted.glyphs.filter((g) => g.native && !["ambiguous", "empty"].includes(g.integrity?.status)).length,
@@ -406,10 +451,13 @@
       createdAt: new Date().toISOString(), library: { version: report?.libraryVersion || null, manifestSha256: report?.libraryManifestSha256 || null },
       configurations: { representations: report?.configurations?.representations || [], corpora: report?.configurations?.corpora || [],
         maskStrategies: report?.configurations?.maskStrategies || ["current"],
+        trophyLocatorStrategy: report?.configurations?.trophyLocatorStrategy || "current",
         excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
-      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics).map((field) => ({
+      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics).map((field) => ({
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
+        requestedTrophyLocatorStrategy: field.requestedTrophyLocatorStrategy || "current",
+        usedTrophyLocatorStrategy: field.usedTrophyLocatorStrategy || "current", locatorDiagnostics: field.locatorDiagnostics || null,
         localizationWarnings: field.localizationWarnings || [], cropRect: field.cropRect || null,
         cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics,
         isolationComparisons: field.isolationComparisons || []
@@ -417,11 +465,11 @@
   }
   function updateIsolationExportButton(report = lastReport) {
     const button = $("#exportTemplateMatchingIsolationJsonButton");
-    if (button) button.disabled = !report || !report.fields?.some((field) => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64);
+    if (button) button.disabled = !report || !report.fields?.some((field) => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64 || field.locatorDiagnostics);
   }
   function exportIsolationFile() {
     const payload = isolationPayload(lastReport);
-    if (!payload.fields.length) { status("Aucun diagnostic d’isolation approfondi à exporter.", true); return; }
+      if (!payload.fields.length) { status("Aucun diagnostic approfondi de localisation ou d’isolation à exporter.", true); return; }
     const blob = new Blob([JSON.stringify(payload)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
     a.href = url; a.download = "msf-template-matching-isolation-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
