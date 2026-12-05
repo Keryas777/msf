@@ -128,6 +128,12 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     const fieldResult = page.locator('#templateMatchingResults details.tm-field').first();
     await fieldResult.locator('summary').first().click();
     const configResult = fieldResult.locator('details.tm-config').first();
+    if (selectedField.endsWith('Trophies') && await configResult.count() === 0) {
+      const diagnosticPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+      const diagnosticDownload = await diagnosticPromise, diagnosticPath = await diagnosticDownload.path();
+      const diagnosticReport = JSON.parse(await readFile(diagnosticPath, 'utf8'));
+      assert.fail(`experimental trophy localization produced no matcher configuration: ${JSON.stringify(diagnosticReport.fields[0])}`);
+    }
     await configResult.locator('summary').first().click();
     const results = await page.locator('#templateMatchingResults').innerText();
     assert.match(results, /capture source exclue/);
