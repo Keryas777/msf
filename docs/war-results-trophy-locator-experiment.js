@@ -212,6 +212,9 @@
     if (!band) return { ...result, reason: "invalid-search-band" };
     result.searchBand = band;
     const components = numericLocator.findComponents(imageData, "trophy").components || [];
+    result.componentDetails = components.filter((box) => box.x >= band.x && box.x + box.width <= band.x + band.width)
+      .map((box, index) => ({ index, x: box.x, y: box.y, width: box.width, height: box.height,
+        area: box.area, baseline: box.y + box.height, centerY: box.y + box.height / 2 }));
     const componentsInBand = components.filter((box) => box.x >= band.x && box.x + box.width <= band.x + band.width &&
       box.height >= Math.max(3, rowHint.height * .035) && box.height <= Math.min(height * .12, rowHint.height * .9) &&
       box.width <= box.height * 1.8 && Math.abs((box.y + box.height / 2) - (rowHint.y + rowHint.height / 2)) <= Math.max(rowHint.height * .72, box.height * 2));
