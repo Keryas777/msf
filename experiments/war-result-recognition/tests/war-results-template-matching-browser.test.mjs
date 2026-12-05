@@ -35,7 +35,7 @@ async function makeCapture(page) {
   const base64 = await page.evaluate(() => {
     const canvas = document.createElement('canvas'); canvas.width = 1400; canvas.height = 1900;
     const ctx = canvas.getContext('2d'); ctx.fillStyle = '#10101a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const digits = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
+    const digits = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','011','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
     const write = (value, x, y, color, cellWidth = 2, cellHeight = 3, gap = 5) => { ctx.fillStyle = color; for (const d of String(value)) { const rows = digits[d]; for (let r=0;r<rows.length;r++) for(let c=0;c<3;c++) if(rows[r][c]==='1') ctx.fillRect(x+c*cellWidth,y+r*cellHeight,cellWidth,cellHeight); x+=3*cellWidth+gap; } };
     // The fallback score zone for this image is x=336..602, y=646..798.
     // Paint separated score-colored components inside it so the production score
@@ -149,7 +149,8 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(report.configurations.trophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].requestedTrophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].usedTrophyLocatorStrategy, 'icon-anchored-total');
-      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4);
+      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
+        `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
       assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
       const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
       const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
