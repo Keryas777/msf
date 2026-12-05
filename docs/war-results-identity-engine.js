@@ -279,5 +279,122 @@
     }
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes };
+
+  // Experimental, source-independent pixel preparation. Never applied implicitly
+  // to production OCR. A border-derived background is a hypothesis, not a proof.
+  function prepareIdentityMask(imageData, options = {}) {
+    const { width, height, data } = imageData || {};
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 3 || height < 3 ||
+        width * height > 1400 * 520 || !data || data.length !== width * height * 4) {
+      throw new TypeError("Invalid identity raster");
+    }
+    const threshold = options.threshold ?? 48;
+    if (!Number.isFinite(threshold) || threshold < 1 || threshold > 255) throw new RangeError("Invalid mask threshold");
+    const channels = [[], [], []];
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      if (x !== 0 && y !== 0 && x !== width - 1 && y !== height - 1) continue;
+      const i = (y * width + x) * 4;
+      if (data[i + 3] < 96) continue;
+      for (let c = 0; c < 3; c++) channels[c].push(data[i + c]);
+    }
+    const background = channels[0].length ? channels.map(channel => {
+      channel.sort((a, b) => a - b);
+      return channel[Math.floor(channel.length / 2)];
+    }) : null;
+    const mask = new Uint8Array(width * height);
+    let foreground = 0, borderForeground = 0, transparent = 0;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const p = y * width + x, i = p * 4;
+      if (data[i + 3] < 96) { transparent++; continue; }
+      const contrast = background ? Math.max(...background.map((v, c) => Math.abs(v - data[i + c]))) : 255;
+      if (contrast < threshold) continue;
+      mask[p] = 1;
+      foreground++;
+      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) borderForeground++;
+    }
+    const runs = [];
+    let start = -1;
+    for (let x = 0; x <= width; x++) {
+      let occupied = false;
+      if (x < width) for (let y = 0; y < height; y++) if (mask[y * width + x]) { occupied = true; break; }
+      if (occupied && start < 0) start = x;
+      if (!occupied && start >= 0) { runs.push({ x0: start, x1: x }); start = -1; }
+    }
+    return { width, height, mask, runs, diagnostics: { method: "border-median-max-rgb-distance-v1",
+      threshold, background, foreground, borderForeground, transparent,
+      warnings: [...(!background ? ["no-opaque-border"] : []), ...(borderForeground ? ["foreground-touches-border"] : []),
+        ...(!foreground ? ["empty-mask"] : [])] } };
+  }
+
+  // A small fixed descriptor preserves aspect ratio separately. Tight cropping
+  // ignores surrounding padding, but not the original character or font label.
+  function glyphDescriptor(reference) {
+    const { width, height, mask } = reference || {};
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 ||
+        width * height > 65536 || !mask || mask.length !== width * height) throw new TypeError("Invalid glyph raster");
+    let left = width, right = 0, top = height, bottom = 0;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const v = mask[y * width + x];
+      if (v !== 0 && v !== 1) throw new TypeError("Glyph masks must be binary");
+      if (v) { left = Math.min(left, x); right = Math.max(right, x + 1); top = Math.min(top, y); bottom = Math.max(bottom, y + 1); }
+    }
+    if (right <= left || bottom <= top) throw new TypeError("Empty glyph raster");
+    const w = right - left, h = bottom - top, size = 24;
+    const pixels = new Uint8Array(size * size);
+    let count = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const v = mask[(top + Math.min(h - 1, Math.floor((y + 0.5) * h / size))) * width +
+        left + Math.min(w - 1, Math.floor((x + 0.5) * w / size))];
+      pixels[y * size + x] = v;
+      count += v;
+    }
+    if (!count) throw new TypeError("Glyph disappears during sampling");
+    return { pixels, count, aspect: w / h };
+  }
+
+  // Packs are supplied by the caller, not downloaded by the engine. A pack can
+  // contain native or empirical masks; identical visual forms retain distinct
+  // Unicode labels. No proprietary font/texture data is included here.
+  function createGlyphLibrary(packs = []) {
+    if (!Array.isArray(packs)) throw new TypeError("Invalid glyph packs");
+    const ids = new Set(), entries = [];
+    for (const pack of packs) {
+      if (typeof pack?.id !== "string" || !pack.id.trim() || ids.has(pack.id) || !Array.isArray(pack.references))
+        throw new TypeError("Invalid or duplicate glyph pack");
+      ids.add(pack.id);
+      for (const ref of pack.references) {
+        if (entries.length >= 10000) throw new RangeError("Too many glyph references");
+        if (typeof ref?.text !== "string" || !ref.text || typeof ref.font !== "string" || !ref.font.trim() ||
+            typeof ref.sourceHash !== "string" || !ref.sourceHash.trim()) throw new TypeError("Missing glyph provenance");
+        entries.push({ text: ref.text, font: ref.font, sourceHash: ref.sourceHash, pack: pack.id, descriptor: glyphDescriptor(ref) });
+      }
+    }
+    function match(reference, options = {}) {
+      const query = glyphDescriptor(reference);
+      const minScore = options.minScore ?? 0.90, minMargin = options.minMargin ?? 0.04;
+      if (![minScore, minMargin].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw new RangeError("Invalid experimental threshold");
+      const bestByText = new Map();
+      for (const entry of entries) {
+        if (options.excludeSourceHash && entry.sourceHash === options.excludeSourceHash) continue;
+        const d = entry.descriptor;
+        let overlap = 0;
+        for (let i = 0; i < query.pixels.length; i++) overlap += query.pixels[i] & d.pixels[i];
+        const dice = 2 * overlap / (query.count + d.count);
+        const aspectSimilarity = Math.min(query.aspect, d.aspect) / Math.max(query.aspect, d.aspect);
+        const score = dice * aspectSimilarity;
+        const candidate = { text: entry.text, font: entry.font, pack: entry.pack, sourceHash: entry.sourceHash, score, dice, aspectSimilarity };
+        const previous = bestByText.get(entry.text);
+        if (!previous || score > previous.score) bestByText.set(entry.text, candidate);
+      }
+      const ranked = [...bestByText.values()].sort((a, b) => b.score - a.score);
+      const best = ranked[0], second = ranked[1];
+      const margin = second && best ? best.score - second.score : null;
+      const reason = !best ? "no-reference" : best.score < minScore ? "low-score" :
+        second && (margin === 0 || margin < minMargin) ? "ambiguous-shape" : "proposal-only";
+      return { text: reason === "proposal-only" ? best.text : null, uncertain: true, reason, margin,
+        candidates: ranked.slice(0, 5), diagnostics: { minScore, minMargin, candidateCount: ranked.length, experimental: true } };
+    }
+    return { packCount: ids.size, referenceCount: entries.length, match };
+  }
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary };
 });
