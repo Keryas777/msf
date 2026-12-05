@@ -250,7 +250,8 @@
         }
         const diagnostic = root.document.createElement("pre"); diagnostic.textContent = JSON.stringify({ searchBand: field.locatorDiagnostics.searchBand,
           icon: field.locatorDiagnostics.icon, coarseCandidate: field.locatorDiagnostics.coarseCandidate,
-          selectedPixelCandidate: field.locatorDiagnostics.selectedPixelCandidate, candidates: field.locatorDiagnostics.candidates,
+          selectedPixelCandidate: field.locatorDiagnostics.selectedPixelCandidate, rowHintCandidate: field.locatorDiagnostics.rowHintCandidate,
+          candidates: field.locatorDiagnostics.candidates,
           reason: field.locatorDiagnostics.reason }, null, 2);
         locatorPanel.append(diagnostic); details.insertBefore(locatorPanel, details.querySelector(".tm-config"));
       }

@@ -561,10 +561,11 @@
           if (requestedTrophyStrategy === "icon-anchored-total") {
             const side = field === "localTrophies" ? "left" : "right";
             const selectedPixelCandidate = rawCandidates.find((candidate) => candidate.selected) || null;
-            const analysisRect = analysis.fields?.[field] || toAnalysis(rects[field]);
-            const rowHint = analysisRect || toAnalysis(rects[field]);
+            const rowCandidate = selectedPixelCandidate || rawCandidates.find((candidate) => candidate.iconAnchor) || rawCandidates[0] || null;
+            const analysisRect = analysis.fields?.[field] || null;
+            const rowHint = analysisRect || rowCandidate?.rect || toAnalysis(rects[field]);
             const locatedTotal = TROPHY_LOCATOR.locateTrophyTotalByIcon(trophyPixels, side, {
-              rowHint, coarseRect: analysisRect, iconAnchor: selectedPixelCandidate?.iconAnchor || null,
+              rowHint, coarseRect: analysisRect, iconAnchor: rowCandidate?.iconAnchor || null,
               paddingByGlyphHeight: .18, minimumPaddingPixels: 2
             });
             const finalRect = toSource(locatedTotal.rect);
@@ -592,7 +593,8 @@
                 coarseCandidate: correctedRect, selectedPixelCandidate: selectedPixelCandidate ? {
                   rect: toSource(selectedPixelCandidate.rect), iconAnchor: toSource(selectedPixelCandidate.iconAnchor),
                   score: selectedPixelCandidate.score, geometryScore: selectedPixelCandidate.geometryScore
-                } : null },
+                } : null, rowHintCandidate: rowCandidate ? { rect: toSource(rowCandidate.rect), iconAnchor: toSource(rowCandidate.iconAnchor),
+                  score: rowCandidate.score, selected: Boolean(rowCandidate.selected), reason: rowCandidate.reason || null } : null },
               preview
             };
             continue;
