@@ -212,15 +212,29 @@
     if (!band) return { ...result, reason: "invalid-search-band" };
     result.searchBand = band;
     const components = numericLocator.findComponents(imageData, "trophy").components || [];
-    const rowCenter = rowHint.y + rowHint.height / 2;
-    const rowGlyphs = components.filter((box) => {
-      const centerY = box.y + box.height / 2;
-      return box.x >= band.x && box.x + box.width <= band.x + band.width &&
-        Math.abs(centerY - rowCenter) <= Math.max(rowHint.height * .72, 4) &&
-        box.height >= Math.max(3, rowHint.height * .25) && box.height <= rowHint.height * 1.15 &&
-        box.width <= box.height * 1.8;
-    });
-    const glyphHeight = median(rowGlyphs.map((box) => box.height));
+    const componentsInBand = components.filter((box) => box.x >= band.x && box.x + box.width <= band.x + band.width &&
+      box.height >= Math.max(3, rowHint.height * .035) && box.height <= Math.min(height * .12, rowHint.height * .9) &&
+      box.width <= box.height * 1.8 && Math.abs((box.y + box.height / 2) - (rowHint.y + rowHint.height / 2)) <= Math.max(rowHint.height * .72, box.height * 2));
+    const rows = [];
+    for (const box of [...componentsInBand].sort((a, b) => a.y + a.height - b.y - b.height || a.x - b.x)) {
+      const baseline = box.y + box.height;
+      let row = rows.find((item) => Math.abs(item.baseline - baseline) <= Math.max(item.height, box.height) * .48);
+      if (!row) { row = { baseline, height: box.height, components: [] }; rows.push(row); }
+      row.components.push(box);
+      row.baseline = row.components.reduce((sum, item) => sum + item.y + item.height, 0) / row.components.length;
+      row.height = median(row.components.map((item) => item.height));
+    }
+    const rowCandidates = rows.map((row) => {
+      const height = median(row.components.map((box) => box.height));
+      const glyphs = row.components.filter((box) => box.height >= height * .48 && box.height <= height * 1.18);
+      const centerY = median(glyphs.map((box) => box.y + box.height / 2));
+      const distance = Math.abs(centerY - (rowHint.y + rowHint.height / 2)) / Math.max(height, rowHint.height * .5);
+      return { glyphs, height: median(glyphs.map((box) => box.height)), centerY, score: glyphs.length - distance * .35 };
+    }).filter((row) => row.glyphs.length >= 2 && Number.isFinite(row.centerY)).sort((a, b) => b.score - a.score);
+    const bestRow = rowCandidates[0];
+    const rowGlyphs = bestRow?.glyphs || [];
+    const rowCenter = bestRow?.centerY ?? (rowHint.y + rowHint.height / 2);
+    const glyphHeight = bestRow?.height || 0;
     if (!glyphHeight) return { ...result, reason: "no-glyph-components-in-trophy-row", componentCount: components.length };
 
     const iconCandidates = components.filter((box) => {

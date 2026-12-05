@@ -80,6 +80,14 @@ test('icon geometry can anchor automatically at the reference scale', () => {
   assert.equal(result.icon.source, 'row-aligned-component-geometry');
 });
 
+test('a broad proportional row hint is narrowed from image components before character-height checks', () => {
+  const item = fixture(), rowHint = { ...item.rowHint, y: 120, height: 260 };
+  const result = trophyLocator.locateTrophyTotalByIcon(item.image, 'right', { rowHint, iconAnchor: item.iconAnchor });
+  assert.equal(result.reason, null);
+  assert.equal(result.segmentation.bounds.length, 4);
+  assert.ok(result.rect.x + result.rect.width < item.expected.variationStart);
+});
+
 test('missing trophy icon abstains rather than choosing an unanchored numeric group', () => {
   const item = fixture({ icon: false });
   const result = trophyLocator.locateTrophyTotalByIcon(item.image, 'right', { rowHint: item.rowHint, coarseRect: item.rowHint });
