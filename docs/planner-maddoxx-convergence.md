@@ -491,3 +491,40 @@ Dernière correction du candidat #218 — 28 novembre 2026 : ajout de tests qui 
 
 
 Compatibilité de convergence vérifiée à nouveau (28 novembre 2026) : les trois commits OAuth du candidat ont été cherry-pickés sans conflit, dans un worktree jetable, sur le head actuellement confirmé de `integration/guest-initial-sync-production` (`fe5d00899732026a624ca157ab65c2a6d2cafe81`). Sur les suites ciblées du planificateur/OAuth et du rattrapage invité, le candidat obtient 102/103; la référence `fe5d008` obtient 97/98. L’unique échec identique sur les deux arbres est `existing collection receipts are left intact when an initial phase resumes`; il est donc reproduit sur la baseline sans les changements OAuth. Aucun conflit, perte ou écrasement des corrections de la PR #219; aucun worktree temporaire conservé, merge ou déploiement.
+
+
+## Reprise autonome — provenance des rosters et convergence main — 5 décembre 2026
+
+### Références synchronisées
+
+- `Keryas777/losp-roster-service` : PR #218 conservée ouverte en brouillon. Le `main` courant est `b0b573f09843ebd38b959b499c3c7dc9d8b2e3b4`; la branche `work/maddoxx-convergence-ui` est synchronisée avec ce SHA et le head publié de cette reprise est `449b6e487b8d183f4cf82426e7151e9e02fd9208`. GitHub confirme `mergeable=true`.
+- `Keryas777/msf` : `main` courant vérifié au SHA `2e4d395fed7ceec7aba36cdf9819e342e2cbbda5`. La branche existante #739 a été synchronisée par un commit de fusion `54f626e0f117c22b797fa5fe38323696413ecb36`, dont les parents sont l’ancien head #739 `264cb8febce538251301bd6024f1415989aa7dd1` et ce `main`. L’arbre GitHub correspond exactement à l’arbre local vérifié (`c471892e1369dae5c5143c83d9473b6aa747fd62`). PR #739 reste ouverte, en brouillon et `mergeable=true`; sa base est désormais le `main` courant.
+- Production Worker : version 258, deployment `73ff7fae-41a0-463e-905a-9096349e3073`, vérifié en lecture seule. Aucun déploiement n’a été réalisé durant cette reprise.
+
+### Validation OIDC réelle
+
+Le diagnostic iPhone du 5 décembre à 01 h 23, heure de Paris, a validé la discovery et le JWKS publics depuis le Worker. Le rapport agrégé `oauth-monitoring/v1/last-refresh-check.json`, lu sans modification, comptait 18 renouvellements naturels réussis sur 18 : ID token lisible et claims `iss`/`sub` présents 18/18, signature RS256 vérifiée 18/18, issuer/audience/temps conformes 18/18, validation OIDC complète 18/18. Aucun renouvellement n’a été provoqué.
+
+La stabilité de `iss + sub` entre authentifications indépendantes et la distinction certaine de deux comptes MSF ne sont toujours pas démontrées. Aucun HMAC OIDC permanent ou temporaire n’est créé, conservé ou activé. Le cas D (perte du navigateur/session) reste distinct et en attente de cette preuve; les cas A–C ne dépendent pas de cette identité permanente.
+
+### Preuve de provenance temporaire
+
+La PR #218 utilise désormais le roster de la session durable collectrice quand le HMAC de cette même session est lié au manifeste terminé. Le hint mutable `roster-session-hint` n’est jamais une preuve d’identité.
+
+Pour une autre session durable, l’association porte sur l’alliance, son `member_version`, l’ensemble complet et trié des IDs membres ainsi que leurs états `rosterShare`. `isSelf` est vérifié comme booléen unique pour sélectionner le membre interrogé, mais il n’entre pas dans le contexte partagé. Le lecteur exige que le HMAC de membre corresponde exactement à un index du manifeste; il valide cet index, le `runId`, l’approbation et le roster choisi avant lecture, puis relit le manifeste courant pour détecter sa publication concurrente. Il n’ouvre jamais les rosters des autres membres et ne renvoie ni ID ni HMAC au navigateur.
+
+Les passages de collecte revérifient la composition et le partage avant/après lecture. Une version ou un compte collecteur changé pendant un run automatique déclenche un redémarrage borné avec un nouveau `runId`; les opérations non automatiques échouent fermées. Un changement de version invalide aussi l’index de membre conservé lors d’un simple rafraîchissement de carte. Les anciens manifestes sans preuve de contexte ne sont pas attribués à un autre compte et ne servent pas de baseline provenance-bound; l’accès direct du même collecteur reste possible si sa preuve de session est présente.
+
+La révocation retire l’index de session et utilise une écriture R2 conditionnelle sur l’ETag du manifeste observé; elle abandonne le retrait si un manifeste plus récent a été publié entre-temps. Les lectures concurrentes qui ne retrouvent plus le même manifeste échouent fermées.
+
+Le contrôle agrégé R2 en lecture seule a couvert 63 runs achevés : cohérence des enveloppes membres avant/après et correspondance de la ligne `isSelf` avec le roster personnel dans 63/63; huit groupes avaient même alliance, version, composition et partage. Un de ces groupes a montré deux membres `isSelf` distincts dans des runs différents. Cela appuie la distinction observée des IDs dans une composition identique, sans établir une identité permanente. Aucun ID brut, pseudo ou roster individuel n’a été conservé dans ce contrôle.
+
+Les tags HMAC sont pseudonymisés, pas anonymes. Ils restent dans les objets R2 déjà utilisés sous `roster-batches/v1/` et `connected-alliances/sessions/`; leur durée est celle du cycle de vie existant du bucket `losp-roster-sessions` (604 800 secondes, sept jours), et le lecteur refuse les preuves de membre plus anciennes. Aucun stockage, historique, bucket, binding, cron, scope, session durable, consentement, requête personnelle ou collecte supplémentaire n’a été ajouté. Aucun roster n’est récupéré depuis GitHub.
+
+### Vérifications et CI
+
+- Tests account-link ciblés sur #218 : 105/105 réussis. Le scénario AM/PM qui révélait un mauvais nom de champ de preuve de baseline a été corrigé et repasse 1/1. La suite combinée ciblée passe 138/141; les trois échecs restants sont les scénarios automatiques `targeted late PM recovery`, `queue rejects invalid or unapproved requests` et `guest collection shares the existing cron`, également en échec sur `main`.
+- CI exacte de #218, head `449b6e487b8d183f4cf82426e7151e9e02fd9208` : Event planner tests, Chromium/WebKit mobile, laboratoire WebKit, observation OAuth navigateur et historique trophées réussis. Worker OAuth : 947/966; ses 19 tests en échec sont exactement ceux du `main` vérifié (`b0b573f...` : 910/929), aucun nouveau test en échec. Administration des alliances invitées : 169/172, mêmes trois assertions R2 admin qu’au contrôle de référence. Le nouveau contrôle AM/PM ne figure plus parmi les échecs.
+- Tests locaux du propriétaire MSF : 7/7 réussis. CI #739 sur le merge synchronisé `54f626e...` : Planner owner link checks et Events R2 validation réussis. Guest LoSP access : 106/107, échec `player identity omits the placeholder dot for alliances without an emoji`; reproduit à l’identique sur le `main` courant. Historique de saison : 76/80, les quatre échecs `page reads the configured calendar`, `outlying trophies reveal all visible league bands`, `one immutable archive covers all registered alliance identities` et `new approved guest rank joins a published LoSP season without overwriting it` sont également reproduits à l’identique sur ce même `main`.
+
+Les deux PR restent en brouillon. Aucun merge, déploiement, nouvel appel Scopely, renouvellement provoqué ou collecte supplémentaire n’a eu lieu. Le comportement A–C est préparé et vérifié dans la PR #218; le cas D reste explicitement non résolu tant que la stabilité inter-session OIDC n’est pas établie.
