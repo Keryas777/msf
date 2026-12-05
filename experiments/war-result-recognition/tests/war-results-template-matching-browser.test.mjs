@@ -1,0 +1,453 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const enabled = process.env.PLAYWRIGHT_WEBKIT === '1';
+const { webkit } = enabled ? await import('playwright') : { webkit: null };
+
+function digitRgba(digit) {
+  const width = 7, height = 9, rgba = Buffer.alloc(width * height * 4);
+  const bits = [...Array(7)].map((_, i) => ((Number(digit) * 17 + i * 13 + (i >> 1)) % 5) < 2);
+  for (let i = 0; i < width * height; i++) { const ink = bits[(i * 7 + Math.floor(i / width)) % bits.length]; const p = i * 4; rgba[p] = rgba[p + 1] = rgba[p + 2] = ink ? 0 : 255; rgba[p + 3] = 255; }
+  return { width, height, rgba: rgba.toString('base64'), mask: '' };
+}
+
+function syntheticLibrary(sourceCaptureId) {
+  const references = [];
+  for (const captureId of [sourceCaptureId, 'independent-test-capture']) for (const fieldType of ['score', 'trophy']) for (const digit of '0123456789') {
+    const native = digitRgba(digit), mask = Buffer.alloc(native.width * native.height, Number(digit) % 2).toString('base64');
+    native.mask = mask;
+    references.push({ id: `${captureId}-${fieldType}-${digit}`, digit, native, normalized: { ...native }, sheared: { ...native },
+      source: { captureId, fieldType, field: fieldType === 'score' ? 'localScore' : 'localTrophies', side: 'losp', position: Number(digit) },
+      metadata: { status: 'manually-validated', synthetic: false } });
+  }
+  const bytes = Buffer.from(JSON.stringify({ schema: 'msf-numeric-glyph-library', schemaVersion: 1, exportedAt: 'test', references }));
+  return { bytes, manifest: { schema: 'msf-numeric-reference-manifest', schemaVersion: 1, libraryVersion: 'test', libraryPath: 'library-v1.json',
+    sha256: createHash('sha256').update(bytes).digest('hex'), sizeBytes: bytes.length, referenceCount: references.length } };
+}
+
+async function makeCapture(page) {
+  const base64 = await page.evaluate(() => {
+    const canvas = document.createElement('canvas'); canvas.width = 1400; canvas.height = 1900;
+    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#10101a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const digits = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
+    const write = (value, x, y, color, cellWidth = 2, cellHeight = 3, gap = 5) => { ctx.fillStyle = color; for (const d of String(value)) { const rows = digits[d]; for (let r=0;r<rows.length;r++) for(let c=0;c<3;c++) if(rows[r][c]==='1') ctx.fillRect(x+c*cellWidth,y+r*cellHeight,cellWidth,cellHeight); x+=3*cellWidth+gap; } };
+    // The fallback score zone for this image is x=336..602, y=646..798.
+    // Paint separated score-colored components inside it so the production score
+    // localizer and glyph extractor receive the same kind of pixel evidence as
+    // their targeted fixtures, while the image still enters through file input.
+    write('3014', 360, 700, 'rgb(244,205,79)', 3, 3, 5);
+    write('2789', 952, 532, 'rgb(170,170,230)');
+    write('411597',224,1311,'rgb(230,200,120)'); write('257149',952,1311,'rgb(230,200,120)');
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  return Buffer.from(base64, 'base64');
+}
+
+async function runImportFlow(useFallback) {
+  const browser = await webkit.launch({ headless: true });
+  const page = await browser.newPage({ acceptDownloads: true });
+  const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
+  const server = createServer(async (req, res) => {
+    const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+    const filePath = path.resolve(root, 'docs', `.${pathname}`);
+    if (!filePath.startsWith(path.resolve(root, 'docs') + path.sep)) { res.writeHead(403).end(); return; }
+    try { const bytes = await readFile(filePath); res.writeHead(200, { 'content-type': pathname.endsWith('.html') ? 'text/html' : pathname.endsWith('.js') ? 'text/javascript' : pathname.endsWith('.css') ? 'text/css' : pathname.endsWith('.json') ? 'application/json' : 'application/octet-stream' }).end(bytes); }
+    catch { res.writeHead(404).end('Not found'); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    await page.addInitScript((hideArrayBuffer) => {
+      window.addEventListener('war-results-capture-batch', event => {
+        const file = event.detail?.[0]?.file;
+        window.__tmEventFile = file;
+        window.__tmFileProbe = { tag: Object.prototype.toString.call(file), constructor: file?.constructor?.name,
+          blobConstructor: typeof Blob, isBlob: file instanceof Blob, size: file?.size, slice: typeof file?.slice,
+          arrayBuffer: typeof file?.arrayBuffer };
+      });
+      if (hideArrayBuffer) {
+        Object.defineProperty(File.prototype, 'arrayBuffer', { configurable: true, value: undefined });
+        const original = FileReader.prototype.readAsArrayBuffer;
+        FileReader.prototype.readAsArrayBuffer = function (...args) { window.__tmFileReaderFallbackReads = (window.__tmFileReaderFallbackReads || 0) + 1; return original.apply(this, args); };
+      }
+    }, useFallback);
+    await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
+    const png = await makeCapture(page), captureId = createHash('sha256').update(png).digest('hex'), library = syntheticLibrary(captureId);
+    let fallbackReads = 0;
+    await page.route('**/data/numeric-references/manifest.json', route => route.fulfill({ json: library.manifest }));
+    await page.route('**/data/numeric-references/library-v1.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: library.bytes }));
+    await page.locator('#captureInput').setInputFiles({ name: 'synthetic-war.png', mimeType: 'image/png', buffer: png });
+    const fileProbe = await page.evaluate(() => window.__tmFileProbe);
+    assert.equal(fileProbe?.isBlob, true, `imported File should be a browser Blob: ${JSON.stringify(fileProbe)}`);
+    await page.evaluate(() => {
+      const library = window.WarResultsNumericLibrary, read = library.readFileBytes;
+      window.__tmReadBytesProbe = [];
+      library.readFileBytes = async function (file, options) {
+        window.__tmReadBytesProbe.push({ tag: Object.prototype.toString.call(file), constructor: file?.constructor?.name,
+          isBlob: file instanceof Blob, blobConstructor: typeof Blob, size: file?.size, slice: typeof file?.slice,
+          arrayBuffer: typeof file?.arrayBuffer });
+        return read.call(this, file, options);
+      };
+      const matcher = window.WarResultsTemplateMatching, rank = matcher.rank;
+      window.__tmRankCalls = 0;
+      matcher.rank = function (...args) { window.__tmRankCalls++; return rank.apply(this, args); };
+    });
+    const fieldOptions = page.locator('[data-lab-field]');
+    for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
+    await page.locator('[data-lab-field="localScore"]').check();
+    assert.equal(await page.locator('[data-lab-field]:checked').count(), 1, 'one numeric field is selected for the actual comparison');
+    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('[data-tm-representation="native"]').check();
+    await page.locator('[data-tm-representation="sheared"]').check();
+    await page.locator('[data-tm-corpus="score"]').check();
+    await page.locator('[data-tm-corpus="trophy"]').check();
+    assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(), true);
+    assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(), true);
+    await page.getByRole('button', { name: 'Comparer le Template Matching' }).click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('#templateMatchingStatus');
+      return el?.textContent.includes('Comparaison terminée') || el?.classList.contains('is-error');
+    }, null, { timeout: 60000 });
+    const statusText = await page.locator('#templateMatchingStatus').innerText();
+    const readerProbe = await page.evaluate(() => window.__tmReadBytesProbe);
+    assert.match(statusText, /Comparaison terminée/, `comparaison status: ${statusText}; reader probe: ${JSON.stringify(readerProbe)}`);
+    const fieldResult = page.locator('#templateMatchingResults details.tm-field').first();
+    await fieldResult.locator('summary').first().click();
+    const configResult = fieldResult.locator('details.tm-config').first();
+    await configResult.locator('summary').first().click();
+    const results = await page.locator('#templateMatchingResults').innerText();
+    assert.match(results, /capture source exclue/);
+    assert.match(results, /bibliothèque complète/);
+    assert.match(results, /Position 1:/);
+    const truth = page.locator('[data-tm-truth]').first(); await truth.fill('3014');
+    assert.equal(await page.locator('#copyTemplateMatchingJsonButton').isEnabled(), true);
+    assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(), true);
+    const downloadPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const download = await downloadPromise, filepath = await download.path(); assert.ok(filepath);
+    const report = JSON.parse(await readFile(filepath, 'utf8'));
+    const rankCallsAfterRecognition = await page.evaluate(() => window.__tmRankCalls);
+    assert.ok(rankCallsAfterRecognition > 0);
+    assert.equal(report.configurations.initialAbstentionGap, 0.025);
+    assert.equal(report.configurations.selectedThreshold, 0.025);
+    await page.locator('.tm-threshold-results > summary').click();
+    assert.equal(await page.locator('#tmThresholdRows tr').count(), 6);
+    assert.match(await page.locator('#tmThresholdConfiguration').inputValue(), /\|(capture|none)$/);
+    await page.locator('#templateMatchingThresholdPreset').selectOption('0.005');
+    assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition, 'changing threshold must not rerun ranking');
+    assert.equal(await page.locator('#exportTemplateMatchingSummaryJsonButton').isEnabled(), true);
+    const compactPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+    const compactFile = await compactPromise, compactPath = await compactFile.path(); assert.ok(compactPath);
+    const compact = JSON.parse(await readFile(compactPath, 'utf8'));
+    assert.equal(compact.schema, 'msf-template-matching-numeric-summary');
+    assert.equal(compact.report.configurations.selectedThreshold, 0.005);
+    assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].classes.length > 0);
+    const compactText = JSON.stringify(compact);
+    assert.doesNotMatch(compactText, /"(?:glyphPreview|bestPreview|rgba|mask)"\s*:/, 'compact export excludes graphical payloads');
+    assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition);
+    assert.equal(report.fields.length, 1);
+    assert.equal(report.fields[0].captureId, captureId);
+    for (const field of report.fields) {
+      assert.ok(field.glyphCount > 0, `${field.field} glyph extraction ran`);
+      assert.equal(field.configurations.length, 18);
+      const mixedExcluded = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'capture');
+      const mixedComplete = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'none');
+      assert.equal(mixedComplete.referenceSelection.availableReferenceIds.length, 40);
+      assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
+      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, 20, 'all mixed-corpus references from the source capture are excluded');
+      assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.length > 0, 'references from the independent capture remain available');
+      assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.every(id => !id.startsWith(`${captureId}-`)), 'no source-capture reference remains in the excluded corpus');
+      const excluded = field.configurations.find(c => c.corpus === 'score' && c.exclusion === 'capture');
+      assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(captureId));
+      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, 10);
+      assert.ok(excluded.glyphResults.length > 0);
+    }
+    if (useFallback) { fallbackReads = await page.evaluate(() => window.__tmFileReaderFallbackReads || 0); assert.ok(fallbackReads >= 1, 'FileReader fallback was actually invoked'); }
+    assert.deepEqual(pageErrors, []);
+    return { fallback: useFallback, captureId, fallbackReads, glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length };
+  } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
+}
+
+test('WebKit real import-to-export flow works with native arrayBuffer and FileReader fallback', { skip: !enabled }, async () => {
+  const normal = await runImportFlow(false);
+  const fallback = await runImportFlow(true);
+  assert.equal(normal.fallbackReads, 0);
+  assert.ok(fallback.fallbackReads > 0);
+  assert.equal(normal.captureId, fallback.captureId);
+  assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
+});
+
+const fullDigits = {
+  0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],
+  3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],
+  6:['111','100','111','101','111'],7:['111','001','010','010','010'],8:['111','101','111','101','111'],
+  9:['111','101','111','001','111']
+};
+
+async function makePermanentCorpusCaptures(page) {
+  const encodings = await page.evaluate((digits) => {
+    const values = [
+      { score:'192659', rival:'205371', trophy:'3014', rivalTrophy:'3014' },
+      { score:'285741', rival:'192659', trophy:'3014', rivalTrophy:'3014' },
+      { score:'143208', rival:'285741', trophy:'3014', rivalTrophy:'3014' },
+      { score:'306592', rival:'143208', trophy:'3014', rivalTrophy:'3014' },
+      { score:'257149', rival:'306592', trophy:'3014', rivalTrophy:'3014' }
+    ];
+    const captures = values.map((value, index) => {
+      const canvas = document.createElement('canvas'); canvas.width=1400; canvas.height=1900;
+      const ctx=canvas.getContext('2d'); ctx.fillStyle=`rgb(${18+index},${25+index},${39+index})`; ctx.fillRect(0,0,canvas.width,canvas.height);
+      const write=(text,x,y,color)=>{ctx.fillStyle=color;for(const digit of text){for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(digits[digit][row][col]==='1')ctx.fillRect(x+col*2,y+row*3,2,3);x+=11;}};
+      write(value.trophy,224,760,'rgb(170,170,230)'); write(value.rivalTrophy,952,532,'rgb(170,170,230)');
+      // Match the production score locator's proportional fallback score row.
+      write(value.score,360,700,'rgb(244,205,79)'); write(value.rival,952,700,'rgb(244,205,79)');
+      return { data:canvas.toDataURL('image/png').split(',')[1], value };
+    });
+    return captures;
+  }, fullDigits);
+  return encodings.map((capture,index)=>({
+    name:['IMG_0052_écran.png','IMG_2178_été.png','Guerre_équipe_3.png','Capture_4_élan.png','Résultat_final_5.png'][index],
+    mimeType:'image/png', buffer:Buffer.from(capture.data,'base64'), truth:capture.value
+  }));
+}
+
+test('WebKit permanent-corpus batch preserves encoding diagnostics through all five captures and JSON export', { skip: !enabled, timeout: 600000 }, async () => {
+  const browser = await webkit.launch({ headless:true });
+  const page = await browser.newPage({ acceptDownloads:true });
+  const pageErrors=[]; page.on('pageerror',error=>pageErrors.push(error.message));
+  const server=createServer(async(req,res)=>{
+    const pathname=new URL(req.url,'http://127.0.0.1').pathname, base=path.resolve(root,'docs'), filePath=path.resolve(base,`.${pathname}`);
+    if(!filePath.startsWith(base+path.sep)){res.writeHead(403).end();return;}
+    try{const bytes=await readFile(filePath);res.writeHead(200,{'content-type':pathname.endsWith('.html')?'text/html':pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':pathname.endsWith('.json')?'application/json':'application/octet-stream'}).end(bytes);}
+    catch{res.writeHead(404).end('Not found');}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    await page.addInitScript(()=>{
+      window.__tmEncodingCalls=[]; window.__tmEncodingFailure=null; window.__tmForceInvalidAtob=false;
+      window.__tmPreviewDecodeCount=0; window.__tmForceInvalidAfterPreviewCount=0;
+      const describe=(fn,value,error)=>{
+        const text=String(value), allowed=fn==='atob'?/^[A-Za-z0-9+/]*={0,2}$/:null;
+        const invalid=[];
+        for(let i=0;i<text.length&&invalid.length<12;i++){
+          const code=text.charCodeAt(i);
+          if((fn==='btoa'&&code>255)||(allowed&&!/[A-Za-z0-9+/=]/.test(text[i]))) invalid.push({index:i,code,character:text[i]});
+        }
+        const detail={function:fn,inputLength:text.length,invalidCharacters:invalid,prefix:text.slice(0,32),suffix:text.slice(-16),message:error.message,name:error.name,stack:error.stack,callSite:new Error().stack};
+        window.__tmEncodingFailure=detail; window.__tmEncodingCalls.push(detail);
+      };
+      const originalBtoa=window.btoa.bind(window), originalAtob=window.atob.bind(window);
+      window.btoa=(value)=>{try{return originalBtoa(value);}catch(error){describe('btoa',value,error);throw error;}};
+      window.atob=(value)=>{const inPreview=new Error().stack.includes('renderPreviewCanvases');if(inPreview)window.__tmPreviewDecodeCount++;const fromPreview=window.__tmForceInvalidAtob&&inPreview&&window.__tmPreviewDecodeCount>window.__tmForceInvalidAfterPreviewCount;const input=fromPreview?(window.__tmForceInvalidAtob=false,'undefined'):value;try{return originalAtob(input);}catch(error){describe('atob',input,error);throw error;}};
+    });
+    await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
+    const captures=await makePermanentCorpusCaptures(page);
+    await page.locator('#captureInput').setInputFiles(captures.map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    assert.equal(await page.locator('[data-lab-field]:checked').count(),4,'all four numerical fields are selected');
+    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('[data-tm-representation="native"]').check();
+    await page.locator('[data-tm-representation="sheared"]').check();
+    await page.locator('[data-tm-corpus="score"]').check();
+    await page.locator('[data-tm-corpus="trophy"]').check();
+    assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(),true);
+    assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(),true);
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>{
+      const status=document.querySelector('#templateMatchingStatus');
+      return status?.textContent.includes('Comparaison terminée')||status?.classList.contains('is-error');
+    },null,{timeout:540000});
+    const diagnostic=await page.evaluate(()=>({status:document.querySelector('#templateMatchingStatus')?.innerText,
+      summary:document.querySelector('#templateMatchingSummary')?.innerText,
+      fields:document.querySelectorAll('#templateMatchingResults details.tm-field').length,
+      configs:document.querySelectorAll('#templateMatchingResults details.tm-config').length,
+      previewCanvases:document.querySelectorAll('#templateMatchingResults canvas.tm-reference-preview').length,
+      pendingPreviews:document.querySelectorAll('#templateMatchingResults canvas[data-preview]').length,
+      fieldStates:[...document.querySelectorAll('#templateMatchingResults details.tm-field')].map(field=>({summary:field.querySelector('summary')?.innerText,configurationCount:field.querySelectorAll('details.tm-config').length,error:field.querySelector('.analysis-status')?.innerText||null})),
+      copyEnabled:!document.querySelector('#copyTemplateMatchingJsonButton')?.disabled,
+      exportEnabled:!document.querySelector('#exportTemplateMatchingJsonButton')?.disabled,
+      encodingFailure:window.__tmEncodingFailure,encodingCalls:window.__tmEncodingCalls,pageErrors:window.__tmPageErrors||[]}));
+    console.log(`TEMPLATE_MATCHING_ENCODING_DIAGNOSTIC ${JSON.stringify(diagnostic)}`);
+    assert.match(diagnostic.status,/Comparaison terminée/,`batch result: ${JSON.stringify(diagnostic)}`);
+    assert.equal(diagnostic.fields,20);
+    assert.equal(diagnostic.configs,360);
+    assert.equal(diagnostic.pendingPreviews,0);
+    assert.equal(diagnostic.copyEnabled,true);
+    assert.equal(diagnostic.exportEnabled,true);
+    assert.equal(diagnostic.encodingFailure,null,'normal permanent-corpus rendering has no btoa/atob failures');
+    assert.deepEqual(diagnostic.encodingCalls,[]);
+    for(let i=0;i<captures.length;i++){
+      const rows=page.locator('#templateMatchingResults details.tm-field').filter({hasText:captures[i].name});
+      assert.equal(await rows.count(),4,`${captures[i].name} has all four numeric fields`);
+      for(let f=0;f<4;f++) {
+        const row=rows.nth(f);
+        if(!await row.evaluate(element=>element.open)) await row.locator('summary').first().click();
+        await row.locator('[data-tm-truth]').fill([captures[i].truth.score,captures[i].truth.rival,captures[i].truth.trophy,captures[i].truth.rivalTrophy][f]);
+      }
+    }
+    const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const download=await downloadPromise, filepath=await download.path(); assert.ok(filepath);
+    const report=JSON.parse(await readFile(filepath,'utf8'));
+    assert.equal(report.library.totalReferences,88,'the permanent 88-glyph corpus was loaded from the local HTTP server');
+    assert.equal(report.libraryManifestSha256,'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af');
+    assert.equal(report.fields.length,20);
+    assert.ok(report.fields.every(field=>field.configurations.length===18));
+    assert.ok(report.fields.every(field=>field.ownershipDiagnostics?.schema==='msf-component-ownership-diagnostics'),
+      'each imported field exports once-only ownership diagnostics from its source crop');
+    assert.ok(report.fields.flatMap(field=>field.ownershipDiagnostics.components).every(component=>
+      component.bounds&&Number.isInteger(component.foregroundPixelCount)&&Array.isArray(component.foregroundRuns)&&
+      Array.isArray(component.candidates)&&['assigned','ambiguous-tie','incomplete-overlap','unassigned-no-overlap'].includes(component.outcome)),
+      'component diagnostics include crop coordinates, exact foreground runs, candidate ownership scores, and outcome');
+    assert.ok(report.fields.flatMap(field=>field.ownershipDiagnostics.components).some(component=>component.outcome==='assigned'));
+    assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.representation)))].sort(),['native','normalized','sheared']);
+    assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
+    assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
+
+    // Keep one imported score field and fault the glyph preview after its
+    // mask preview. This preserves the full capture/field/configuration context
+    // while reproducing the WebKit InvalidCharacterError after recognition.
+    await page.locator('#captureInput').setInputFiles(captures.slice(0,1).map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    for(const input of await page.locator('[data-lab-field]').all()) if(await input.getAttribute('data-lab-field')!=='localScore'&&await input.isChecked()) await input.uncheck();
+    await page.evaluate(()=>{window.__tmForceInvalidAtob=true;window.__tmForceInvalidAfterPreviewCount=1;window.__tmPreviewDecodeCount=0;});
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:60000});
+    const partialStatus=await page.locator('#templateMatchingStatus').innerText();
+    assert.match(partialStatus,/Rapport incomplet/);
+    assert.equal(await page.locator('#copyTemplateMatchingJsonButton').isEnabled(),true);
+    assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true);
+    const partialDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const partialDownload=await partialDownloadPromise, partialPath=await partialDownload.path(); assert.ok(partialPath);
+    const partial=JSON.parse(await readFile(partialPath,'utf8'));
+    assert.equal(partial.reportStatus,'incomplete');
+    assert.equal(partial.analysisCompleted,true,'recognition completed before the injected preview decoder failure');
+    assert.ok(partial.fields.length>0&&partial.fields.every(field=>field.configurations.length===18),'partial report retains completed field configurations');
+    const failure=partial.failure;
+    assert.equal(failure.stage,'preview-decode');
+    assert.equal(failure.functionName,'decodeBase64 → atob');
+    assert.ok(failure.capture&&failure.fileName&&failure.field&&failure.representation&&failure.corpus&&failure.exclusion);
+    assert.equal(failure.data.type,'base64 string'); assert.ok(failure.data.length>0&&failure.data.width>0&&failure.data.height>0);
+    assert.match(failure.error.message,/invalid characters/i);
+    assert.match(failure.error.stack,/atob|decodeBase64/);
+    const encodingFailure=await page.evaluate(()=>window.__tmEncodingFailure);
+    assert.equal(encodingFailure.function,'atob'); assert.equal(encodingFailure.prefix,'undefined');
+    assert.match(encodingFailure.callSite,/renderPreviewCanvases/);
+    assert.ok(partial.fields.every(field=>field.ownershipDiagnostics?.components),
+      'an interrupted render retains component ownership diagnostics in the partial report');
+    assert.deepEqual(pageErrors,[]);
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});
+
+test('WebKit targeted isolation export reconstructs two score fields from the permanent corpus', { skip: !enabled, timeout: 600000 }, async () => {
+  const browser = await webkit.launch({ headless:true });
+  const page = await browser.newPage({ acceptDownloads:true });
+  const pageErrors=[]; page.on('pageerror',error=>pageErrors.push(error.message));
+  const server=createServer(async(req,res)=>{
+    const pathname=new URL(req.url,'http://127.0.0.1').pathname, base=path.resolve(root,'docs'), filePath=path.resolve(base,`.${pathname}`);
+    if(!filePath.startsWith(base+path.sep)){res.writeHead(403).end();return;}
+    try{const bytes=await readFile(filePath);res.writeHead(200,{'content-type':pathname.endsWith('.html')?'text/html':pathname.endsWith('.js')?'text/javascript':pathname.endsWith('.css')?'text/css':pathname.endsWith('.json')?'application/json':'application/octet-stream'}).end(bytes);}
+    catch{res.writeHead(404).end('Not found');}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
+    const capture=(await makePermanentCorpusCaptures(page))[3];
+    await page.locator('#captureInput').setInputFiles({name:'Athéna-diagnostic-technique.png',mimeType:capture.mimeType,buffer:capture.buffer});
+    await page.locator('[data-lab-field="localTrophies"]').uncheck();
+    await page.locator('[data-lab-field="opponentTrophies"]').uncheck();
+    assert.equal(await page.locator('[data-lab-field]:checked').count(),2);
+    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('[data-tm-representation="native"]').check();
+    await page.locator('[data-tm-representation="normalized"]').uncheck();
+    await page.locator('[data-tm-representation="sheared"]').uncheck();
+    await page.locator('[data-tm-corpus="score"]').check();
+    await page.locator('[data-tm-corpus="trophy"]').uncheck();
+    await page.locator('[data-tm-corpus="mixed"]').uncheck();
+    await page.locator('[data-tm-mask-strategy="current"]').check();
+    await page.locator('[data-tm-mask-strategy="green-otsu"]').check();
+    await page.locator('[data-tm-mask-strategy="adaptive"]').check();
+    await page.locator('#templateMatchingCompareFullCorpus').uncheck();
+    await page.locator('#templateMatchingOwnershipDiagnostics').check();
+    assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(),true);
+    await page.evaluate(()=>{
+      const library=window.WarResultsNumericLibrary, original=library.extractGlyphsFromBoundsWithStrategy;
+      window.__ownershipParity=[];
+      const signature=result=>JSON.stringify(result.glyphs.map(glyph=>({bounds:glyph.bounds,status:glyph.integrity?.status,reason:glyph.integrity?.reason,
+        rgba:glyph.native?Array.from(glyph.native.rgba):null,mask:glyph.native?Array.from(glyph.native.mask):null,
+        normalized:glyph.normalized?Array.from(glyph.normalized.rgba):null,sheared:glyph.sheared?Array.from(glyph.sheared.rgba):null})));
+      library.extractGlyphsFromBoundsWithStrategy=function(image,category,bounds,reader,options={}){
+        const baseline=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:false});
+        const measured=original.call(this,image,category,bounds,reader,{...options,includeOwnershipDiagnostics:true});
+        window.__ownershipParity.push(signature(baseline)===signature(measured));
+        return measured;
+      };
+    });
+    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
+    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.textContent.includes('Comparaison terminée')||
+      document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:120000});
+    assert.match(await page.locator('#templateMatchingStatus').innerText(),/Comparaison terminée/);
+    const parity = await page.evaluate(()=>window.__ownershipParity);
+    assert.equal(parity.length,6,'the reference and Otsu masks are each compared with diagnostics on both fields');
+    assert.ok(parity.every(Boolean),'diagnostic instrumentation leaves score-field glyph masks and derived representations identical');
+    assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(),true);
+    assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true,'the existing full JSON export remains enabled');
+    const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+    const download=await downloadPromise, filepath=await download.path(); assert.ok(filepath);
+    const bytes=await readFile(filepath); const report=JSON.parse(bytes.toString('utf8'));
+    assert.equal(report.schema,'msf-template-matching-isolation-diagnostics');
+    assert.equal(report.analysisCompleted,true);
+    assert.equal(report.library.manifestSha256,'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af');
+    assert.equal(report.fields.length,2,'the focused export contains only the two selected score fields');
+    assert.deepEqual(report.fields.map(field=>field.field),['localScore','opponentScore']);
+    for(const field of report.fields){
+      assert.deepEqual(field.isolationComparisons.map(item=>item.requestedStrategy),['current','green-otsu','adaptive']);
+      assert.ok(field.isolationComparisons.every(item=>Number.isFinite(item.elapsedMs)&&item.elapsedMs>=0));
+      assert.equal(field.isolationComparisons[0].usedStrategy,'current');
+      assert.equal(field.isolationComparisons[1].usedStrategy,'green-otsu');
+      assert.ok(field.isolationComparisons[2].usedStrategy==='current'||field.isolationComparisons[2].usedStrategy==='adaptive-green-otsu');
+      const diagnostics=field.ownershipDiagnostics;
+      assert.equal(diagnostics.sourceImageDimensions.width,1400);
+      assert.equal(diagnostics.sourceImageDimensions.height,1900);
+      assert.ok(diagnostics.sourceCropRect.width>0&&diagnostics.sourceCropRect.height>0);
+      assert.equal(diagnostics.fieldRaster.pixelFormat,'RGBA8');
+      assert.equal(diagnostics.fieldRaster.channelOrder,'RGBA');
+      const raster=Buffer.from(diagnostics.fieldRaster.rgbaBase64,'base64');
+      assert.equal(raster.length,diagnostics.fieldRaster.width*diagnostics.fieldRaster.height*4,'pre-mask RGBA reconstructs the exact crop raster');
+      assert.equal(diagnostics.foregroundMask.width,diagnostics.fieldRaster.width);
+      assert.equal(diagnostics.foregroundMask.height,diagnostics.fieldRaster.height);
+      assert.equal(diagnostics.foregroundMask.encoding,'row-runs-y-x-length');
+      assert.equal(diagnostics.positions.length,6);
+      assert.ok(diagnostics.positions.every((position,index)=>position.position===index+1&&position.captureBounds&&position.clippedBounds));
+      const mask=new Uint8Array(diagnostics.foregroundMask.width*diagnostics.foregroundMask.height);
+      for(const [y,x,length] of diagnostics.foregroundMask.runs) for(let dx=0;dx<length;dx++){const at=y*diagnostics.foregroundMask.width+x+dx;assert.equal(mask[at],0,'component mask runs never overlap');mask[at]=1;}
+      assert.equal(mask.reduce((sum,value)=>sum+value,0),diagnostics.foregroundMask.foregroundPixelCount);
+      assert.equal(diagnostics.components.reduce((sum,component)=>sum+component.foregroundPixelCount,0),diagnostics.foregroundMask.foregroundPixelCount);
+      assert.ok(diagnostics.components.every(component=>Array.isArray(component.candidates)&&component.bounds&&component.foregroundRuns));
+      assert.ok(diagnostics.positions.some(position=>position.status==='isolated'||position.status==='review'||position.status==='ambiguous'||position.status==='empty'));
+      const currentRuns=field.isolationComparisons[0].ownershipDiagnostics.foregroundRuns;
+      const alternativeRuns=field.isolationComparisons[1].ownershipDiagnostics.foregroundRuns;
+      assert.ok(Array.isArray(currentRuns)&&Array.isArray(alternativeRuns));
+    }
+    assert.ok(bytes.length<2_000_000,'focused two-field export stays compact and excludes the full recognition report');
+
+    const fullDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+    const fullDownload=await fullDownloadPromise, fullPath=await fullDownload.path(); assert.ok(fullPath);
+    const full=JSON.parse(await readFile(fullPath,'utf8'));
+    assert.equal(full.configurations.maskStrategies.length,3);
+    assert.deepEqual(full.fields[0].configurations.map(config=>config.maskStrategy),['current','green-otsu','adaptive']);
+    assert.deepEqual(full.fields[0].configurations.map(config=>config.requestedMaskStrategy),['current','green-otsu','adaptive']);
+    assert.equal(full.fields[0].configurations[0].usedMaskStrategy,'current');
+    assert.equal(full.fields[0].configurations[1].usedMaskStrategy,'green-otsu');
+
+    const compactDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+    const compactDownload=await compactDownloadPromise, compactPath=await compactDownload.path(); assert.ok(compactPath);
+    const compact=JSON.parse(await readFile(compactPath,'utf8'));
+    assert.deepEqual(compact.report.configurations.maskStrategies,['current','green-otsu','adaptive']);
+    assert.deepEqual(compact.report.fields[0].configurations.map(config=>config.maskStrategy),['current','green-otsu','adaptive']);
+    assert.ok(compact.report.fields[0].configurations.every(config=>config.glyphResults.every(glyph=>Array.isArray(glyph.classes))));
+    assert.ok(!compact.report.fields.some(field=>field.ownershipDiagnostics||field.isolationComparisons),'compact export omits raw graphical data and attribution runs');
+    assert.ok(JSON.stringify(compact).length<1_000_000,'compact evaluation export stays below 1 MB while retaining rankings and provenance');
+    assert.deepEqual(pageErrors,[]);
+  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+});

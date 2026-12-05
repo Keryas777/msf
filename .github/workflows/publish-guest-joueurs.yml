@@ -26,6 +26,7 @@ jobs:
       - name: Validate minimal guest directory publisher
         run: |
           node --check scripts/lib/guest-player-directory.mjs
+          node --check scripts/lib/member-data-freshness.mjs
           node --check scripts/pull-guest-joueurs-r2.mjs
           node --check scripts/diagnose-qp-infos-receipt.mjs
           node --test tests/guest-player-directory.test.mjs tests/merge-alliance-data.test.mjs
@@ -47,7 +48,7 @@ jobs:
       - name: Verify write scope
         run: |
           unexpected="$(git status --porcelain --untracked-files=all | sed 's/^...//' |
-            grep -Ev '^(docs/data/joueurs[.]json|[.]github/guest-joueurs-publication-state[.]json)$' || true)"
+            grep -Ev '^(docs/data/joueurs[.]json|docs/data/member-data-freshness[.]json|[.]github/guest-joueurs-publication-state[.]json)$' || true)"
           if [ -n "$unexpected" ]; then
             echo "Unexpected changes: $unexpected"
             exit 1
@@ -56,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/joueurs.json .github/guest-joueurs-publication-state.json
+          git add docs/data/joueurs.json docs/data/member-data-freshness.json .github/guest-joueurs-publication-state.json
           if git diff --cached --quiet; then
             echo "No directory update"
             exit 0

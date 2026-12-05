@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// Import completed private AM/PM member-card campaigns into existing infos_*.json.
+// Import the newest complete AM, PM or reward Info receipt into infos_*.json.
 // Runs ONLY in GitHub Actions with R2 read credentials. Never calls Scopely.
 import fs from "node:fs/promises";
 import {createPrivateR2Reader} from "./lib/private-r2-read.mjs";
 import {readMapping} from "./lib/alliance-r2-history.mjs";
-import {infoCampaign,validateInfoSnapshot,assertNoAmbiguousPlayers,
-  INFO_IMPORT_STATE_PATH,publishedInfosAlliances} from "./lib/infos-r2-import.mjs";
+import {newestInfoReceipt,INFO_IMPORT_STATE_PATH,
+  publishedInfosAlliances} from "./lib/infos-r2-import.mjs";
+import {MEMBER_FRESHNESS_PATH,readMemberFreshness,
+  updateAllianceFreshness} from "./lib/member-data-freshness.mjs";
 
 async function json(path){return JSON.parse(await fs.readFile(path,"utf8"));}
 const day=process.env.INPUT_DAY||new Date().toISOString().slice(0,10);
-const period=process.env.INPUT_PERIOD&&process.env.INPUT_PERIOD!=="auto"
-  ?process.env.INPUT_PERIOD
-  :(new Date().getUTCHours()<12?"am":"pm");
-const campaign=infoCampaign(day,period);
+const requestedPeriod=process.env.INPUT_PERIOD&&process.env.INPUT_PERIOD!=="auto"
+  ?process.env.INPUT_PERIOD:null;
 const args=process.argv.slice(2);
 const write=args.includes("--write");
 if(args.some(a=>a!=="--write"))
@@ -28,33 +28,34 @@ if(state.version!==1||!state.alliances||Array.isArray(state.alliances)||
    typeof state.alliances!=="object")
   throw Error("Invalid infos import checkpoint");
 const r2=createPrivateR2Reader();
-const updates=new Map(),all=new Map();
+const updates=new Map();
+let freshness=await readMemberFreshness();
+function savedTimestamp(value){
+  if(value&&typeof value==="object"&&typeof value.capturedAt==="string")
+    return Date.parse(value.capturedAt);
+  if(typeof value!=="string")return NaN;
+  const m=/^(\d{4}-\d{2}-\d{2})-(am|pm|reward)$/.exec(value);
+  return m?Date.parse(m[1]+(m[2]==="am"?"T02:00:00Z":
+    m[2]==="pm"?"T14:00:00Z":"T16:01:00Z")):NaN;
+}
 for(const alliance of registry){
   const path="docs/data/infos_"+alliance.key+".json";
   const previous=await json(path);
   if(!Array.isArray(previous))throw Error("Invalid previous Infos "+path);
-  const latest=state.alliances[alliance.key]||"";
-  if(latest&&latest>=campaign){
-    all.set(alliance.key,previous);
-    console.log(alliance.key+": already imported "+latest);
+  const selected=await newestInfoReceipt(r2,mapping[alliance.key],
+    alliance.name,day,requestedPeriod);
+  if(!selected){
+    console.log(alliance.key+": no valid complete Info receipt in the R2 retention window; keeping previous");
     continue;
   }
-  const key="roster-batches/v1/"+mapping[alliance.key]+
-    "/campaigns/"+campaign+"-infos.json";
-  const snapshot=await r2.getJSON(key,200000);
-  if(!snapshot){
-    all.set(alliance.key,previous);
-    console.log(alliance.key+": no complete member-info snapshot; keeping previous");
+  if(Date.parse(selected.capturedAt)<=savedTimestamp(state.alliances[alliance.key])){
+    console.log(alliance.key+": latest source already imported ("+selected.capturedAt+")");
     continue;
   }
-  const rows=validateInfoSnapshot(snapshot,mapping[alliance.key],
-    campaign,alliance.name);
-  updates.set(alliance.key,rows);all.set(alliance.key,rows);
-  console.log(alliance.key+": "+rows.length+" verified members");
+  updates.set(alliance.key,selected);
+  console.log(alliance.key+": "+selected.rows.length+" members from "+
+    selected.campaign+" captured "+selected.capturedAt);
 }
-// A failed or delayed alliance must never create an ambiguous cross-alliance
-// selector from the mixed old/new data. Refuse the entire update instead.
-assertNoAmbiguousPlayers(all);
 if(!updates.size){
   console.log("No new verified member-info snapshots");
   process.exit(0);
@@ -63,11 +64,15 @@ if(!write){
   console.log("Dry run: "+updates.size+" alliances validated; no write");
   process.exit(0);
 }
-for(const [key,rows] of updates){
+for(const [key,selected] of updates){
   await fs.writeFile("docs/data/infos_"+key+".json",
-    JSON.stringify(rows,null,2)+"\n","utf8");
-  state.alliances[key]=campaign;
+    JSON.stringify(selected.rows,null,2)+"\n","utf8");
+  state.alliances[key]={campaign:selected.campaign,capturedAt:selected.capturedAt};
+  freshness=updateAllianceFreshness(freshness,key,{
+    infosCapturedAt:selected.capturedAt,compositionCapturedAt:selected.capturedAt
+  });
 }
+await fs.writeFile(MEMBER_FRESHNESS_PATH,JSON.stringify(freshness,null,2)+"\n");
 await fs.mkdir(".github",{recursive:true});
 await fs.writeFile(INFO_IMPORT_STATE_PATH,JSON.stringify(state,null,2)+"\n");
 console.log("Published infos snapshots: "+updates.size+" / "+registry.length+

@@ -113,8 +113,39 @@
     return { labels, boxes };
   }
   function sameBox(a, b) { return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height; }
-  function componentReaderForField(field, imageData) {
+  function otsuGreenMask(imageData) {
+    assertImageData(imageData);
+    const histogram = new Uint32Array(256), green = new Uint8Array(imageData.width * imageData.height);
+    let sum = 0, total = 0, min = 255, max = 0;
+    for (let p = 0; p < green.length; p++) {
+      const value = imageData.data[p * 4 + 1]; green[p] = value; histogram[value]++;
+      sum += value; total += 1; min = Math.min(min, value); max = Math.max(max, value);
+    }
+    if (max - min < 24) return { valid: false, reason: "green-distribution-insufficiently-separated", threshold: null };
+    let backgroundWeight = 0, backgroundSum = 0, bestVariance = -1, threshold = 0;
+    for (let value = 0; value < 256; value++) {
+      backgroundWeight += histogram[value]; backgroundSum += value * histogram[value];
+      const foregroundWeight = total - backgroundWeight;
+      if (!backgroundWeight || !foregroundWeight) continue;
+      const delta = backgroundSum / backgroundWeight - (sum - backgroundSum) / foregroundWeight;
+      const variance = backgroundWeight * foregroundWeight * delta * delta;
+      if (variance > bestVariance) { bestVariance = variance; threshold = value; }
+    }
+    const mask = new Uint8Array(green.length);
+    for (let p = 0; p < green.length; p++) if (green[p] > threshold) mask[p] = 1;
+    const components = componentLabels(mask, imageData.width, imageData.height).boxes;
+    const coverage = mask.reduce((n, value) => n + (value ? 1 : 0), 0) / mask.length;
+    const valid = coverage >= .02 && coverage <= .75 && components.length >= 3 && components.length <= 12 &&
+      components.every((box) => box.area >= 2 && box.width <= imageData.width * .45 && box.height <= imageData.height * .95);
+    return { valid, reason: valid ? null : "green-otsu-mask-quality-guard", threshold, mask, components, coverage };
+  }
+  function componentReaderForField(field, imageData, strategy = "current") {
     if (field.endsWith("Score")) {
+      if (strategy === "green-otsu") {
+        const alternative = otsuGreenMask(imageData);
+        return alternative.valid ? { source: "score-green-otsu", foreground: () => alternative.mask, diagnostics: alternative }
+          : { source: "score-green-otsu-rejected", foreground: () => new Uint8Array(imageData.width * imageData.height), diagnostics: alternative };
+      }
       const scoreLocator = globalThis.WarResultsScoreLocatorExperiment;
       if (typeof scoreLocator?.componentsInRegion !== "function") return null;
       const result = scoreLocator.componentsInRegion(imageData, { x: 0, y: 0, width: imageData.width, height: imageData.height },
@@ -127,6 +158,36 @@
     const mask = digitReader.foreground(imageData, "trophy");
     return mask instanceof Uint8Array && mask.length === imageData.width * imageData.height
       ? { source: "trophy-localizer-digit-reader-mask", foreground: () => mask } : null;
+  }
+  function extractGlyphsFromBoundsWithStrategy(imageData, category, bounds, reader, options = {}) {
+    const strategy = ["current", "green-otsu", "adaptive"].includes(options.strategy) ? options.strategy : "current";
+    const run = (selectedReader) => extractGlyphsFromBounds(imageData, category, bounds, selectedReader, options);
+    const current = options.currentExtraction || run(reader);
+    const quality = (result) => {
+      const glyphs = result.glyphs || [], invalid = glyphs.filter((g) => !g.native || ["ambiguous", "empty"].includes(g.integrity?.status)).length;
+      return { invalid, componentCount: result.componentCount ?? result.ownershipDiagnostics?.components?.length ?? null,
+        assigned: result.assignedComponentCount ?? 0, unassigned: result.unassignedComponentCount ?? 0 };
+    };
+    const currentQuality = quality(current);
+    if (strategy === "current" || category !== "score" || !String(reader?.source || "").startsWith("score-localizer"))
+      return { ...current, strategy: "current", strategyDiagnostics: { current: currentQuality } };
+    const alt = otsuGreenMask(imageData);
+    if (!alt.valid) return { ...current, strategy: "current", strategyDiagnostics: { current: currentQuality,
+      alternative: { accepted: false, reason: alt.reason, threshold: alt.threshold, componentCount: alt.components?.length ?? 0, coverage: alt.coverage ?? null } } };
+    const alternative = run({ source: "score-green-otsu", foreground: () => alt.mask });
+    const altQuality = quality(alternative), altPositionsValid = alternative.glyphs?.length === bounds.length &&
+      alternative.glyphs.every((g) => g.native && !["ambiguous", "empty"].includes(g.integrity?.status));
+    const altGeometryValid = Number.isFinite(altQuality.componentCount) &&
+      altQuality.componentCount >= Math.max(2, bounds.length - 2) && altQuality.componentCount <= bounds.length * 2 &&
+      altQuality.assigned >= bounds.length && altQuality.unassigned === 0;
+    const chooseAlternative = strategy === "green-otsu" || (strategy === "adaptive" && currentQuality.invalid > 0 &&
+      altPositionsValid && altGeometryValid && altQuality.invalid < currentQuality.invalid);
+    const chosen = chooseAlternative ? alternative : current;
+    return { ...chosen, strategy: chooseAlternative ? (strategy === "adaptive" ? "adaptive-green-otsu" : "green-otsu") : "current",
+      strategyDiagnostics: { current: currentQuality, alternative: { ...altQuality, accepted: altPositionsValid && altGeometryValid,
+        reason: !altPositionsValid ? "alternative-isolation-quality-guard" : !altGeometryValid ? "alternative-component-geometry-guard" : null,
+        threshold: alt.threshold, coverage: alt.coverage },
+        selected: chooseAlternative ? "green-otsu" : "current" } };
   }
   function extractGlyphs(imageData, category, count, reader) {
     assertImageData(imageData);
@@ -172,7 +233,7 @@
   // selected localizer, then associates whole components with its groups by
   // bounding-box overlap/area. It never divides a connected component by
   // distance to a glyph center. Unresolvable ownership is reported and withheld.
-  function extractGlyphsFromBounds(imageData, category, bounds, reader) {
+  function extractGlyphsFromBounds(imageData, category, bounds, reader, options = {}) {
     assertImageData(imageData);
     if (!reader || typeof reader.foreground !== "function") throw new TypeError("Le masque colorimétrique MSF n’est pas disponible.");
     if (!Array.isArray(bounds) || !bounds.length || bounds.length > 32) return { glyphs: [], reason: "no-physical-glyph-groups", warnings: [] };
@@ -186,7 +247,8 @@
       return { index, sourceBounds: { ...box }, x, y, width: right - x, height: bottom - y,
         area: 0, pixels: [], componentIds: [], ambiguous: false, extendedComponentIds: [] };
     });
-    const warnings = [];
+    const warnings = [], includeOwnershipDiagnostics = options?.includeOwnershipDiagnostics === true;
+    const ownershipDiagnostics = [];
     for (let i = 1; i < groups.length; i++) {
       if (groups[i - 1].sourceBounds.x + groups[i - 1].sourceBounds.width > groups[i].sourceBounds.x)
         warnings.push(`overlapping-bounds:${i - 1}:${i}`);
@@ -197,9 +259,35 @@
       if (id) pixelsByComponent.get(id).push(pixel);
     }
     const unassigned = [];
+    const summarizePixels = (component, pixels, candidates, outcome, selectedGroupIndex = null) => {
+      if (!includeOwnershipDiagnostics) return;
+      const runs = [];
+      let runY = -1, runStart = -1, previousX = -2;
+      for (const pixel of pixels) {
+        const x = pixel % width, y = Math.floor(pixel / width);
+        if (y !== runY || x !== previousX + 1) {
+          if (runStart >= 0) runs.push([runY, runStart, previousX - runStart + 1]);
+          runY = y; runStart = x;
+        }
+        previousX = x;
+      }
+      if (runStart >= 0) runs.push([runY, runStart, previousX - runStart + 1]);
+      ownershipDiagnostics.push({ componentId: component.id,
+        bounds: { x: component.x, y: component.y, width: component.width, height: component.height },
+        foregroundPixelCount: pixels.length, outcome, selectedGroupIndex,
+        reason: outcome === "ambiguous-tie" ? "component-ownership-not-unique" :
+          outcome === "incomplete-overlap" ? "component-ownership-incomplete" :
+          outcome === "unassigned-no-overlap" ? "component-no-localizer-group-overlap" : null,
+        candidates: candidates.map((candidate) => ({ groupIndex: candidate.group.index, intersectionPixels: candidate.intersection,
+          componentCoverage: candidate.coverage, intersectionOverUnion: candidate.iou, areaAgreement: candidate.areaAgreement,
+          ownershipScore: candidate.score, eligible: candidate.coverage >= .6 })),
+        foregroundRuns: runs,
+        ...(outcome === "assigned" ? {} : { foregroundRgbaBase64: toBase64(Uint8Array.from(pixels.flatMap((pixel) =>
+          Array.from(imageData.data.subarray(pixel * 4, pixel * 4 + 4))))) }) });
+    };
     for (const component of components.boxes) {
       const componentArea = Math.max(1, component.width * component.height);
-      const candidates = groups.map((group) => {
+      const measuredCandidates = groups.map((group) => {
         const left = Math.max(component.x, group.x), top = Math.max(component.y, group.y);
         const right = Math.min(component.x + component.width, group.x + group.width);
         const bottom = Math.min(component.y + component.height, group.y + group.height);
@@ -211,28 +299,29 @@
         const areaAgreement = Number.isFinite(expectedArea) && expectedArea > 0
           ? 1 - Math.min(1, Math.abs(component.area - expectedArea) / Math.max(component.area, expectedArea)) : 0;
         return { group, coverage, iou, areaAgreement, score: .8 * iou + .2 * areaAgreement, intersection };
-      }).filter((candidate) => candidate.coverage >= .6).sort((a, b) => b.score - a.score);
+      });
+      const candidates = measuredCandidates.filter((candidate) => candidate.coverage >= .6).sort((a, b) => b.score - a.score);
+      const componentPixels = pixelsByComponent.get(component.id);
       if (!candidates.length) {
-        const partial = groups.map((group) => {
-          const intersection = Math.max(0, Math.min(component.x + component.width, group.x + group.width) - Math.max(component.x, group.x)) *
-            Math.max(0, Math.min(component.y + component.height, group.y + group.height) - Math.max(component.y, group.y));
-          return { group, coverage: intersection / componentArea };
-        }).filter((candidate) => candidate.coverage > 0);
+        const partial = measuredCandidates.filter((candidate) => candidate.intersection > 0);
         for (const { group } of partial) group.ambiguous = true;
         if (partial.length) warnings.push(`component-ownership-incomplete:${component.id}`);
-        unassigned.push({ component, pixelCount: pixelsByComponent.get(component.id).length, ambiguous: partial.length > 0 });
+        summarizePixels(component, componentPixels, measuredCandidates, partial.length ? "incomplete-overlap" : "unassigned-no-overlap");
+        unassigned.push({ component, pixelCount: componentPixels.length, ambiguous: partial.length > 0 });
         continue;
       }
       if (candidates.length > 1 && candidates[0].score - candidates[1].score < .08) {
         for (const candidate of candidates.filter((item) => candidates[0].score - item.score < .08)) candidate.group.ambiguous = true;
         warnings.push(`component-ownership-ambiguous:${component.id}`);
-        unassigned.push({ component, pixelCount: pixelsByComponent.get(component.id).length, ambiguous: true });
+        summarizePixels(component, componentPixels, measuredCandidates, "ambiguous-tie");
+        unassigned.push({ component, pixelCount: componentPixels.length, ambiguous: true });
         continue;
       }
       const { group } = candidates[0];
+      summarizePixels(component, componentPixels, measuredCandidates, "assigned", group.index);
       group.componentIds.push(component.id);
-      group.pixels.push(...pixelsByComponent.get(component.id));
-      group.area += pixelsByComponent.get(component.id).length;
+      group.pixels.push(...componentPixels);
+      group.area += componentPixels.length;
       const contained = component.x >= group.x && component.y >= group.y &&
         component.x + component.width <= group.x + group.width && component.y + component.height <= group.y + group.height;
       if (!contained) {
@@ -264,10 +353,26 @@
     });
     if (glyphs.some((glyph) => glyph.integrity.status === "empty")) warnings.push("one-or-more-localizer-groups-have-no-ink");
     if (glyphs.some((glyph) => glyph.integrity.status === "ambiguous")) warnings.push("ambiguous-components-withheld-from-glyph-masks");
+    const diagnosticRuns = (items) => items.flatMap((item) => item.foregroundRuns || []);
+    const positionDiagnostics = groups.map((group, index) => {
+      const owned = ownershipDiagnostics.filter((item) => item.outcome === "assigned" && item.selectedGroupIndex === index);
+      const glyph = glyphs[index];
+      return { position: index + 1, sourceBounds: { ...group.sourceBounds },
+        clippedBounds: { x: group.x, y: group.y, width: group.width, height: group.height },
+        status: glyph.integrity?.status || "unknown", reason: glyph.integrity?.reason || null,
+        componentIds: owned.map((item) => item.componentId),
+        foregroundPixelCount: owned.reduce((sum, item) => sum + item.foregroundPixelCount, 0),
+        foregroundRuns: diagnosticRuns(owned) };
+    });
     return { glyphs, warnings: [...new Set(warnings)], reason: null, source: "shared-localizer-groups+connected-components",
       pixelMaskSource: reader.source || "provided-foreground-mask",
       componentCount: components.boxes.length, assignedComponentCount: groups.reduce((sum, group) => sum + group.componentIds.length, 0),
-      unassignedComponentCount: unassigned.length, unassignedPixelCount: unassigned.reduce((sum, item) => sum + item.pixelCount, 0) };
+      unassignedComponentCount: unassigned.length, unassignedPixelCount: unassigned.reduce((sum, item) => sum + item.pixelCount, 0),
+      ...(includeOwnershipDiagnostics ? { ownershipDiagnostics: { schema: "msf-component-ownership-diagnostics", schemaVersion: 1,
+        coordinateSpace: "field-crop-raster-pixels", foregroundMask: reader.source || "provided-foreground-mask",
+        foregroundMaskEncoding: "row-runs-y-x-length", foregroundPixelCount: ownershipDiagnostics.reduce((sum, item) => sum + item.foregroundPixelCount, 0),
+        foregroundRuns: diagnosticRuns(ownershipDiagnostics), positions: positionDiagnostics,
+        rgbaEncoding: "base64-rgba-per-foreground-run-order", components: ownershipDiagnostics } } : {}) };
   }
   function validateGlyphSelection(glyphs, labels, excluded, confirmedValue = "") {
     const value = String(confirmedValue ?? "").replace(/\D/g, ""), excludedSet = new Set(excluded || []);
@@ -297,6 +402,23 @@
     let hash = 2166136261;
     for (const b of bytes) hash = Math.imul(hash ^ b, 16777619);
     return `fnv1a-${(hash >>> 0).toString(16).padStart(8, "0")}`;
+  }
+  async function readFileBytes(file, { BlobCtor = globalThis.Blob, FileReaderCtor = globalThis.FileReader } = {}) {
+    if (!file || typeof file !== "object" || typeof BlobCtor !== "function" || !(file instanceof BlobCtor)) {
+      throw new TypeError("La capture importée n’est pas un fichier Blob/File valide.");
+    }
+    if (typeof file.arrayBuffer === "function") return new Uint8Array(await file.arrayBuffer());
+    if (typeof FileReaderCtor !== "function") throw new Error("Lecture binaire indisponible : ni Blob.arrayBuffer() ni FileReader ne sont disponibles.");
+    return new Promise((resolve, reject) => {
+      const reader = new FileReaderCtor();
+      reader.onerror = () => reject(reader.error || new Error("Impossible de lire les octets du fichier importé."));
+      reader.onabort = () => reject(new Error("Lecture du fichier importé interrompue."));
+      reader.onload = () => {
+        if (!(reader.result instanceof ArrayBuffer)) return reject(new Error("FileReader n’a pas retourné un ArrayBuffer."));
+        resolve(new Uint8Array(reader.result));
+      };
+      reader.readAsArrayBuffer(file);
+    });
   }
   async function createReference(glyph, digit, provenance, cryptoObject) {
     if (!/^\d$/.test(String(digit))) throw new TypeError("L’identification doit être un chiffre de 0 à 9.");
@@ -489,7 +611,7 @@
       try {
         const located = await root.WarResultsVisionEngine.locateNumericFields(entry.file, [field]);
         const localization = located.fields?.[field], rect = localization?.finalRect;
-        const image = await decodeFile(entry.file), captureHash = await sha256(new Uint8Array(await entry.file.arrayBuffer()));
+        const image = await decodeFile(entry.file), captureHash = await sha256(await readFileBytes(entry.file));
         reviewedCaptures.add(captureHash);
         const imageData = rect ? (() => {
           const canvas = root.document.createElement("canvas"); canvas.width = Math.max(1, Math.round(rect.width)); canvas.height = Math.max(1, Math.round(rect.height));
@@ -627,6 +749,7 @@
   }
 
   return { schema: SCHEMA, schemaVersion: SCHEMA_VERSION, familyId: FAMILY_ID, normalizationVersion: NORMALIZATION_VERSION, target: TARGET,
-    normalizeGlyph, estimateShear, shearGlyph, componentLabels, extractGlyphs, extractGlyphsFromBounds, componentReaderForField,
+    normalizeGlyph, estimateShear, shearGlyph, componentLabels, extractGlyphs, extractGlyphsFromBounds, extractGlyphsFromBoundsWithStrategy,
+    componentReaderForField, otsuGreenMask, readFileBytes,
     validateGlyphSelection, validateManualValue, sha256, createReference, emptyLibrary, exportLibrary, parseLibrary, validateLibrary, mergeLibraries, summarize, createStore, init };
 });

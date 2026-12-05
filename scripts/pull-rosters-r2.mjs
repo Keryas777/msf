@@ -10,8 +10,13 @@ import {createPrivateR2Reader} from './lib/private-r2-read.mjs';
 import {readMapping} from './lib/alliance-r2-history.mjs';
 import {guestRosterFingerprint} from './lib/roster-guest-r2-map.mjs';
 import {selectLoSPRosterAlliances} from './lib/roster-r2-alliance-scope.mjs';
-import {rosterWindow,loadRosterCampaign,convertAllianceRosters,keyOf}
+import {rosterWindow,loadRosterCampaign,convertAllianceRosters}
   from './lib/roster-r2-import.mjs';
+import {reconcileRosterRecordsWithInfos}
+  from './lib/roster-r2-import.mjs';
+import {newestInfoReceipt} from './lib/infos-r2-import.mjs';
+import {MEMBER_FRESHNESS_PATH,readMemberFreshness,
+  updateAllianceFreshness} from './lib/member-data-freshness.mjs';
 
 async function json(path){return JSON.parse(await fs.readFile(path,'utf8'));}
 function args(argv){
@@ -113,10 +118,21 @@ async function main(){
           'Le roster publié précédemment est conservé.');
       continue;
     }
-    const rows=convertAllianceRosters(alliance.key,result.records,
+    let records=result.records;
+    // Roster and Infos campaigns run independently. A later valid Infos
+    // receipt is the authoritative current membership/consent snapshot.
+    const infos=await newestInfoReceipt(r2,fp[alliance.key],alliance.name,day);
+    if(infos&&Date.parse(infos.capturedAt)>Date.parse(result.capturedAt))
+      records=reconcileRosterRecordsWithInfos(records,infos.rows,aliases);
+    if(!records.length){
+      console.log(alliance.key+': newer Infos composition has no authorized roster records; keep current file');
+      skipped.push(alliance.key);
+      continue;
+    }
+    const rows=convertAllianceRosters(alliance.key,records,
       existing.get(alliance.key),aliases);
-    if(rows.length!==result.records.length)throw Error('Unexpected roster count');
-    updates.set(alliance.key,rows);
+    if(rows.length!==records.length)throw Error('Unexpected roster count');
+    updates.set(alliance.key,{rows,capturedAt:result.capturedAt});
     console.log(alliance.key+': validated '+rows.length+' rosters, completed at '+
       result.capturedAt);
   }
@@ -164,16 +180,8 @@ async function main(){
         skipped.length+' alliance(s) sans archive historique complète pour '+window.campaign);
     return;
   }
-  // Reject duplicates even across a mix of updated and retained alliances.
-  const global=new Map();
-  for(const alliance of registry){
-    for(const player of updates.get(alliance.key)||existing.get(alliance.key)){
-      const key=keyOf(player.playerKey||player.player);
-      if(!key||global.has(key))
-        throw Error('Duplicate/ambiguous cross-alliance player: '+key);
-      global.set(key,alliance.key);
-    }
-  }
+  // Names are scoped by alliance. Identical pseudonyms in separate alliances
+  // are not evidence that the rows belong to one account.
   console.log('Verified '+updates.size+' of '+registry.length+' alliances; '+
     'other rosters remain untouched.');
   if(!write){console.log('Dry run: no roster files written');return;}
@@ -181,10 +189,15 @@ async function main(){
     throw Error('Roster import publication disabled pending permissions review');
   // All validation completes before the first write. Write only approved
   // alliance files. The existing merge-rosters.mjs creates rosters.json.
-  for(const [key,rows] of updates){
+  let freshness=await readMemberFreshness();
+  for(const [key,update] of updates){
     await fs.writeFile('docs/data/rosters_'+key+'.json',
-      JSON.stringify(rows,null,2)+'\n');
+      JSON.stringify(update.rows,null,2)+'\n');
+    freshness=updateAllianceFreshness(freshness,key,{
+      rostersCapturedAt:update.capturedAt
+    });
   }
+  await fs.writeFile(MEMBER_FRESHNESS_PATH,JSON.stringify(freshness,null,2)+'\n');
   // Commit the checkpoint atomically with roster outputs in the workflow.
   // If Git push fails, none of the updates or this checkpoint are published.
   const next=advanceRosterImportState(publicationState,updates.keys(),window.campaign);

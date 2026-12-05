@@ -49,6 +49,66 @@ test('score glyph extraction reuses the score localizer color mask without chang
   assert.equal(api.componentReaderForField('localTrophies', image).source, 'trophy-localizer-digit-reader-mask');
 });
 
+test('green Otsu mask is deterministic and rejects an unseparated uniform raster', () => {
+  const image = { width: 20, height: 10, data: new Uint8ClampedArray(20 * 10 * 4) };
+  for (let p = 0; p < 200; p++) image.data.set([5, p < 120 ? 30 : 220, 8, 255], p * 4);
+  const first = api.otsuGreenMask(image), second = api.otsuGreenMask(image);
+  assert.equal(first.threshold, second.threshold); assert.deepEqual(first.mask, second.mask);
+  assert.equal(first.threshold, 30); assert.equal(first.valid, false, 'a one-component result fails the numeric-field geometry guard');
+  const uniform = { width: 10, height: 10, data: new Uint8ClampedArray(400) };
+  for (let p = 0; p < 100; p++) uniform.data.set([1, 120, 3, 255], p * 4);
+  assert.equal(api.otsuGreenMask(uniform).reason, 'green-distribution-insufficiently-separated');
+});
+
+test('adaptive score extraction preserves reference masks when they are already reliable', () => {
+  const image = makeDigits('25');
+  for (let p = 0; p < image.width * image.height; p++) if (image.data[p * 4 + 3]) image.data.set([250, 220, 100, 255], p * 4);
+  const bounds = [{ x: 5, y: 5, width: 10, height: 14 }, { x: 17, y: 5, width: 10, height: 14 }];
+  const reader = api.componentReaderForField('localScore', image);
+  const reference = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'current' });
+  const adaptive = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'adaptive' });
+  assert.equal(reference.strategy, 'current'); assert.equal(adaptive.strategy, 'current');
+  assert.deepEqual(adaptive.glyphs.map(g => [...g.native.mask]), reference.glyphs.map(g => [...g.native.mask]));
+});
+
+test('adaptive Otsu fallback recovers missing score pixels only after objective quality checks', () => {
+  const width = 120, height = 24, data = new Uint8ClampedArray(width * height * 4), currentMask = new Uint8Array(width * height);
+  for (let p = 0; p < width * height; p++) data.set([12, 20, 8, 255], p * 4);
+  const bounds = [];
+  for (let index = 0; index < 6; index++) {
+    const x = 3 + index * 18, y = 6; bounds.push({ x, y, width: 9, height: 14 });
+    for (let yy = y; yy < y + 12; yy++) for (let xx = x + 1; xx < x + 6; xx++) {
+      const pixel = yy * width + xx; data.set([238, 205, 70, 255], pixel * 4);
+      if (index !== 2) currentMask[pixel] = 1;
+    }
+  }
+  const image = { width, height, data }, reader = { source: 'score-localizer-yellow-mask', foreground: () => currentMask };
+  const current = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'current', includeOwnershipDiagnostics: true });
+  const adaptive = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader,
+    { strategy: 'adaptive', includeOwnershipDiagnostics: true, currentExtraction: current });
+  assert.equal(current.glyphs.filter(glyph => glyph.native).length, 5);
+  assert.equal(adaptive.strategy, 'adaptive-green-otsu');
+  assert.equal(adaptive.strategyDiagnostics.alternative.accepted, true);
+  assert.equal(adaptive.strategyDiagnostics.alternative.unassigned, 0);
+  assert.equal(adaptive.glyphs.filter(glyph => glyph.native).length, 6);
+  assert.equal(adaptive.glyphs[2].integrity.status, 'isolated');
+  const trophy = api.extractGlyphsFromBoundsWithStrategy(image, 'trophy', bounds, reader,
+    { strategy: 'adaptive', includeOwnershipDiagnostics: true, currentExtraction: current });
+  assert.equal(trophy.strategy, 'current', 'the green Otsu fallback is score-only');
+  assert.deepEqual(trophy.glyphs.map(glyph => glyph.native?.mask || null), current.glyphs.map(glyph => glyph.native?.mask || null));
+});
+
+test('the strategy wrapper reuses the supplied current extraction without changing its masks', () => {
+  const image = makeDigits('25');
+  for (let p = 0; p < image.width * image.height; p++) if (image.data[p * 4 + 3]) image.data.set([250, 220, 100, 255], p * 4);
+  const bounds = [{ x: 5, y: 5, width: 10, height: 14 }, { x: 17, y: 5, width: 10, height: 14 }];
+  const reader = api.componentReaderForField('localScore', image);
+  const current = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'current' });
+  const repeated = api.extractGlyphsFromBoundsWithStrategy(image, 'score', bounds, reader, { strategy: 'adaptive', currentExtraction: current });
+  assert.deepEqual(repeated.strategyDiagnostics.current, { invalid: 0, componentCount: 2, assigned: 2, unassigned: 0 });
+  assert.deepEqual(repeated.glyphs.map(g => [...g.native.mask]), current.glyphs.map(g => [...g.native.mask]));
+});
+
 test('existing segmenter extracts original isolated color pixels and per-glyph masks for varying lengths', () => {
   for (const value of ['251','2590','278932']) {
     const extracted = api.extractGlyphs(makeDigits(value), 'trophy', value.length, reader);
@@ -166,6 +226,41 @@ test('ambiguous component ownership is withheld and cannot be validated', () => 
   assert.equal(selection.valid, false);
 });
 
+test('opt-in ownership diagnostics expose exact ambiguous pixels without changing attribution', () => {
+  const width = 10, height = 10, data = new Uint8ClampedArray(width * height * 4), mask = new Uint8Array(width * height);
+  for (let y = 2; y < 8; y++) { const pixel = y * width + 4; mask[pixel] = 1; data.set([220, 225, 245, 255], pixel * 4); }
+  const image = { width, height, data }, group = { x: 4, y: 2, width: 1, height: 6, area: 6 };
+  const readerWithMask = { source: 'fixture-foreground-mask', foreground: () => mask };
+  const baseline = api.extractGlyphsFromBounds(image, 'trophy', [group, group], readerWithMask);
+  const measured = api.extractGlyphsFromBounds(image, 'trophy', [group, group], readerWithMask, { includeOwnershipDiagnostics: true });
+  assert.equal('ownershipDiagnostics' in baseline, false, 'diagnostics remain opt-in for other library callers');
+  assert.deepEqual(measured.glyphs, baseline.glyphs, 'diagnostics do not change glyph attribution or masks');
+  assert.deepEqual(measured.warnings, baseline.warnings);
+  const diagnostic = measured.ownershipDiagnostics;
+  assert.equal(diagnostic.schema, 'msf-component-ownership-diagnostics');
+  assert.equal(diagnostic.foregroundMask, 'fixture-foreground-mask');
+  assert.equal(diagnostic.components.length, 1);
+  assert.equal(diagnostic.coordinateSpace, 'field-crop-raster-pixels');
+  assert.equal(diagnostic.foregroundMaskEncoding, 'row-runs-y-x-length');
+  assert.equal(diagnostic.foregroundPixelCount, 6);
+  assert.deepEqual(diagnostic.foregroundRuns, [[2,4,1],[3,4,1],[4,4,1],[5,4,1],[6,4,1],[7,4,1]]);
+  assert.equal(diagnostic.positions.length, 2);
+  assert.deepEqual(diagnostic.positions.map(position => [position.position, position.status, position.reason]),
+    [[1,'ambiguous','component-ownership-not-unique'],[2,'ambiguous','component-ownership-not-unique']]);
+  assert.deepEqual(diagnostic.positions[0].foregroundRuns, []);
+  const component = diagnostic.components[0];
+  assert.equal(component.outcome, 'ambiguous-tie');
+  assert.equal(component.reason, 'component-ownership-not-unique');
+  assert.equal(component.foregroundPixelCount, 6);
+  assert.deepEqual(component.bounds, { x: 4, y: 2, width: 1, height: 6 });
+  assert.deepEqual(component.candidates.map(item => item.groupIndex), [0, 1]);
+  assert.ok(component.candidates.every(item => item.eligible && item.intersectionOverUnion === 1));
+  assert.deepEqual(component.foregroundRuns, [[2,4,1],[3,4,1],[4,4,1],[5,4,1],[6,4,1],[7,4,1]]);
+  const rgba = new Uint8Array(Buffer.from(component.foregroundRgbaBase64, 'base64'));
+  assert.equal(rgba.length, 6 * 4);
+  assert.deepEqual([...rgba.slice(0, 4)], [220, 225, 245, 255]);
+});
+
 test('new shared-localizer masks retain cavities and produce derived forms from that exact mask', () => {
   const image = makeDigits('8', 3, 2), mask = reader.foreground(image, 'trophy'), component = api.componentLabels(mask, image.width, image.height).boxes[0];
   const extraction = api.extractGlyphsFromBounds(image, 'trophy', [{ ...component }], reader), glyph = extraction.glyphs[0];
@@ -268,8 +363,10 @@ test('static page exposes a single repliable library section without changing pr
   const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
   const library = await readFile(new URL('../../../docs/war-results-numeric-library.js', import.meta.url), 'utf8');
   assert.match(html, /<details id="numericGlyphLibrary"/); assert.match(html, /Bibliothèque numérique MSF/);
-  assert.match(html, /war-results-numeric-library\.js\?v=2\.0\.1-component-ownership/);
-  assert.match(html, /war-results-numeric-library\.css\?v=2\.0\.0-shared-localizers/);
+  assert.match(html, /war-results-numeric-library\.js\?v=2\.3\.0-green-otsu-strategies/);
+  assert.match(html, /war-results-numeric-library\.css\?v=2\.2\.0-mask-comparison/);
+  assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.4\.0-mask-strategy-comparison/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);
