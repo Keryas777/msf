@@ -149,7 +149,8 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(report.configurations.trophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].requestedTrophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].usedTrophyLocatorStrategy, 'icon-anchored-total');
-      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4);
+      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
+        `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
       assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
       const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
       const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
