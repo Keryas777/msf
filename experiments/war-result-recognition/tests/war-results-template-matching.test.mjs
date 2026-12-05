@@ -54,7 +54,9 @@ test('laboratory integration uses selected fields and shared locators without in
   assert.match(html, /id="templateMatchingPanel"/); assert.match(html, /Comparer le Template Matching/);
   assert.match(html, /id="templateMatchingConfigurationSummary"/); assert.match(ui, /availableReferenceIds/); assert.match(ui, /excludedReferenceIds/);
   assert.match(html, /data-tm-representation="native"/); assert.match(html, /data-tm-corpus="mixed"/);
-  assert.match(ui, /input\[data-lab-field\]:checked/); assert.match(ui, /locateNumericFields\(file, \[field\]\)/);
+  assert.match(ui, /input\[data-lab-field\]:checked/); assert.match(ui, /locateNumericFields\(file, \[field\], \(\) => \{\}, \{ trophyStrategy: trophyLocatorStrategy \}\)/);
+  assert.match(html, /id="templateMatchingTrophyLocatorStrategy"/);
+  assert.match(ui, /requestedTrophyLocatorStrategy/);
   assert.doesNotMatch(ui, /analyzeField\(|\.analyze\(/);
 });
 test('matcher recognizes identical masks and provides class ranking and non-probability scores', () => {
