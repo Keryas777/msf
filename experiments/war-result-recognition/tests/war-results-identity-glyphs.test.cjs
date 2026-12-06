@@ -47,3 +47,26 @@ assert.throws(() => identity.createGlyphLibrary([{ id: "x", references: [] }, { 
 assert.throws(() => identity.createGlyphLibrary([{ id: "bad", references: [{ ...a, mask: [1] }] }]));
 assert.throws(() => identity.createGlyphLibrary([{ id: "bad", references: [{ ...a, sourceHash: "" }] }]));
 console.log("Identity glyph experiments: OK");
+
+const dotted = image(16, 12);
+paint(dotted, 2, 2, [255, 0, 0, 255]);
+for (let y = 5; y < 10; y++) paint(dotted, 2, y, [255, 0, 0, 255]);
+for (let y = 5; y < 10; y++) paint(dotted, 7, y, [0, 0, 255, 255]);
+const dotRef = ref("i", "reference-dot", ["1","0","0","1","1","1","1","1"]);
+const dotLibrary = identity.createGlyphLibrary([{id:"native", references:[dotRef,i]}]);
+const segmented = identity.analyzeGlyphCandidates(dotted, dotLibrary);
+assert.equal(segmented.glyphs.length, 2);
+assert.deepEqual(segmented.glyphs[0].bounds, {x0:2,x1:3,y0:2,y1:10});
+assert.equal(segmented.glyphs[0].foregroundPixels, 6);
+assert.equal(segmented.glyphs[0].match.text, "i");
+assert.equal(segmented.glyphs[0].color, "#ff0000");
+assert.equal(segmented.glyphs[1].color, "#0000ff");
+assert.equal(segmented.uncertain, true);
+assert.equal(segmented.glyphs[0].colorSupport, 1);
+assert.equal(identity.analyzeGlyphCandidates(dotted,dotLibrary,{maxRuns:1}).glyphs.length,0);
+assert.ok(identity.analyzeGlyphCandidates(dotted,dotLibrary,{maxRuns:1}).diagnostics.warnings.includes("too-many-runs"));
+const joined = image(18,8);
+for(let x=2;x<15;x++) for(let y=2;y<5;y++) paint(joined,x,y,[255,255,255,255]);
+assert.ok(identity.analyzeGlyphCandidates(joined,dotLibrary).glyphs[0].warnings.includes("wide-run-possible-joined-glyphs"));
+assert.equal(identity.analyzeGlyphCandidates(image(8,8),dotLibrary).glyphs.length,0);
+assert.throws(()=>identity.analyzeGlyphCandidates(dotted,null));
