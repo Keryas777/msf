@@ -46,3 +46,26 @@ PR #704, 28 crops manuels : strict 7/28 ; normalisé 9/28 ; caractères 80,4 % ;
 ## Garde-fous de livraison
 
 Ne pas modifier les localisateurs, les moteurs Numérique/Résultat, ni les données identifiables. Pas de nouveau backend ou framework. Toute évolution algorithmique doit avoir des tests unitaires, une comparaison avant/après sur validation privée et une vérification Safari iOS. Ne pas fusionner avant cette validation.
+
+## Étape expérimentale — références natives et segmentation (6 décembre 2026)
+
+L'extracteur hors ligne `experiments/war-result-recognition/tools/extract_identity_pack.py` est spécifique à MSF 10.5.0 / Unity 6000.0.67f1. Il vérifie l'empreinte de sharedassets1.assets, les tables, les dimensions et les correspondances; il accepte une archive WebData brute ou gzip. Python 3 et lz4 sont nécessaires uniquement pour cet outil, jamais pour la Web-app.
+
+Usage hors dépôt : `python experiments/war-result-recognition/tools/extract_identity_pack.py /private/msf-10.5.0.data.gz /private/identity-pack.json`. Le résultat contient trois packs locaux au format accepté par createGlyphLibrary. Ne pas publier les packs, les atlas, les polices ni les captures. Des références supplémentaires peuvent être fournies par l'appelant sans modifier le matcher. Les packs CDN externes sont facultatifs.
+
+À SDF >= 128 : Regular 567/573, Medium 565/571, Bold 566/571; total 1698 silhouettes non vides. Toutes acceptées par le descripteur 24 x 24. Les entrées vides sont exclues de la bibliothèque de silhouettes (pas de prédiction d'espacement).
+
+Test Node v22 sur les fonctions glyphDescriptor et createGlyphLibrary copiées à l'identique du moteur de la branche (empreinte FNV-1a 8ea391a3 du bloc, contrôlée avant exécution). Aucun résultat iOS ou capture réelle. Seuils inchangés minScore=0.90, minMargin=0.04.
+
+| Graisse exclue entièrement | Correct | Faux | Ambigu | Score faible | Vérité dans top 5 |
+|---|---:|---:|---:|---:|---:|
+| Regular (567) | 4 | 14 | 51 | 498 | 458 |
+| Medium (565) | 6 | 34 | 63 | 462 | 402 |
+| Bold (566) | 3 | 19 | 26 | 518 | 219 |
+| Total (1698) | 13 | 67 | 140 | 1478 | 1079 |
+
+Contrôle d'intégrité avec les mêmes références autorisées : 1177 propositions exactes, 521 abstentions ambiguës, 0 fausse proposition. Ce contrôle n'est PAS une mesure de généralisation. La validation par graisse exclue montre une faiblesse majeure; ne pas adopter les propositions sans comparaison sur captures. Le script benchmark_identity_pack.cjs permet de répéter les mesures avec le moteur du dépôt.
+
+analyzeGlyphCandidates fournit les projections verticales et leurs bornes, couleurs RGB quantifiées sur le masque, candidats du matcher et avertissements. La séparation repose sur les colonnes vides : accents déportés, ligatures, glyphes contigus, lignes multiples, espaces et traits italiques restent des limitations. Aucun résultat de cette voie ne remplace l'OCR normal. Les fonctions sont expérimentales et ne nécessitent aucune interface concurrente.
+
+Contrôles synthétiques : 36 assertions nouvelles et 39 assertions historiques exécutées avec le code du moteur dans un isolate JS et une implémentation d'assertions minimale. Ce n'est pas une exécution de la suite Node complète. La validation Safari et la comparaison sur captures privées restent à faire.
