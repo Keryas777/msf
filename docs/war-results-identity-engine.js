@@ -396,5 +396,66 @@
     }
     return { packCount: ids.size, referenceCount: entries.length, match };
   }
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary };
+
+  // Experimental projection segmentation. Disconnected marks on the same
+  // columns stay with their base glyph; touching glyphs are NOT forcibly split.
+  // Rectangles and original RGB samples always use crop-local coordinates.
+  function analyzeGlyphCandidates(imageData, library, options = {}) {
+    if (!library || typeof library.match !== "function") throw new TypeError("Expected glyph library");
+    const prepared = prepareIdentityMask(imageData, options);
+    const { width, height, mask, runs } = prepared;
+    const maxRuns = options.maxRuns ?? 96;
+    if (!Number.isInteger(maxRuns) || maxRuns < 1 || maxRuns > 256) throw new RangeError("Invalid run limit");
+    if (runs.length > maxRuns) return { glyphs: [], uncertain: true, diagnostics: { ...prepared.diagnostics, runCount: runs.length, warnings: [...prepared.diagnostics.warnings, "too-many-runs"] } };
+    const glyphs = [];
+    for (const run of runs) {
+      let top = height, bottom = 0, count = 0;
+      for (let y = 0; y < height; y++) for (let x = run.x0; x < run.x1; x++) {
+        if (mask[y * width + x]) { top = Math.min(top, y); bottom = Math.max(bottom, y + 1); count++; }
+      }
+      const w = run.x1 - run.x0, h = bottom - top;
+      const bounds = { x0: run.x0, x1: run.x1, y0: top, y1: bottom };
+      const warnings = [];
+      if (run.x0 === 0 || run.x1 === width || top === 0 || bottom === height) warnings.push("touches-crop-edge");
+      if (w / h > 1.4) warnings.push("wide-run-possible-joined-glyphs");
+      if (count < 3) warnings.push("tiny-run");
+      if (w * h > 65536) warnings.push("oversize-run");
+      if (warnings.includes("oversize-run")) {
+        glyphs.push({ bounds, foregroundPixels: count, color: null, match: null, warnings });
+        continue;
+      }
+      const local = new Uint8Array(w * h);
+      const colors = new Map();
+      for (let y = top; y < bottom; y++) for (let x = run.x0; x < run.x1; x++) {
+        const p = y * width + x;
+        if (!mask[p]) continue;
+        local[(y - top) * w + x - run.x0] = 1;
+        const i = p * 4, rgb = [imageData.data[i], imageData.data[i+1], imageData.data[i+2]];
+        const key = rgb.map(v => v >> 4).join(",");
+        const bin = colors.get(key) || { sum: [0, 0, 0], n: 0 };
+        bin.n++;
+        for (let c = 0; c < 3; c++) bin.sum[c] += rgb[c];
+        colors.set(key, bin);
+      }
+      const ranked = [...colors.values()].sort((a,b) => b.n - a.n);
+      const best = ranked[0];
+      const color = best ? hexColor(...best.sum.map(v => v / best.n)) : null;
+      const colorSupport = best ? best.n / count : 0;
+      if (colorSupport < 0.6) warnings.push("mixed-or-antialiased-color");
+      let match = null;
+      if (!warnings.includes("tiny-run")) {
+        try {
+          match = library.match({ width: w, height: h, mask: local }, options);
+        } catch (error) {
+          if (!(error instanceof TypeError) || error.message !== "Glyph disappears during sampling") throw error;
+          warnings.push("glyph-disappears-during-sampling");
+        }
+      }
+      glyphs.push({ bounds, foregroundPixels: count, color, colorSupport, match, warnings });
+    }
+    return { glyphs, uncertain: true, diagnostics: { ...prepared.diagnostics, runCount: runs.length,
+      segmentation: "column-projection-v1", experimental: true,
+      warnings: [...prepared.diagnostics.warnings, "segmentation-not-confirmed"] } };
+  }
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates };
 });
