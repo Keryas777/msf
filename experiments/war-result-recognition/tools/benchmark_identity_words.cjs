@@ -93,7 +93,7 @@ function evaluateWord(pack,library,text,geometry={},matcher={}){
     if(!preferred&&run.alternatives.length>1)unresolved++;
     if(choice){selected.push(...choice.glyphs);methods[choice.method]=(methods[choice.method]??0)+1;}
   }
-  return {text,pack:pack.id,geometry:{scale:geometry.scale??1,tracking:geometry.tracking??0,slope:geometry.slope??0,multicolor:(geometry.palette?.length??1)>1},
+  return {text,pack:pack.id,libraryReferenceCount:library.referenceCount,geometry:{scale:geometry.scale??1,tracking:geometry.tracking??0,slope:geometry.slope??0,multicolor:(geometry.palette?.length??1)>1},
     spaces:rendered.spaces,collisions:rendered.collisions,expectedPixels:rendered.truth.reduce((s,g)=>s+g.visiblePixels,0),
     projection:measure(before.glyphs,rendered.truth),partition:measure(selected,rendered.truth),
     unresolvedRuns:unresolved,methods,matchCalls:compared.diagnostics.matchCalls,
@@ -136,8 +136,11 @@ function runBenchmark(packs,options={}){
 module.exports={renderWord,measure,evaluateWord,summarize,runBenchmark};
 if(require.main===module){
   const fs=require("node:fs"),path=process.argv[2],strategy=process.argv[3]??"tolerant-shape",mode=process.argv[4]??"same-source";
-  if(!path||!["same-source","held-out"].includes(mode))throw new Error("Usage: node benchmark_identity_words.cjs /private/pack.json [strategy] [same-source|held-out]");
-  const packs=JSON.parse(fs.readFileSync(path,"utf8"));
+  const pilot=process.argv[5]==="--pilot";
+  if(!path||!["same-source","held-out"].includes(mode)||(process.argv[5]&&!pilot))throw new Error("Usage: node benchmark_identity_words.cjs /private/pack.json [strategy] [same-source|held-out] [--pilot]");
+  const allPacks=JSON.parse(fs.readFileSync(path,"utf8"));
+  const chars=new Set(Array.from("LoSPéIO"));
+  const packs=pilot?allPacks.map(p=>({...p,references:p.references.filter(r=>chars.has(r.text))})):allPacks;
   const start=Date.now(),report=runBenchmark(packs,{strategy,heldOut:mode==="held-out"});
-  console.log(JSON.stringify({...report,durationMs:Date.now()-start},null,2));
+  console.log(JSON.stringify({...report,pilot,durationMs:Date.now()-start},null,2));
 }
