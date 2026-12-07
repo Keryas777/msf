@@ -352,6 +352,57 @@
     return { pixels, count, aspect: w / h };
   }
 
+  // Capped chessboard distance to ink on the existing 24 x 24 grid.
+  // Compute lazily so baseline matching keeps its original cost and behavior.
+  function glyphInkDistance(descriptor) {
+    if (descriptor.inkDistance) return descriptor.inkDistance;
+    const size = 24, distance = new Uint8Array(size * size);
+    for (let i = 0; i < distance.length; i++) distance[i] = descriptor.pixels[i] ? 0 : 4;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      let v = distance[i];
+      if (x > 0) v = Math.min(v, distance[i - 1] + 1);
+      if (y > 0) {
+        v = Math.min(v, distance[i - size] + 1);
+        if (x > 0) v = Math.min(v, distance[i - size - 1] + 1);
+        if (x + 1 < size) v = Math.min(v, distance[i - size + 1] + 1);
+      }
+      distance[i] = v;
+    }
+    for (let y = size - 1; y >= 0; y--) for (let x = size - 1; x >= 0; x--) {
+      const i = y * size + x;
+      let v = distance[i];
+      if (x + 1 < size) v = Math.min(v, distance[i + 1] + 1);
+      if (y + 1 < size) {
+        v = Math.min(v, distance[i + size] + 1);
+        if (x > 0) v = Math.min(v, distance[i + size - 1] + 1);
+        if (x + 1 < size) v = Math.min(v, distance[i + size + 1] + 1);
+      }
+      distance[i] = v;
+    }
+    descriptor.inkDistance = distance;
+    return distance;
+  }
+
+  function glyphShapeScores(query, reference, strategy) {
+    const tolerant = strategy === "tolerant-shape";
+    const qd = tolerant ? glyphInkDistance(query) : null;
+    const rd = tolerant ? glyphInkDistance(reference) : null;
+    let overlap = 0, qToR = 0, rToQ = 0;
+    for (let i = 0; i < query.pixels.length; i++) {
+      const q = query.pixels[i], r = reference.pixels[i];
+      overlap += q & r;
+      if (tolerant) { qToR += q * rd[i]; rToQ += r * qd[i]; }
+    }
+    const dice = 2 * overlap / (query.count + reference.count);
+    const aspectSimilarity = Math.min(query.aspect, reference.aspect) / Math.max(query.aspect, reference.aspect);
+    const baselineScore = dice * aspectSimilarity;
+    const inkSimilarity = tolerant ? 1 - (qToR / query.count + rToQ / reference.count) / 8 : null;
+    const score = strategy === "soft-aspect" ? dice * Math.pow(aspectSimilarity, 0.25)
+      : tolerant ? (0.25 * dice + 0.75 * inkSimilarity) * Math.pow(aspectSimilarity, 0.2) : baselineScore;
+    return { score, dice, aspectSimilarity, baselineScore, inkSimilarity };
+  }
+
   // Packs are supplied by the caller, not downloaded by the engine. A pack can
   // contain native or empirical masks; identical visual forms retain distinct
   // Unicode labels. No proprietary font/texture data is included here.
@@ -371,18 +422,29 @@
     }
     function match(reference, options = {}) {
       const query = glyphDescriptor(reference);
+      const strategy = options.strategy ?? "baseline";
+      if (!["baseline", "soft-aspect", "tolerant-shape"].includes(strategy)) throw new RangeError("Unknown glyph strategy");
       const minScore = options.minScore ?? 0.90, minMargin = options.minMargin ?? 0.04;
       if (![minScore, minMargin].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw new RangeError("Invalid experimental threshold");
       const bestByText = new Map();
+      const styleByText = strategy === "baseline" ? null : new Map();
       for (const entry of entries) {
         if (options.excludeSourceHash && entry.sourceHash === options.excludeSourceHash) continue;
         const d = entry.descriptor;
-        let overlap = 0;
-        for (let i = 0; i < query.pixels.length; i++) overlap += query.pixels[i] & d.pixels[i];
-        const dice = 2 * overlap / (query.count + d.count);
-        const aspectSimilarity = Math.min(query.aspect, d.aspect) / Math.max(query.aspect, d.aspect);
-        const score = dice * aspectSimilarity;
+        const scores = glyphShapeScores(query, d, strategy);
+        const { score, dice, aspectSimilarity } = scores;
         const candidate = { text: entry.text, font: entry.font, pack: entry.pack, sourceHash: entry.sourceHash, score, dice, aspectSimilarity };
+        if (styleByText) {
+          candidate.baselineScore = scores.baselineScore;
+          candidate.inkSimilarity = scores.inkSimilarity;
+          let fonts = styleByText.get(entry.text);
+          if (!fonts) { fonts = new Map(); styleByText.set(entry.text, fonts); }
+          const prior = fonts.get(entry.font);
+          if (!prior || scores.baselineScore > prior.baselineScore) fonts.set(entry.font, {
+            font: entry.font, pack: entry.pack, baselineScore: scores.baselineScore,
+            aspect: d.aspect, inkDensity: d.count / d.pixels.length
+          });
+        }
         const previous = bestByText.get(entry.text);
         if (!previous || score > previous.score) bestByText.set(entry.text, candidate);
       }
@@ -392,7 +454,15 @@
       const reason = !best ? "no-reference" : best.score < minScore ? "low-score" :
         second && (margin === 0 || margin < minMargin) ? "ambiguous-shape" : "proposal-only";
       return { text: reason === "proposal-only" ? best.text : null, uncertain: true, reason, margin,
-        candidates: ranked.slice(0, 5), diagnostics: { minScore, minMargin, candidateCount: ranked.length, experimental: true } };
+        candidates: ranked.slice(0, 5),
+        ...(styleByText ? { typography: {
+          // Conditional on the leading character, not a confirmed font or italic classification.
+          character: best?.text ?? null, uncertain: true, aspect: query.aspect,
+          inkDensity: query.count / query.pixels.length,
+          fontCandidates: best ? [...styleByText.get(best.text).values()].sort((a, b) => b.baselineScore - a.baselineScore).slice(0, 5) : []
+        } } : {}),
+        diagnostics: { minScore, minMargin, candidateCount: ranked.length, experimental: true,
+          ...(styleByText ? { strategy, thresholdsCalibrated: false } : {}) } };
     }
     return { packCount: ids.size, referenceCount: entries.length, match };
   }
