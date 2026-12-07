@@ -141,3 +141,51 @@ assert.equal(slantLib.match(upright,{strategy:"shear-tolerant",excludeSourceHash
 const onePixel=ref(".","point",["1"]);
 assert.deepEqual(identity.createGlyphLibrary([{id:"point",references:[onePixel]}]).match(onePixel,{strategy:"shear-tolerant"}).diagnostics.shearSlopes,[0]);
 assert.equal(identity.analyzeGlyphCandidates(dotted,dotLibrary,{strategy:"shear-tolerant"}).glyphs[0].match.text,"i");
+
+// Component overlap: two disjoint glyphs occupy some of the same columns.
+const overlapRaster=image(16,16);
+const firstRef=ref("L","left",["10000","10000","10000","10000","10000","11111"]);
+const secondRef=ref("Γ","right",["11111","00001","00001","00001","00001","00001"]);
+const pairLib=identity.createGlyphLibrary([{id:"pair",references:[firstRef,secondRef]}]);
+function stamp(raster,glyph,ox,oy,color) {
+  for(let y=0;y<glyph.height;y++) for(let x=0;x<glyph.width;x++)
+    if(glyph.mask[y*glyph.width+x]) paint(raster,x+ox,y+oy,color);
+}
+stamp(overlapRaster,firstRef,2,4,[255,0,0,255]);
+stamp(overlapRaster,secondRef,5,4,[0,0,255,255]);
+assert.equal(identity.prepareIdentityMask(overlapRaster).runs.length,1);
+const overlapResult=identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxCuts:0});
+assert.equal(overlapResult.runs.length,1);
+const comp=overlapResult.runs[0].alternatives.find(a=>a.method==="components");
+assert.ok(comp);
+assert.equal(comp.glyphs.length,2);
+assert.deepEqual(comp.glyphs.map(g=>g.match.text),["L","Γ"]);
+assert.deepEqual(comp.glyphs.map(g=>g.color),["#ff0000","#0000ff"]);
+assert.equal(comp.foregroundPixels,overlapResult.diagnostics.foreground);
+assert.equal(comp.glyphs.reduce((s,g)=>s+g.foregroundPixels,0),comp.foregroundPixels);
+assert.equal(overlapResult.uncertain,true);
+assert.equal(overlapResult.runs[0].uncertain,true);
+assert.equal(overlapResult.diagnostics.matchCalls,3);
+// A connected pair of square-loop-like glyphs: cuts may be proposed but never confirmed.
+const bridgeRaster=image(18,12);
+const loop=ref("O","loop",["111","101","101","101","111"]);
+const loopLib=identity.createGlyphLibrary([{id:"loops",references:[loop]}]);
+stamp(bridgeRaster,loop,2,3,[255,0,0,255]);
+stamp(bridgeRaster,loop,6,3,[0,0,255,255]);
+paint(bridgeRaster,5,5,[255,0,0,255]);
+const bridgeResult=identity.compareGlyphSegmentations(bridgeRaster,loopLib,{maxCuts:4});
+assert.equal(bridgeResult.runs.length,1);
+assert.ok(bridgeResult.runs[0].alternatives.some(a=>a.method==="vertical-cut"));
+assert.ok(bridgeResult.runs[0].alternatives.every(a=>a.foregroundPixels===bridgeResult.diagnostics.foreground));
+assert.ok(bridgeResult.diagnostics.matchCalls<=9);
+assert.equal(bridgeResult.uncertain,true);
+const capped=identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxMatchCalls:1});
+assert.equal(capped.diagnostics.matchCalls,1);
+assert.ok(capped.diagnostics.warnings.includes("match-budget-exhausted"));
+assert.equal(capped.runs[0].preferredMethod,null);
+const blank=identity.compareGlyphSegmentations(image(8,8),pairLib);
+assert.equal(blank.runs.length,0);
+assert.equal(blank.diagnostics.matchCalls,0);
+assert.equal(identity.compareGlyphSegmentations(overlapRaster,identity.createGlyphLibrary(),{maxCuts:0}).runs[0].preferredMethod,null);
+assert.throws(()=>identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxMatchCalls:129}));
+assert.throws(()=>identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxCuts:9}));
