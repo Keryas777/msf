@@ -193,3 +193,24 @@ Dans chaque campagne : les 60 lignes droites sans collision précédemment corre
 Le corpus est synthétique, fermé à sept caractères, avec styles issus du même build ; les propositions ne constituent pas une mesure de reconnaissance sur captures MSF. Reproduction avec `node experiments/war-result-recognition/tools/benchmark_identity_words.cjs /private/identity-pack.json tolerant-shape same-source --pilot` et `held-out --pilot`. Les campagnes complètes, captures privées, validation Safari et resynchronisation restent à faire.
 
 Tests ciblés : conservation des pixels et du raster, pente opposée dans les deux sens, couleurs, correspondance inverse des indices, ligne droite, bibliothèque vide, budget et intégration au benchmark. Priorité suivante : étudier les quatre échecs inclinés (phase de l'arrondi des translations, composantes après correction), puis les collisions physiques et les avances typographiques, en conservant ce pilote comme référence. Aucun changement de production ni publication des références natives.
+
+## Étape expérimentale — raffinement de phase du redressement global
+
+Le décalage entier de chaque ligne dépend de l'origine de l'arrondi. Même pour une pente inverse correcte, une origine différente laisse un décalage résiduel d'un pixel sur certaines lignes. Nouvelle option refinePhases=true de compareLineShears : après la sélection d'une pente non nulle par la méthode V1, compare les phases 0,2 / 0,4 / 0,6 / 0,8 en plus de la phase initiale 0. Les décalages identiques sont dédupliqués. La pente sélectionnée par V1 ne change pas. Le meilleur score de phase est retenu uniquement si toutes les phases évaluées ont un score et si le gain atteint 0,001 ; à défaut, la phase initiale est conservée. L'option est désactivée par défaut ; aucun changement du parcours OCR normal. Pas de nouvel échantillonnage, ni de suppression de pixels. Les hypothèses et décalages restent disponibles dans phaseAlternatives et selectedPhase ; les coordonnées originales restent dans bounds.
+
+Réextraction locale du fichier Unity vérifiée : source SHA-256 8263126da3a767f42d3306d9f7045f98aeab8d5ff69014cf8a194ac1f88c2c2d ; sharedassets1.assets SHA-256 a25dbb629c497bb7e178e37d1e49794d2ae18dade9b068d8686fb52c73a81d13. 567/565/566 références, 1698 au total ; empreintes FNV-1a des 21 masques du pilote identiques aux précédentes. Exécution du moteur blob a4f66c25c74fa6386fda5c871e4bce06c0f0ccc4 et du benchmark blob ae0cd468f126449c8b1e55b7c91fb52fb34f416a dans l'isolat JS, en tolerant-shape. Même pilote de 90 lignes par campagne (21 références, 14 en graisse exclue).
+
+| Mesure (90 lignes) | V1 même source | V2 même source | V1 graisse exclue | V2 graisse exclue |
+|---|---:|---:|---:|---:|
+| Nombre de glyphes correct | 71 | 75 | 71 | 75 |
+| Séquence proposée exacte hors espaces | 23 | 25 | 14 | 15 |
+| Séquence top 1 exacte | 71 | 75 | 35 | 37 |
+| Séquence couverte en top 5 | 71 | 75 | 71 | 75 |
+| Glyphes alignés | 211 | 225 | 211 | 225 |
+| Propositions glyphes exactes parmi alignés | 148 | 161 | 120 | 130 |
+| Couleurs exactes parmi alignés | 211 | 225 | 211 | 225 |
+| IoU moyenne des boîtes alignées | 1 | 1 | 1 | 1 |
+
+Sur les 15 lignes inclinées dans chaque campagne, segmentation correcte 11/15 -> 15/15, couleurs exactes 31/31 -> 45/45, conservation des pixels dans toutes les hypothèses évaluées. Les 60 cas droits sans collision précédemment corrects restent inchangés. Les 15 cas avec collisions physiques échouent encore et la préférence d'inclinaison injustifiée sur un cas droit persiste (la nouvelle option ne change pas la sélection de pente). Maximum d'appels matcher observé 31 au lieu de 18 dans ce pilote ; aucune latence Safari mesurée. Les 180 comparaisons sont complètes. Ne pas extrapoler à la bibliothèque complète ni aux captures réelles. Reproduction : mêmes commandes --pilot que précédemment ; le rapport inclut phaseShear. Les résultats de référence V1 ont été reproduits dans la même exécution.
+
+Tests : 251 assertions glyphes, 38 benchmark mots, 39 historiques (328 au total) sur la source JavaScript réelle, avec assertions minimales en isolat JS. Huit fixtures d'inclinaison/phase (deux sens, quatre phases), 0/8 séparations V1 -> 8/8 V2 ; conservation, couleurs, phase exacte et fallback si budget incomplet. Vérification du préfixe de production identique à main. Aucun pack privé publié, aucune fusion. Corpus complet, Safari, branche à resynchroniser et laboratoire commun restent à traiter. Les composantes après redressement et métriques typographiques dans le segmentateur n'ont pas été ajoutées à cette étape, le raffinement suffit pour les quatre échecs du pilote. Priorité suivante : lettres physiquement jointives et séparation guidée par couleur, géométrie et avances, avec tests monochromes distincts pour ne pas dépendre de la couleur.
