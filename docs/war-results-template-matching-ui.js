@@ -69,13 +69,23 @@
     if (root.createImageBitmap) return root.createImageBitmap(file);
     return new Promise((resolve, reject) => { const img = new Image(), url = URL.createObjectURL(file); img.onload = () => { URL.revokeObjectURL(url); resolve(img); }; img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Capture illisible.")); }; img.src = url; });
   }
-  function groupsFor(field, localized, rect) {
-    if (field.endsWith("Score")) return (localized.glyphs || []).map((b) => ({ ...b, x: b.x - rect.x, y: b.y - rect.y }));
+  function groupsFor(field, localized, rect, pixels) {
+    if (field.endsWith("Score")) return { groups: (localized.glyphs || []).map((b) => ({ ...b, x: b.x - rect.x, y: b.y - rect.y })), diagnostics: null };
+    let groups = [];
     if (localized.locatorDiagnostics?.segmentationCoordinateSpace === "capture-image-pixels") {
-      return (localized.locatorDiagnostics.segmentation?.bounds || []).map((b) => ({ ...b, x: b.x - rect.x, y: b.y - rect.y }));
+      groups = (localized.locatorDiagnostics.segmentation?.bounds || []).map((b) => ({ ...b, x: b.x - rect.x, y: b.y - rect.y }));
+    } else {
+      const bounds = localized.diagnostics?.segmentation?.bounds, band = localized.diagnostics?.segmentationBandRect;
+      groups = Array.isArray(bounds) && band ? bounds.map((b) => ({ ...b, x: band.x + b.x - rect.x, y: band.y + b.y - rect.y })) : [];
     }
-    const bounds = localized.diagnostics?.segmentation?.bounds, band = localized.diagnostics?.segmentationBandRect;
-    return Array.isArray(bounds) && band ? bounds.map((b) => ({ ...b, x: band.x + b.x - rect.x, y: band.y + b.y - rect.y })) : [];
+    if (!field.endsWith("Trophies") || localized.usedStrategy !== "icon-anchored-total" || !groups.length || !pixels) return { groups, diagnostics: null };
+    const library = root.WarResultsNumericLibrary, locator = root.WarResultsTrophyLocatorExperiment;
+    const reader = library?.componentReaderForField(field, pixels);
+    if (!reader || typeof locator?.refineGlyphGroupsFromNativeComponents !== "function") return { groups, diagnostics: {
+      method: "native-crop-component-geometry", groupCountBefore: groups.length, groupCountAfter: groups.length,
+      nativeComponentCount: null, changed: false, reason: "native-component-reader-unavailable", groups: [] } };
+    const nativeComponents = library.componentLabels(reader.foreground(pixels, "trophy"), pixels.width, pixels.height).boxes;
+    return locator.refineGlyphGroupsFromNativeComponents(groups, nativeComponents);
   }
   async function extract(file, field, includeOwnershipDiagnostics = false, strategy = "current", localizedOverride = null, currentExtraction = null, trophyLocatorStrategy = "current") {
     const located = localizedOverride ? { fields: { [field]: localizedOverride } } : await root.WarResultsVisionEngine.locateNumericFields(file, [field], () => {}, { trophyStrategy: trophyLocatorStrategy });
@@ -85,7 +95,7 @@
     try {
       const canvas = root.document.createElement("canvas"); canvas.width = Math.round(rect.width); canvas.height = Math.round(rect.height);
       const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), groups = groupsFor(field, result, rect);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), grouping = groupsFor(field, result, rect, pixels), groups = grouping.groups;
       if (!groups.length) return { error: "physical-groups-unavailable" };
       const reader = root.WarResultsNumericLibrary.componentReaderForField(field, pixels);
       const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBoundsWithStrategy(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
@@ -106,7 +116,7 @@
             foregroundPixelCount: measured.foregroundPixelCount, runs: measured.foregroundRuns },
           positions: measured.positions.map((position) => ({ ...position, captureBounds: toCaptureBounds(position.clippedBounds) })) };
       }
-      return { rect, extracted, ownershipDiagnostics, cropPreview: canvas.toDataURL("image/png"),
+      return { rect, extracted, ownershipDiagnostics, segmentationDiagnostics: grouping.diagnostics, cropPreview: canvas.toDataURL("image/png"),
         dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [] };
     } finally { image.close?.(); }
   }
@@ -255,6 +265,12 @@
           reason: field.locatorDiagnostics.reason }, null, 2);
         locatorPanel.append(diagnostic); details.insertBefore(locatorPanel, details.querySelector(".tm-config"));
       }
+      if (field?.segmentationDiagnostics) {
+        const segmentationPanel = root.document.createElement("section"); segmentationPanel.className = "tm-trophy-glyph-segmentation";
+        const heading = root.document.createElement("h4"); heading.textContent = `Segmentation des glyphes · ${field.segmentationDiagnostics.groupCountBefore} → ${field.segmentationDiagnostics.groupCountAfter} groupes · ${field.segmentationDiagnostics.nativeComponentCount ?? "?"} composantes natives`;
+        const detail = root.document.createElement("pre"); detail.textContent = JSON.stringify(field.segmentationDiagnostics, null, 2);
+        segmentationPanel.append(heading, detail); details.insertBefore(segmentationPanel, details.querySelector(".tm-config"));
+      }
       if (!comparisons.length) return;
       const panel = root.document.createElement("section"); panel.className = "tm-mask-comparisons";
       panel.innerHTML = "<h4>Masques et isolation</h4>";
@@ -369,7 +385,8 @@
             row.locatorDiagnostics = localized?.locatorDiagnostics || null;
             row.glyphCount = extraction.extracted.glyphs.length; row.extractionDimensions = extraction.dimensions;
             row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
-            row.ownershipDiagnostics = extraction.ownershipDiagnostics; fieldPreviews.set(row.id, extraction.cropPreview);
+            row.ownershipDiagnostics = extraction.ownershipDiagnostics; row.segmentationDiagnostics = extraction.segmentationDiagnostics || null;
+            fieldPreviews.set(row.id, extraction.cropPreview);
           }
           row.isolationComparisons ||= [];
           const diagnostics = extraction.ownershipDiagnostics;
@@ -459,6 +476,7 @@
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
         requestedTrophyLocatorStrategy: field.requestedTrophyLocatorStrategy || "current",
         usedTrophyLocatorStrategy: field.usedTrophyLocatorStrategy || "current", locatorDiagnostics: field.locatorDiagnostics || null,
+        segmentationDiagnostics: field.segmentationDiagnostics || null,
         localizationWarnings: field.localizationWarnings || [], cropRect: field.cropRect || null,
         cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics,
         isolationComparisons: field.isolationComparisons || []

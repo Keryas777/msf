@@ -195,6 +195,95 @@
     return sorted[Math.floor(sorted.length / 2)];
   }
 
+  /**
+   * Recover glyph groups that were joined while the full screenshot was
+   * downsampled for trophy localization. The total rectangle stays untouched;
+   * this helper only separates a locator group when the original crop contains
+   * exactly two distinct, full-height, row-aligned native components with
+   * plausible glyph geometry and spacing. Any weaker evidence keeps the
+   * original group and records why it was retained.
+   */
+  function refineGlyphGroupsFromNativeComponents(groups, nativeComponents, options = {}) {
+    const sourceGroups = Array.isArray(groups) ? groups : [];
+    const components = Array.isArray(nativeComponents) ? nativeComponents : [];
+    const diagnostics = { method: "native-crop-component-geometry", groupCountBefore: sourceGroups.length,
+      groupCountAfter: sourceGroups.length, nativeComponentCount: components.length, changed: false, groups: [] };
+    if (!sourceGroups.length || !components.length) {
+      diagnostics.reason = !components.length ? "native-components-unavailable" : "locator-groups-unavailable";
+      return { groups: sourceGroups.map((group) => ({ ...group })), diagnostics };
+    }
+    const result = [];
+    for (let groupIndex = 0; groupIndex < sourceGroups.length; groupIndex++) {
+      const group = sourceGroups[groupIndex];
+      const matches = components.map((component) => {
+        const intersection = Math.max(0, Math.min(group.x + group.width, component.x + component.width) - Math.max(group.x, component.x)) *
+          Math.max(0, Math.min(group.y + group.height, component.y + component.height) - Math.max(group.y, component.y));
+        return { component, coverage: intersection / Math.max(1, component.width * component.height) };
+      }).filter((item) => item.coverage >= Number(options.minimumComponentCoverage ?? .6))
+        .map((item) => item.component).sort((a, b) => a.x + a.width / 2 - (b.x + b.width / 2));
+      const entry = { groupIndex, originalBounds: { x: group.x, y: group.y, width: group.width, height: group.height },
+        nativeComponentIds: matches.map((component) => component.id ?? null), nativeComponentBounds: matches.map(({ id, x, y, width, height, area }) =>
+          ({ id: id ?? null, x, y, width, height, area: area ?? null })), separated: false, reason: null };
+      if (matches.length !== 2) {
+        entry.reason = matches.length > 2 ? "multiple-components-may-include-glyph-fragments" :
+          matches.length === 1 ? "single-native-component-already-grouped" : "no-native-components-in-group";
+        diagnostics.groups.push(entry); result.push({ ...group }); continue;
+      }
+      const [left, right] = matches;
+      const refHeight = median(matches.map((item) => item.height));
+      const topSpread = Math.abs(left.y - right.y), bottomSpread = Math.abs(left.y + left.height - right.y - right.height);
+      const centerGap = (right.x + right.width / 2) - (left.x + left.width / 2);
+      const boxOverlap = Math.max(0, Math.min(left.x + left.width, right.x + right.width) - Math.max(left.x, right.x));
+      const metrics = { referenceHeight: refHeight, leftHeightRatio: left.height / Math.max(1, refHeight),
+        rightHeightRatio: right.height / Math.max(1, refHeight), topSpreadRatio: topSpread / Math.max(1, refHeight),
+        baselineSpreadRatio: bottomSpread / Math.max(1, refHeight), centerGapRatio: centerGap / Math.max(1, refHeight),
+        boundingBoxOverlapRatio: boxOverlap / Math.max(1, refHeight),
+        leftAreaRatio: (left.area ?? 0) / Math.max(1, refHeight * refHeight),
+        rightAreaRatio: (right.area ?? 0) / Math.max(1, refHeight * refHeight),
+        leftWidthRatio: left.width / Math.max(1, refHeight), rightWidthRatio: right.width / Math.max(1, refHeight) };
+      entry.metrics = metrics;
+      const aligned = metrics.topSpreadRatio <= .16 && metrics.baselineSpreadRatio <= .16 &&
+        Math.min(left.height, right.height) / Math.max(1, Math.max(left.height, right.height)) >= .78;
+      const glyphLike = [left, right].every((component) => {
+        const widthRatio = component.width / Math.max(1, component.height);
+        const areaRatio = (component.area ?? 0) / Math.max(1, component.height * component.height);
+        return widthRatio >= .18 && widthRatio <= 1.55 && areaRatio >= .12;
+      });
+      const distinctPositions = metrics.centerGapRatio >= .45 && metrics.centerGapRatio <= 1.55 && metrics.boundingBoxOverlapRatio <= .2;
+      const neighboringCenters = [];
+      if (groupIndex > 0) {
+        const previous = sourceGroups[groupIndex - 1];
+        neighboringCenters.push(left.x + left.width / 2 - (previous.x + previous.width / 2));
+      }
+      if (groupIndex + 1 < sourceGroups.length) {
+        const next = sourceGroups[groupIndex + 1];
+        neighboringCenters.push((next.x + next.width / 2) - (right.x + right.width / 2));
+      }
+      const positiveNeighborPitches = neighboringCenters.filter((pitch) => pitch > 0);
+      const pitchReference = positiveNeighborPitches.length ? median(positiveNeighborPitches) : null;
+      const spacingCoherent = pitchReference === null || (metrics.centerGapRatio * refHeight / pitchReference >= .55 &&
+        metrics.centerGapRatio * refHeight / pitchReference <= 1.65);
+      entry.metrics.neighborPitchReference = pitchReference;
+      if (!aligned) entry.reason = "native-components-not-row-aligned";
+      else if (!glyphLike) entry.reason = "native-component-fragment-geometry";
+      else if (!distinctPositions) entry.reason = "native-components-not-clearly-distinct-glyphs";
+      else if (!spacingCoherent) entry.reason = "native-component-spacing-inconsistent-with-neighbors";
+      else {
+        entry.separated = true;
+        entry.reason = "two-full-height-native-components-form-coherent-glyph-positions";
+        result.push(...matches.map((component) => ({ x: component.x, y: component.y, width: component.width,
+          height: component.height, area: component.area, nativeComponentId: component.id ?? null })));
+        diagnostics.changed = true;
+      }
+      diagnostics.groups.push(entry);
+      if (!entry.separated) result.push({ ...group });
+    }
+    diagnostics.groupCountAfter = result.length;
+    diagnostics.ambiguities = diagnostics.groups.filter((entry) => !entry.separated &&
+      entry.nativeComponentBounds.length > 1).map(({ groupIndex, reason, nativeComponentIds }) => ({ groupIndex, reason, nativeComponentIds }));
+    return { groups: result, diagnostics };
+  }
+
   function locateTrophyTotalByIcon(imageData, side, options = {}) {
     const width = Number(imageData?.width) || 0, height = Number(imageData?.height) || 0;
     const rowHint = options.rowHint || options.coarseRect;
@@ -322,7 +411,7 @@
     return result;
   }
 
-  return { version: "0.7.0-experimental", defaults: DEFAULTS, proportionalBand, cropImageData, translateBoundsToSource, locateBand,
-    verticalSearchBands, locateWithVerticalRecovery, locate, locateTrophyTotalByIcon };
+  return { version: "0.8.0-experimental-native-glyph-groups", defaults: DEFAULTS, proportionalBand, cropImageData, translateBoundsToSource, locateBand,
+    verticalSearchBands, locateWithVerticalRecovery, locate, locateTrophyTotalByIcon, refineGlyphGroupsFromNativeComponents };
 });
 

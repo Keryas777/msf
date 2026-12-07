@@ -366,7 +366,8 @@ test('static page exposes a single repliable library section without changing pr
   assert.match(html, /war-results-numeric-library\.js\?v=2\.3\.0-green-otsu-strategies/);
   assert.match(html, /war-results-numeric-library\.css\?v=2\.3\.0-trophy-localizer/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.5\.0-trophy-locator-comparison/);
+  assert.match(html, /war-results-trophy-locator-experiment\.js\?v=0\.8\.0-native-glyph-segmentation/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.5\.1-native-trophy-segmentation/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);
