@@ -98,3 +98,32 @@ Test de robustesse distinct : inclinaison artificielle de pente +0,2 (environ 11
 Reproduction via `node experiments/war-result-recognition/tools/benchmark_identity_pack.cjs /private/identity-pack.json tolerant-shape --shear` (remplacer le nom de stratégie pour les comparaisons). Le test Node reste à exécuter sur le pack dans un environnement disposant du dépôt et du pack privé. Les chiffres ci-dessus résultent du calcul indépendant, pas d'une mesure navigateur. Pas de choix définitif de stratégie ; soft-aspect est meilleur en classement, tolerant-shape produit davantage de propositions exactes avec moins de fausses propositions sur le test inter-graisses. Les italiques nécessitent une correction spécifique de pente, à comparer sans perdre les distinctions Unicode.
 
 Vérifications : 61 assertions expérimentales et 39 historiques exécutées sur la source JavaScript du moteur avec l'isolat JS et une implémentation d'assertions minimale. Suite Node complète, mesures de latence Safari, captures réelles, intégration laboratoire et resynchronisation main encore à faire. Aucune modification du parcours OCR normal, du laboratoire ni des deux autres moteurs.
+
+## Étape expérimentale — correction d'inclinaison (7 décembre 2026)
+
+La stratégie opt-in `shear-tolerant` conserve le descripteur original et ajoute quatre hypothèses de correction par translation entière de chaque ligne du raster natif (pentes -0,1, +0,1, -0,2, +0,2, environ ±5,7° et ±11,3°). Pas de découpe des pixels de premier plan, pas de mutation du raster initial. La correction est effectuée avant la normalisation 24 × 24. Les variantes trop grandes, inutiles ou non représentables sont ignorées et diagnostiquées. Une pénalité de 0,025 pour toute correction non nulle évite de préférer un redressement pour un gain minime. Les seuils 0,90 / 0,04 restent non calibrés.
+
+Chaque candidat peut conserver la pente de correction, son score original et son score corrigé avant pénalité. La typographie conserve proportions et densité initiales, candidats de police classés selon le score baseline non corrigé, et une indication d'inclinaison conditionnelle au meilleur candidat. Cette dernière porte toujours classification=undetermined et uncertain=true. Une correction géométrique ne prouve ni l'italique ni le code Unicode. Le classement reste par texte exact, non par forme ou police. Les candidats Unicode identiques visuellement restent ambigus. Le défaut baseline et le parcours OCR existant ne changent pas.
+
+Réextraction locale vérifiée depuis msf-10.5.0.data.gz : 567 Regular, 565 Medium, 566 Bold. Comparaison numérique indépendante Python/NumPy/SciPy des mêmes formules et du même arrondi de décalage sur le corpus complet. Tri stable des scores arrondis à 13 décimales pour neutraliser les différences numériques de calcul matriciel ; les résultats de classement sur égalité quasi exacte peuvent différer du JS. Les résultats tolerant-shape reproduisent les mesures historiques de contrôle. Les transformations ne sont pas un rendu authentique de TextMesh Pro. Les références et les requêtes partagent le même build Unity ; les résultats « même source » sont un contrôle de transformation, non une mesure de généralisation. La pente +0,2 était déjà présente au benchmark précédent ; -0,2 et +0,15 testent les deux directions et une pente non incluse dans la grille.
+
+| Cas (1698 glyphes chacun) | Stratégie | Top 1 | Top 5 | Exact | Faux | Abstention |
+|---|---|---:|---:|---:|---:|---:|
+| Droit, même source | tolerant-shape | 1565 | 1698 | 628 | 0 | 1070 |
+| Droit, même source | shear-tolerant | 1565 | 1698 | 628 | 0 | 1070 |
+| Droit, graisse exclue | tolerant-shape | 971 | 1531 | 216 | 13 | 1469 |
+| Droit, graisse exclue | shear-tolerant | 971 | 1531 | 213 | 13 | 1472 |
+| +0,2, même source | tolerant-shape | 429 | 912 | 57 | 9 | 1632 |
+| +0,2, même source | shear-tolerant | 1560 | 1698 | 624 | 0 | 1074 |
+| +0,2, graisse exclue | tolerant-shape | 337 | 746 | 20 | 10 | 1668 |
+| +0,2, graisse exclue | shear-tolerant | 962 | 1524 | 128 | 13 | 1557 |
+| -0,2, même source | tolerant-shape | 403 | 866 | 50 | 3 | 1645 |
+| -0,2, même source | shear-tolerant | 1560 | 1698 | 624 | 0 | 1074 |
+| +0,15, même source | tolerant-shape | 646 | 1232 | 97 | 8 | 1593 |
+| +0,15, même source | shear-tolerant | 1323 | 1660 | 237 | 0 | 1461 |
+
+La correction améliore fortement la résistance à l'inclinaison, mais retire trois propositions exactes sur glyphes droits avec graisse exclue et ajoute trois fausses propositions sur glyphes inclinés avec graisse exclue. Ne pas adopter globalement la stratégie. Comparer les coûts sur Safari et étudier une activation conditionnelle après segmentation. Une rotation ou un véritable alphabet italique Unicode ne se réduit pas à une cisaille.
+
+Reproduction avec le script Node du dépôt : `node experiments/war-result-recognition/tools/benchmark_identity_pack.cjs /private/identity-pack.json shear-tolerant --shear` ; comparer à tolerant-shape. La comparaison native ci-dessus a été réalisée via le calcul indépendant Python, pas par exécution intégrale de ce script Node.
+
+Tests : 87 assertions expérimentales et 39 historiques exécutées sur la source JavaScript réelle dans l'isolat JS avec assertions minimales ; tests de redressement dans les deux sens, conservation du raster, glyphes droits, ambiguïté Unicode, exclusion de source, petits glyphes et segmentation. Syntaxe du script de benchmark vérifiée. Suite Node complète, validation réelle Safari, comparaison de captures privées et resynchronisation de la branche encore nécessaires. Pas de modification du laboratoire commun ni des autres moteurs, ni publication des références natives.
