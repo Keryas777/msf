@@ -577,5 +577,165 @@
       segmentation: "column-projection-v1", experimental: true,
       warnings: [...prepared.diagnostics.warnings, "segmentation-not-confirmed"] } };
   }
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates };
+
+  // A separate laboratory experiment: compare complete, pixel-preserving
+  // partitions of each projection run. No OCR result is changed.
+  function compareGlyphSegmentations(imageData, library, options = {}) {
+    if (!library || typeof library.match !== "function") throw new TypeError("Expected glyph library");
+    const prepared = prepareIdentityMask(imageData, options);
+    const { width, height, mask, runs } = prepared;
+    const maxMatchCalls = options.maxMatchCalls ?? 48;
+    const maxCuts = options.maxCuts ?? 4;
+    if (!Number.isInteger(maxMatchCalls) || maxMatchCalls < 1 || maxMatchCalls > 128 ||
+        !Number.isInteger(maxCuts) || maxCuts < 0 || maxCuts > 8) throw new RangeError("Invalid segmentation budget");
+    const strategy = options.strategy ?? "tolerant-shape";
+    const warnings = [...prepared.diagnostics.warnings, "experimental-partitions-not-confirmed"];
+    const results = [];
+    let matchCalls = 0, exhausted = false;
+    const visited = new Uint8Array(mask.length);
+    function boundsOf(pixels) {
+      let x0 = width, x1 = 0, y0 = height, y1 = 0;
+      for (const p of pixels) {
+        const x = p % width, y = Math.floor(p / width);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1);
+      }
+      return { x0, x1, y0, y1 };
+    }
+    function evaluateGroup(pixels) {
+      const bounds = boundsOf(pixels);
+      const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0;
+      let match = null;
+      const bins = new Map(), notes = [];
+      for (const p of pixels) {
+        const i = p * 4, rgb = [imageData.data[i], imageData.data[i+1], imageData.data[i+2]];
+        const key = rgb.map(v => v >> 4).join(",");
+        const bin = bins.get(key) || { sum: [0,0,0], n: 0 };
+        bin.n++;
+        for (let c=0;c<3;c++) bin.sum[c] += rgb[c];
+        bins.set(key, bin);
+      }
+      const best = [...bins.values()].sort((a,b) => b.n-a.n)[0];
+      if (w*h > 65536) notes.push("oversize-group");
+      else if (matchCalls >= maxMatchCalls) { exhausted = true; notes.push("match-budget-exhausted"); }
+      else {
+        const local = new Uint8Array(w*h);
+        for (const p of pixels) local[(Math.floor(p/width)-bounds.y0)*w+p%width-bounds.x0] = 1;
+        matchCalls++;
+        try { match = library.match({width:w,height:h,mask:local},{...options,strategy}); }
+        catch (error) {
+          if (!(error instanceof TypeError) || error.message !== "Glyph disappears during sampling") throw error;
+          notes.push("glyph-disappears-during-sampling");
+        }
+      }
+      return { bounds, foregroundPixels:pixels.length, color:hexColor(...best.sum.map(v=>v/best.n)),
+        colorSupport:best.n/pixels.length, match, warnings:notes };
+    }
+    function evaluatePartition(method, groups, penalty, detail) {
+      // The alternatives must assign every foreground pixel exactly once.
+      const assigned = new Set();
+      let count = 0;
+      for (const group of groups) for (const p of group) { assigned.add(p); count++; }
+      if (assigned.size !== count) throw new Error("Overlapping partition ownership");
+      const glyphs = groups.map(evaluateGroup).sort((a,b)=>a.bounds.x0-b.bounds.x0 || a.bounds.y0-b.bounds.y0);
+      const scores = glyphs.map(g => g.match?.candidates?.[0]?.score);
+      const score = scores.every(Number.isFinite) ? scores.reduce((s,v)=>s+v,0)/scores.length-penalty : null;
+      return { method, glyphs, foregroundPixels:count, score, penalty, ...detail };
+    }
+    // Establish the unsplit option for each run before spending the budget on splits.
+    const allRuns = [];
+    for (const run of runs) {
+      const pixels = [];
+      for (let y=0;y<height;y++) for(let x=run.x0;x<run.x1;x++) if(mask[y*width+x]) pixels.push(y*width+x);
+      const base = evaluatePartition("unsplit",[pixels],0,{});
+      const result = { bounds:boundsOf(pixels), foregroundPixels:pixels.length, alternatives:[base], preferredMethod:null, uncertain:true, warnings:[] };
+      allRuns.push({run,pixels,result});
+      results.push(result);
+    }
+    for (const {run,pixels,result} of allRuns) {
+      if (matchCalls >= maxMatchCalls) { exhausted = true; result.warnings.push("match-budget-exhausted"); continue; }
+      const {x0,x1,y0,y1} = result.bounds, h = y1-y0;
+      if (pixels.length < 6 || x1-x0 < 2) continue;
+      const components = [];
+      // 8-connected components: overlapping x-ranges need not mean touching ink.
+      for (const p of pixels) {
+        if (visited[p]) continue;
+        const queue=[p]; visited[p]=1;
+        for (let k=0;k<queue.length;k++) {
+          const q=queue[k], x=q%width, y=Math.floor(q/width);
+          for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) {
+            const nx=x+dx,ny=y+dy;
+            if ((!dx&&!dy)||nx<x0||nx>=x1||ny<y0||ny>=y1) continue;
+            const n=ny*width+nx;
+            if(mask[n]&&!visited[n]) { visited[n]=1;queue.push(n); }
+          }
+        }
+        components.push({pixels:queue,bounds:boundsOf(queue)});
+      }
+      result.componentCount=components.length;
+      // Keep short disconnected marks attached only to a plausible tall base.
+      // No forced attachment when two bases are equally plausible.
+      const bases=components.filter(c=>c.bounds.y1-c.bounds.y0>=Math.max(3, h*0.5));
+      if(bases.length>=2 && bases.length<=6) {
+        const groups=bases.map(c=>c.pixels.slice());
+        let ambiguous=false;
+        for(const c of components) {
+          if(bases.includes(c)) continue;
+          const b=c.bounds;
+          const choices=bases.map((base,index)=>{
+            const a=base.bounds;
+            const overlap=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);
+            const gap=Math.max(0,a.y0-b.y1,b.y0-a.y1);
+            return {index,overlap,gap,rank:overlap*2-gap};
+          }).filter(v=>v.overlap>0&&v.gap<=h*0.5).sort((a,b)=>b.rank-a.rank);
+          if(!choices.length || (choices[1]&&choices[0].rank-choices[1].rank<1)) { ambiguous=true;break; }
+          for(const p of c.pixels) groups[choices[0].index].push(p);
+        }
+        if(ambiguous) result.warnings.push("ambiguous-component-attachment");
+        else if(matchCalls+groups.length<=maxMatchCalls) {
+          result.alternatives.push(evaluatePartition("components",groups,0.025*(groups.length-1),{}));
+        } else {exhausted=true;result.warnings.push("match-budget-exhausted");}
+      }
+      // Evaluate a few low-crossing vertical boundaries, not all O(width²)
+      // intervals. Count actual ink connections across the proposed boundary.
+      const cuts=[];
+      for(let x=x0+1;x<x1;x++) {
+        let crossing=0, leftInk=0,rightInk=0;
+        for(let y=y0;y<y1;y++) {
+          if(mask[y*width+x-1]) {
+            leftInk++;
+            for(let dy=-1;dy<=1;dy++) if(y+dy>=y0&&y+dy<y1&&mask[(y+dy)*width+x]) crossing++;
+          }
+          if(mask[y*width+x]) rightInk++;
+        }
+        cuts.push({x,crossing,adjacentInk:leftInk+rightInk});
+      }
+      cuts.sort((a,b)=>a.crossing-b.crossing||a.adjacentInk-b.adjacentInk||Math.abs(a.x-(x0+x1)/2)-Math.abs(b.x-(x0+x1)/2)||a.x-b.x);
+      let attempted=0;
+      for(const cut of cuts) {
+        if(attempted>=maxCuts) break;
+        // Don't cut through a dense stem. This is a conservative heuristic.
+        if(cut.crossing>Math.max(3,h*0.45)) continue;
+        const left=[],right=[];
+        for(const p of pixels) (p%width<cut.x?left:right).push(p);
+        if(left.length<3||right.length<3) continue;
+        if(matchCalls+2>maxMatchCalls) {exhausted=true;result.warnings.push("match-budget-exhausted");break;}
+        attempted++;
+        result.alternatives.push(evaluatePartition("vertical-cut",[left,right],0.035+0.02*cut.crossing/h,{cutX:cut.x,crossing:cut.crossing}));
+      }
+      if(result.alternatives.some(a=>a.foregroundPixels!==pixels.length)) throw new Error("Incomplete partition");
+      const ranked=result.alternatives.filter(a=>Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
+      // A score preference is only meaningful with a complete comparison.
+      if(ranked.length>=2 && ranked[0].score-ranked[1].score>=0.05 &&
+         !result.warnings.includes("match-budget-exhausted") && ranked[0].glyphs.every(g=>g.match?.text!=null)) {
+        result.preferredMethod=ranked[0].method;
+        result.preferredCutX=ranked[0].cutX??null;
+      }
+    }
+    if(exhausted) warnings.push("match-budget-exhausted");
+    return {runs:results,uncertain:true,diagnostics:{...prepared.diagnostics,method:"component-cut-comparison-v1",
+      strategy,matchCalls,maxMatchCalls,maxCuts,experimental:true,warnings}};
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations };
 });
