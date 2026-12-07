@@ -93,7 +93,7 @@ function evaluateWord(pack,library,text,geometry={},matcher={}){
     if(!preferred&&run.alternatives.length>1)unresolved++;
     if(choice){selected.push(...choice.glyphs);methods[choice.method]=(methods[choice.method]??0)+1;}
   }
-  return {text,pack:pack.id,geometry:{scale:geometry.scale??1,tracking:geometry.tracking??0,slope:geometry.slope??0},
+  return {text,pack:pack.id,geometry:{scale:geometry.scale??1,tracking:geometry.tracking??0,slope:geometry.slope??0,multicolor:(geometry.palette?.length??1)>1},
     spaces:rendered.spaces,collisions:rendered.collisions,expectedPixels:rendered.truth.reduce((s,g)=>s+g.visiblePixels,0),
     projection:measure(before.glyphs,rendered.truth),partition:measure(selected,rendered.truth),
     unresolvedRuns:unresolved,methods,matchCalls:compared.diagnostics.matchCalls,
@@ -108,11 +108,13 @@ function summarize(results,key){
     correctColors:sum(r=>r.correctColors),meanBoundsIoU:aligned?sum(r=>(r.meanBoundsIoU??0)*r.alignedGlyphs)/aligned:null};
 }
 function runBenchmark(packs,options={}){
-  const names=["LoSP","Nova","Écho","IIO","OO","WIM","AΩ-7","iïé","Lo SP"];
+  const names=["LoSP","Nova","Écho","IIO","OO","WIM","AΩ-7","iïé","Lo SP","éL"];
   const geometries=[
     {scale:1,tracking:0,slope:0},
+    {scale:1,tracking:0,slope:0,palette:PALETTE},
     {scale:0.5,tracking:0,slope:0},
     {scale:1,tracking:-3,slope:0},
+    {scale:1,tracking:-7,slope:0,palette:PALETTE},
     {scale:1,tracking:-3,slope:0.2,palette:PALETTE}
   ];
   const strategy=options.strategy??"tolerant-shape",heldOut=options.heldOut??false;
