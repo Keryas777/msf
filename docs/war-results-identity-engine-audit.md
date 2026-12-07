@@ -69,3 +69,32 @@ Contrôle d'intégrité avec les mêmes références autorisées : 1177 proposit
 analyzeGlyphCandidates fournit les projections verticales et leurs bornes, couleurs RGB quantifiées sur le masque, candidats du matcher et avertissements. La séparation repose sur les colonnes vides : accents déportés, ligatures, glyphes contigus, lignes multiples, espaces et traits italiques restent des limitations. Aucun résultat de cette voie ne remplace l'OCR normal. Les fonctions sont expérimentales et ne nécessitent aucune interface concurrente.
 
 Contrôles synthétiques : 36 assertions nouvelles et 39 assertions historiques exécutées avec le code du moteur dans un isolate JS et une implémentation d'assertions minimale. Ce n'est pas une exécution de la suite Node complète. La validation Safari et la comparaison sur captures privées restent à faire.
+
+## Étape expérimentale — séparation forme et typographie (7 décembre 2026)
+
+Deux stratégies opt-in de createGlyphLibrary().match(ref, { strategy }) :
+- baseline : Dice × similarité de proportions (défaut conservé) ;
+- soft-aspect : Dice × similarité de proportions ^ 0,25 ;
+- tolerant-shape : (0,25 × Dice + 0,75 × similarité symétrique des distances aux pixels d'encre) × similarité de proportions ^ 0,2. Distance de Chebyshev plafonnée à 4 pixels du descripteur 24 × 24. Les glyphes Unicode visuellement identiques restent en concurrence, sans choix arbitraire.
+
+Les variantes retournent séparément typography : proportions observées, densité d'encre et candidats de police conditionnels au meilleur caractère, classés selon le score baseline. Aucun diagnostic ne confirme une police ni une inclinaison réelle. Les scores ne sont pas des probabilités. Les seuils de proposition (0,90 / marge 0,04) sont repris uniquement à titre comparatif, sans calibration.
+
+Réextraction locale depuis le fichier Unity : 567 Regular, 565 Medium, 566 Bold (1698). Calcul indépendant des mêmes descripteurs et formules avec Python/NumPy/SciPy en float64, sur la totalité des 1698 glyphes, une graisse entière retirée à chaque tour. Les trois variantes ont été comparées sur le même corpus de développement (pas un corpus indépendant). La référence native et les requêtes partagent le même build Unity ; il ne s'agit pas de généralisation sur des captures. Les chiffres baseline reproduisent ceux de l'étape précédente. Le script Node du dépôt accepte les trois stratégies ; la comparaison native ci-dessous n'a pas été exécutée à travers ce script Node dans cette session.
+
+| Stratégie | Meilleur candidat exact | Vérité top 5 | Propositions exactes | Propositions fausses | Abstentions |
+|---|---:|---:|---:|---:|---:|
+| baseline | 495 | 1079 | 13 | 67 | 1618 |
+| soft-aspect | 1030 | 1550 | 100 | 50 | 1548 |
+| tolerant-shape | 971 | 1531 | 216 | 13 | 1469 |
+
+Test de robustesse distinct : inclinaison artificielle de pente +0,2 (environ 11,3 degrés) de chaque masque original, avec références originales de toutes les graisses disponibles, donc même source. Pas une police italique réelle et pas une validation indépendante.
+
+| Stratégie | Meilleur candidat exact | Vérité top 5 | Propositions exactes | Propositions fausses | Abstentions |
+|---|---:|---:|---:|---:|---:|
+| baseline | 345 | 712 | 10 | 9 | 1679 |
+| soft-aspect | 506 | 1040 | 23 | 0 | 1675 |
+| tolerant-shape | 429 | 912 | 57 | 9 | 1632 |
+
+Reproduction via `node experiments/war-result-recognition/tools/benchmark_identity_pack.cjs /private/identity-pack.json tolerant-shape --shear` (remplacer le nom de stratégie pour les comparaisons). Le test Node reste à exécuter sur le pack dans un environnement disposant du dépôt et du pack privé. Les chiffres ci-dessus résultent du calcul indépendant, pas d'une mesure navigateur. Pas de choix définitif de stratégie ; soft-aspect est meilleur en classement, tolerant-shape produit davantage de propositions exactes avec moins de fausses propositions sur le test inter-graisses. Les italiques nécessitent une correction spécifique de pente, à comparer sans perdre les distinctions Unicode.
+
+Vérifications : 61 assertions expérimentales et 39 historiques exécutées sur la source JavaScript du moteur avec l'isolat JS et une implémentation d'assertions minimale. Suite Node complète, mesures de latence Safari, captures réelles, intégration laboratoire et resynchronisation main encore à faire. Aucune modification du parcours OCR normal, du laboratoire ni des deux autres moteurs.
