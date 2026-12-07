@@ -128,6 +128,7 @@ test('a visually separated class is immutable and weak morphology preserves abst
   const ambiguous = { ...visual, gap: .001 };
   assert.equal(api.decide({ best: { digit: '6', distance: .3 }, second: { digit: '8', distance: .5 }, margin: .2 }, ambiguous, .005).proposedDigit, null);
   assert.equal(api.decide({ best: { digit: '6', distance: .6 }, second: { digit: '8', distance: .9 }, margin: .3 }, ambiguous, .005).proposedDigit, null);
+  assert.equal(api.decide(strongOpposition, { ...ambiguous, gap: 0 }, 0).proposedDigit, null);
 });
 
 test('threshold changes reuse the stored morphology rank and only recalculate the decision', () => {

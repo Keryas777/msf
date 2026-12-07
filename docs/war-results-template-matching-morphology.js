@@ -122,7 +122,8 @@
     const visualGap = Number(visual?.gap), visualBest = visual?.best?.digit ?? null, visualSecond = visual?.second?.digit ?? null;
     const base = { requestedStrategy: "template-matching+morphology-v1.5-experimental", visualDigit: visualBest,
       proposedDigit: visualGap >= threshold ? visualBest : null, reason: null, intervened: false, visualGapThreshold: threshold };
-    if (visualGap >= threshold) return { ...base, reason: "visual-separation-sufficient" };
+    if (visualGap > 0 && visualGap >= threshold) return { ...base, reason: "visual-separation-sufficient" };
+    if (visualGap <= 0) return { ...base, proposedDigit: null, reason: "visual-tie-remains-unresolved" };
     if (!morphology?.best || !morphology?.second) return { ...base, reason: "morphology-insufficient-reference-classes" };
     if (![visualBest, visualSecond].includes(morphology.best.digit)) return { ...base, reason: "morphology-winner-outside-visual-top-two" };
     if (morphology.margin < limits.minimumMargin) return { ...base, reason: "morphology-margin-insufficient" };

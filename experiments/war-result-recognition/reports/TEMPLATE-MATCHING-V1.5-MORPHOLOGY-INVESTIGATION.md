@@ -64,9 +64,10 @@ Les indices visuels, leurs similarités, leur écart, l’exclusion de capture s
 La règle complémentaire est minimale :
 
 1. Si l’écart visuel atteint le seuil choisi, garder strictement le résultat visuel.
-2. Sinon, ne considérer que les deux classes visuelles de tête.
-3. N’intervenir que si la classe morphologique de tête appartient à ces deux classes, sa marge sur la classe suivante est au moins `.4`, et sa distance standardisée au prototype est au plus `.4`.
-4. Sinon, conserver l’abstention visuelle.
+2. Une égalité visuelle exacte reste une abstention, y compris au seuil de diagnostic zéro.
+3. Sinon, ne considérer que les deux classes visuelles de tête.
+4. N’intervenir que si la classe morphologique de tête appartient à ces deux classes, sa marge sur la classe suivante est au moins `.4`, et sa distance standardisée au prototype est au plus `.4`.
+5. Sinon, conserver l’abstention visuelle.
 
 Le seuil visuel reste celui des stratégies existantes (`.025`, `.020`, `.015`, `.010`, `.005`). Les valeurs `.4` sont des bornes d’indice géométrique propre au descripteur composite, non des seuils de similarité visuelle et non des probabilités. Elles sont plus conservatrices que plusieurs variantes évaluées et empêchent de laisser la morphologie proposer une classe absente du duo visuel. Le test de sensibilité figure dans le JSON d’expérimentation.
 
