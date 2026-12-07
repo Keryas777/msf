@@ -70,3 +70,31 @@ for(let x=2;x<15;x++) for(let y=2;y<5;y++) paint(joined,x,y,[255,255,255,255]);
 assert.ok(identity.analyzeGlyphCandidates(joined,dotLibrary).glyphs[0].warnings.includes("wide-run-possible-joined-glyphs"));
 assert.equal(identity.analyzeGlyphCandidates(image(8,8),dotLibrary).glyphs.length,0);
 assert.throws(()=>identity.analyzeGlyphCandidates(dotted,null));
+
+ // Ranking is experimental; exact confusables must stay unresolved.
+for (const strategy of ["soft-aspect", "tolerant-shape"]) {
+  const match = lib.match(a, { strategy });
+  assert.equal(match.text, null);
+  assert.equal(match.reason, "ambiguous-shape");
+  assert.equal(match.candidates[0].score, 1);
+  assert.equal(match.typography.uncertain, true);
+  assert.equal(match.diagnostics.strategy, strategy);
+  assert.equal(match.diagnostics.thresholdsCalibrated, false);
+  assert.equal(lib.match(a, { strategy, excludeSourceHash: "native-a" }).text, "Α");
+  assert.equal(identity.createGlyphLibrary().match(a, { strategy }).reason, "no-reference");
+}
+const narrow = ref("X","shape-a",["111","010","010","111"],"narrow");
+const wider = ref("X","shape-b",["111111","001100","001100","111111"],"wide");
+const styles = identity.createGlyphLibrary([{id:"styles",references:[narrow,wider]}]);
+const beforeStyle = styles.match(narrow,{strategy:"baseline"});
+const styled = styles.match(narrow,{strategy:"tolerant-shape"});
+assert.equal(styled.text, "X");
+assert.equal(styled.typography.fontCandidates.length, 2);
+assert.equal(styled.typography.fontCandidates[0].font, "narrow");
+assert.equal(styled.typography.fontCandidates[0].baselineScore, 1);
+assert.deepEqual(styles.match(narrow), beforeStyle);
+assert.equal(styles.match(narrow,{strategy:"soft-aspect",excludeSourceHash:"shape-a"}).typography.fontCandidates.length, 1);
+assert.throws(()=>lib.match(a,{strategy:"invalid"}));
+const altered = identity.createGlyphLibrary([{id:"wide",references:[wider]}]);
+assert.ok(altered.match(narrow,{strategy:"soft-aspect"}).candidates[0].score > altered.match(narrow).candidates[0].score);
+assert.ok(altered.match(narrow,{strategy:"tolerant-shape"}).candidates[0].score > altered.match(narrow).candidates[0].score);
