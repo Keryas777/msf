@@ -44,3 +44,9 @@ assert.throws(()=>renderWord(pack,"LI",{palette:[]}));
 assert.throws(()=>renderWord({id:"bad",references:[{...pack.references[0],metrics:null}]},"L"));
 assert.throws(()=>runBenchmark([pack],{heldOut:true}));
 console.log("Synthetic word benchmark tests: OK");
+
+assert.equal(measured.lineShear.visibleSequenceExact,true);
+assert.equal(measured.lineShearSlope,0);
+assert.equal(measured.lineShearPixelsPreserved,true);
+assert.equal(measured.lineShearComplete,true);
+assert.equal(summarize([measured],"lineShear").correctColors,2);
