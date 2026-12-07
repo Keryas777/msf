@@ -189,3 +189,16 @@ assert.equal(blank.diagnostics.matchCalls,0);
 assert.equal(identity.compareGlyphSegmentations(overlapRaster,identity.createGlyphLibrary(),{maxCuts:0}).runs[0].preferredMethod,null);
 assert.throws(()=>identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxMatchCalls:129}));
 assert.throws(()=>identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxCuts:9}));
+
+const manyRuns=image(18,10);
+for(let x=2;x<16;x+=3) for(let y=2;y<8;y++) paint(manyRuns,x,y,[255,255,255,255]);
+const rejectedRuns=identity.compareGlyphSegmentations(manyRuns,pairLib,{maxRuns:2});
+assert.equal(rejectedRuns.diagnostics.matchCalls,0);
+assert.ok(rejectedRuns.diagnostics.warnings.includes("too-many-runs"));
+assert.equal(rejectedRuns.runs.length,0);
+assert.equal(rejectedRuns.diagnostics.runCount,5);
+const budgetAll=identity.compareGlyphSegmentations(manyRuns,pairLib,{maxMatchCalls:2});
+assert.equal(budgetAll.diagnostics.matchCalls,2);
+assert.equal(budgetAll.runs.length,5);
+assert.ok(budgetAll.runs.every(r=>r.preferredMethod===null));
+assert.throws(()=>identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxRuns:0}));
