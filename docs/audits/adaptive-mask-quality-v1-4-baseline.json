@@ -1,7 +1,7 @@
 {
   "schema": "msf-adaptive-mask-quality-evaluation",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T17:45:21.055Z",
+  "generatedAt": "2026-12-07T17:51:23.727Z",
   "scope": "36 score crops from 18 captures; scores only; native representation; permanent library; source capture excluded; truths used only after extraction and matching",
   "versions": {
     "numericLibraryEngine": 1,
@@ -377,11 +377,41 @@
     ]
   },
   "timingMs": {
-    "extractionTotal": 768.111091999999,
-    "comparisonTotal": 3135.631832999999,
-    "total": 3903.7429249999977,
-    "extractionMeanPerFieldStrategy": 5.3341048055555484,
-    "comparisonMeanPerFieldStrategy": 21.775221062499995
+    "extractionTotal": 760.661969999998,
+    "comparisonTotal": 3108.4740289999963,
+    "total": 3869.135998999994,
+    "extractionMeanPerFieldStrategy": 5.282374791666652,
+    "comparisonMeanPerFieldStrategy": 21.586625201388863
+  },
+  "timingByStrategy": {
+    "current": {
+      "fields": 36,
+      "extractionTotal": 102.11811000000023,
+      "comparisonTotal": 761.8324859999998,
+      "total": 863.950596,
+      "meanTotalPerField": 23.998627666666668
+    },
+    "green-otsu": {
+      "fields": 36,
+      "extractionTotal": 217.0284749999994,
+      "comparisonTotal": 787.6160689999983,
+      "total": 1004.6445439999977,
+      "meanTotalPerField": 27.906792888888827
+    },
+    "adaptive": {
+      "fields": 36,
+      "extractionTotal": 215.24180600000034,
+      "comparisonTotal": 783.3171019999999,
+      "total": 998.5589080000002,
+      "meanTotalPerField": 27.73774744444445
+    },
+    "adaptive-quality": {
+      "fields": 36,
+      "extractionTotal": 226.273578999998,
+      "comparisonTotal": 775.7083719999986,
+      "total": 1001.9819509999966,
+      "meanTotalPerField": 27.832831972222127
+    }
   },
   "target312607": {
     "currentVsOtsu": {
@@ -1115,8 +1145,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 1.594122999999854,
-      "comparisonMs": 16.406122000000096,
+      "extractionMs": 1.6016159999999218,
+      "comparisonMs": 16.384825999999975,
       "rankings": [
         {
           "best": {
@@ -1265,8 +1295,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 3.632152000000133,
-      "comparisonMs": 21.38754700000004,
+      "extractionMs": 3.8978480000000673,
+      "comparisonMs": 19.452939000000015,
       "rankings": [
         {
           "best": {
@@ -1415,8 +1445,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 3.6119430000001103,
-      "comparisonMs": 16.239825999999994,
+      "extractionMs": 3.8513399999999365,
+      "comparisonMs": 19.531776000000036,
       "rankings": [
         {
           "best": {
@@ -1608,8 +1638,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 14.997953000000052,
-      "comparisonMs": 19.623291999999992,
+      "extractionMs": 15.760645000000068,
+      "comparisonMs": 24.064333000000033,
       "rankings": [
         {
           "best": {
@@ -1736,8 +1766,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 1.6353449999999157,
-      "comparisonMs": 16.384209000000055,
+      "extractionMs": 7.54442599999993,
+      "comparisonMs": 20.92784800000004,
       "rankings": [
         {
           "best": {
@@ -1886,8 +1916,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 3.487720000000081,
-      "comparisonMs": 20.111632999999983,
+      "extractionMs": 16.334281999999803,
+      "comparisonMs": 24.473197000000027,
       "rankings": [
         {
           "best": {
@@ -2036,8 +2066,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 3.86004899999989,
-      "comparisonMs": 15.929118000000017,
+      "extractionMs": 17.366746999999805,
+      "comparisonMs": 21.268682000000126,
       "rankings": [
         {
           "best": {
@@ -2229,8 +2259,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 3.9949679999999717,
-      "comparisonMs": 19.909504999999854,
+      "extractionMs": 21.924921999999924,
+      "comparisonMs": 23.825720000000047,
       "rankings": [
         {
           "best": {
@@ -2357,8 +2387,8 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 3.2723510000000715,
-      "comparisonMs": 2.4486849999998412,
+      "extractionMs": 1.3187290000000758,
+      "comparisonMs": 1.9267069999996238,
       "rankings": [
         null,
         null,
@@ -2457,8 +2487,8 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 14.910874000000149,
-      "comparisonMs": 17.5966599999997,
+      "extractionMs": 3.4079850000002807,
+      "comparisonMs": 16.489230999999563,
       "rankings": [
         {
           "best": {
@@ -2607,8 +2637,8 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 11.63030099999969,
-      "comparisonMs": 17.724989000000278,
+      "extractionMs": 2.963437999999769,
+      "comparisonMs": 15.501792000000023,
       "rankings": [
         {
           "best": {
@@ -2757,8 +2787,8 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 16.259465999999975,
-      "comparisonMs": 26.54386999999997,
+      "extractionMs": 2.956416999999874,
+      "comparisonMs": 15.97383899999977,
       "rankings": [
         {
           "best": {
@@ -2885,8 +2915,8 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 5.121842000000015,
-      "comparisonMs": 7.558919999999944,
+      "extractionMs": 1.2650690000000395,
+      "comparisonMs": 5.996249000000262,
       "rankings": [
         {
           "best": {
@@ -2995,8 +3025,8 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 13.555324000000383,
-      "comparisonMs": 16.79880200000025,
+      "extractionMs": 3.3600040000001172,
+      "comparisonMs": 16.671028999999635,
       "rankings": [
         {
           "best": {
@@ -3145,8 +3175,8 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 3.399128000000019,
-      "comparisonMs": 16.324621000000207,
+      "extractionMs": 3.4769970000002104,
+      "comparisonMs": 16.31557500000008,
       "rankings": [
         {
           "best": {
@@ -3295,8 +3325,8 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 5.691963999999643,
-      "comparisonMs": 24.66862200000014,
+      "extractionMs": 3.329439000000093,
+      "comparisonMs": 17.441677999999683,
       "rankings": [
         {
           "best": {

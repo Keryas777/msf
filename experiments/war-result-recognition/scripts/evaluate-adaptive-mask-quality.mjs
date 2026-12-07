@@ -155,6 +155,13 @@ for (const [fieldIndex, field] of scoreFields.entries()) {
 }
 const strategyTotals = Object.fromEntries(strategies.map((strategy) => [strategy, thresholds.map((threshold) =>
   ({ threshold, ...aggregate(records, strategy, threshold) }))]));
+const timingByStrategy = Object.fromEntries(strategies.map((strategy) => {
+  const rows = records.filter((row) => row.strategy === strategy);
+  const extraction = rows.reduce((sum, row) => sum + row.extractionMs, 0);
+  const comparison = rows.reduce((sum, row) => sum + row.comparisonMs, 0);
+  return [strategy, { fields: rows.length, extractionTotal: extraction, comparisonTotal: comparison,
+    total: extraction + comparison, meanTotalPerField: rows.length ? (extraction + comparison) / rows.length : null }];
+}));
 const currentFields = records.filter((row) => row.strategy === "current");
 const otsuFields = records.filter((row) => row.strategy === "green-otsu");
 const adaptiveFields = records.filter((row) => row.strategy === "adaptive");
@@ -200,6 +207,7 @@ const output = { schema: "msf-adaptive-mask-quality-evaluation", schemaVersion: 
   totalsByStrategyAndThreshold: strategyTotals,
   timingMs: { extractionTotal: extractionMs, comparisonTotal: comparisonMs, total: extractionMs + comparisonMs,
     extractionMeanPerFieldStrategy: extractionMs / records.length, comparisonMeanPerFieldStrategy: comparisonMs / records.length },
+  timingByStrategy,
   target312607: compactTarget ? { currentVsOtsu: compactTarget, note: "Only an evaluation label; not available to the mask-selection functions." } : null,
   fieldResults: stripped.filter((row) => changedMasks.includes(row.fieldIndex) || row.fieldIndex === target?.fieldIndex) };
 process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);
