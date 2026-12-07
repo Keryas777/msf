@@ -53,6 +53,8 @@ Descripteurs calculés sur la silhouette normalisée 48×64 :
 | Espaces négatifs | 43/88 | 24/48 | 19/40 |
 | Combinaison | 88/88 | 48/48 | 40/40 |
 
+La matrice de confusion complète de chaque approche est conservée dans le JSON. Pour la combinaison, toutes les classes sont reconnues sur les références tenues à l’écart : 0 (5/5), 1 (9/9), 2 (16/16), 3 (10/10), 4 (6/6), 5 (7/7), 6 (6/6), 7 (9/9), 8 (8/8) et 9 (12/12).
+
 La CV retient à chaque tour toutes les références d’une capture comme test et les quatre autres captures comme références, sans mélanger les glyphes d’une même capture entre entraînement et test. La combinaison fournit donc une séparation utile sur les références MSF, alors que chaque famille isolée échoue. La CV reste petite et liée au domaine des 88 références existantes.
 
 ## Règle V1.5 expérimentale
@@ -122,7 +124,7 @@ Mesures ponctuelles sur Node.js du runner courant : descripteurs permanents pré
 2. Dans **Moteur numérique**, cocher seulement `Trophées adverses`; laisser `Score LoSP`, `Score adverse` et `Trophées LoSP` décochés.
 3. Cocher uniquement la représentation `Native isolée`; décocher `Normalisée` et `Inclinaison native`.
 4. Pour le corpus, cocher seulement `Trophées`; décocher `Scores` et `Mixte`. Garder `Exclure la capture source des références` coché; `Comparer aussi la bibliothèque complète` décoché.
-5. Pour les masques, laisser `Masque actuel — référence` coché (les trophées gardent leur extraction V1.3.1); décocher les variantes de masque des scores. Garder le localisateur trophées `Actuel`.
+5. Pour les masques, laisser `Masque actuel — référence` coché (les trophées gardent leur extraction V1.3.1); décocher `Canal vert + Otsu`, `Masque adaptatif` et `Masque adaptatif qualitatif — V1.4 expérimental`. Garder le localisateur trophées `Reprise + corrections combinées (référence)`. Laisser `Exclure toutes les références de la capture analysée` coché, décocher `Comparer aussi à la bibliothèque complète`, et laisser `Diagnostics approfondis d’attribution (masques et composantes)` coché.
 6. Cocher `Template Matching + morphologie — V1.5 expérimentale`. Lancer une fois avec le seuil `0,005`.
 7. Vérifier visuellement les classements `6, 8, 6, 6`; l’écart visuel original doit rester respectivement `.004987`, `.025764`, `.003949`, `.000123` environ. Les changements doivent être limités aux positions 2 de 2681 et positions 2–3 de 2661.
 8. Changer le seuil à `0,010`, puis revenir à `0,005`. Les classements détaillés, descripteurs et temps de calcul ne doivent pas être recalculés; seule la décision de seuil se met à jour. Comparer les résultats `TM visuel` et `TM + morphologie`.
