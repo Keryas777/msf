@@ -248,3 +248,32 @@ assert.ok(limitedLine.diagnostics.warnings.includes("incomplete-line-comparison"
 assert.equal(identity.compareLineShears(image(8,8),lineLibrary).glyphs.length,0);
 assert.equal(identity.compareLineShears(lineRaster(0.2),identity.createGlyphLibrary()).preferredSlope,null);
 assert.throws(()=>identity.compareLineShears(lineRaster(0),lineLibrary,{maxMatchCalls:257}));
+
+// Phase refinement may recover the exact inverse of a rounded line shear.
+function phaseLine(slope,phase){
+  const raster=image(30,39);
+  for(let y=4;y<35;y++)for(let dx=0;dx<2;dx++){
+    const shift=Math.sign(slope)*Math.round((38-y)*Math.abs(slope)+phase);
+    paint(raster,10+shift+dx,y,[255,0,0,255]);
+    paint(raster,13+shift+dx,y,[0,0,255,255]);
+  }
+  return raster;
+}
+for(const slope of [-0.2,0.2]) for(const phase of [0.2,0.4,0.6,0.8]){
+  const raster=phaseLine(slope,phase),original=Array.from(raster.data);
+  const v1=identity.compareLineShears(raster,lineLibrary);
+  const v2=identity.compareLineShears(raster,lineLibrary,{refinePhases:true});
+  assert.equal(v2.selectedSlope,v1.selectedSlope);
+  assert.equal(v2.glyphs.reduce((n,g)=>n+g.foregroundPixels,0),124);
+  assert.ok(v2.phaseAlternatives.every(a=>a.foregroundPixels===124));
+  assert.deepEqual(Array.from(raster.data),original);
+  assert.equal(v2.diagnostics.phaseComplete,true);
+}
+const phaseStraight=identity.compareLineShears(lineRaster(0),lineLibrary,{refinePhases:true});
+assert.equal(phaseStraight.selectedSlope,0);
+assert.equal(phaseStraight.selectedPhase,0);
+assert.equal(phaseStraight.phaseAlternatives.length,0);
+assert.equal(phaseStraight.diagnostics.matchCalls,straightLine.diagnostics.matchCalls);
+const phaseBudget=identity.compareLineShears(phaseLine(0.2,0.4),lineLibrary,{refinePhases:true,maxMatchCalls:1});
+assert.equal(phaseBudget.selectedSlope,0);
+assert.equal(phaseBudget.diagnostics.matchCalls,1);
