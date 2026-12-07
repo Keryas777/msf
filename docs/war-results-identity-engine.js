@@ -586,11 +586,16 @@
     const { width, height, mask, runs } = prepared;
     const maxMatchCalls = options.maxMatchCalls ?? 48;
     const maxCuts = options.maxCuts ?? 4;
+    const maxRuns = options.maxRuns ?? 96;
+    if (!Number.isInteger(maxRuns) || maxRuns < 1 || maxRuns > 256) throw new RangeError("Invalid run limit");
     if (!Number.isInteger(maxMatchCalls) || maxMatchCalls < 1 || maxMatchCalls > 128 ||
         !Number.isInteger(maxCuts) || maxCuts < 0 || maxCuts > 8) throw new RangeError("Invalid segmentation budget");
     const strategy = options.strategy ?? "tolerant-shape";
     const warnings = [...prepared.diagnostics.warnings, "experimental-partitions-not-confirmed"];
     const results = [];
+    if (runs.length > maxRuns) return {runs:results,uncertain:true,diagnostics:{...prepared.diagnostics,
+      method:"component-cut-comparison-v1",strategy,matchCalls:0,maxMatchCalls,maxCuts,maxRuns,runCount:runs.length,
+      experimental:true,warnings:[...warnings,"too-many-runs"]}};
     let matchCalls = 0, exhausted = false;
     const visited = new Uint8Array(mask.length);
     function boundsOf(pixels) {
@@ -726,7 +731,7 @@
       if(result.alternatives.some(a=>a.foregroundPixels!==pixels.length)) throw new Error("Incomplete partition");
       const ranked=result.alternatives.filter(a=>Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
       // A score preference is only meaningful with a complete comparison.
-      if(ranked.length>=2 && ranked[0].score-ranked[1].score>=0.05 &&
+      if(ranked.length===result.alternatives.length && ranked.length>=2 && ranked[0].score-ranked[1].score>=0.05 &&
          !result.warnings.includes("match-budget-exhausted") && ranked[0].glyphs.every(g=>g.match?.text!=null)) {
         result.preferredMethod=ranked[0].method;
         result.preferredCutX=ranked[0].cutX??null;
@@ -734,7 +739,7 @@
     }
     if(exhausted) warnings.push("match-budget-exhausted");
     return {runs:results,uncertain:true,diagnostics:{...prepared.diagnostics,method:"component-cut-comparison-v1",
-      strategy,matchCalls,maxMatchCalls,maxCuts,experimental:true,warnings}};
+      strategy,matchCalls,maxMatchCalls,maxCuts,maxRuns,runCount:runs.length,experimental:true,warnings}};
   }
 
   return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations };
