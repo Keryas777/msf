@@ -160,12 +160,25 @@
       ? { source: "trophy-localizer-digit-reader-mask", foreground: () => mask } : null;
   }
   function extractGlyphsFromBoundsWithStrategy(imageData, category, bounds, reader, options = {}) {
-    const strategy = ["current", "green-otsu", "adaptive"].includes(options.strategy) ? options.strategy : "current";
+    const strategy = ["current", "green-otsu", "adaptive", "adaptive-quality"].includes(options.strategy) ? options.strategy : "current";
     const run = (selectedReader) => extractGlyphsFromBounds(imageData, category, bounds, selectedReader, options);
     const current = options.currentExtraction || run(reader);
     const quality = (result) => {
       const glyphs = result.glyphs || [], invalid = glyphs.filter((g) => !g.native || ["ambiguous", "empty"].includes(g.integrity?.status)).length;
-      return { invalid, componentCount: result.componentCount ?? result.ownershipDiagnostics?.components?.length ?? null,
+      let totalPixels = 0, secondaryPixels = 0, isolatedComponents = 0;
+      const componentsPerGlyph = glyphs.map((glyph) => {
+        if (!glyph.native) return 0;
+        const labeled = componentLabels(glyph.native.mask, glyph.native.width, glyph.native.height).boxes;
+        const areas = labeled.map((component) => component.area).sort((a, b) => b - a);
+        isolatedComponents += areas.length;
+        totalPixels += areas.reduce((sum, area) => sum + area, 0);
+        secondaryPixels += areas.slice(1).reduce((sum, area) => sum + area, 0);
+        return areas.length;
+      });
+      const componentCount = result.componentCount ?? result.ownershipDiagnostics?.components?.length ?? isolatedComponents;
+      return { invalid, componentCount, isolatedComponents, componentsPerGlyph,
+        excessComponentsPerGlyph: bounds.length ? Math.max(0, isolatedComponents - glyphs.filter((g) => g.native).length) / bounds.length : null,
+        secondaryFragmentPixelFraction: totalPixels ? secondaryPixels / totalPixels : null,
         assigned: result.assignedComponentCount ?? 0, unassigned: result.unassignedComponentCount ?? 0 };
     };
     const currentQuality = quality(current);
@@ -180,14 +193,33 @@
     const altGeometryValid = Number.isFinite(altQuality.componentCount) &&
       altQuality.componentCount >= Math.max(2, bounds.length - 2) && altQuality.componentCount <= bounds.length * 2 &&
       altQuality.assigned >= bounds.length && altQuality.unassigned === 0;
-    const chooseAlternative = strategy === "green-otsu" || (strategy === "adaptive" && currentQuality.invalid > 0 &&
+    let chooseAlternative = strategy === "green-otsu" || ((strategy === "adaptive" || strategy === "adaptive-quality") && currentQuality.invalid > 0 &&
       altPositionsValid && altGeometryValid && altQuality.invalid < currentQuality.invalid);
+    let qualitativeDecision = null;
+    if (strategy === "adaptive-quality" && currentQuality.invalid === 0 && altPositionsValid && altGeometryValid) {
+      const countMaskPixels = (mask) => { let count = 0; for (const value of mask) if (value) count++; return count; };
+      const currentMask = reader.foreground(imageData, category), currentInk = countMaskPixels(currentMask), alternativeInk = countMaskPixels(alt.mask);
+      let removed = 0;
+      for (let i = 0; i < currentMask.length; i++) if (currentMask[i] && !alt.mask[i]) removed++;
+      const retainedFraction = currentInk ? (currentInk - removed) / currentInk : 0;
+      const coverageRatio = currentInk ? alternativeInk / currentInk : 0;
+      const fragmentationImproved = currentQuality.excessComponentsPerGlyph > altQuality.excessComponentsPerGlyph &&
+        currentQuality.secondaryFragmentPixelFraction > altQuality.secondaryFragmentPixelFraction;
+      const pixelChangeSafe = retainedFraction >= 0.9 && coverageRatio >= 0.85 && coverageRatio <= 1.75;
+      qualitativeDecision = { selected: "current", reason: "current-mask-quality-sufficient", fragmentationImproved,
+        current: currentQuality, alternative: altQuality, retainedFraction, coverageRatio, pixelChangeSafe };
+      if (fragmentationImproved && pixelChangeSafe) {
+        chooseAlternative = true;
+        qualitativeDecision = { ...qualitativeDecision, selected: "green-otsu", reason: "lower-fragmentation-with-bounded-pixel-change" };
+      } else if (!fragmentationImproved) qualitativeDecision.reason = "no-demonstrated-fragmentation-improvement";
+      else qualitativeDecision.reason = "alternative-pixel-change-outside-guard";
+    }
     const chosen = chooseAlternative ? alternative : current;
-    return { ...chosen, strategy: chooseAlternative ? (strategy === "adaptive" ? "adaptive-green-otsu" : "green-otsu") : "current",
+    return { ...chosen, strategy: chooseAlternative ? (strategy === "adaptive-quality" ? "adaptive-quality-green-otsu" : strategy === "adaptive" ? "adaptive-green-otsu" : "green-otsu") : "current",
       strategyDiagnostics: { current: currentQuality, alternative: { ...altQuality, accepted: altPositionsValid && altGeometryValid,
         reason: !altPositionsValid ? "alternative-isolation-quality-guard" : !altGeometryValid ? "alternative-component-geometry-guard" : null,
         threshold: alt.threshold, coverage: alt.coverage },
-        selected: chooseAlternative ? "green-otsu" : "current" } };
+        selected: chooseAlternative ? "green-otsu" : "current", ...(qualitativeDecision ? { qualitative: qualitativeDecision, version: "adaptive-mask-quality-v1" } : {}) } };
   }
   function extractGlyphs(imageData, category, count, reader) {
     assertImageData(imageData);
