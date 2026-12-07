@@ -277,3 +277,23 @@ assert.equal(phaseStraight.diagnostics.matchCalls,straightLine.diagnostics.match
 const phaseBudget=identity.compareLineShears(phaseLine(0.2,0.4),lineLibrary,{refinePhases:true,maxMatchCalls:1});
 assert.equal(phaseBudget.selectedSlope,0);
 assert.equal(phaseBudget.diagnostics.matchCalls,1);
+
+// Lock the eight repaired geometries, rather than only testing conservation.
+for(const slope of [-0.2,0.2]) for(const phase of [0.2,0.4,0.6,0.8]){
+  const raster=phaseLine(slope,phase);
+  const old=identity.compareLineShears(raster,lineLibrary);
+  const refined=identity.compareLineShears(raster,lineLibrary,{refinePhases:true});
+  assert.equal(old.glyphs.length,1);
+  assert.equal(refined.glyphs.length,2);
+  assert.equal(refined.selectedPhase,phase);
+  assert.deepEqual(refined.glyphs.map(g=>g.match.text),["I","I"]);
+  assert.deepEqual(refined.glyphs.map(g=>g.color),["#ff0000","#0000ff"]);
+}
+const partialRaster=phaseLine(0.2,0.4);
+const partialBaseline=identity.compareLineShears(partialRaster,lineLibrary);
+const partialRefinement=identity.compareLineShears(partialRaster,lineLibrary,{refinePhases:true,maxMatchCalls:partialBaseline.diagnostics.matchCalls});
+assert.equal(partialRefinement.diagnostics.phaseComplete,false);
+assert.equal(partialRefinement.selectedPhase,0);
+assert.deepEqual(partialRefinement.glyphs,partialBaseline.glyphs);
+assert.ok(partialRefinement.diagnostics.warnings.includes("incomplete-phase-comparison"));
+assert.equal(partialRefinement.diagnostics.matchCalls,partialBaseline.diagnostics.matchCalls);
