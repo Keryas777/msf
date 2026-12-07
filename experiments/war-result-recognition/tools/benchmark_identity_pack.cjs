@@ -3,15 +3,15 @@ const fs = require("node:fs");
 const { performance } = require("node:perf_hooks");
 const { createGlyphLibrary } = require("../../../docs/war-results-identity-engine.js");
 const path = process.argv[2];
-if (!path) throw new Error("Usage: node benchmark_identity_pack.cjs /private/pack.json [baseline|soft-aspect|tolerant-shape] [--shear]");
+if (!path) throw new Error("Usage: node benchmark_identity_pack.cjs /private/pack.json [baseline|soft-aspect|tolerant-shape|shear-tolerant] [--shear]");
 const strategy = process.argv[3] || "baseline";
-if (!["baseline", "soft-aspect", "tolerant-shape"].includes(strategy)) throw new Error("Unknown strategy");
+if (!["baseline", "soft-aspect", "tolerant-shape", "shear-tolerant"].includes(strategy)) throw new Error("Unknown strategy");
 const shearExperiment = process.argv[4] === "--shear";
 if (process.argv[4] && !shearExperiment) throw new Error("Unknown benchmark option");
 const packs = JSON.parse(fs.readFileSync(path, "utf8"));
 // Controlled distortion of the original glyph, NOT a new independent source.
 // A rightward shear of 0.2 is about 11.3 degrees; it is not a measured MSF style.
-function shearReference(ref) {
+function shearReference(ref, slope = 0.2) {
   let left = ref.width, right = 0, top = ref.height, bottom = 0;
   for (let y = 0; y < ref.height; y++) for (let x = 0; x < ref.width; x++) {
     if (!ref.mask[y * ref.width + x]) continue;
@@ -20,10 +20,11 @@ function shearReference(ref) {
   }
   const height = bottom - top, w = right - left;
   if (height < 1 || w < 1) throw new Error("Empty glyph");
-  const width = w + Math.round((height-1)*0.2);
+  const extent = Math.round((height-1)*Math.abs(slope));
+  const width = w + extent;
   const mask = new Uint8Array(width*height);
   for (let y = 0; y < height; y++) {
-    const shift = Math.round((height-1-y)*0.2);
+    const shift = Math.sign(slope)*Math.round((height-1-y)*Math.abs(slope)) + (slope < 0 ? extent : 0);
     for (let x = 0; x < w; x++) mask[y*width+x+shift] = ref.mask[(y+top)*ref.width+x+left];
   }
   return { ...ref, width, height, mask };
@@ -50,7 +51,15 @@ console.log(JSON.stringify({
   thresholds: { minScore: 0.90, minMargin: 0.04, calibrated: false },
   referenceCount: all.referenceCount,
   selfCheckOnly: evaluate(all, packs.flatMap(p => p.references)),
-  ...(shearExperiment ? { syntheticShearSameSource: { slope: 0.2, ...evaluate(all, packs.flatMap(p => p.references).map(shearReference)) } } : {}),
+  ...(shearExperiment ? {
+    syntheticShearSameSource: [0.2, -0.2, 0.15].map(slope => ({
+      slope, ...evaluate(all, packs.flatMap(p => p.references).map(ref => shearReference(ref, slope)))
+    })),
+    syntheticShearHeldOutPack: packs.map(p => ({
+      id: p.id, slope: 0.2,
+      ...evaluate(createGlyphLibrary(packs.filter(q => q !== p)), p.references.map(ref => shearReference(ref, 0.2)))
+    }))
+  } : {}),
   heldOutPack: packs.map(p => ({
     id: p.id,
     ...evaluate(createGlyphLibrary(packs.filter(q => q !== p)), p.references)
