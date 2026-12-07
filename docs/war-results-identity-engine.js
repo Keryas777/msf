@@ -759,12 +759,18 @@
     let matchCalls=0, incomplete=false;
     const alternatives=[];
     const warnings=[...prepared.diagnostics.warnings,"line-shear-experimental"];
-    function evaluate(slope){
-      const extent=Math.round((height-1)*Math.abs(slope));
-      const correctedWidth=width+extent;
-      const rowOffsets=Array.from({length:height},(_,y)=>Math.sign(slope)*Math.round((height-1-y)*Math.abs(slope))+(slope<0?extent:0));
-      if(!ink.length)return {slope,correctedWidth,rowOffsets,glyphs:[],score:null,foregroundPixels:0,complete:true};
-      if(correctedWidth*height>1000000){incomplete=true;return {slope,complete:false,reason:"oversize-shear"};}
+    const refinePhases=options.refinePhases===true;
+    const phaseGrid=[0.2,0.4,0.6,0.8], minPhaseGain=0.001;
+    function offsetsFor(slope,phase){
+      const raw=Array.from({length:height},(_,y)=>Math.sign(slope)*Math.round((height-1-y)*Math.abs(slope)+phase));
+      const min=Math.min(...raw);
+      return raw.map(v=>v-min);
+    }
+    function evaluate(slope,phase=0){
+      const rowOffsets=offsetsFor(slope,phase);
+      const correctedWidth=width+Math.max(...rowOffsets);
+      if(!ink.length)return {slope,phase,correctedWidth,rowOffsets,glyphs:[],score:null,foregroundPixels:0,complete:true};
+      if(correctedWidth*height>1000000){incomplete=true;return {slope,phase,complete:false,reason:"oversize-shear"};}
       const columns=new Uint32Array(correctedWidth);
       for(const p of ink){const y=Math.floor(p/width);columns[p%width+rowOffsets[y]]++;}
       const runs=[];let start=-1;
@@ -773,7 +779,7 @@
         else if(start>=0){runs.push({x0:start,x1:x});start=-1;}
       }
       if(runs.length>maxRuns||matchCalls+runs.length>maxMatchCalls){
-        incomplete=true;return {slope,correctedWidth,rowOffsets,runCount:runs.length,complete:false,reason:runs.length>maxRuns?"too-many-runs":"match-budget-exhausted"};
+        incomplete=true;return {slope,phase,correctedWidth,rowOffsets,runCount:runs.length,complete:false,reason:runs.length>maxRuns?"too-many-runs":"match-budget-exhausted"};
       }
       const columnOwner=new Int32Array(correctedWidth).fill(-1);
       const groups=runs.map((r,i)=>{for(let x=r.x0;x<r.x1;x++)columnOwner[x]=i;return [];});
@@ -811,7 +817,7 @@
       // No OCR text, truth label, expected length or known alliance is used.
       const scored=glyphs.every(g=>Number.isFinite(g.match?.candidates?.[0]?.score));
       const score=scored?glyphs.reduce((n,g)=>n+g.foregroundPixels*g.match.candidates[0].score,0)/total-(slope?penalty:0):null;
-      return {slope,correctedWidth,rowOffsets,glyphs,score,foregroundPixels:total,complete:scored};
+      return {slope,phase,correctedWidth,rowOffsets,glyphs,score,foregroundPixels:total,complete:scored};
     }
     for(const slope of slopes)alternatives.push(evaluate(slope));
     const baseline=alternatives[0], ranked=alternatives.filter(a=>a.complete&&Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
@@ -819,12 +825,31 @@
     const complete=!incomplete&&alternatives.every(a=>a.complete);
     const prefer=complete&&baseline.complete&&Number.isFinite(baseline.score)&&best&&best.slope!==0&&
       best.score-baseline.score>=minGain&&runner&&best.score-runner.score>=minSeparation;
-    const selected=prefer?best:baseline;
+    let selected=prefer?best:baseline;
+    const phaseAlternatives=[];
+    // Refine only a slope already selected by the original comparison.
+    // Distinct row shifts, not arbitrary subpixel interpolation.
+    if(refinePhases&&prefer){
+      const seen=new Set([selected.rowOffsets.join(",")]);
+      for(const phase of phaseGrid){
+        const key=offsetsFor(selected.slope,phase).join(",");
+        if(seen.has(key))continue;
+        seen.add(key);
+        phaseAlternatives.push(evaluate(selected.slope,phase));
+      }
+      const phaseComplete=phaseAlternatives.every(a=>a.complete);
+      if(phaseComplete){
+        const refined=phaseAlternatives.slice().sort((a,b)=>b.score-a.score)[0];
+        if(refined&&refined.score-selected.score>=minPhaseGain)selected=refined;
+      }else warnings.push("incomplete-phase-comparison");
+    }
     if(!complete)warnings.push("incomplete-line-comparison");
     if(best&&best.slope!==0&&!prefer)warnings.push("slant-not-resolved");
     return {glyphs:selected.glyphs??[],alternatives,preferredSlope:prefer?best.slope:null,selectedSlope:selected.slope,
-      uncertain:true,diagnostics:{...prepared.diagnostics,method:"line-shear-projection-v1",strategy,matchCalls,maxMatchCalls,maxRuns,
-        slopes,penalty,minGain,minSeparation,complete,experimental:true,warnings}};
+      ...(refinePhases?{selectedPhase:selected.phase,phaseAlternatives}:{}),
+      uncertain:true,diagnostics:{...prepared.diagnostics,method:refinePhases?"line-shear-phase-v2":"line-shear-projection-v1",strategy,matchCalls,maxMatchCalls,maxRuns,
+        slopes,penalty,minGain,minSeparation,complete,experimental:true,warnings,
+        ...(refinePhases?{phaseGrid,minPhaseGain,phaseComplete:phaseAlternatives.every(a=>a.complete)}:{})}};
   }
 
   return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears };
