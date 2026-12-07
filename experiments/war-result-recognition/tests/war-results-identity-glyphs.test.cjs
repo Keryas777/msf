@@ -98,3 +98,46 @@ assert.throws(()=>lib.match(a,{strategy:"invalid"}));
 const altered = identity.createGlyphLibrary([{id:"wide",references:[wider]}]);
 assert.ok(altered.match(narrow,{strategy:"soft-aspect"}).candidates[0].score > altered.match(narrow).candidates[0].score);
 assert.ok(altered.match(narrow,{strategy:"tolerant-shape"}).candidates[0].score > altered.match(narrow).candidates[0].score);
+
+// A synthetic upright stem with asymmetric horizontal bars; shift rows without resampling.
+const upright = ref("F", "upright-f", [
+  "111110","110000","110000","111100","110000","110000","110000","110000","110000","110000","110000"
+]);
+function shiftRows(ref, slope) {
+  const extent = Math.round((ref.height - 1) * Math.abs(slope)), width = ref.width + extent;
+  const mask = new Uint8Array(width * ref.height);
+  for (let y=0;y<ref.height;y++) {
+    const shift = Math.sign(slope)*Math.round((ref.height-1-y)*Math.abs(slope))+(slope<0?extent:0);
+    for(let x=0;x<ref.width;x++) mask[y*width+x+shift]=ref.mask[y*ref.width+x];
+  }
+  return {...ref,width,mask};
+}
+const slantLib = identity.createGlyphLibrary([{id:"upright",references:[upright]}]);
+for (const slope of [-0.2,0.2]) {
+  const skew = shiftRows(upright,slope);
+  const original = Array.from(skew.mask);
+  const raw = slantLib.match(skew,{strategy:"tolerant-shape"});
+  const corrected = slantLib.match(skew,{strategy:"shear-tolerant"});
+  assert.equal(corrected.text,"F");
+  assert.equal(corrected.candidates[0].correctionSlope,-slope);
+  assert.equal(corrected.candidates[0].correctedScore,1);
+  assert.ok(corrected.candidates[0].score>raw.candidates[0].score);
+  assert.equal(corrected.typography.slantEvidence.classification,"undetermined");
+  assert.equal(corrected.typography.slantEvidence.uncertain,true);
+  assert.deepEqual(Array.from(skew.mask),original);
+  assert.equal(corrected.candidates[0].uncorrectedScore,raw.candidates[0].score);
+}
+const uprightRead=slantLib.match(upright,{strategy:"shear-tolerant"});
+assert.equal(uprightRead.candidates[0].correctionSlope,0);
+assert.equal(uprightRead.candidates[0].score,1);
+assert.equal(uprightRead.typography.slantEvidence.gain,0);
+assert.deepEqual(uprightRead.diagnostics.shearSlopes,[0,-0.1,0.1,-0.2,0.2]);
+const confusable=identity.createGlyphLibrary([{id:"twins",references:[upright,{...upright,text:"Ϝ",sourceHash:"other"}]}]);
+const ambiguousSlant=confusable.match(shiftRows(upright,0.2),{strategy:"shear-tolerant",minMargin:0});
+assert.equal(ambiguousSlant.text,null);
+assert.equal(ambiguousSlant.reason,"ambiguous-shape");
+assert.equal(confusable.match(shiftRows(upright,0.2),{strategy:"shear-tolerant",excludeSourceHash:"upright-f"}).text,"Ϝ");
+assert.equal(slantLib.match(upright,{strategy:"shear-tolerant",excludeSourceHash:"upright-f"}).reason,"no-reference");
+const onePixel=ref(".","point",["1"]);
+assert.deepEqual(identity.createGlyphLibrary([{id:"point",references:[onePixel]}]).match(onePixel,{strategy:"shear-tolerant"}).diagnostics.shearSlopes,[0]);
+assert.equal(identity.analyzeGlyphCandidates(dotted,dotLibrary,{strategy:"shear-tolerant"}).glyphs[0].match.text,"i");
