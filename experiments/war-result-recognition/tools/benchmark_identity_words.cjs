@@ -86,6 +86,7 @@ function evaluateWord(pack,library,text,geometry={},matcher={}){
   const rendered=renderWord(pack,text,geometry);
   const before=identity.analyzeGlyphCandidates(rendered.imageData,library,matcher);
   const compared=identity.compareGlyphSegmentations(rendered.imageData,library,matcher);
+  const lineShear=identity.compareLineShears(rendered.imageData,library,{...matcher,maxMatchCalls:96});
   const selected=[],methods={};let unresolved=0;
   for(const run of compared.runs){
     const preferred=run.alternatives.find(a=>a.method===run.preferredMethod&&(a.cutX??null)===(run.preferredCutX??null));
@@ -96,6 +97,9 @@ function evaluateWord(pack,library,text,geometry={},matcher={}){
   return {text,pack:pack.id,libraryReferenceCount:library.referenceCount,geometry:{scale:geometry.scale??1,tracking:geometry.tracking??0,slope:geometry.slope??0,multicolor:(geometry.palette?.length??1)>1},
     spaces:rendered.spaces,collisions:rendered.collisions,expectedPixels:rendered.truth.reduce((s,g)=>s+g.visiblePixels,0),
     projection:measure(before.glyphs,rendered.truth),partition:measure(selected,rendered.truth),
+    lineShear:measure(lineShear.glyphs,rendered.truth),lineShearSlope:lineShear.selectedSlope,lineShearPreferred:lineShear.preferredSlope,
+    lineShearComplete:lineShear.diagnostics.complete,lineShearCalls:lineShear.diagnostics.matchCalls,
+    lineShearPixelsPreserved:lineShear.alternatives.filter(a=>a.glyphs).every(a=>a.foregroundPixels===rendered.truth.reduce((s,g)=>s+g.visiblePixels,0)),
     unresolvedRuns:unresolved,methods,matchCalls:compared.diagnostics.matchCalls,
     foregroundPixels:compared.diagnostics.foreground,warnings:compared.diagnostics.warnings};
 }
@@ -130,7 +134,7 @@ function runBenchmark(packs,options={}){
     }
   }
   return {strategy,heldOut,referenceCount:packs.reduce((n,p)=>n+p.references.length,0),
-    results,skipped,summary:{projection:summarize(results,"projection"),partition:summarize(results,"partition")},
+    results,skipped,summary:{projection:summarize(results,"projection"),partition:summarize(results,"partition"),lineShear:summarize(results,"lineShear")},
     limitations:["Synthetic SDF silhouettes; not TextMesh Pro rendering","Spaces not recognized or included in sequence score","Index-aligned glyph and color metrics only when counts agree","Same-build sources even with held-out weight"]};
 }
 module.exports={renderWord,measure,evaluateWord,summarize,runBenchmark};
