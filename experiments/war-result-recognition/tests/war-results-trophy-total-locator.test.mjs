@@ -121,6 +121,12 @@ test('native crop components separate adjacent italic glyphs even when their bou
   assert.equal(result.diagnostics.groups[1].reason, 'two-full-height-native-components-form-coherent-glyph-positions');
   assert.ok(result.diagnostics.groups[1].metrics.leftWidthRatio > result.diagnostics.groups[1].metrics.rightWidthRatio,
     'a narrow one-like component remains a separate glyph');
+  const scaled = trophyLocator.refineGlyphGroupsFromNativeComponents(
+    groups.map((group) => Object.fromEntries(Object.entries(group).map(([key, value]) => [key, typeof value === 'number' && key !== 'id' ? value * (key === 'area' ? 9 : 3) : value]))),
+    native.map((component) => Object.fromEntries(Object.entries(component).map(([key, value]) => [key, typeof value === 'number' && key !== 'id' ? value * (key === 'area' ? 9 : 3) : value])))
+  );
+  assert.equal(scaled.diagnostics.groupCountAfter, 4, 'proportional geometry keeps the same result at a larger raster resolution');
+  assert.deepEqual(scaled.groups.map((group) => group.nativeComponentId ?? null), [null, 2, 3, null]);
 });
 
 test('native grouping does not split short fragments or tightly overlapping same-glyph parts', () => {
