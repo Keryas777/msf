@@ -202,3 +202,49 @@ assert.equal(budgetAll.diagnostics.matchCalls,2);
 assert.equal(budgetAll.runs.length,5);
 assert.ok(budgetAll.runs.every(r=>r.preferredMethod===null));
 assert.throws(()=>identity.compareGlyphSegmentations(overlapRaster,pairLib,{maxRuns:0}));
+
+// Global shear: two tall, close stems whose horizontal projections overlap.
+const lineRef=ref("I","line-stem",Array.from({length:31},()=>"11"));
+const lineLibrary=identity.createGlyphLibrary([{id:"line",references:[lineRef]}]);
+function lineRaster(slope){
+  const raster=image(30,39);
+  for(let y=4;y<35;y++)for(let dx=0;dx<2;dx++){
+    const shift=Math.sign(slope)*Math.round((38-y)*Math.abs(slope));
+    paint(raster,10+shift+dx,y,[255,0,0,255]);
+    paint(raster,14+shift+dx,y,[0,0,255,255]);
+  }
+  return raster;
+}
+for(const slope of [-0.2,0.2]){
+  const raster=lineRaster(slope),before=Array.from(raster.data);
+  const result=identity.compareLineShears(raster,lineLibrary);
+  assert.equal(result.alternatives[0].glyphs.length,1);
+  assert.equal(result.selectedSlope,-slope);
+  assert.equal(result.preferredSlope,-slope);
+  assert.equal(result.glyphs.length,2);
+  assert.deepEqual(result.glyphs.map(g=>g.match.text),["I","I"]);
+  assert.deepEqual(result.glyphs.map(g=>g.color),["#ff0000","#0000ff"]);
+  assert.equal(result.glyphs.reduce((n,g)=>n+g.foregroundPixels,0),124);
+  assert.ok(result.alternatives.every(a=>a.foregroundPixels===124));
+  assert.deepEqual(Array.from(raster.data),before);
+  assert.equal(result.uncertain,true);
+  for(const a of result.alternatives)for(const g of a.glyphs){
+    let n=0;
+    for(let y=g.bounds.y0;y<g.bounds.y1;y++)for(let x=g.bounds.x0;x<g.bounds.x1;x++){
+      const tx=x+a.rowOffsets[y];
+      if(tx>=g.correctedBounds.x0&&tx<g.correctedBounds.x1&&identity.prepareIdentityMask(raster).mask[y*raster.width+x])n++;
+    }
+    assert.equal(n,g.foregroundPixels);
+  }
+}
+const straightLine=identity.compareLineShears(lineRaster(0),lineLibrary);
+assert.equal(straightLine.selectedSlope,0);
+assert.equal(straightLine.preferredSlope,null);
+assert.equal(straightLine.glyphs.length,2);
+const limitedLine=identity.compareLineShears(lineRaster(0.2),lineLibrary,{maxMatchCalls:1});
+assert.equal(limitedLine.selectedSlope,0);
+assert.equal(limitedLine.diagnostics.matchCalls,1);
+assert.ok(limitedLine.diagnostics.warnings.includes("incomplete-line-comparison"));
+assert.equal(identity.compareLineShears(image(8,8),lineLibrary).glyphs.length,0);
+assert.equal(identity.compareLineShears(lineRaster(0.2),identity.createGlyphLibrary()).preferredSlope,null);
+assert.throws(()=>identity.compareLineShears(lineRaster(0),lineLibrary,{maxMatchCalls:257}));
