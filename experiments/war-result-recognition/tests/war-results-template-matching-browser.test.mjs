@@ -20,8 +20,9 @@ function digitRgba(digit) {
 function syntheticLibrary(sourceCaptureId) {
   const references = [];
   for (const captureId of [sourceCaptureId, 'independent-test-capture']) for (const fieldType of ['score', 'trophy']) for (const digit of '0123456789') {
-    const native = digitRgba(digit), mask = Buffer.alloc(native.width * native.height, Number(digit) % 2).toString('base64');
-    native.mask = mask;
+    const native = digitRgba(digit), pixels = Buffer.from(native.rgba, 'base64'), mask = Buffer.alloc(native.width * native.height);
+    for (let i = 0; i < mask.length; i++) mask[i] = pixels[i * 4] < 250 ? 1 : 0;
+    native.mask = mask.toString('base64');
     references.push({ id: `${captureId}-${fieldType}-${digit}`, digit, native, normalized: { ...native }, sheared: { ...native },
       source: { captureId, fieldType, field: fieldType === 'score' ? 'localScore' : 'localTrophies', side: 'losp', position: Number(digit) },
       metadata: { status: 'manually-validated', synthetic: false } });
@@ -55,7 +56,7 @@ async function makeCapture(page) {
   return Buffer.from(base64, 'base64');
 }
 
-async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false) {
+async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false) {
   const browser = await webkit.launch({ headless: true });
   const page = await browser.newPage({ acceptDownloads: true });
   const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
@@ -104,6 +105,9 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       const matcher = window.WarResultsTemplateMatching, rank = matcher.rank;
       window.__tmRankCalls = 0;
       matcher.rank = function (...args) { window.__tmRankCalls++; return rank.apply(this, args); };
+      const morphology = window.WarResultsTemplateMatchingMorphology, morphRank = morphology.rank;
+      window.__tmMorphologyRankCalls = 0;
+      morphology.rank = function (...args) { window.__tmMorphologyRankCalls++; return morphRank.apply(this, args); };
     });
     const fieldOptions = page.locator('[data-lab-field]');
     for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
@@ -115,6 +119,8 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     await page.locator('[data-tm-corpus="score"]').check();
     await page.locator('[data-tm-corpus="trophy"]').check();
     await page.locator('#templateMatchingTrophyLocatorStrategy').selectOption(trophyLocatorStrategy);
+    assert.equal(await page.locator('#templateMatchingMorphologyV15').isChecked(), false, 'the V1.5 experiment is off by default');
+    if (morphologyEnabled) await page.locator('#templateMatchingMorphologyV15').check();
     assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(), true);
     assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(), true);
     await page.getByRole('button', { name: 'Comparer le Template Matching' }).click();
@@ -145,6 +151,12 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     const downloadPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const download = await downloadPromise, filepath = await download.path(); assert.ok(filepath);
     const report = JSON.parse(await readFile(filepath, 'utf8'));
+    if (morphologyEnabled) {
+      assert.equal(report.configurations.morphologyVersion, '1.5.0-experimental');
+      assert.equal(report.configurations.recognitionStrategy, 'template-matching+morphology-v1.5-experimental');
+      assert.ok(report.fields[0].configurations[0].glyphResults[0].morphology.rank.classes.length > 1);
+      assert.ok(await page.locator('[data-tm-morph-final]').count() > 0);
+    }
     if (selectedField.endsWith('Trophies')) {
       assert.equal(report.configurations.trophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].requestedTrophyLocatorStrategy, trophyLocatorStrategy);
@@ -164,9 +176,20 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
       assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
       assert.equal(isolation.fields[0].segmentationDiagnostics.groupCountAfter, 4, 'targeted isolation export carries glyph segmentation diagnostics');
+    } else if (morphologyEnabled) {
+      assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
+      const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+      const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
+      const isolation = JSON.parse(await readFile(isolationPath, 'utf8'));
+      assert.equal(isolation.configurations.recognitionStrategy, 'template-matching+morphology-v1.5-experimental');
+      assert.equal(isolation.configurations.morphologyVersion, '1.5.0-experimental');
+      assert.ok(isolation.fields[0].recognitionDiagnostics[0].glyphs[0].morphology.rank.classes.length > 1);
+      assert.equal(isolation.fields[0].ownershipDiagnostics.fieldRaster.rgbaBase64.length > 0, true);
     }
     const rankCallsAfterRecognition = await page.evaluate(() => window.__tmRankCalls);
     assert.ok(rankCallsAfterRecognition > 0);
+    const morphologyRankCallsAfterRecognition = await page.evaluate(() => window.__tmMorphologyRankCalls);
+    assert.equal(morphologyRankCallsAfterRecognition > 0, morphologyEnabled);
     assert.equal(report.configurations.initialAbstentionGap, 0.025);
     assert.equal(report.configurations.selectedThreshold, 0.025);
     await page.locator('.tm-threshold-results > summary').click();
@@ -174,6 +197,9 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     assert.match(await page.locator('#tmThresholdConfiguration').inputValue(), /\|(capture|none)$/);
     await page.locator('#templateMatchingThresholdPreset').selectOption('0.005');
     assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition, 'changing threshold must not rerun ranking');
+    assert.equal(await page.evaluate(() => window.__tmMorphologyRankCalls), morphologyRankCallsAfterRecognition, 'changing threshold must not rerun morphology ranking');
+    if (morphologyEnabled) assert.ok(report.fields[0].configurations[0].glyphResults[0].morphology.rank.classes.length > 1,
+      'threshold changes do not discard the cached morphology ranking');
     assert.equal(await page.locator('#exportTemplateMatchingSummaryJsonButton').isEnabled(), true);
     const compactPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
     const compactFile = await compactPromise, compactPath = await compactFile.path(); assert.ok(compactPath);
@@ -181,6 +207,10 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     assert.equal(compact.schema, 'msf-template-matching-numeric-summary');
     assert.equal(compact.report.configurations.selectedThreshold, 0.005);
     assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].classes.length > 0);
+    if (morphologyEnabled) {
+      assert.equal(compact.report.fields[0].configurations[0].glyphResults[0].morphology.version, '1.5.0-experimental');
+      assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].morphology.thresholdDecisions['0.005']);
+    }
     if (selectedField.endsWith('Trophies')) assert.equal(compact.report.fields[0].segmentationDiagnostics.groupCountAfter, 4,
       'compact export retains geometry-only segmentation diagnostics');
     const compactText = JSON.stringify(compact);
@@ -217,6 +247,11 @@ test('WebKit real import-to-export flow works with native arrayBuffer and FileRe
   assert.ok(fallback.fallbackReads > 0);
   assert.equal(normal.captureId, fallback.captureId);
   assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
+});
+
+test('WebKit optional V1.5 morphology reuses visual extraction and exports threshold-only decisions', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'localScore', 'current', false, true);
+  assert.ok(result.glyphs > 0);
 });
 
 test('WebKit template-matching UI runs the icon-anchored trophy locator and exports its diagnostics', { skip: !enabled, timeout: 180000 }, async () => {

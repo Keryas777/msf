@@ -1,0 +1,4988 @@
+{
+  "schema": "msf-war-results-morphology-evaluation",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-07T22:35:11.774Z",
+  "inputs": {
+    "isolation": {
+      "bytes": 9454146,
+      "sha256": "db798e5cae958e1425811c0557abdd6f9173ae95ea5bac28115343ea1c5caedd"
+    },
+    "numericSummary": {
+      "bytes": 9039494,
+      "sha256": "450ba28117d504767d7a9980432925cd7f47356894ae02c64bedc3defbfbe97c"
+    },
+    "permanentLibrary": {
+      "references": 88,
+      "byFieldType": {
+        "score": 48,
+        "trophy": 40
+      },
+      "bytes": 4830354,
+      "sha256": "c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af",
+      "expectedSha256": "c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af"
+    },
+    "matcherVersion": "1.0.0",
+    "segmentationVersion": "repository native component reader; field strategy current",
+    "comparison": {
+      "representation": "native",
+      "visualCorpus": "score",
+      "sourceCaptureExcluded": true,
+      "shiftTolerance": 1,
+      "aggregation": "mean of top three per digit",
+      "thresholds": [
+        0.025,
+        0.02,
+        0.015,
+        0.01,
+        0.005
+      ]
+    }
+  },
+  "methods": {
+    "topology": "4/8-connected enclosed-background components, normalized locations and areas",
+    "projections": "8 horizontal and 6 vertical normalized ink bins plus density and lower ink share",
+    "negative": "4x4 normalized spatial occupancy of enclosed background pixels",
+    "combined": "topology + negative-space grid + ink projections + density"
+  },
+  "performance": {
+    "referenceDescriptorPrecomputeMs": 142.05899599999998,
+    "leaveOneCaptureOutElapsedMs": 452.87285499999996,
+    "targetDescriptorAndClassificationMs": 142.88203299999986,
+    "note": "Node.js measurement on the current runner; browser/iPhone timings are not inferred."
+  },
+  "leaveOneCaptureOut": {
+    "captureCount": 5,
+    "total": 88,
+    "accuracy": {
+      "topology": {
+        "correct": 44,
+        "total": 88,
+        "byFieldType": {
+          "score": {
+            "correct": 25,
+            "total": 48
+          },
+          "trophy": {
+            "correct": 19,
+            "total": 40
+          }
+        }
+      },
+      "projections": {
+        "correct": 82,
+        "total": 88,
+        "byFieldType": {
+          "score": {
+            "correct": 47,
+            "total": 48
+          },
+          "trophy": {
+            "correct": 35,
+            "total": 40
+          }
+        }
+      },
+      "negative": {
+        "correct": 43,
+        "total": 88,
+        "byFieldType": {
+          "score": {
+            "correct": 24,
+            "total": 48
+          },
+          "trophy": {
+            "correct": 19,
+            "total": 40
+          }
+        }
+      },
+      "combined": {
+        "correct": 88,
+        "total": 88,
+        "byFieldType": {
+          "score": {
+            "correct": 48,
+            "total": 48
+          },
+          "trophy": {
+            "correct": 40,
+            "total": 40
+          }
+        }
+      }
+    },
+    "thresholdCounterfactuals": {
+      "topology": {
+        "0.025": {
+          "references": 88,
+          "baselineAccepted": 72,
+          "baselineAbstentions": 16,
+          "baselineCorrectAccepted": 72,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 16,
+          "decisionsChanged": 0
+        },
+        "0.02": {
+          "references": 88,
+          "baselineAccepted": 80,
+          "baselineAbstentions": 8,
+          "baselineCorrectAccepted": 80,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 8,
+          "decisionsChanged": 0
+        },
+        "0.015": {
+          "references": 88,
+          "baselineAccepted": 85,
+          "baselineAbstentions": 3,
+          "baselineCorrectAccepted": 85,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 3,
+          "decisionsChanged": 0
+        },
+        "0.01": {
+          "references": 88,
+          "baselineAccepted": 86,
+          "baselineAbstentions": 2,
+          "baselineCorrectAccepted": 86,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 2,
+          "decisionsChanged": 0
+        },
+        "0.005": {
+          "references": 88,
+          "baselineAccepted": 88,
+          "baselineAbstentions": 0,
+          "baselineCorrectAccepted": 88,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 0,
+          "decisionsChanged": 0
+        }
+      },
+      "projections": {
+        "0.025": {
+          "references": 88,
+          "baselineAccepted": 72,
+          "baselineAbstentions": 16,
+          "baselineCorrectAccepted": 72,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 84,
+          "augmentedAcceptedErrors": 4,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 16,
+          "decisionsChanged": 4
+        },
+        "0.02": {
+          "references": 88,
+          "baselineAccepted": 80,
+          "baselineAbstentions": 8,
+          "baselineCorrectAccepted": 80,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 86,
+          "augmentedAcceptedErrors": 2,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 8,
+          "decisionsChanged": 2
+        },
+        "0.015": {
+          "references": 88,
+          "baselineAccepted": 85,
+          "baselineAbstentions": 3,
+          "baselineCorrectAccepted": 85,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 87,
+          "augmentedAcceptedErrors": 1,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 3,
+          "decisionsChanged": 1
+        },
+        "0.01": {
+          "references": 88,
+          "baselineAccepted": 86,
+          "baselineAbstentions": 2,
+          "baselineCorrectAccepted": 86,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 87,
+          "augmentedAcceptedErrors": 1,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 2,
+          "decisionsChanged": 1
+        },
+        "0.005": {
+          "references": 88,
+          "baselineAccepted": 88,
+          "baselineAbstentions": 0,
+          "baselineCorrectAccepted": 88,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 0,
+          "decisionsChanged": 0
+        }
+      },
+      "negative": {
+        "0.025": {
+          "references": 88,
+          "baselineAccepted": 72,
+          "baselineAbstentions": 16,
+          "baselineCorrectAccepted": 72,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 87,
+          "augmentedAcceptedErrors": 1,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 16,
+          "decisionsChanged": 1
+        },
+        "0.02": {
+          "references": 88,
+          "baselineAccepted": 80,
+          "baselineAbstentions": 8,
+          "baselineCorrectAccepted": 80,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 8,
+          "decisionsChanged": 0
+        },
+        "0.015": {
+          "references": 88,
+          "baselineAccepted": 85,
+          "baselineAbstentions": 3,
+          "baselineCorrectAccepted": 85,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 3,
+          "decisionsChanged": 0
+        },
+        "0.01": {
+          "references": 88,
+          "baselineAccepted": 86,
+          "baselineAbstentions": 2,
+          "baselineCorrectAccepted": 86,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 2,
+          "decisionsChanged": 0
+        },
+        "0.005": {
+          "references": 88,
+          "baselineAccepted": 88,
+          "baselineAbstentions": 0,
+          "baselineCorrectAccepted": 88,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 0,
+          "decisionsChanged": 0
+        }
+      },
+      "combined": {
+        "0.025": {
+          "references": 88,
+          "baselineAccepted": 72,
+          "baselineAbstentions": 16,
+          "baselineCorrectAccepted": 72,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 16,
+          "decisionsChanged": 0
+        },
+        "0.02": {
+          "references": 88,
+          "baselineAccepted": 80,
+          "baselineAbstentions": 8,
+          "baselineCorrectAccepted": 80,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 8,
+          "decisionsChanged": 0
+        },
+        "0.015": {
+          "references": 88,
+          "baselineAccepted": 85,
+          "baselineAbstentions": 3,
+          "baselineCorrectAccepted": 85,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 3,
+          "decisionsChanged": 0
+        },
+        "0.01": {
+          "references": 88,
+          "baselineAccepted": 86,
+          "baselineAbstentions": 2,
+          "baselineCorrectAccepted": 86,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 2,
+          "decisionsChanged": 0
+        },
+        "0.005": {
+          "references": 88,
+          "baselineAccepted": 88,
+          "baselineAbstentions": 0,
+          "baselineCorrectAccepted": 88,
+          "baselineAcceptedErrors": 0,
+          "augmentedAccepted": 88,
+          "augmentedCorrect": 88,
+          "augmentedAcceptedErrors": 0,
+          "augmentedAbstentions": 0,
+          "morphologyAppliedTo": 0,
+          "decisionsChanged": 0
+        }
+      }
+    },
+    "gatedThresholdCounterfactuals": {
+      "topology": {
+        "0.025/0.2/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 14
+        },
+        "0.025/0.2/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 14
+        },
+        "0.025/0.2/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 14
+        },
+        "0.025/0.3/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 84,
+          "correct": 84,
+          "acceptedErrors": 0,
+          "abstentions": 4,
+          "morphologyApplied": 12
+        },
+        "0.025/0.3/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 84,
+          "correct": 84,
+          "acceptedErrors": 0,
+          "abstentions": 4,
+          "morphologyApplied": 12
+        },
+        "0.025/0.3/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 84,
+          "correct": 84,
+          "acceptedErrors": 0,
+          "abstentions": 4,
+          "morphologyApplied": 12
+        },
+        "0.025/0.4/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 8
+        },
+        "0.025/0.4/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 8
+        },
+        "0.025/0.4/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 8
+        },
+        "0.02/0.2/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 6
+        },
+        "0.02/0.2/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 6
+        },
+        "0.02/0.2/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 6
+        },
+        "0.02/0.3/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 5
+        },
+        "0.02/0.3/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 5
+        },
+        "0.02/0.3/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 5
+        },
+        "0.02/0.4/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 83,
+          "correct": 83,
+          "acceptedErrors": 0,
+          "abstentions": 5,
+          "morphologyApplied": 3
+        },
+        "0.02/0.4/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 83,
+          "correct": 83,
+          "acceptedErrors": 0,
+          "abstentions": 5,
+          "morphologyApplied": 3
+        },
+        "0.02/0.4/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 83,
+          "correct": 83,
+          "acceptedErrors": 0,
+          "abstentions": 5,
+          "morphologyApplied": 3
+        },
+        "0.015/0.2/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.2/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.2/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.3/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.3/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.3/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.4/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 1
+        },
+        "0.015/0.4/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 1
+        },
+        "0.015/0.4/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 1
+        },
+        "0.01/0.2/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.2/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.2/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.3/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.3/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.3/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.4/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.4/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.4/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.005/0.2/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        }
+      },
+      "projections": {
+        "0.025/0.2/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.2/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.2/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.3/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.3/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.3/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.4/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.4/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.025/0.4/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 72,
+          "correct": 72,
+          "acceptedErrors": 0,
+          "abstentions": 16,
+          "morphologyApplied": 0
+        },
+        "0.02/0.2/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.2/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.2/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.3/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.3/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.3/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.4/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.4/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.02/0.4/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 0
+        },
+        "0.015/0.2/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.2/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.2/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.3/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.3/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.3/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.4/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.4/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.015/0.4/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 0
+        },
+        "0.01/0.2/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.2/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.2/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.3/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.3/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.3/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.4/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.4/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.01/0.4/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        }
+      },
+      "negative": {
+        "0.025/0.2/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 81,
+          "correct": 81,
+          "acceptedErrors": 0,
+          "abstentions": 7,
+          "morphologyApplied": 9
+        },
+        "0.025/0.2/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 83,
+          "correct": 83,
+          "acceptedErrors": 0,
+          "abstentions": 5,
+          "morphologyApplied": 11
+        },
+        "0.025/0.2/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 83,
+          "correct": 83,
+          "acceptedErrors": 0,
+          "abstentions": 5,
+          "morphologyApplied": 11
+        },
+        "0.025/0.3/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 80,
+          "correct": 80,
+          "acceptedErrors": 0,
+          "abstentions": 8,
+          "morphologyApplied": 8
+        },
+        "0.025/0.3/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 81,
+          "correct": 81,
+          "acceptedErrors": 0,
+          "abstentions": 7,
+          "morphologyApplied": 9
+        },
+        "0.025/0.3/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 81,
+          "correct": 81,
+          "acceptedErrors": 0,
+          "abstentions": 7,
+          "morphologyApplied": 9
+        },
+        "0.025/0.4/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 78,
+          "correct": 78,
+          "acceptedErrors": 0,
+          "abstentions": 10,
+          "morphologyApplied": 6
+        },
+        "0.025/0.4/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 78,
+          "correct": 78,
+          "acceptedErrors": 0,
+          "abstentions": 10,
+          "morphologyApplied": 6
+        },
+        "0.025/0.4/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 78,
+          "correct": 78,
+          "acceptedErrors": 0,
+          "abstentions": 10,
+          "morphologyApplied": 6
+        },
+        "0.02/0.2/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 6
+        },
+        "0.02/0.2/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 7
+        },
+        "0.02/0.2/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 7
+        },
+        "0.02/0.3/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 5
+        },
+        "0.02/0.3/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 5
+        },
+        "0.02/0.3/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 85,
+          "correct": 85,
+          "acceptedErrors": 0,
+          "abstentions": 3,
+          "morphologyApplied": 5
+        },
+        "0.02/0.4/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 84,
+          "correct": 84,
+          "acceptedErrors": 0,
+          "abstentions": 4,
+          "morphologyApplied": 4
+        },
+        "0.02/0.4/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 84,
+          "correct": 84,
+          "acceptedErrors": 0,
+          "abstentions": 4,
+          "morphologyApplied": 4
+        },
+        "0.02/0.4/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 84,
+          "correct": 84,
+          "acceptedErrors": 0,
+          "abstentions": 4,
+          "morphologyApplied": 4
+        },
+        "0.015/0.2/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.2/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.2/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.3/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.3/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.3/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.4/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.4/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.015/0.4/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 2
+        },
+        "0.01/0.2/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.2/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.2/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.3/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.3/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.3/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.4/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.4/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.01/0.4/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 1
+        },
+        "0.005/0.2/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        }
+      },
+      "combined": {
+        "0.025/0.2/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 15
+        },
+        "0.025/0.2/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 16
+        },
+        "0.025/0.2/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 16
+        },
+        "0.025/0.3/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 15
+        },
+        "0.025/0.3/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 16
+        },
+        "0.025/0.3/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 16
+        },
+        "0.025/0.4/0.3": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 86,
+          "correct": 86,
+          "acceptedErrors": 0,
+          "abstentions": 2,
+          "morphologyApplied": 14
+        },
+        "0.025/0.4/0.4": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 15
+        },
+        "0.025/0.4/0.5": {
+          "visualGapThreshold": 0.025,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 15
+        },
+        "0.02/0.2/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 7
+        },
+        "0.02/0.2/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 8
+        },
+        "0.02/0.2/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 8
+        },
+        "0.02/0.3/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 7
+        },
+        "0.02/0.3/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 8
+        },
+        "0.02/0.3/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 8
+        },
+        "0.02/0.4/0.3": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 87,
+          "correct": 87,
+          "acceptedErrors": 0,
+          "abstentions": 1,
+          "morphologyApplied": 7
+        },
+        "0.02/0.4/0.4": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 8
+        },
+        "0.02/0.4/0.5": {
+          "visualGapThreshold": 0.02,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 8
+        },
+        "0.015/0.2/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.2/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.2/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.3/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.3/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.3/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.4/0.3": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.4/0.4": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.015/0.4/0.5": {
+          "visualGapThreshold": 0.015,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 3
+        },
+        "0.01/0.2/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.2/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.2/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.3/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.3/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.3/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.4/0.3": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.4/0.4": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.01/0.4/0.5": {
+          "visualGapThreshold": 0.01,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 2
+        },
+        "0.005/0.2/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.2/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.2,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.3/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.3,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.3": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.3,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.4": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.4,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        },
+        "0.005/0.4/0.5": {
+          "visualGapThreshold": 0.005,
+          "morphMarginMin": 0.4,
+          "morphDistanceMax": 0.5,
+          "accepted": 88,
+          "correct": 88,
+          "acceptedErrors": 0,
+          "abstentions": 0,
+          "morphologyApplied": 0
+        }
+      }
+    },
+    "confusionMatrices": {
+      "topology": {
+        "0": {
+          "0": 5,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "1": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 7,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "2": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 14,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "3": {
+          "0": 0,
+          "1": 0,
+          "2": 3,
+          "3": 0,
+          "4": 0,
+          "5": 7,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "4": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 6,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "5": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 5,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "6": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 6,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "7": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 9,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "8": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 8,
+          "9": 0
+        },
+        "9": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 12
+        }
+      },
+      "projections": {
+        "0": {
+          "0": 3,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 1,
+          "7": 0,
+          "8": 1,
+          "9": 0
+        },
+        "1": {
+          "0": 0,
+          "1": 9,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "2": {
+          "0": 0,
+          "1": 0,
+          "2": 16,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "3": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 10,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "4": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 6,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "5": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 7,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "6": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 5,
+          "7": 0,
+          "8": 1,
+          "9": 0
+        },
+        "7": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 9,
+          "8": 0,
+          "9": 0
+        },
+        "8": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 7,
+          "9": 1
+        },
+        "9": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 2,
+          "9": 10
+        }
+      },
+      "negative": {
+        "0": {
+          "0": 5,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "1": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 7,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "2": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 14,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "3": {
+          "0": 0,
+          "1": 0,
+          "2": 3,
+          "3": 0,
+          "4": 0,
+          "5": 7,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "4": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 6,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "5": {
+          "0": 0,
+          "1": 0,
+          "2": 2,
+          "3": 0,
+          "4": 0,
+          "5": 5,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "6": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 6,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "7": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 9,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "8": {
+          "0": 1,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 7,
+          "9": 0
+        },
+        "9": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 12
+        }
+      },
+      "combined": {
+        "0": {
+          "0": 5,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "1": {
+          "0": 0,
+          "1": 9,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "2": {
+          "0": 0,
+          "1": 0,
+          "2": 16,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "3": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 10,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "4": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 6,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "5": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 7,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "6": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 6,
+          "7": 0,
+          "8": 0,
+          "9": 0
+        },
+        "7": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 9,
+          "8": 0,
+          "9": 0
+        },
+        "8": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 8,
+          "9": 0
+        },
+        "9": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 12
+        }
+      }
+    },
+    "byCapture": {
+      "1eab960f5acc13a4d45d2afd15a6120277036030bbdc7fb564495ee5a3db5a4b": {
+        "topology": {
+          "correct": 7,
+          "total": 20
+        },
+        "projections": {
+          "correct": 18,
+          "total": 20
+        },
+        "negative": {
+          "correct": 7,
+          "total": 20
+        },
+        "combined": {
+          "correct": 20,
+          "total": 20
+        }
+      },
+      "f962023c0bcf5d8d0101422ba9356054814af54ae401a2a6b92f9c54a04a7ae8": {
+        "topology": {
+          "correct": 13,
+          "total": 20
+        },
+        "projections": {
+          "correct": 19,
+          "total": 20
+        },
+        "negative": {
+          "correct": 12,
+          "total": 20
+        },
+        "combined": {
+          "correct": 20,
+          "total": 20
+        }
+      },
+      "d06e803afee6351bfd4c8531fdae2dea324fa8c06f494b431823a70cdb16fad6": {
+        "topology": {
+          "correct": 11,
+          "total": 20
+        },
+        "projections": {
+          "correct": 18,
+          "total": 20
+        },
+        "negative": {
+          "correct": 11,
+          "total": 20
+        },
+        "combined": {
+          "correct": 20,
+          "total": 20
+        }
+      },
+      "8261da4c5270c96734bb246b6d89bf4c449c56aca2b2562e21cbaa2c51fbce7e": {
+        "topology": {
+          "correct": 10,
+          "total": 20
+        },
+        "projections": {
+          "correct": 20,
+          "total": 20
+        },
+        "negative": {
+          "correct": 10,
+          "total": 20
+        },
+        "combined": {
+          "correct": 20,
+          "total": 20
+        }
+      },
+      "d25e91e73fb4ead5e122b03bef3b65ae79defa4894635bba12468b5c51735f15": {
+        "topology": {
+          "correct": 3,
+          "total": 8
+        },
+        "projections": {
+          "correct": 7,
+          "total": 8
+        },
+        "negative": {
+          "correct": 3,
+          "total": 8
+        },
+        "combined": {
+          "correct": 8,
+          "total": 8
+        }
+      }
+    },
+    "nativeReferenceDimensions": {
+      "minWidth": 13,
+      "maxWidth": 64,
+      "minHeight": 22,
+      "maxHeight": 70
+    },
+    "visualGapDistribution": {
+      "min": 0.005417278022408101,
+      "belowThresholdCounts": {
+        "0.025": 16,
+        "0.02": 8,
+        "0.015": 3,
+        "0.01": 2,
+        "0.005": 0
+      }
+    }
+  },
+  "targetGlyphs": [
+    {
+      "fileName": "IMG_2192.png",
+      "field": "opponentTrophies",
+      "position": 2,
+      "truthForEvaluationOnly": "6",
+      "sourceCaptureId": "40da3e930b678e86e2e1e4a3d1a864ed91587d512257c478608e58262bd9dd38",
+      "dimensions": {
+        "width": 23,
+        "height": 26
+      },
+      "nativeForegroundPixels": 397,
+      "visual": {
+        "best": "6",
+        "similarity": 0.9422997647697282,
+        "second": "8",
+        "secondSimilarity": 0.9373127964956502,
+        "gap": 0.004986968274077963,
+        "sourceExportBest": "6",
+        "sourceExportSecond": "8",
+        "sourceExportGap": 0.004986968274077963,
+        "topClasses": [
+          {
+            "digit": "6",
+            "similarity": 0.9422997647697282
+          },
+          {
+            "digit": "8",
+            "similarity": 0.9373127964956502
+          },
+          {
+            "digit": "9",
+            "similarity": 0.9217551774795979
+          },
+          {
+            "digit": "0",
+            "similarity": 0.9059546488538525
+          }
+        ]
+      },
+      "morphologyDecisionAtTrophyThreshold005": {
+        "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+        "visualDigit": "6",
+        "proposedDigit": "6",
+        "reason": "morphology-resolves-ambiguous-visual-pair",
+        "intervened": true,
+        "visualGapThreshold": 0.005
+      },
+      "morphology": {
+        "topology": {
+          "best": "6",
+          "distance": 0.029668039816525913,
+          "second": "4",
+          "secondDistance": 0.28355729457397616,
+          "margin": 0.2538892547574502,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.029668039816525913,
+              "nearest": [
+                0.009464313945832825,
+                0.02392852673907416,
+                0.05561127876467076
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.28355729457397616,
+              "nearest": [
+                0.27950037122605653,
+                0.28488395247236425,
+                0.2862875600235077
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.3697188831997645,
+              "nearest": [
+                0.34724876854992187,
+                0.3786867105389269,
+                0.38322117051044463
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 1.0760546872050532,
+              "nearest": [
+                0.9279237008608407,
+                1.030129493631139,
+                1.2701108671231802
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.3274653158870053,
+              "nearest": [
+                1.3274653158870053,
+                1.3274653158870053,
+                1.3274653158870053
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.3274653158870053,
+              "nearest": [
+                1.3274653158870053,
+                1.3274653158870053,
+                1.3274653158870053
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.3274653158870053,
+              "nearest": [
+                1.3274653158870053,
+                1.3274653158870053,
+                1.3274653158870053
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.3274653158870053,
+              "nearest": [
+                1.3274653158870053,
+                1.3274653158870053,
+                1.3274653158870053
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.3274653158870053,
+              "nearest": [
+                1.3274653158870053,
+                1.3274653158870053,
+                1.3274653158870053
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 1.78809174530053,
+              "nearest": [
+                1.7796358441161484,
+                1.783386093692177,
+                1.8012532980932647
+              ]
+            }
+          ]
+        },
+        "projections": {
+          "best": "6",
+          "distance": 0.1782786113574594,
+          "second": "8",
+          "secondDistance": 0.27405185735241583,
+          "margin": 0.09577324599495643,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.1782786113574594,
+              "nearest": [
+                0.14151180891276283,
+                0.1885729123912147,
+                0.20475111276840063
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.27405185735241583,
+              "nearest": [
+                0.26436471572325926,
+                0.26556422152824166,
+                0.2922266348057465
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.3344240157095307,
+              "nearest": [
+                0.3168854869803103,
+                0.33418147464405545,
+                0.35220508550422613
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.38413005676681805,
+              "nearest": [
+                0.37158809748876165,
+                0.38575563407870395,
+                0.3950464387329887
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 0.5688191353266362,
+              "nearest": [
+                0.5309772801625446,
+                0.5625428120612657,
+                0.6129373137560986
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 0.9160343093814922,
+              "nearest": [
+                0.901375293197984,
+                0.9034453163538241,
+                0.9432823185926685
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 0.9823678410191915,
+              "nearest": [
+                0.9747577328755929,
+                0.9836398088879892,
+                0.988705981293992
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 1.105595316835507,
+              "nearest": [
+                1.0993705134022806,
+                1.1002482156157594,
+                1.117167221488481
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.5198424568313758,
+              "nearest": [
+                1.4730979777793163,
+                1.5310797882717357,
+                1.5553496044430744
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 2.1591966820737376,
+              "nearest": [
+                2.1352054723633196,
+                2.160348804939636,
+                2.1820357689182566
+              ]
+            }
+          ]
+        },
+        "negative": {
+          "best": "6",
+          "distance": 0.09098147077742853,
+          "second": "8",
+          "secondDistance": 0.623321662570616,
+          "margin": 0.5323401917931875,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.09098147077742853,
+              "nearest": [
+                0.017275530431020415,
+                0.11370908835940247,
+                0.14195979354186275
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.623321662570616,
+              "nearest": [
+                0.6056818125482609,
+                0.6081538894447216,
+                0.6561292857188659
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.6650517930451664,
+              "nearest": [
+                0.6576693779351676,
+                0.6597093038285893,
+                0.6777766973717425
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.8818029026342237,
+              "nearest": [
+                0.8707907288944747,
+                0.8863424124928395,
+                0.8882755665153567
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.1282019482461982,
+              "nearest": [
+                1.1282019482461982,
+                1.1282019482461982,
+                1.1282019482461982
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.1282019482461982,
+              "nearest": [
+                1.1282019482461982,
+                1.1282019482461982,
+                1.1282019482461982
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.1282019482461982,
+              "nearest": [
+                1.1282019482461982,
+                1.1282019482461982,
+                1.1282019482461982
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.1282019482461982,
+              "nearest": [
+                1.1282019482461982,
+                1.1282019482461982,
+                1.1282019482461982
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.1282019482461982,
+              "nearest": [
+                1.1282019482461982,
+                1.1282019482461982,
+                1.1282019482461982
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 1.3672543483068171,
+              "nearest": [
+                1.3651801334101998,
+                1.3677373920432467,
+                1.3688455194670053
+              ]
+            }
+          ]
+        },
+        "combined": {
+          "best": "6",
+          "distance": 0.14392879829104496,
+          "second": "0",
+          "secondDistance": 0.7171883916747218,
+          "margin": 0.5732595933836768,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.14392879829104496,
+              "nearest": [
+                0.0920805443844042,
+                0.15092058668277597,
+                0.1887852638059547
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.7171883916747218,
+              "nearest": [
+                0.6750448749987191,
+                0.681720603879065,
+                0.7947996961463812
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.8976804138280077,
+              "nearest": [
+                0.8773719917312552,
+                0.883148989757819,
+                0.9325202599949487
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.9020623615550468,
+              "nearest": [
+                0.8968302963684505,
+                0.9030366395043791,
+                0.906320148792311
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.9899030179014022,
+              "nearest": [
+                0.9862127514376131,
+                0.990196833325157,
+                0.9932994689414368
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.0139499688154674,
+              "nearest": [
+                1.0059118793417432,
+                1.0124269106092467,
+                1.0235111164954127
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.1064460236483384,
+              "nearest": [
+                1.1018027925292235,
+                1.102448474765328,
+                1.1150868036504635
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.1278740991483702,
+              "nearest": [
+                1.1253519875816465,
+                1.1282923485908265,
+                1.1299779612726377
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.3359098943026748,
+              "nearest": [
+                1.3157232146641085,
+                1.3407030930334893,
+                1.3513033752104264
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.6372388111599694,
+              "nearest": [
+                1.6251938666232908,
+                1.6378033137430204,
+                1.6487192531135966
+              ]
+            }
+          ]
+        }
+      },
+      "measurements": {
+        "width": 23,
+        "height": 26,
+        "normalizedWidth": 48,
+        "normalizedHeight": 64,
+        "foregroundPixels": 1199,
+        "density": 0.3902994791666667,
+        "lowerInk": 0.34528773978315264,
+        "holes4": [
+          {
+            "area": 48,
+            "x": 0.452,
+            "y": 0.62,
+            "width": 0.188,
+            "height": 0.125
+          }
+        ],
+        "holes8": 1
+      },
+      "perturbations": [
+        {
+          "operation": "erode",
+          "holes4": 1,
+          "holes8": 1,
+          "combinedBest": "6",
+          "combinedDistance": 0.7083712972022588,
+          "combinedMargin": 0.012749148197304772
+        },
+        {
+          "operation": "dilate",
+          "holes4": 2,
+          "holes8": 2,
+          "combinedBest": "8",
+          "combinedDistance": 0.49621401889223044,
+          "combinedMargin": 0.5114581601727048
+        }
+      ],
+      "neighborRanks": [
+        {
+          "position": 1,
+          "best": "2",
+          "second": "3",
+          "gap": 0.13129480524869863,
+          "morphologyBest": "2",
+          "morphologyDistance": 0.14946071586798346,
+          "morphologyMargin": 0.2950088698307467,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "2",
+            "proposedDigit": "2",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        },
+        null,
+        {
+          "position": 3,
+          "best": "8",
+          "second": "9",
+          "gap": 0.025764329313161527,
+          "morphologyBest": "8",
+          "morphologyDistance": 0.1494296390483999,
+          "morphologyMargin": 0.8045734906664574,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "8",
+            "proposedDigit": "8",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        },
+        {
+          "position": 4,
+          "best": "1",
+          "second": "7",
+          "gap": 0.275739954951699,
+          "morphologyBest": "1",
+          "morphologyDistance": 0.13209909166182507,
+          "morphologyMargin": 0.9535834409323459,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "1",
+            "proposedDigit": "1",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        }
+      ]
+    },
+    {
+      "fileName": "IMG_2192.png",
+      "field": "opponentTrophies",
+      "position": 3,
+      "truthForEvaluationOnly": "8",
+      "sourceCaptureId": "40da3e930b678e86e2e1e4a3d1a864ed91587d512257c478608e58262bd9dd38",
+      "dimensions": {
+        "width": 23,
+        "height": 26
+      },
+      "nativeForegroundPixels": 400,
+      "visual": {
+        "best": "8",
+        "similarity": 0.9470268030049814,
+        "second": "9",
+        "secondSimilarity": 0.9212624736918199,
+        "gap": 0.025764329313161527,
+        "sourceExportBest": "8",
+        "sourceExportSecond": "9",
+        "sourceExportGap": 0.025764329313161527,
+        "topClasses": [
+          {
+            "digit": "8",
+            "similarity": 0.9470268030049814
+          },
+          {
+            "digit": "9",
+            "similarity": 0.9212624736918199
+          },
+          {
+            "digit": "6",
+            "similarity": 0.9211681638379261
+          },
+          {
+            "digit": "0",
+            "similarity": 0.9068476553914775
+          }
+        ]
+      },
+      "morphologyDecisionAtTrophyThreshold005": {
+        "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+        "visualDigit": "8",
+        "proposedDigit": "8",
+        "reason": "visual-separation-sufficient",
+        "intervened": false,
+        "visualGapThreshold": 0.005
+      },
+      "morphology": {
+        "topology": {
+          "best": "8",
+          "distance": 0.09434474769749046,
+          "second": "9",
+          "secondDistance": 1.7343894960405362,
+          "margin": 1.6400447483430458,
+          "classes": [
+            {
+              "digit": "8",
+              "distance": 0.09434474769749046,
+              "nearest": [
+                0.05276810586190549,
+                0.10576071853706483,
+                0.12450541869350107
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 1.7343894960405362,
+              "nearest": [
+                1.7336399533221698,
+                1.7339099440740533,
+                1.7356185907253856
+              ]
+            },
+            {
+              "digit": "6",
+              "distance": 1.7854806606963824,
+              "nearest": [
+                1.784087565905423,
+                1.784418164143385,
+                1.7879362520403388
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 1.8209642100899763,
+              "nearest": [
+                1.8153238854419682,
+                1.8199538835571596,
+                1.827614861270801
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 1.881600200885191,
+              "nearest": [
+                1.8283581385831316,
+                1.8596499756121254,
+                1.9567924884603165
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 2.40903317660105,
+              "nearest": [
+                2.40903317660105,
+                2.40903317660105,
+                2.40903317660105
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 2.40903317660105,
+              "nearest": [
+                2.40903317660105,
+                2.40903317660105,
+                2.40903317660105
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 2.40903317660105,
+              "nearest": [
+                2.40903317660105,
+                2.40903317660105,
+                2.40903317660105
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 2.40903317660105,
+              "nearest": [
+                2.40903317660105,
+                2.40903317660105,
+                2.40903317660105
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 2.40903317660105,
+              "nearest": [
+                2.40903317660105,
+                2.40903317660105,
+                2.40903317660105
+              ]
+            }
+          ]
+        },
+        "projections": {
+          "best": "8",
+          "distance": 0.18953741805367105,
+          "second": "9",
+          "secondDistance": 0.24980444287123668,
+          "margin": 0.06026702481756563,
+          "classes": [
+            {
+              "digit": "8",
+              "distance": 0.18953741805367105,
+              "nearest": [
+                0.1487029858014809,
+                0.19244413772823996,
+                0.22746513063129223
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.24980444287123668,
+              "nearest": [
+                0.23083056580672373,
+                0.2454161253923204,
+                0.27316663741466585
+              ]
+            },
+            {
+              "digit": "6",
+              "distance": 0.3531331641639523,
+              "nearest": [
+                0.2663981478941051,
+                0.3801161066022729,
+                0.41288523799547877
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.38816317383403254,
+              "nearest": [
+                0.34255109486405527,
+                0.38579388943199305,
+                0.4361445372060492
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 0.6776091816150371,
+              "nearest": [
+                0.6196584211648996,
+                0.6912410019855663,
+                0.7219281216946454
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 0.9933372627291487,
+              "nearest": [
+                0.9686030175464841,
+                0.9999142400218122,
+                1.01149453061915
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.0216279549239478,
+              "nearest": [
+                0.9999926474947456,
+                1.020896042828785,
+                1.0439951744483127
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 1.0311913267876829,
+              "nearest": [
+                1.0251464887403978,
+                1.0259121567303808,
+                1.04251533489227
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.5482370520931095,
+              "nearest": [
+                1.4984184187023661,
+                1.563629467621677,
+                1.5826632699552847
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 2.1947120180334525,
+              "nearest": [
+                2.171493702491931,
+                2.197961734108514,
+                2.2146806174999125
+              ]
+            }
+          ]
+        },
+        "negative": {
+          "best": "8",
+          "distance": 0.09363682972665976,
+          "second": "0",
+          "secondDistance": 0.3537522413520165,
+          "margin": 0.26011541162535673,
+          "classes": [
+            {
+              "digit": "8",
+              "distance": 0.09363682972665976,
+              "nearest": [
+                0.08096256269344136,
+                0.08781634564422178,
+                0.11213158084231618
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.3537522413520165,
+              "nearest": [
+                0.33246199329546755,
+                0.35114691248331203,
+                0.3776478182772699
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.5275177575649527,
+              "nearest": [
+                0.49903441839844986,
+                0.5089608549620243,
+                0.5745579993343839
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.635905497815883,
+              "nearest": [
+                0.6251497461122838,
+                0.6391243159658169,
+                0.6434424313695484
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 0.6736218341831927,
+              "nearest": [
+                0.6736218341831927,
+                0.6736218341831927,
+                0.6736218341831927
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 0.6736218341831927,
+              "nearest": [
+                0.6736218341831927,
+                0.6736218341831927,
+                0.6736218341831927
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 0.6736218341831927,
+              "nearest": [
+                0.6736218341831927,
+                0.6736218341831927,
+                0.6736218341831927
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 0.6736218341831927,
+              "nearest": [
+                0.6736218341831927,
+                0.6736218341831927,
+                0.6736218341831927
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 0.6736218341831927,
+              "nearest": [
+                0.6736218341831927,
+                0.6736218341831927,
+                0.6736218341831927
+              ]
+            },
+            {
+              "digit": "6",
+              "distance": 0.7536329460573818,
+              "nearest": [
+                0.719637840715573,
+                0.7469978941973776,
+                0.794263103259195
+              ]
+            }
+          ]
+        },
+        "combined": {
+          "best": "8",
+          "distance": 0.1494296390483999,
+          "second": "9",
+          "secondDistance": 0.9540031297148573,
+          "margin": 0.8045734906664574,
+          "classes": [
+            {
+              "digit": "8",
+              "distance": 0.1494296390483999,
+              "nearest": [
+                0.10965675306977399,
+                0.13881198479173237,
+                0.19982017928369333
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.9540031297148573,
+              "nearest": [
+                0.9511879805734328,
+                0.951525785284038,
+                0.9592956232871016
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.982124503878968,
+              "nearest": [
+                0.9540507123288614,
+                0.9730583285586167,
+                1.0192644707494256
+              ]
+            },
+            {
+              "digit": "6",
+              "distance": 1.0244702622013415,
+              "nearest": [
+                1.0205171985549337,
+                1.0234878156305796,
+                1.029405772418511
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 1.1430365199391723,
+              "nearest": [
+                1.1362664266354572,
+                1.139075903990252,
+                1.1537672291918075
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.3153636082640814,
+              "nearest": [
+                1.3041900917736897,
+                1.3178237510658286,
+                1.324076981952726
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.389470693500147,
+              "nearest": [
+                1.3827658562690077,
+                1.3912304100861248,
+                1.3944158141453087
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.3972623194851355,
+              "nearest": [
+                1.391251878774717,
+                1.3970234527096588,
+                1.4035116269710308
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.5710207449259164,
+              "nearest": [
+                1.5524082258555172,
+                1.576717991662068,
+                1.583936017260164
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.8410993521694226,
+              "nearest": [
+                1.8305660643302228,
+                1.842560608430972,
+                1.8501713837470726
+              ]
+            }
+          ]
+        }
+      },
+      "measurements": {
+        "width": 23,
+        "height": 26,
+        "normalizedWidth": 48,
+        "normalizedHeight": 64,
+        "foregroundPixels": 1218,
+        "density": 0.396484375,
+        "lowerInk": 0.3399014778325123,
+        "holes4": [
+          {
+            "area": 55,
+            "x": 0.563,
+            "y": 0.343,
+            "width": 0.146,
+            "height": 0.141
+          },
+          {
+            "area": 44,
+            "x": 0.458,
+            "y": 0.617,
+            "width": 0.188,
+            "height": 0.125
+          }
+        ],
+        "holes8": 2
+      },
+      "perturbations": [
+        {
+          "operation": "erode",
+          "holes4": 2,
+          "holes8": 2,
+          "combinedBest": "8",
+          "combinedDistance": 1.1645645049592401,
+          "combinedMargin": 0.10788882005584388
+        },
+        {
+          "operation": "dilate",
+          "holes4": 3,
+          "holes8": 2,
+          "combinedBest": "8",
+          "combinedDistance": 0.6086208947420265,
+          "combinedMargin": 0.4556134278651488
+        }
+      ],
+      "neighborRanks": [
+        {
+          "position": 1,
+          "best": "2",
+          "second": "3",
+          "gap": 0.13129480524869863,
+          "morphologyBest": "2",
+          "morphologyDistance": 0.14946071586798346,
+          "morphologyMargin": 0.2950088698307467,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "2",
+            "proposedDigit": "2",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        },
+        {
+          "position": 2,
+          "best": "6",
+          "second": "8",
+          "gap": 0.004986968274077963,
+          "morphologyBest": "6",
+          "morphologyDistance": 0.14392879829104496,
+          "morphologyMargin": 0.5732595933836768,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "6",
+            "proposedDigit": "6",
+            "reason": "morphology-resolves-ambiguous-visual-pair",
+            "intervened": true,
+            "visualGapThreshold": 0.005
+          }
+        },
+        null,
+        {
+          "position": 4,
+          "best": "1",
+          "second": "7",
+          "gap": 0.275739954951699,
+          "morphologyBest": "1",
+          "morphologyDistance": 0.13209909166182507,
+          "morphologyMargin": 0.9535834409323459,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "1",
+            "proposedDigit": "1",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        }
+      ]
+    },
+    {
+      "fileName": "IMG_2181.png",
+      "field": "opponentTrophies",
+      "position": 2,
+      "truthForEvaluationOnly": "6",
+      "sourceCaptureId": "80cbad056d7a6b67638c68decdd361017bca3f745255f2cf3aaca158e095ce51",
+      "dimensions": {
+        "width": 24,
+        "height": 26
+      },
+      "nativeForegroundPixels": 408,
+      "visual": {
+        "best": "6",
+        "similarity": 0.9400375296046611,
+        "second": "8",
+        "secondSimilarity": 0.9360886667194693,
+        "gap": 0.003948862885191806,
+        "sourceExportBest": "6",
+        "sourceExportSecond": "8",
+        "sourceExportGap": 0.003948862885191806,
+        "topClasses": [
+          {
+            "digit": "6",
+            "similarity": 0.9400375296046611
+          },
+          {
+            "digit": "8",
+            "similarity": 0.9360886667194693
+          },
+          {
+            "digit": "9",
+            "similarity": 0.9221271263243324
+          },
+          {
+            "digit": "0",
+            "similarity": 0.9036072409945
+          }
+        ]
+      },
+      "morphologyDecisionAtTrophyThreshold005": {
+        "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+        "visualDigit": "6",
+        "proposedDigit": "6",
+        "reason": "morphology-resolves-ambiguous-visual-pair",
+        "intervened": true,
+        "visualGapThreshold": 0.005
+      },
+      "morphology": {
+        "topology": {
+          "best": "6",
+          "distance": 0.045888832975625495,
+          "second": "4",
+          "secondDistance": 0.2889687658282638,
+          "margin": 0.24307993285263832,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.045888832975625495,
+              "nearest": [
+                0.03851261102357787,
+                0.04407929257688663,
+                0.055074595326412
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.2889687658282638,
+              "nearest": [
+                0.28352316960041607,
+                0.28974030122391947,
+                0.29364282666045577
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.34971107303548776,
+              "nearest": [
+                0.32789807038153257,
+                0.35896814774242014,
+                0.3622670009825106
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 1.049152718315027,
+              "nearest": [
+                0.9007979482202985,
+                1.0029787834781445,
+                1.243681423246638
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.325823384025572,
+              "nearest": [
+                1.325823384025572,
+                1.325823384025572,
+                1.325823384025572
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.325823384025572,
+              "nearest": [
+                1.325823384025572,
+                1.325823384025572,
+                1.325823384025572
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.325823384025572,
+              "nearest": [
+                1.325823384025572,
+                1.325823384025572,
+                1.325823384025572
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.325823384025572,
+              "nearest": [
+                1.325823384025572,
+                1.325823384025572,
+                1.325823384025572
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.325823384025572,
+              "nearest": [
+                1.325823384025572,
+                1.325823384025572,
+                1.325823384025572
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 1.7801739579351539,
+              "nearest": [
+                1.7720917241164098,
+                1.7750899402734257,
+                1.7933402094156259
+              ]
+            }
+          ]
+        },
+        "projections": {
+          "best": "8",
+          "distance": 0.40087174944768256,
+          "second": "6",
+          "secondDistance": 0.43529231238320926,
+          "margin": 0.0344205629355267,
+          "classes": [
+            {
+              "digit": "8",
+              "distance": 0.40087174944768256,
+              "nearest": [
+                0.35327260054915893,
+                0.4180384170730757,
+                0.43130423072081303
+              ]
+            },
+            {
+              "digit": "6",
+              "distance": 0.43529231238320926,
+              "nearest": [
+                0.3788843209626306,
+                0.45759831659532496,
+                0.4693942995916723
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.4434589441327091,
+              "nearest": [
+                0.42655157996773163,
+                0.44795595842561475,
+                0.4558692940047809
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.539608754363518,
+              "nearest": [
+                0.4770339011294611,
+                0.5229507696984226,
+                0.6188415922626702
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 0.7830483974443486,
+              "nearest": [
+                0.7600206138112912,
+                0.7747970216701707,
+                0.8143275568515841
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.9697838092295976,
+              "nearest": [
+                0.9381226008135385,
+                0.9560002268526288,
+                1.0152286000226256
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.044067722853842,
+              "nearest": [
+                1.0240030353997274,
+                1.0437962463413883,
+                1.0644038868204102
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.084874057520572,
+              "nearest": [
+                1.0784798019496904,
+                1.0824694058346958,
+                1.0936729647773298
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.5485592771379488,
+              "nearest": [
+                1.5379347937670769,
+                1.5504573195254943,
+                1.5572857181212754
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 2.1512374319646828,
+              "nearest": [
+                2.1291218352387102,
+                2.15238447390351,
+                2.172205986751829
+              ]
+            }
+          ]
+        },
+        "negative": {
+          "best": "6",
+          "distance": 0.18854695503971433,
+          "second": "8",
+          "secondDistance": 0.5775876118783284,
+          "margin": 0.3890406568386141,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.18854695503971433,
+              "nearest": [
+                0.13286330655416073,
+                0.15089646988727973,
+                0.28188108867770256
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.5775876118783284,
+              "nearest": [
+                0.5677176292485752,
+                0.5689931707801659,
+                0.5960520356062444
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.6731360573849513,
+              "nearest": [
+                0.6476479786707396,
+                0.675544025951478,
+                0.6962161675326362
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.8657323373608566,
+              "nearest": [
+                0.838311041103674,
+                0.8541041481046316,
+                0.9047818228742641
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.0690848811110405,
+              "nearest": [
+                1.0690848811110405,
+                1.0690848811110405,
+                1.0690848811110405
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.0690848811110405,
+              "nearest": [
+                1.0690848811110405,
+                1.0690848811110405,
+                1.0690848811110405
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.0690848811110405,
+              "nearest": [
+                1.0690848811110405,
+                1.0690848811110405,
+                1.0690848811110405
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.0690848811110405,
+              "nearest": [
+                1.0690848811110405,
+                1.0690848811110405,
+                1.0690848811110405
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.0690848811110405,
+              "nearest": [
+                1.0690848811110405,
+                1.0690848811110405,
+                1.0690848811110405
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 1.3188961763307585,
+              "nearest": [
+                1.3167458538577521,
+                1.3193969912755419,
+                1.3205456838589817
+              ]
+            }
+          ]
+        },
+        "combined": {
+          "best": "6",
+          "distance": 0.30609457517458555,
+          "second": "0",
+          "secondDistance": 0.7490645374383186,
+          "margin": 0.44296996226373303,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.30609457517458555,
+              "nearest": [
+                0.2953252505521006,
+                0.30813158158250115,
+                0.3148268933891548
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.7490645374383186,
+              "nearest": [
+                0.6971337979579637,
+                0.7005724004316205,
+                0.8494874139253717
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.827166974555309,
+              "nearest": [
+                0.7896305909846337,
+                0.8048306702218803,
+                0.8870396624594129
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.9046761140555765,
+              "nearest": [
+                0.9032489638990138,
+                0.9039812971153387,
+                0.906798081152377
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.9790798521498799,
+              "nearest": [
+                0.9594532216485319,
+                0.9809204591945054,
+                0.9968658756066023
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.042916877542987,
+              "nearest": [
+                1.036331183496939,
+                1.0404912184846815,
+                1.0519282306473403
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.1266186593346978,
+              "nearest": [
+                1.11954999089493,
+                1.1264918769034318,
+                1.133814110205732
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.1411858621830369,
+              "nearest": [
+                1.1388701075233316,
+                1.140311114791375,
+                1.144376364234404
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.3294666525049346,
+              "nearest": [
+                1.3247556024619678,
+                1.3303046784865669,
+                1.3333396765662695
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.6176992452736136,
+              "nearest": [
+                1.6065025070249845,
+                1.618268467342764,
+                1.6283267614530925
+              ]
+            }
+          ]
+        }
+      },
+      "measurements": {
+        "width": 24,
+        "height": 26,
+        "normalizedWidth": 48,
+        "normalizedHeight": 64,
+        "foregroundPixels": 1118,
+        "density": 0.3639322916666667,
+        "lowerInk": 0.33273703041144903,
+        "holes4": [
+          {
+            "area": 49,
+            "x": 0.452,
+            "y": 0.607,
+            "width": 0.146,
+            "height": 0.141
+          }
+        ],
+        "holes8": 1
+      },
+      "perturbations": [
+        {
+          "operation": "erode",
+          "holes4": 1,
+          "holes8": 1,
+          "combinedBest": "6",
+          "combinedDistance": 0.7554297149969763,
+          "combinedMargin": 0.0013551716599040642
+        },
+        {
+          "operation": "dilate",
+          "holes4": 2,
+          "holes8": 2,
+          "combinedBest": "8",
+          "combinedDistance": 0.5167774959705431,
+          "combinedMargin": 0.4712287205707888
+        }
+      ],
+      "neighborRanks": [
+        {
+          "position": 1,
+          "best": "2",
+          "second": "3",
+          "gap": 0.14356290456922915,
+          "morphologyBest": "2",
+          "morphologyDistance": 0.10561217985593392,
+          "morphologyMargin": 0.3070805732741458,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "2",
+            "proposedDigit": "2",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        },
+        null,
+        {
+          "position": 3,
+          "best": "8",
+          "second": "6",
+          "gap": 0.00012347748426155825,
+          "morphologyBest": "6",
+          "morphologyDistance": 0.1876473811263488,
+          "morphologyMargin": 0.5315062514067018,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "8",
+            "proposedDigit": "6",
+            "reason": "morphology-resolves-ambiguous-visual-pair",
+            "intervened": true,
+            "visualGapThreshold": 0.005
+          }
+        },
+        {
+          "position": 4,
+          "best": "1",
+          "second": "7",
+          "gap": 0.26995625935537704,
+          "morphologyBest": "1",
+          "morphologyDistance": 0.09166576479222562,
+          "morphologyMargin": 0.9942292699711317,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "1",
+            "proposedDigit": "1",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        }
+      ]
+    },
+    {
+      "fileName": "IMG_2181.png",
+      "field": "opponentTrophies",
+      "position": 3,
+      "truthForEvaluationOnly": "6",
+      "sourceCaptureId": "80cbad056d7a6b67638c68decdd361017bca3f745255f2cf3aaca158e095ce51",
+      "dimensions": {
+        "width": 23,
+        "height": 26
+      },
+      "nativeForegroundPixels": 409,
+      "visual": {
+        "best": "8",
+        "similarity": 0.9452221921725948,
+        "second": "6",
+        "secondSimilarity": 0.9450987146883333,
+        "gap": 0.00012347748426155825,
+        "sourceExportBest": "8",
+        "sourceExportSecond": "6",
+        "sourceExportGap": 0.00012347748426155825,
+        "topClasses": [
+          {
+            "digit": "8",
+            "similarity": 0.9452221921725948
+          },
+          {
+            "digit": "6",
+            "similarity": 0.9450987146883333
+          },
+          {
+            "digit": "9",
+            "similarity": 0.9278747865174378
+          },
+          {
+            "digit": "0",
+            "similarity": 0.9097060270966114
+          }
+        ]
+      },
+      "morphologyDecisionAtTrophyThreshold005": {
+        "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+        "visualDigit": "8",
+        "proposedDigit": "6",
+        "reason": "morphology-resolves-ambiguous-visual-pair",
+        "intervened": true,
+        "visualGapThreshold": 0.005
+      },
+      "morphology": {
+        "topology": {
+          "best": "6",
+          "distance": 0.032522698233558946,
+          "second": "4",
+          "secondDistance": 0.2890045180825141,
+          "margin": 0.25648181984895513,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.032522698233558946,
+              "nearest": [
+                0.021415963535548237,
+                0.021807069436051967,
+                0.05434506172907663
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.2890045180825141,
+              "nearest": [
+                0.2852934224701303,
+                0.2902518490487691,
+                0.291468282728643
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.3741345231348787,
+              "nearest": [
+                0.35177586487050005,
+                0.3827306607005244,
+                0.3878970438336118
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 1.0742200153991037,
+              "nearest": [
+                0.9260960123982008,
+                1.0284265311093765,
+                1.2681375026897335
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.3243124155516481,
+              "nearest": [
+                1.3243124155516481,
+                1.3243124155516481,
+                1.3243124155516481
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.3243124155516481,
+              "nearest": [
+                1.3243124155516481,
+                1.3243124155516481,
+                1.3243124155516481
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.3243124155516481,
+              "nearest": [
+                1.3243124155516481,
+                1.3243124155516481,
+                1.3243124155516481
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.3243124155516481,
+              "nearest": [
+                1.3243124155516481,
+                1.3243124155516481,
+                1.3243124155516481
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.3243124155516481,
+              "nearest": [
+                1.3243124155516481,
+                1.3243124155516481,
+                1.3243124155516481
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 1.7894024632478205,
+              "nearest": [
+                1.7809691306857016,
+                1.7846975959059914,
+                1.8025406631517686
+              ]
+            }
+          ]
+        },
+        "projections": {
+          "best": "6",
+          "distance": 0.19093339502957818,
+          "second": "8",
+          "secondDistance": 0.34569235130850445,
+          "margin": 0.15475895627892627,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.19093339502957818,
+              "nearest": [
+                0.11677564426754816,
+                0.20366689769881832,
+                0.252357643122368
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.34569235130850445,
+              "nearest": [
+                0.3157768544371239,
+                0.35270227573712937,
+                0.3685979237512601
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.3637155074880505,
+              "nearest": [
+                0.2931838404873886,
+                0.35145504530982824,
+                0.44650763666693455
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.41294978134991295,
+              "nearest": [
+                0.3922345958401632,
+                0.408982428381716,
+                0.4376323198278596
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 0.5843128391694828,
+              "nearest": [
+                0.5273850310238264,
+                0.5600659887808351,
+                0.665487497703787
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 0.9796773380373883,
+              "nearest": [
+                0.9538886953334016,
+                0.9562233115649267,
+                1.0289200072138367
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.0679307228971746,
+              "nearest": [
+                1.0607437024190711,
+                1.0645935356703768,
+                1.0784549306020759
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 1.155422629300617,
+              "nearest": [
+                1.1514084462301288,
+                1.1520521311963214,
+                1.1628073104754004
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.588626722221739,
+              "nearest": [
+                1.5438470350090894,
+                1.5946557677403987,
+                1.627377363915729
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 2.2216688174945856,
+              "nearest": [
+                2.1953256054983963,
+                2.222507996376186,
+                2.247172850609174
+              ]
+            }
+          ]
+        },
+        "negative": {
+          "best": "6",
+          "distance": 0.2139314079179483,
+          "second": "8",
+          "secondDistance": 0.5664465720099575,
+          "margin": 0.3525151640920092,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.2139314079179483,
+              "nearest": [
+                0.056709947919458895,
+                0.22704982852198155,
+                0.3580344473124044
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.5664465720099575,
+              "nearest": [
+                0.5402890155900816,
+                0.5681933636017834,
+                0.5908573368380076
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.6864015736613952,
+              "nearest": [
+                0.6573663978955391,
+                0.69608927720837,
+                0.7057490458802766
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.8688731143646873,
+              "nearest": [
+                0.8269584577852628,
+                0.8573601713035488,
+                0.9223007140052503
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 1.0501082455629818,
+              "nearest": [
+                1.0501082455629818,
+                1.0501082455629818,
+                1.0501082455629818
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.0501082455629818,
+              "nearest": [
+                1.0501082455629818,
+                1.0501082455629818,
+                1.0501082455629818
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.0501082455629818,
+              "nearest": [
+                1.0501082455629818,
+                1.0501082455629818,
+                1.0501082455629818
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.0501082455629818,
+              "nearest": [
+                1.0501082455629818,
+                1.0501082455629818,
+                1.0501082455629818
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.0501082455629818,
+              "nearest": [
+                1.0501082455629818,
+                1.0501082455629818,
+                1.0501082455629818
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 1.3035612407428467,
+              "nearest": [
+                1.3013856031287332,
+                1.3040679679242597,
+                1.305230151175547
+              ]
+            }
+          ]
+        },
+        "combined": {
+          "best": "6",
+          "distance": 0.1876473811263488,
+          "second": "0",
+          "secondDistance": 0.7191536325330506,
+          "margin": 0.5315062514067018,
+          "classes": [
+            {
+              "digit": "6",
+              "distance": 0.1876473811263488,
+              "nearest": [
+                0.08082853565064327,
+                0.19011544957042525,
+                0.2919981581579778
+              ]
+            },
+            {
+              "digit": "0",
+              "distance": 0.7191536325330506,
+              "nearest": [
+                0.6532182950799427,
+                0.6808088847657421,
+                0.8234337177534671
+              ]
+            },
+            {
+              "digit": "9",
+              "distance": 0.8778262383607033,
+              "nearest": [
+                0.87559662601503,
+                0.8770350297338684,
+                0.8808470593332115
+              ]
+            },
+            {
+              "digit": "4",
+              "distance": 0.9139993434404857,
+              "nearest": [
+                0.8864477640669499,
+                0.8982636052502949,
+                0.9572866610042119
+              ]
+            },
+            {
+              "digit": "8",
+              "distance": 0.9767055465728486,
+              "nearest": [
+                0.9598596311626938,
+                0.9781759573800749,
+                0.9920810511757768
+              ]
+            },
+            {
+              "digit": "5",
+              "distance": 0.9843073390712243,
+              "nearest": [
+                0.9713984827164471,
+                0.9783423001964806,
+                1.0031812343007451
+              ]
+            },
+            {
+              "digit": "3",
+              "distance": 1.097088868720785,
+              "nearest": [
+                1.0882503352103667,
+                1.0890305794333055,
+                1.1139856915186823
+              ]
+            },
+            {
+              "digit": "2",
+              "distance": 1.1278920084321553,
+              "nearest": [
+                1.1252989678279968,
+                1.126683093539983,
+                1.1316939639284855
+              ]
+            },
+            {
+              "digit": "7",
+              "distance": 1.341376825838916,
+              "nearest": [
+                1.3212285918284896,
+                1.34402118091689,
+                1.3588807047713687
+              ]
+            },
+            {
+              "digit": "1",
+              "distance": 1.6486421563932694,
+              "nearest": [
+                1.6351273665604231,
+                1.6490570153989277,
+                1.661742087220457
+              ]
+            }
+          ]
+        }
+      },
+      "measurements": {
+        "width": 23,
+        "height": 26,
+        "normalizedWidth": 48,
+        "normalizedHeight": 64,
+        "foregroundPixels": 1241,
+        "density": 0.4039713541666667,
+        "lowerInk": 0.3424657534246575,
+        "holes4": [
+          {
+            "area": 49,
+            "x": 0.443,
+            "y": 0.621,
+            "width": 0.146,
+            "height": 0.125
+          }
+        ],
+        "holes8": 1
+      },
+      "perturbations": [
+        {
+          "operation": "erode",
+          "holes4": 1,
+          "holes8": 1,
+          "combinedBest": "6",
+          "combinedDistance": 0.6280215809385447,
+          "combinedMargin": 0.05771506108017754
+        },
+        {
+          "operation": "dilate",
+          "holes4": 3,
+          "holes8": 2,
+          "combinedBest": "8",
+          "combinedDistance": 0.6118628772854158,
+          "combinedMargin": 0.5330442223693141
+        }
+      ],
+      "neighborRanks": [
+        {
+          "position": 1,
+          "best": "2",
+          "second": "3",
+          "gap": 0.14356290456922915,
+          "morphologyBest": "2",
+          "morphologyDistance": 0.10561217985593392,
+          "morphologyMargin": 0.3070805732741458,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "2",
+            "proposedDigit": "2",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        },
+        {
+          "position": 2,
+          "best": "6",
+          "second": "8",
+          "gap": 0.003948862885191806,
+          "morphologyBest": "6",
+          "morphologyDistance": 0.30609457517458555,
+          "morphologyMargin": 0.44296996226373303,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "6",
+            "proposedDigit": "6",
+            "reason": "morphology-resolves-ambiguous-visual-pair",
+            "intervened": true,
+            "visualGapThreshold": 0.005
+          }
+        },
+        null,
+        {
+          "position": 4,
+          "best": "1",
+          "second": "7",
+          "gap": 0.26995625935537704,
+          "morphologyBest": "1",
+          "morphologyDistance": 0.09166576479222562,
+          "morphologyMargin": 0.9942292699711317,
+          "morphologyDecisionAtTrophyThreshold005": {
+            "requestedStrategy": "template-matching+morphology-v1.5-experimental",
+            "visualDigit": "1",
+            "proposedDigit": "1",
+            "reason": "visual-separation-sufficient",
+            "intervened": false,
+            "visualGapThreshold": 0.005
+          }
+        }
+      ]
+    }
+  ],
+  "unlabeledAmbiguities": [
+    {
+      "fileName": "Screenshot_20261204_202354_MARVEL_Strike_Force.png",
+      "field": "opponentTrophies",
+      "position": 2,
+      "visualBest": "0",
+      "visualSecond": "8",
+      "visualGap": 0.00439004426439249,
+      "truth": null,
+      "classificationForInvestigationOnly": {
+        "topology": {
+          "best": "5",
+          "distance": 0,
+          "second": "2",
+          "margin": 0
+        },
+        "projections": {
+          "best": "4",
+          "distance": 2.76523341077812,
+          "second": "9",
+          "margin": 0.16999673749950972
+        },
+        "negative": {
+          "best": "5",
+          "distance": 0,
+          "second": "2",
+          "margin": 0
+        },
+        "combined": {
+          "best": "4",
+          "distance": 1.8753652754702832,
+          "second": "2",
+          "margin": 0.015433627483401935
+        }
+      },
+      "reason": "No independent ground truth available; no V1.5 decision is authorized by this result."
+    }
+  ]
+}

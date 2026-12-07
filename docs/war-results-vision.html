@@ -8,7 +8,7 @@
   <title>MSF War Results Vision</title>
   <link rel="stylesheet" href="./war-counter-lab.css?v=r7-entry-5">
   <link rel="stylesheet" href="./war-results-vision.css?v=6.8-numeric-lab-stable">
-  <link rel="stylesheet" href="./war-results-numeric-library.css?v=2.3.0-trophy-localizer">
+  <link rel="stylesheet" href="./war-results-numeric-library.css?v=2.4.0-morphology-v1-5">
 </head>
 <body>
   <main class="app-shell">
@@ -95,6 +95,10 @@
             <label><input type="checkbox" data-tm-mask-strategy="green-otsu"> Canal vert + Otsu</label>
             <label><input type="checkbox" data-tm-mask-strategy="adaptive"> Masque adaptatif</label>
             <label><input type="checkbox" data-tm-mask-strategy="adaptive-quality"> Masque adaptatif qualitatif — V1.4 expérimental</label>
+          </fieldset>
+          <fieldset><legend>Discrimination complémentaire</legend>
+            <label><input id="templateMatchingMorphologyV15" type="checkbox"> Template Matching + morphologie — V1.5 expérimentale</label>
+            <p class="muted">Calcul facultatif sur les glyphes déjà extraits. Les décisions visuelles restent la référence; la morphologie ne peut départager que les deux classes visuelles en tête. Le seuil visuel reste dynamique.</p>
           </fieldset>
           <label for="templateMatchingTrophyLocatorStrategy">Localisateur des trophées</label>
           <select id="templateMatchingTrophyLocatorStrategy">
@@ -253,8 +257,9 @@
   <script src="./war-results-vision-data.js?v=2-rich-name" defer></script>
   <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
   <script src="./war-results-template-matching.js?v=1.0.1-base64-buffers" defer></script>
+  <script src="./war-results-template-matching-morphology.js?v=1.5.0-experimental" defer></script>
   <script src="./war-results-template-matching-thresholds.js?v=1.1.0-mask-strategy-summary" defer></script>
-  <script src="./war-results-template-matching-ui.js?v=1.6.0-adaptive-mask-quality" defer></script>
+  <script src="./war-results-template-matching-ui.js?v=1.7.0-morphology-v1-5" defer></script>
   <script src="./war-results-vision.js?v=5.5-numeric-lab-stable" defer></script>
 </body>
 </html>
