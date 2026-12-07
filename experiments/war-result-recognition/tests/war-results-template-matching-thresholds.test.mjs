@@ -105,7 +105,7 @@ test('compact JSON keeps classes and provenance while removing graphical payload
   assert.equal(compactStrategies.fields[0].configurations[0].usedMaskStrategy, 'adaptive-green-otsu');
   assert.equal(compactStrategies.fields[0].isolationComparisons[0].strategyDiagnostics.qualitative.reason, 'lower-fragmentation-with-bounded-pixel-change');
   assert.equal('ownershipDiagnostics' in compactStrategies.fields[0].isolationComparisons[0], false);
-  assert.equal('isolationComparisons' in compactStrategies.fields[0], false);
+  assert.equal('isolationComparisons' in compactStrategies.fields[0], true);
   assert.equal(compactStrategies.fields[0].configurations[0].glyphResults[0].classes[0].digit, '8');
   assert.doesNotThrow(() => JSON.stringify(compactStrategies));
 });

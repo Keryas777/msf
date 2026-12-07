@@ -178,7 +178,7 @@ const compactTarget = target ? Object.fromEntries(strategies.map((strategy) => {
     selectionDiagnostics: row.selectionDiagnostics }];
 })) : null;
 const stripped = records.map((row) => ({ fieldIndex: row.fieldIndex, strategy: row.strategy, truth: row.truth,
-  decisions: row.decisions, usedMaskStrategy: row.usedMaskStrategy, quality: row.quality,
+  decisions: row.decisions, usedMaskStrategy: row.usedMaskStrategy, selectionDiagnostics: row.selectionDiagnostics, quality: row.quality,
   componentCountPerGlyph: row.componentCountPerGlyph, glyphPixels: row.glyphPixels, maskDelta: row.maskDelta,
   extractionMs: row.extractionMs, comparisonMs: row.comparisonMs,
   rankings: row.ranks.map((rank) => rank ? { best: rank.best ? { digit: rank.best.digit, similarity: rank.best.similarity } : null,

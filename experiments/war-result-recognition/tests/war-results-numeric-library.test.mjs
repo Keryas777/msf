@@ -138,6 +138,10 @@ test('adaptive Otsu fallback recovers missing score pixels only after objective 
     { strategy: 'adaptive', includeOwnershipDiagnostics: true, currentExtraction: current });
   assert.equal(trophy.strategy, 'current', 'the green Otsu fallback is score-only');
   assert.deepEqual(trophy.glyphs.map(glyph => glyph.native?.mask || null), current.glyphs.map(glyph => glyph.native?.mask || null));
+  const qualityTrophy = api.extractGlyphsFromBoundsWithStrategy(image, 'trophy', bounds, reader,
+    { strategy: 'adaptive-quality', includeOwnershipDiagnostics: true, currentExtraction: current });
+  assert.equal(qualityTrophy.strategy, 'current', 'the qualitative score-mask strategy never changes trophy extraction');
+  assert.deepEqual(qualityTrophy.glyphs.map(glyph => glyph.native?.mask || null), current.glyphs.map(glyph => glyph.native?.mask || null));
 });
 
 test('the strategy wrapper reuses the supplied current extraction without changing its masks', () => {
@@ -406,11 +410,11 @@ test('static page exposes a single repliable library section without changing pr
   const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
   const library = await readFile(new URL('../../../docs/war-results-numeric-library.js', import.meta.url), 'utf8');
   assert.match(html, /<details id="numericGlyphLibrary"/); assert.match(html, /Bibliothèque numérique MSF/);
-  assert.match(html, /war-results-numeric-library\.js\?v=2\.3\.0-green-otsu-strategies/);
+  assert.match(html, /war-results-numeric-library\.js\?v=2\.4\.0-adaptive-mask-quality/);
   assert.match(html, /war-results-numeric-library\.css\?v=2\.3\.0-trophy-localizer/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
   assert.match(html, /war-results-trophy-locator-experiment\.js\?v=0\.8\.0-native-glyph-segmentation/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.5\.1-native-trophy-segmentation/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.6\.0-adaptive-mask-quality/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);
