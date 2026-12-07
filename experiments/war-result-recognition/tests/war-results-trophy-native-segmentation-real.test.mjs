@@ -29,6 +29,7 @@ test('real iPhone trophy crops retain all prior results and segment the 2715 reg
 
   for (const field of fields) {
     const stored = summary.fields.find((item) => item.captureId === field.captureId && item.field === field.field);
+    const isAthenaTarget = field.fileName === 'Screenshot_20261204_202354_MARVEL_Strike_Force.png' && field.field === 'opponentTrophies';
     const raster = field.ownershipDiagnostics?.fieldRaster;
     assert.ok(stored && raster?.rgbaBase64, `${field.fileName} ${field.field} includes a source crop raster`);
     const image = { width: raster.width, height: raster.height, data: new Uint8ClampedArray(Buffer.from(raster.rgbaBase64, 'base64')) };
@@ -40,16 +41,27 @@ test('real iPhone trophy crops retain all prior results and segment the 2715 reg
     const refined = locator.refineGlyphGroupsFromNativeComponents(groups, nativeComponents);
     const extracted = numeric.extractGlyphsFromBoundsWithStrategy(image, 'trophy', refined.groups, reader, { strategy: 'current' });
     assert.equal(extracted.reason, null, `${field.fileName} ${field.field} remains extractable`);
+    const assignedIds = extracted.glyphs.flatMap((glyph) => glyph.integrity?.componentIds || []);
+    assert.equal(new Set(assignedIds).size, assignedIds.length, `${field.fileName} ${field.field} never assigns a component twice`);
+    if (isAthenaTarget) {
+      assert.equal(assignedIds.length, nativeComponents.length, 'the corrected Athena field assigns every native component once');
+      assert.equal(extracted.unassignedComponentCount, 0, 'the corrected Athena field has no unassigned components');
+      const foregroundPixelCount = reader.foreground(image, 'trophy').reduce((sum, pixel) => sum + Number(Boolean(pixel)), 0);
+      const isolatedPixelCount = extracted.glyphs.reduce((sum, glyph) => sum + glyph.native.mask.reduce((count, pixel) => count + Number(Boolean(pixel)), 0), 0);
+      assert.equal(isolatedPixelCount, foregroundPixelCount, 'the corrected Athena field conserves every foreground pixel exactly once');
+    }
 
-    const thresholdResults = Object.fromEntries(thresholds.map((threshold) => [threshold.toFixed(3), extracted.glyphs.map((glyph) => {
+    const rankings = extracted.glyphs.map((glyph) => {
       assert.ok(glyph.native, `${field.fileName} ${field.field} has a native mask for each selected glyph`);
-      const ranked = matcher.rank({ width: glyph.native.width, height: glyph.native.height, mask: glyph.native.mask }, references, {
+      return matcher.rank({ width: glyph.native.width, height: glyph.native.height, mask: glyph.native.mask }, references, {
         representation: 'native', category: 'score', excludeCaptureIds: [field.captureId], shiftTolerance: 1, abstentionGap: 0
       });
-      return ranked.best && ranked.second && ranked.missingClasses.length === 0 && ranked.gap >= threshold ? ranked.best.digit : null;
-    }).map((digit) => digit ?? '?').join('')]));
+    });
+    const thresholdResults = Object.fromEntries(thresholds.map((threshold) => [threshold.toFixed(3), rankings.map((ranked) =>
+      ranked.best && ranked.second && ranked.missingClasses.length === 0 && ranked.gap >= threshold ? ranked.best.digit : null
+    ).map((digit) => digit ?? '?').join('')]));
     const capture = `${field.fileName} ${field.field}`;
-    if (field.fileName === 'Screenshot_20261204_202354_MARVEL_Strike_Force.png' && field.field === 'opponentTrophies') {
+    if (isAthenaTarget) {
       targetResult = { storedGroups: groups.length, components: nativeComponents.length, refinedGroups: refined.groups.length,
         thresholdResults, diagnostics: refined.diagnostics };
       assert.deepEqual(thresholds.map((threshold) => thresholdResults[threshold.toFixed(3)]), Array(5).fill('2715'),
@@ -59,6 +71,13 @@ test('real iPhone trophy crops retain all prior results and segment the 2715 reg
       const baseline = stored.configurations.find((config) => config.representation === 'native' && config.corpus === 'score' &&
         config.exclusion === 'capture' && config.maskStrategy === 'current');
       assert.ok(baseline, `${capture} has a comparable reference configuration`);
+      assert.equal(rankings.length, baseline.glyphResults.length, `${capture} preserves the original number of glyph rankings`);
+      for (let index = 0; index < rankings.length; index++) {
+        assert.deepEqual(rankings[index].classes.map(({ digit, similarity }) => ({ digit, similarity })),
+          baseline.glyphResults[index].classes.map(({ digit, similarity }) => ({ digit, similarity })),
+          `${capture} glyph ${index + 1} preserves every ranked class and similarity`);
+        assert.equal(rankings[index].gap, baseline.glyphResults[index].gap, `${capture} glyph ${index + 1} preserves its class gap`);
+      }
       assert.equal(thresholdResults['0.005'], baseline.reconstructed, `${capture} is unchanged at threshold 0.005`);
     }
     if (field.fileName === 'Screenshot_2026-12-04-20-02-57-182_com.foxnextgames.m3.png' && field.field === 'opponentTrophies') {
