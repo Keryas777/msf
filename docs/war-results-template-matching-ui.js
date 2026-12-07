@@ -266,7 +266,7 @@
         locatorPanel.append(diagnostic); details.insertBefore(locatorPanel, details.querySelector(".tm-config"));
       }
       if (field?.segmentationDiagnostics) {
-        const segmentationPanel = root.document.createElement("section"); segmentationPanel.className = "tm-trophy-glyph-segmentation";
+        const segmentationPanel = root.document.createElement("section"); segmentationPanel.className = "tm-trophy-locator-diagnostics tm-trophy-glyph-segmentation";
         const heading = root.document.createElement("h4"); heading.textContent = `Segmentation des glyphes · ${field.segmentationDiagnostics.groupCountBefore} → ${field.segmentationDiagnostics.groupCountAfter} groupes · ${field.segmentationDiagnostics.nativeComponentCount ?? "?"} composantes natives`;
         const detail = root.document.createElement("pre"); detail.textContent = JSON.stringify(field.segmentationDiagnostics, null, 2);
         segmentationPanel.append(heading, detail); details.insertBefore(segmentationPanel, details.querySelector(".tm-config"));

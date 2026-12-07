@@ -155,6 +155,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
         after: report.fields[0].segmentationDiagnostics.groupCountAfter,
         nativeComponents: report.fields[0].segmentationDiagnostics.nativeComponentCount },
       { before: 4, after: 4, nativeComponents: 4 }, 'the original-resolution component check is exported without changing a clean four-glyph field');
+      assert.equal(await page.locator('.tm-trophy-glyph-segmentation').count(), 1, 'glyph segmentation diagnostics remain visible in the selected trophy field panel');
       assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
       const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
       const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
