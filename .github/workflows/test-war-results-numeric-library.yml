@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'docs/war-results-numeric-library.*'
+      - 'docs/war-results-template-matching*.js'
+      - 'docs/war-results-numeric-library.css'
       - 'docs/war-results-vision.html'
       - 'docs/war-results-vision.js'
       - 'docs/war-results-digit-reader.js'
@@ -13,6 +15,8 @@ on:
     branches: [main]
     paths:
       - 'docs/war-results-numeric-library.*'
+      - 'docs/war-results-template-matching*.js'
+      - 'docs/war-results-numeric-library.css'
       - 'docs/war-results-vision.html'
       - 'docs/war-results-vision.js'
       - 'docs/war-results-digit-reader.js'

@@ -6,7 +6,7 @@
   const reps = ["native", "normalized", "sheared"], corpora = ["score", "trophy", "mixed"];
   const thresholdTools = root.WarResultsTemplateMatchingThresholds;
   const $ = (s) => root.document.querySelector(s);
-  let files = [], lastReport = null, libraryPromise = null, fieldPreviews = new Map(), activeContext = { stage: "idle" };
+  let files = [], lastReport = null, libraryPromise = null, morphologyReferences = null, morphologyGlyphDescriptors = new WeakMap(), fieldPreviews = new Map(), activeContext = { stage: "idle" };
   const status = (s, error = false) => { const el = $("#templateMatchingStatus"); if (el) { el.textContent = s; el.classList.toggle("is-error", error); } };
   function selectedThreshold() {
     const preset = $("#templateMatchingThresholdPreset")?.value || "0.025";
@@ -20,6 +20,7 @@
     try { threshold = selectedThreshold(); }
     catch (error) { status(error.message, true); return; }
     thresholdTools.applyThreshold(lastReport, threshold);
+    applyMorphologyThreshold(lastReport, threshold);
     lastReport.configurations.selectedThreshold = threshold;
     const fields = $("#templateMatchingResults").querySelectorAll("details.tm-field");
     fields.forEach((fieldElement, fieldIndex) => {
@@ -27,11 +28,15 @@
       fieldElement.querySelectorAll("details.tm-config").forEach((configElement, configIndex) => {
         const config = field.configurations[configIndex]; if (!config) return;
         const summary = configElement.querySelector(":scope > summary");
-        if (summary) summary.textContent = `${strategyLabel(config.maskStrategy)} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}`;
+        if (summary) summary.textContent = `${strategyLabel(config.maskStrategy)} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · visuel ${config.reconstructed}${config.morphologyVersion ? ` · + morphologie V1.5 (${config.morphologicalReconstructed || "calculée"})` : ""}`;
         configElement.querySelectorAll("article.tm-glyph").forEach((article, glyphIndex) => {
           const glyph = config.glyphResults[glyphIndex]; if (!glyph) return;
           const strong = article.querySelector("strong"); if (strong) strong.textContent = `Position ${glyphIndex + 1}: ${glyph.proposedDigit ?? "abstention"}`;
           const reason = article.querySelector("[data-tm-ambiguity]"); if (reason) reason.textContent = glyph.ambiguity || "";
+          const morphologyFinal = article.querySelector("[data-tm-morph-final]");
+          if (morphologyFinal && glyph.morphology?.finalDecision) morphologyFinal.textContent = `Décision V1.5 : ${glyph.morphology.finalDecision.proposedDigit ?? "abstention"} · ${glyph.morphology.finalDecision.reason}`;
+          const morphologyDetail = article.querySelector("[data-tm-morph-detail]");
+          if (morphologyDetail && glyph.morphology?.finalDecision) morphologyDetail.textContent = morphologyFinal?.textContent || "";
         });
       });
     });
@@ -190,15 +195,36 @@
     renderConfigurationSummary(report);
     renderThresholdSummary(report);
   }
+  function applyMorphologyThreshold(report, threshold) {
+    const api = root.WarResultsTemplateMatchingMorphology;
+    if (!api) return;
+    for (const field of report?.fields || []) for (const config of field.configurations || []) {
+      let accepted = 0, interventions = 0, elapsedMs = 0;
+      for (const glyph of config.glyphResults || []) {
+        if (!glyph.morphology?.rank) continue;
+        api.applyThreshold(glyph, threshold);
+        const decision = glyph.morphology.finalDecision;
+        if (decision.proposedDigit != null) accepted++;
+        if (decision.intervened) interventions++;
+        elapsedMs += Number(glyph.morphology.elapsedMs) || 0;
+      }
+      if (config.morphologyVersion) config.morphologySummary = { accepted, interventions, abstentions: config.glyphResults.length - accepted, elapsedMs };
+    }
+  }
   function renderConfigurationSummary(report) {
     const target = $("#templateMatchingConfigurationSummary"); if (!target) return;
     const groups = new Map();
     for (const field of report.fields) for (const config of field.configurations || []) {
       const key = [config.maskStrategy || "current", config.representation, config.corpus, config.exclusion].join("|");
       if (!groups.has(key)) groups.set(key, { maskStrategy: config.maskStrategy || "current", representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
-        exactFields: 0, evaluatedFields: 0, evaluatedGlyphs: 0, correctGlyphs: 0, errors: 0, abstentions: 0, elapsedMs: 0 });
+        exactFields: 0, evaluatedFields: 0, evaluatedGlyphs: 0, correctGlyphs: 0, errors: 0, abstentions: 0, elapsedMs: 0,
+        morphologyVersion: config.morphologyVersion || null, morphologyCorrect: 0, morphologyErrors: 0, morphologyAbstentions: 0,
+        morphologyAccepted: 0, morphologyInterventions: 0, morphologyElapsedMs: 0 });
+      if (config.morphologyVersion) groups.get(key).morphologyVersion = config.morphologyVersion;
       const total = groups.get(key), truth = String(field.truth || "").replace(/\D/g, "");
       total.elapsedMs += Number(config.elapsedMs) || 0;
+      total.morphologyElapsedMs += Number(config.morphologySummary?.elapsedMs) || 0;
+      total.morphologyInterventions += Number(config.morphologySummary?.interventions) || 0;
       if (truth) { total.evaluatedFields++; if (config.reconstructed === truth) total.exactFields++; }
       for (let i = 0, length = Math.max(truth.length, (config.glyphResults || []).length); i < length; i++) {
         const glyph = config.glyphResults[i] || {}, expected = truth[i];
@@ -207,11 +233,19 @@
         if (expected != null && glyph.proposedDigit === expected) total.correctGlyphs++;
         else if (glyph.proposedDigit == null) total.abstentions++;
         else total.errors++;
+        const morphDigit = glyph.morphology?.finalDecision?.proposedDigit;
+        if (expected != null && glyph.morphology?.rank) {
+          if (morphDigit === expected) total.morphologyCorrect++;
+          else if (morphDigit == null) total.morphologyAbstentions++;
+          else total.morphologyErrors++;
+          if (morphDigit != null) total.morphologyAccepted++;
+          if (glyph.morphology.finalDecision.intervened) total.morphologyInterventions++;
+        }
       }
     }
     const rows = [...groups.values()];
     if (!rows.length) { target.innerHTML = ""; return; }
-    target.innerHTML = `<h4>Comparaison synthétique des configurations</h4><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Masque</th><th>Représentation</th><th>Corpus</th><th>Références</th><th>Glyphes exacts</th><th>Champs exacts</th><th>Erreurs</th><th>Abstentions</th><th>Temps cumulé</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${strategyLabel(r.maskStrategy)}</th><td>${r.representation}</td><td>${r.corpus}</td><td>${r.exclusion === "capture" ? "capture exclue" : "complet"}</td><td>${r.correctGlyphs}/${r.evaluatedGlyphs}${r.evaluatedGlyphs ? ` (${Math.round(100 * r.correctGlyphs / r.evaluatedGlyphs)} %)` : ""}</td><td>${r.exactFields}/${r.evaluatedFields}${r.evaluatedFields ? ` (${Math.round(100 * r.exactFields / r.evaluatedFields)} %)` : ""}</td><td>${r.errors}</td><td>${r.abstentions}</td><td>${Math.round(r.elapsedMs)} ms</td></tr>`).join("")}</tbody></table></div>`;
+    target.innerHTML = `<h4>Comparaison synthétique des configurations</h4><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Masque</th><th>Représentation</th><th>Corpus</th><th>Références</th><th>Glyphes exacts</th><th>Champs exacts</th><th>Erreurs</th><th>Abstentions</th><th>V1.5 · exacts / erreurs / abstentions / interventions</th><th>Temps visuel / morphologie</th></tr></thead><tbody>${rows.map((r) => `<tr><th>${strategyLabel(r.maskStrategy)}</th><td>${r.representation}</td><td>${r.corpus}</td><td>${r.exclusion === "capture" ? "capture exclue" : "complet"}</td><td>${r.correctGlyphs}/${r.evaluatedGlyphs}${r.evaluatedGlyphs ? ` (${Math.round(100 * r.correctGlyphs / r.evaluatedGlyphs)} %)` : ""}</td><td>${r.exactFields}/${r.evaluatedFields}${r.evaluatedFields ? ` (${Math.round(100 * r.exactFields / r.evaluatedFields)} %)` : ""}</td><td>${r.errors}</td><td>${r.abstentions}</td><td>${r.morphologyVersion ? `${r.morphologyCorrect} / ${r.morphologyErrors} / ${r.morphologyAbstentions} / ${r.morphologyInterventions}` : "—"}</td><td>${Math.round(r.elapsedMs)} / ${r.morphologyVersion ? Math.round(r.morphologyElapsedMs) : "—"} ms</td></tr>`).join("")}</tbody></table></div>`;
   }
   function renderThresholdSummary(report) {
     const target = $("#templateMatchingThresholdSummary");
@@ -223,7 +257,7 @@
       const provenance = item.exclusion === "capture" ? "capture exclue" : "bibliothèque complète";
       return `<option value="${item.maskStrategy || "current"}|${item.representation}|${item.corpus}|${item.exclusion}">${strategyLabel(item.maskStrategy)} · ${item.representation} · ${item.corpus} · ${provenance}</option>`;
     }).join("");
-    target.innerHTML = `<details class="tm-threshold-results"><summary>Comparer les seuils calculés · sans nouvelle reconnaissance</summary><label for="tmThresholdConfiguration">Configuration</label><select id="tmThresholdConfiguration">${options}</select><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Seuil</th><th>Positions</th><th>Exploitables</th><th>Meilleur candidat correct</th><th>Acceptés</th><th>Erreurs acceptées</th><th>Abstentions seuil</th><th>Isolation</th><th>Classes manquantes</th><th>Champs exacts</th><th>Précision</th><th>Couverture</th></tr></thead><tbody id="tmThresholdRows"></tbody></table></div></details>`;
+    target.innerHTML = `<details class="tm-threshold-results"><summary>Comparer les seuils calculés · sans nouvelle reconnaissance ni nouveau calcul morphologique</summary><label for="tmThresholdConfiguration">Configuration</label><select id="tmThresholdConfiguration">${options}</select><div class="tm-summary-scroll"><table class="tm-summary-table"><thead><tr><th>Seuil</th><th>Positions</th><th>Exploitables</th><th>Meilleur candidat correct</th><th>Acceptés</th><th>Erreurs acceptées</th><th>Abstentions seuil</th><th>Isolation</th><th>Classes manquantes</th><th>Champs exacts</th><th>Précision</th><th>Couverture</th><th>V1.5 · acceptés / erreurs / abstentions / interventions</th></tr></thead><tbody id="tmThresholdRows"></tbody></table></div></details>`;
     const select = target.querySelector("#tmThresholdConfiguration");
     if (previous && configurations.some((item) => `${item.maskStrategy || "current"}|${item.representation}|${item.corpus}|${item.exclusion}` === previous)) select.value = previous;
     const renderRows = () => {
@@ -232,16 +266,27 @@
         config: snapshot.configurations.find((item) => `${item.maskStrategy || "current"}|${item.representation}|${item.corpus}|${item.exclusion}` === key) })).filter((row) => row.config);
       target.querySelector("#tmThresholdRows").innerHTML = rows.map(({ threshold, config }) => {
         const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(1)} %`;
-        return `<tr><th>${threshold.toFixed(3).replace(".", ",")}</th><td>${config.positionsExpected}</td><td>${config.glyphsExploitable}</td><td>${config.bestCandidatesCorrect}</td><td>${config.accepted}</td><td>${config.acceptedErrors}</td><td>${config.thresholdAbstentions}</td><td>${config.isolationAbstentions}</td><td>${config.missingClassAbstentions}</td><td>${config.exactFields}/${config.evaluatedFields || "—"}</td><td>${config.precisionAmongAccepted == null ? "—" : pct(config.precisionAmongAccepted)}</td><td>${config.coverage == null ? "—" : pct(config.coverage)}</td></tr>`;
+        return `<tr><th>${threshold.toFixed(3).replace(".", ",")}</th><td>${config.positionsExpected}</td><td>${config.glyphsExploitable}</td><td>${config.bestCandidatesCorrect}</td><td>${config.accepted}</td><td>${config.acceptedErrors}</td><td>${config.thresholdAbstentions}</td><td>${config.isolationAbstentions}</td><td>${config.missingClassAbstentions}</td><td>${config.exactFields}/${config.evaluatedFields || "—"}</td><td>${config.precisionAmongAccepted == null ? "—" : pct(config.precisionAmongAccepted)}</td><td>${config.coverage == null ? "—" : pct(config.coverage)}</td><td>${config.morphologyEvaluated ? `${config.morphologyAccepted} / ${config.morphologyAcceptedErrors} / ${config.morphologyAbstentions} / ${config.morphologyInterventions}` : "—"}</td></tr>`;
       }).join("");
     };
     select.addEventListener("change", renderRows); renderRows();
   }
+  function morphologyMarkup(result) {
+    if (!result) return "";
+    if (result.error) return `<small class="tm-morphology-summary">V1.5 indisponible · ${result.error.message}</small>`;
+    const rank = result.rank, decision = result.finalDecision;
+    if (!rank) return "";
+    const best = rank.best, second = rank.second, measures = rank.measurements || {};
+    const finalText = decision ? `Décision V1.5 : ${decision.proposedDigit ?? "abstention"} · ${decision.reason}` : "Décision V1.5 en attente";
+    const classes = (rank.classes || []).slice(0, 5).map((item) => `${item.digit}: ${item.distance.toFixed(3)}`).join(" · ");
+    const holes = (measures.enclosedBackground4Connected || []).map((item) => `y=${item.centerY.toFixed(2)}, aire=${item.area}`).join("; ") || "aucune cavité fermée détectée";
+    return `<small class="tm-morphology-summary">V1.5 · ${best?.digit ?? "—"} (d ${best?.distance?.toFixed(3) ?? "—"}) · second ${second?.digit ?? "—"} · marge ${rank.margin?.toFixed(3) ?? "—"} · <span data-tm-morph-final>${finalText}</span></small><details class="tm-morphology-details"><summary>Descripteurs et décision morphologique · ${result.elapsedMs?.toFixed(2) ?? "—"} ms</summary><p data-tm-morph-detail>${finalText}</p><p>Cavités 4/8 connexité : ${(measures.enclosedBackground4Connected || []).length}/${measures.enclosedBackground8ConnectedCount ?? "—"} · ${holes} · densité ${measures.density?.toFixed(3) ?? "—"} · encre basse ${measures.lowerInk?.toFixed(3) ?? "—"}.</p><p>Classements par distance : ${classes || "indisponibles"}. Distance/marge morphologiques : indices géométriques, pas des probabilités. Références utilisées : ${rank.referenceCount ?? 0}; exclusions : ${(rank.excludedCaptureIds || []).join(", ") || "aucune"}.</p></details>`;
+  }
   function render(report) {
     const results = $("#templateMatchingResults");
-    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
+    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · ${config.morphologyVersion ? "TM + morphologie V1.5" : "TM visuel"} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
       const previewContext = { capture: field.fileName, captureId: field.captureId, fileName: field.fileName, field: field.field, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion, glyphPosition: i + 1 };
-      return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small data-tm-ambiguity>${g.ambiguity || ""}</small></div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
+      return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small data-tm-ambiguity>${g.ambiguity || ""}</small>${morphologyMarkup(g.morphology)}</div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
     }).join("")}</div></details>`).join("")}</details>`).join("");
     results.querySelectorAll(".tm-field").forEach((details, index) => {
       const field = report.fields[index], comparisons = field?.isolationComparisons || [];
@@ -318,6 +363,7 @@
   function referenceData(ref, representation) { return representation === "native" ? ref.native : representation === "sheared" ? ref.sheared : ref.normalized; }
   async function run() {
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus"), strategies = checked("data-tm-mask-strategy");
+    const morphologyEnabled = Boolean($("#templateMatchingMorphologyV15")?.checked);
     const trophyLocatorStrategy = $("#templateMatchingTrophyLocatorStrategy")?.value === "icon-anchored-total" ? "icon-anchored-total" : "current";
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length || !strategies.length) { status("Importe des captures et sélectionne des champs, représentations, stratégies de masque et corpus.", true); return; }
     try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
@@ -328,6 +374,9 @@
     const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
       startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies,
         adaptiveMaskQualityVersion: strategies.includes("adaptive-quality") ? "adaptive-mask-quality-v1" : null, trophyLocatorStrategy, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
+        recognitionStrategy: morphologyEnabled ? "template-matching+morphology-v1.5-experimental" : "template-matching-v1.4-reference",
+        morphologyVersion: morphologyEnabled ? root.WarResultsTemplateMatchingMorphology?.version || null : null,
+        morphologyDecisionLimits: morphologyEnabled ? root.WarResultsTemplateMatchingMorphology?.DECISION_LIMITS || null : null,
         compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
         initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
@@ -336,6 +385,10 @@
     try {
       activeContext = { stage: "library-load", functionName: "loadLibrary", data: { type: "permanent library" } };
       const library = await loadLibrary(), references = root.WarResultsTemplateMatching.prepareReferences(library.references), exclude = report.configurations.excludeSourceCapture;
+      if (morphologyEnabled) {
+        if (!root.WarResultsTemplateMatchingMorphology) throw new Error("Module morphologique V1.5 indisponible.");
+        morphologyReferences = root.WarResultsTemplateMatchingMorphology.prepareReferences(library.references);
+      }
       Object.assign(report, { engineVersion: root.WarResultsTemplateMatching.version, libraryVersion: library.manifest.libraryVersion,
         libraryManifestSha256: library.manifest.sha256, libraryExportedAt: library.exportedAt });
       Object.assign(report.library, { totalReferences: library.references.length, version: library.schemaVersion });
@@ -408,6 +461,8 @@
           for (const representation of representations) for (const corpus of selectedCorpora) for (const useExclusion of exclusionModes) {
             const config = { maskStrategy: strategy, requestedMaskStrategy: field.endsWith("Score") ? strategy : "current",
               maskStrategyVersion: strategy === "adaptive-quality" ? "adaptive-mask-quality-v1" : null,
+              morphologyVersion: morphologyEnabled ? root.WarResultsTemplateMatchingMorphology.version : null,
+              requestedRecognitionStrategy: report.configurations.recognitionStrategy,
               usedMaskStrategy: extraction.extracted.strategy, representation, corpus, exclusion: useExclusion ? "capture" : "none", glyphResults: [] }, refs = references.filter((r) => corpus === "mixed" || r.source.fieldType === corpus);
             row.configurations.push(config);
             const excluded = useExclusion ? [captureId] : [];
@@ -433,22 +488,53 @@
                 elapsedMs: performance.now() - t0, truthDigit: null, glyphPreview, glyphWidth: glyph.native.width, glyphHeight: glyph.native.height,
                 bestReference: best ? { id: best.id, captureId: best.captureId, fieldType: best.fieldType, field: best.field, side: best.side } : null,
                 bestPreview: previewData ? { rgba: source[representation === "native" ? "native" : representation === "sheared" ? "sheared" : "normalized"].rgba, width: previewData.width, height: previewData.height } : null };
+              if (morphologyEnabled) {
+                const morphologyStarted = performance.now();
+                try {
+                  const nativeMask = asMask(glyph.native);
+                  let descriptor = morphologyGlyphDescriptors.get(glyph.native), descriptorElapsedMs = 0;
+                  if (!descriptor) {
+                    const descriptorStarted = performance.now();
+                    descriptor = root.WarResultsTemplateMatchingMorphology.describe(nativeMask);
+                    descriptorElapsedMs = performance.now() - descriptorStarted;
+                    morphologyGlyphDescriptors.set(glyph.native, descriptor);
+                  }
+                  const morphologyRank = root.WarResultsTemplateMatchingMorphology.rank(nativeMask, morphologyReferences,
+                    { category: corpus, excludeCaptureIds: excluded, descriptor });
+                  result.morphology = { version: root.WarResultsTemplateMatchingMorphology.version, rank: morphologyRank,
+                    decisionLimits: root.WarResultsTemplateMatchingMorphology.DECISION_LIMITS,
+                    performance: { descriptorMs: descriptorElapsedMs, discriminationMs: morphologyRank.elapsedMs },
+                    elapsedMs: performance.now() - morphologyStarted };
+                } catch (error) {
+                  result.morphology = { version: root.WarResultsTemplateMatchingMorphology.version, error: { name: error?.name || "Error", message: error?.message || String(error) }, elapsedMs: performance.now() - morphologyStarted };
+                  report.warnings.push({ stage: "morphology-ranking", capture: fileName, field, representation, corpus, exclusion: config.exclusion,
+                    glyphPosition: i + 1, reason: result.morphology.error.message });
+                }
+              }
               config.glyphResults.push(result);
             }
-            config.missingDigits = rankedMissing(refs, excluded); config.reconstructed = root.WarResultsTemplateMatching.reconstructDigits(config.glyphResults); config.elapsedMs = config.glyphResults.reduce((n, g) => n + g.elapsedMs, 0);
+            config.missingDigits = rankedMissing(refs, excluded); config.reconstructed = root.WarResultsTemplateMatching.reconstructDigits(config.glyphResults);
+            config.elapsedMs = config.glyphResults.reduce((n, g) => n + g.elapsedMs, 0);
+            config.morphologyElapsedMs = config.glyphResults.reduce((n, g) => n + Number(g.morphology?.elapsedMs || 0), 0);
           }
           }
           row.elapsedMs = performance.now() - fieldStarted;
+          row.performance = { extractionAndComparisonMs: row.elapsedMs,
+            visualComparisonMs: row.configurations.reduce((sum, config) => sum + (Number(config.elapsedMs) || 0), 0),
+            morphologyMs: row.configurations.reduce((sum, config) => sum + (Number(config.morphologyElapsedMs) || 0), 0) };
         }
       }
       report.analysisCompleted = true; report.reportStatus = "complete"; report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
+      report.performance = summarizePerformance(report);
       thresholdTools.applyThreshold(report, selectedThreshold());
+      applyMorphologyThreshold(report, selectedThreshold());
       activeContext = { stage: "render-report", functionName: "render / renderPreviewCanvases", data: { type: "diagnostic report", fields: report.fields.length } };
       render(report); evaluate(report, report.fields[0] || { configurations: [] }); status(`Comparaison terminée · ${report.fields.length} champ(s). La valeur réelle n’a pas influencé la reconnaissance.`);
     } catch (error) {
       const diagnostic = { ...activeContext, error: { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null } };
       if (!report.diagnostics.some((entry) => entry.error?.stack === diagnostic.error.stack && entry.stage === diagnostic.stage)) report.diagnostics.push(diagnostic);
       report.reportStatus = "incomplete"; report.completedAt = new Date().toISOString(); report.elapsedMs = performance.now() - started; report.failure = diagnostic;
+      report.performance = summarizePerformance(report);
       lastReport = report;
       const where = [diagnostic.capture, labels[diagnostic.field] || diagnostic.field, diagnostic.representation, diagnostic.corpus, diagnostic.stage, diagnostic.functionName].filter(Boolean).join(" · ");
       status(`Rapport incomplet · ${where} · ${diagnostic.error.message}. Les diagnostics partiels peuvent être exportés en JSON.`, true);
@@ -461,6 +547,20 @@
   function rankedMissing(refs, excluded) {
     return [..."0123456789"].filter((d) => !refs.some((r) => r.digit === d && !excluded.includes(r.source.captureId)));
   }
+  function summarizePerformance(report) {
+    const captures = new Map(), fields = [];
+    for (const field of report?.fields || []) {
+      const performanceData = field.performance || { extractionAndComparisonMs: Number(field.elapsedMs) || 0,
+        visualComparisonMs: (field.configurations || []).reduce((sum, config) => sum + (Number(config.elapsedMs) || 0), 0),
+        morphologyMs: (field.configurations || []).reduce((sum, config) => sum + (Number(config.morphologyElapsedMs) || 0), 0) };
+      fields.push({ fileName: field.fileName, field: field.field, ...performanceData });
+      if (!captures.has(field.fileName)) captures.set(field.fileName, { fileName: field.fileName, extractionAndComparisonMs: 0, visualComparisonMs: 0, morphologyMs: 0 });
+      const total = captures.get(field.fileName);
+      for (const key of ["extractionAndComparisonMs", "visualComparisonMs", "morphologyMs"]) total[key] += Number(performanceData[key]) || 0;
+    }
+    return { fields, captures: [...captures.values()], totalMorphologyMs: fields.reduce((sum, item) => sum + item.morphologyMs, 0),
+      totalVisualComparisonMs: fields.reduce((sum, item) => sum + item.visualComparisonMs, 0) };
+  }
   function json() { return root.WarResultsTemplateMatching.serializeReport(lastReport); }
   function exportFile() { const blob = new Blob([json()], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a"); a.href = url; a.download = "msf-template-matching-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   function exportCompactFile() {
@@ -471,20 +571,37 @@
   function isolationPayload(report) {
     return { schema: "msf-template-matching-isolation-diagnostics", schemaVersion: 1,
       reportStatus: report?.reportStatus || "incomplete", analysisCompleted: Boolean(report?.analysisCompleted),
+      performance: report?.performance || summarizePerformance(report),
       createdAt: new Date().toISOString(), library: { version: report?.libraryVersion || null, manifestSha256: report?.libraryManifestSha256 || null },
       configurations: { representations: report?.configurations?.representations || [], corpora: report?.configurations?.corpora || [],
         maskStrategies: report?.configurations?.maskStrategies || ["current"],
         adaptiveMaskQualityVersion: report?.configurations?.adaptiveMaskQualityVersion || null,
+        recognitionStrategy: report?.configurations?.recognitionStrategy || "template-matching-v1.4-reference",
+        morphologyVersion: report?.configurations?.morphologyVersion || null,
+        morphologyDecisionLimits: report?.configurations?.morphologyDecisionLimits || null,
         trophyLocatorStrategy: report?.configurations?.trophyLocatorStrategy || "current",
         excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
       fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics).map((field) => ({
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
         requestedTrophyLocatorStrategy: field.requestedTrophyLocatorStrategy || "current",
+        performance: field.performance || null,
         usedTrophyLocatorStrategy: field.usedTrophyLocatorStrategy || "current", locatorDiagnostics: field.locatorDiagnostics || null,
         segmentationDiagnostics: field.segmentationDiagnostics || null,
         localizationWarnings: field.localizationWarnings || [], cropRect: field.cropRect || null,
         cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics,
+        recognitionDiagnostics: (field.configurations || []).filter((config) => config.morphologyVersion).map((config) => ({
+          requestedRecognitionStrategy: config.requestedRecognitionStrategy, morphologyVersion: config.morphologyVersion,
+          maskStrategy: config.maskStrategy, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
+          elapsedMs: config.morphologyElapsedMs || 0,
+          glyphs: (config.glyphResults || []).map((glyph, index) => ({ position: index + 1,
+            visual: { best: glyph.best?.digit ?? null, similarity: glyph.best?.similarity ?? null,
+              second: glyph.second?.digit ?? null, secondSimilarity: glyph.second?.similarity ?? null, gap: glyph.gap ?? null,
+              decision: glyph.thresholdDecision || null },
+            morphology: glyph.morphology ? { version: glyph.morphology.version, rank: glyph.morphology.rank || null,
+              error: glyph.morphology.error || null, elapsedMs: glyph.morphology.elapsedMs || 0,
+              finalDecision: glyph.morphology.finalDecision || null, thresholdDecisions: glyph.morphology.thresholdDecisions || {} } : null }))
+        })),
         isolationComparisons: field.isolationComparisons || []
       })) };
   }

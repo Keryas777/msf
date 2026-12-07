@@ -12,11 +12,18 @@ if (!isolationPath || !summaryPath) throw new Error('Provide the isolation diagn
 await import(path.join(root, 'docs/war-results-digit-reader.js'));
 await import(path.join(root, 'docs/war-results-numeric-library.js'));
 await import(path.join(root, 'docs/war-results-template-matching.js'));
+await import(path.join(root, 'docs/war-results-template-matching-morphology.js'));
 const numeric = globalThis.WarResultsNumericLibrary;
 const matcher = globalThis.WarResultsTemplateMatching;
-const lib = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/numeric-references/library-v1.json'), 'utf8'));
+const morphologyApi = globalThis.WarResultsTemplateMatchingMorphology;
+const libraryBytes = fs.readFileSync(path.join(root, 'docs/data/numeric-references/library-v1.json'));
+const lib = JSON.parse(libraryBytes.toString('utf8'));
+if (crypto.createHash('sha256').update(libraryBytes).digest('hex') !== 'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af') throw new Error('Permanent library SHA-256 mismatch.');
+const descriptorStarted = performance.now();
 const refs = lib.references.map((ref) => ({ ...ref, mask: decodeMask(ref.native), sourceCapture: ref.source.captureId,
   features: features(fromMask(decodeMask(ref.native), ref.native.width, ref.native.height)) }));
+const referenceDescriptorElapsedMs = performance.now() - descriptorStarted;
+const preparedMorphologyReferences = morphologyApi.prepareReferences(lib.references);
 const prepared = matcher.prepareReferences(lib.references);
 const isolationBytes = fs.readFileSync(isolationPath), summaryBytes = fs.readFileSync(summaryPath);
 const isolation = JSON.parse(isolationBytes), summary = JSON.parse(summaryBytes).report;
@@ -127,6 +134,7 @@ function visual(native, captureId) {
 // held-out capture participates in normalization statistics or class scoring.
 const variants = ['topology', 'projections', 'negative', 'combined'];
 const cv = [];
+const cvStarted = performance.now();
 for (const query of refs) {
   const training = refs.filter((ref) => ref.sourceCapture !== query.sourceCapture);
   const ranked = visual({ mask: query.mask, width: query.native.width, height: query.native.height }, query.sourceCapture);
@@ -134,6 +142,7 @@ for (const query of refs) {
   cv.push({ truth: String(query.digit), fieldType: query.source.fieldType, captureId: query.sourceCapture, visualBest: ranked.best?.digit,
     visualSecond: ranked.second?.digit, visualGap: ranked.gap, morphology: Object.fromEntries(variants.map((name) => [name, morphology[name]])) });
 }
+const cvElapsedMs = performance.now() - cvStarted;
 const thresholds = [.025, .020, .015, .010, .005];
 const cvMetrics = Object.fromEntries(variants.map((variant) => [variant, Object.fromEntries(thresholds.map((threshold) => {
   let baseAccepted = 0, baseCorrect = 0, augmentedAccepted = 0, augmentedCorrect = 0, augmentedErrors = 0, changed = 0, applied = 0;
@@ -150,10 +159,12 @@ const cvMetrics = Object.fromEntries(variants.map((variant) => [variant, Object.
 
 const targetTruth = new Map([
   ['IMG_2192.png|opponentTrophies|2', '6'],
+  ['IMG_2192.png|opponentTrophies|3', '8'],
   ['IMG_2181.png|opponentTrophies|2', '6'],
   ['IMG_2181.png|opponentTrophies|3', '6']
 ]);
 const targetRows = [];
+const targetStarted = performance.now();
 for (const key of targetTruth.keys()) {
   const [fileName, fieldName, positionText] = key.split('|'), field = isolation.fields.find((item) => item.fileName === fileName && item.field === fieldName);
   if (!field) throw new Error(`Missing target field ${key}`);
@@ -162,6 +173,8 @@ for (const key of targetTruth.keys()) {
   if (refs.some((ref) => ref.sourceCapture === field.captureId)) throw new Error(`Target capture leaked into permanent library: ${fileName}`);
   const bitmap = fromMask(native.mask, native.width, native.height), extraction = { width: native.width, height: native.height, mask: native.mask };
   const rank = visual(extraction, field.captureId), f = features(bitmap), morph = Object.fromEntries(variants.map((name) => [name, classify(f, refs, name)]));
+  const morphRank = morphologyApi.rank(bitmap, preparedMorphologyReferences, { category: 'mixed', excludeCaptureIds: [field.captureId] });
+  const visualDecision = morphologyApi.decide(morphRank, rank, .005);
   const summaryField = summary.fields.find((item) => item.fileName === fileName && item.field === fieldName);
   const exported = summaryField?.configurations?.find((c) => c.representation === 'native' && c.maskStrategy === 'adaptive-v1-4')
     || summaryField?.configurations?.find((c) => c.representation === 'native');
@@ -174,22 +187,34 @@ for (const key of targetTruth.keys()) {
       combinedBest: changedMorph.best.digit, combinedDistance: changedMorph.best.distance, combinedMargin: changedMorph.margin };
   });
   targetRows.push({ fileName, field: fieldName, position: index + 1, truthForEvaluationOnly: targetTruth.get(key),
-    sourceCaptureId: field.captureId, dimensions: { width: native.width, height: native.height },
+    sourceCaptureId: field.captureId, dimensions: { width: native.width, height: native.height }, nativeForegroundPixels: native.mask.reduce((sum, bit) => sum + bit, 0),
     visual: { best: rank.best?.digit, similarity: rank.best?.similarity, second: rank.second?.digit, secondSimilarity: rank.second?.similarity, gap: rank.gap,
       sourceExportBest: original?.best?.digit ?? original?.proposedDigit, sourceExportSecond: original?.second?.digit ?? original?.secondDigit,
-      sourceExportGap: original?.gap }, morphology: Object.fromEntries(variants.map((name) => [name,
+      sourceExportGap: original?.gap, topClasses: (rank.classes || []).filter((item) => ['0', '6', '8', '9'].includes(item.digit)).map((item) => ({ digit: item.digit, similarity: item.similarity })) },
+    morphologyDecisionAtTrophyThreshold005: visualDecision, morphology: Object.fromEntries(variants.map((name) => [name,
       { best: morph[name].best.digit, distance: morph[name].best.distance, second: morph[name].second.digit,
-        secondDistance: morph[name].second.distance, margin: morph[name].margin, classes: morph[name].classes.slice(0, 4) }])),
+        secondDistance: morph[name].second.distance, margin: morph[name].margin, classes: morph[name].classes }])),
     measurements: f.measurement,
     // Same-field neighbors are diagnostics only; their input masks are unchanged.
     perturbations,
     neighborRanks: nativeGlyphs.map((g, i) => i === index ? null : (() => { const r = visual(g, field.captureId), f = features(fromMask(g.mask, g.width, g.height)), m = classify(f, refs, 'combined');
+      const neighborDecision = morphologyApi.decide(morphologyApi.rank(fromMask(g.mask, g.width, g.height), preparedMorphologyReferences,
+        { category: 'mixed', excludeCaptureIds: [field.captureId] }), r, .005);
       return { position: i + 1, best: r.best?.digit, second: r.second?.digit, gap: r.gap, morphologyBest: m.best.digit,
-        morphologyDistance: m.best.distance, morphologyMargin: m.margin }; })())
+        morphologyDistance: m.best.distance, morphologyMargin: m.margin, morphologyDecisionAtTrophyThreshold005: neighborDecision }; })())
   });
 }
+const targetElapsedMs = performance.now() - targetStarted;
 
 const counts = Object.fromEntries(['score', 'trophy'].map((type) => [type, refs.filter((r) => r.source.fieldType === type).length]));
+const confusionMatrices = Object.fromEntries(variants.map((variant) => {
+  const matrix = Object.fromEntries([..."0123456789"].map((digit) => [digit, Object.fromEntries([..."0123456789"].map((other) => [other, 0]))]));
+  for (const item of cv) matrix[item.truth][item.morphology[variant].best.digit]++;
+  return [variant, matrix];
+}));
+const byCapture = Object.fromEntries([...new Set(cv.map((item) => item.captureId))].map((captureId) => [captureId,
+  Object.fromEntries(variants.map((variant) => [variant, { correct: cv.filter((item) => item.captureId === captureId && item.morphology[variant].best.digit === item.truth).length,
+    total: cv.filter((item) => item.captureId === captureId).length }]))]));
 const unlabeledAmbiguities = [];
 for (const fieldResult of summary.fields) {
   const field = isolation.fields.find((item) => item.fileName === fieldResult.fileName && item.field === fieldResult.field);
@@ -235,18 +260,23 @@ for (const variant of variants) {
 }
 const output = { schema: 'msf-war-results-morphology-evaluation', version: '0.1.0', generatedAt: new Date().toISOString(),
   inputs: { isolation: { bytes: isolationBytes.length, sha256: sha(isolationBytes) }, numericSummary: { bytes: summaryBytes.length, sha256: sha(summaryBytes) },
-    permanentLibrary: { references: refs.length, byFieldType: counts, expectedSha256: 'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af' },
+    permanentLibrary: { references: refs.length, byFieldType: counts, bytes: libraryBytes.length, sha256: sha(libraryBytes), expectedSha256: 'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af' },
     matcherVersion: matcher.version, segmentationVersion: 'repository native component reader; field strategy current',
     comparison: { representation: 'native', visualCorpus: 'score', sourceCaptureExcluded: true, shiftTolerance: 1, aggregation: 'mean of top three per digit', thresholds } },
   methods: { topology: '4/8-connected enclosed-background components, normalized locations and areas',
     projections: '8 horizontal and 6 vertical normalized ink bins plus density and lower ink share',
     negative: '4x4 normalized spatial occupancy of enclosed background pixels',
     combined: 'topology + negative-space grid + ink projections + density' },
+  performance: { referenceDescriptorPrecomputeMs: referenceDescriptorElapsedMs, leaveOneCaptureOutElapsedMs: cvElapsedMs,
+    targetDescriptorAndClassificationMs: targetElapsedMs,
+    note: 'Node.js measurement on the current runner; browser/iPhone timings are not inferred.' },
   leaveOneCaptureOut: { captureCount: new Set(refs.map((r) => r.sourceCapture)).size, total: cv.length,
     accuracy: Object.fromEntries(variants.map((name) => [name, { correct: cv.filter((q) => q.morphology[name].best.digit === q.truth).length, total: cv.length,
       byFieldType: Object.fromEntries(['score', 'trophy'].map((type) => [type, { correct: cv.filter((q) => q.fieldType === type && q.morphology[name].best.digit === q.truth).length,
         total: cv.filter((q) => q.fieldType === type).length }])) }])), thresholdCounterfactuals: cvMetrics,
-    gatedThresholdCounterfactuals: gateMetrics,
+    gatedThresholdCounterfactuals: gateMetrics, confusionMatrices, byCapture,
+    nativeReferenceDimensions: { minWidth: Math.min(...refs.map((r) => r.native.width)), maxWidth: Math.max(...refs.map((r) => r.native.width)),
+      minHeight: Math.min(...refs.map((r) => r.native.height)), maxHeight: Math.max(...refs.map((r) => r.native.height)) },
     visualGapDistribution: { min: Math.min(...cv.map((x) => x.visualGap)), belowThresholdCounts: Object.fromEntries(thresholds.map((t) => [String(t), cv.filter((x) => x.visualGap < t).length])) } },
   targetGlyphs: targetRows, unlabeledAmbiguities };
 
@@ -264,9 +294,9 @@ function makePlate(rows) {
     targets.push({ label: `${row.fileName} · ${row.field} · pos. ${row.position} · vrai chiffre ${row.truthForEvaluationOnly}`,
       mask: native.mask, width: native.width, height: native.height });
   }
-  for (const digit of ['0', '6', '8', '9']) {
-    const ref = refs.find((item) => String(item.digit) === digit && item.source.fieldType === 'score');
-    targets.push({ label: `Référence permanente score · ${digit} · ${ref.native.width}×${ref.native.height}`,
+  for (const fieldType of ['score', 'trophy']) for (const digit of ['0', '6', '8', '9']) {
+    const ref = refs.find((item) => String(item.digit) === digit && item.source.fieldType === fieldType);
+    targets.push({ label: `Référence permanente ${fieldType === 'score' ? 'score' : 'trophée'} · ${digit} · ${ref.native.width}×${ref.native.height}`,
       mask: ref.mask, width: ref.native.width, height: ref.native.height });
   }
   const cellW = 265, cellH = 140, cols = 2, rowsCount = Math.ceil(targets.length / cols), width = cellW * cols, height = cellH * rowsCount;

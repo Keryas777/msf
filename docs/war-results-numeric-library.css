@@ -49,6 +49,10 @@
 .tm-glyph-list { display: grid; gap: .6rem; }
 .tm-glyph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .55rem; background: rgba(8, 13, 30, .65); border-radius: .5rem; overflow-wrap: anywhere; }
 .tm-glyph > div { display: grid; align-content: start; gap: .25rem; min-width: 0; }
+.tm-morphology-summary { color: #c9d4ff; font-size: .82rem; }
+.tm-morphology-details { border: 1px solid #425077; border-radius: .45rem; padding: .45rem; margin-top: .35rem; }
+.tm-morphology-details > summary { cursor: pointer; font-size: .82rem; }
+.tm-morphology-details p { margin: .35rem 0; font-size: .78rem; overflow-wrap: anywhere; }
 .tm-reference-preview { width: auto; max-width: 100%; height: 3rem; image-rendering: pixelated; object-fit: contain; background: #e7e9ef; border-radius: .2rem; }
 @media (min-width: 760px) { .tm-glyph-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tm-summary-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.75rem 0 1rem}

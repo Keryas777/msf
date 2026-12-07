@@ -65,11 +65,20 @@
       const key = [config.maskStrategy || "current", config.representation, config.corpus, config.exclusion].join("|");
       if (!groups.has(key)) groups.set(key, { maskStrategy: config.maskStrategy || "current", representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
         positionsExpected: 0, glyphsExploitable: 0, bestCandidatesCorrect: 0, accepted: 0, acceptedErrors: 0,
-        thresholdAbstentions: 0, isolationAbstentions: 0, missingClassAbstentions: 0, otherAbstentions: 0, exactFields: 0, evaluatedFields: 0 });
+        thresholdAbstentions: 0, isolationAbstentions: 0, missingClassAbstentions: 0, otherAbstentions: 0, exactFields: 0, evaluatedFields: 0,
+        morphologyEvaluated: 0, morphologyAccepted: 0, morphologyAcceptedErrors: 0, morphologyAbstentions: 0, morphologyInterventions: 0 });
       const total = groups.get(key), metrics = evaluateConfiguration(config, field.truth, threshold);
       for (const keyName of ["positionsExpected", "glyphsExploitable", "bestCandidatesCorrect", "accepted", "acceptedErrors", "thresholdAbstentions", "isolationAbstentions", "missingClassAbstentions", "otherAbstentions"])
         total[keyName] += metrics[keyName];
       if (String(field.truth || "").replace(/\D/g, "")) { total.evaluatedFields++; if (metrics.exactField) total.exactFields++; }
+      const truth = String(field.truth || "").replace(/\D/g, ""), api = typeof globalThis !== "undefined" ? globalThis.WarResultsTemplateMatchingMorphology : null;
+      if (config.morphologyVersion && api) for (let i = 0; i < (config.glyphResults || []).length; i++) {
+        const glyph = config.glyphResults[i]; if (!glyph.morphology?.rank) { if (truth[i] != null) total.morphologyAbstentions++; continue; }
+        const decision = api.decide(glyph.morphology.rank, glyph, threshold); total.morphologyEvaluated++;
+        if (decision.proposedDigit == null) total.morphologyAbstentions++;
+        else { total.morphologyAccepted++; if (truth[i] != null && decision.proposedDigit !== truth[i]) total.morphologyAcceptedErrors++; }
+        if (decision.intervened) total.morphologyInterventions++;
+      }
     }
     return [...groups.values()].map((item) => ({ ...item,
       precisionAmongAccepted: item.accepted ? (item.accepted - item.acceptedErrors) / item.accepted : null,
@@ -80,6 +89,7 @@
 
   function applyThreshold(report, threshold) {
     if (!Number.isFinite(threshold) || threshold < 0 || threshold > 0.1) throw new RangeError("Le seuil doit être compris entre 0 et 0,100.");
+    const morphologyApi = typeof globalThis !== "undefined" ? globalThis.WarResultsTemplateMatchingMorphology : null;
     for (const field of report?.fields || []) for (const config of field.configurations || []) {
       if (!Object.hasOwn(config, "referenceThreshold")) {
         config.referenceThreshold = 0.025;
@@ -92,8 +102,21 @@
         glyph.proposedDigit = decision.proposedDigit;
         glyph.ambiguity = decision.reason;
         glyph.thresholdDecision = { threshold, proposedDigit: decision.proposedDigit, abstentionReason: decision.reason };
+        if (glyph.morphology?.rank && morphologyApi) {
+          glyph.morphology.thresholdDecisions ||= {};
+          glyph.morphology.thresholdDecisions[String(threshold)] = morphologyApi.decide(glyph.morphology.rank, glyph, threshold);
+          glyph.morphology.finalDecision = glyph.morphology.thresholdDecisions[String(threshold)];
+        }
       }
       config.reconstructed = config.glyphResults.map((g) => g.proposedDigit ?? "?").join("");
+      if (config.morphologyVersion) {
+        config.morphologicalReconstructed = config.glyphResults.map((g) => g.morphology?.finalDecision?.proposedDigit ?? "?").join("");
+        config.morphologyThresholdAnalysis = Object.fromEntries(PRESETS.map((value) => [String(value), (() => {
+          const decisions = config.glyphResults.map((glyph) => morphologyApi?.decide(glyph.morphology?.rank, glyph, value) || { proposedDigit: null, intervened: false });
+          return { accepted: decisions.filter((item) => item.proposedDigit != null).length,
+            interventions: decisions.filter((item) => item.intervened).length, abstentions: decisions.filter((item) => item.proposedDigit == null).length };
+        })()]));
+      }
     }
     report.thresholdAnalysis = { referenceThreshold: 0.025, selectedThreshold: threshold, simulatedThresholds: PRESETS.map((value) => ({ threshold: value, configurations: summarize(report, value) })) };
     return report.thresholdAnalysis;

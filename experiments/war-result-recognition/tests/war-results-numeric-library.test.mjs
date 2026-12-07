@@ -411,10 +411,11 @@ test('static page exposes a single repliable library section without changing pr
   const library = await readFile(new URL('../../../docs/war-results-numeric-library.js', import.meta.url), 'utf8');
   assert.match(html, /<details id="numericGlyphLibrary"/); assert.match(html, /Bibliothèque numérique MSF/);
   assert.match(html, /war-results-numeric-library\.js\?v=2\.4\.0-adaptive-mask-quality/);
-  assert.match(html, /war-results-numeric-library\.css\?v=2\.3\.0-trophy-localizer/);
+  assert.match(html, /war-results-numeric-library\.css\?v=2\.4\.0-morphology-v1-5/);
   assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
   assert.match(html, /war-results-trophy-locator-experiment\.js\?v=0\.8\.0-native-glyph-segmentation/);
-  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.6\.0-adaptive-mask-quality/);
+  assert.match(html, /war-results-template-matching-ui\.js\?v=1\.7\.0-morphology-v1-5/);
+  assert.match(html, /war-results-template-matching-morphology\.js\?v=1\.5\.0-experimental/);
   assert.match(html, /numericLibraryOcrButton/);
   for (const field of ["localScore", "opponentScore", "localTrophies", "opponentTrophies"]) assert.match(html, new RegExp(`value="${field}"`));
   assert.match(library, /WarResultsVisionEngine\.locateNumericFields\(entry\.file, \[field\]\)/);
