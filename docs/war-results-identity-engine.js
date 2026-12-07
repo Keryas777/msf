@@ -403,6 +403,40 @@
     return { score, dice, aspectSimilarity, baselineScore, inkSimilarity };
   }
 
+  // Correct slant on the original binary raster before resampling.
+  // Signed, integer row shifts preserve all ink; do not mutate the source.
+  const SHEAR_SLOPES = [0, -0.1, 0.1, -0.2, 0.2];
+  const SHEAR_PENALTY = 0.025;
+
+  function glyphShearQueries(reference, original) {
+    const { width, height, mask } = reference;
+    let left = width, right = 0, top = height, bottom = 0;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      if (!mask[y * width + x]) continue;
+      left = Math.min(left, x); right = Math.max(right, x + 1);
+      top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+    }
+    const w = right - left, h = bottom - top;
+    const queries = [{ slope: 0, descriptor: original }], skipped = [];
+    for (const slope of SHEAR_SLOPES.slice(1)) {
+      const extent = Math.round((h - 1) * Math.abs(slope));
+      if (!extent || (w + extent) * h > 65536) { skipped.push(slope); continue; }
+      const newWidth = w + extent;
+      const corrected = new Uint8Array(newWidth * h);
+      for (let y = 0; y < h; y++) {
+        const shift = Math.sign(slope) * Math.round((h - 1 - y) * Math.abs(slope)) + (slope < 0 ? extent : 0);
+        for (let x = 0; x < w; x++) corrected[y * newWidth + x + shift] = mask[(top + y) * width + left + x];
+      }
+      try {
+        queries.push({ slope, descriptor: glyphDescriptor({ width: newWidth, height: h, mask: corrected }) });
+      } catch (error) {
+        if (!(error instanceof TypeError) || error.message !== "Glyph disappears during sampling") throw error;
+        skipped.push(slope);
+      }
+    }
+    return { queries, skipped };
+  }
+
   // Packs are supplied by the caller, not downloaded by the engine. A pack can
   // contain native or empirical masks; identical visual forms retain distinct
   // Unicode labels. No proprietary font/texture data is included here.
@@ -423,25 +457,33 @@
     function match(reference, options = {}) {
       const query = glyphDescriptor(reference);
       const strategy = options.strategy ?? "baseline";
-      if (!["baseline", "soft-aspect", "tolerant-shape"].includes(strategy)) throw new RangeError("Unknown glyph strategy");
+      if (!["baseline", "soft-aspect", "tolerant-shape", "shear-tolerant"].includes(strategy)) throw new RangeError("Unknown glyph strategy");
       const minScore = options.minScore ?? 0.90, minMargin = options.minMargin ?? 0.04;
       if (![minScore, minMargin].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw new RangeError("Invalid experimental threshold");
+      const shear = strategy === "shear-tolerant" ? glyphShearQueries(reference, query) : null;
       const bestByText = new Map();
       const styleByText = strategy === "baseline" ? null : new Map();
       for (const entry of entries) {
         if (options.excludeSourceHash && entry.sourceHash === options.excludeSourceHash) continue;
         const d = entry.descriptor;
-        const scores = glyphShapeScores(query, d, strategy);
-        const { score, dice, aspectSimilarity } = scores;
+        const raw = glyphShapeScores(query, d, shear ? "tolerant-shape" : strategy);
+        let scores = raw, correctionSlope = 0, score = raw.score;
+        if (shear) for (const q of shear.queries.slice(1)) {
+          const alternative = glyphShapeScores(q.descriptor, d, "tolerant-shape");
+          const penalized = Math.max(0, alternative.score - SHEAR_PENALTY);
+          if (penalized > score) { scores = alternative; score = penalized; correctionSlope = q.slope; }
+        }
+        const { dice, aspectSimilarity } = scores;
         const candidate = { text: entry.text, font: entry.font, pack: entry.pack, sourceHash: entry.sourceHash, score, dice, aspectSimilarity };
+        if (shear) Object.assign(candidate, { correctionSlope, uncorrectedScore: raw.score, correctedScore: scores.score });
         if (styleByText) {
           candidate.baselineScore = scores.baselineScore;
           candidate.inkSimilarity = scores.inkSimilarity;
           let fonts = styleByText.get(entry.text);
           if (!fonts) { fonts = new Map(); styleByText.set(entry.text, fonts); }
           const prior = fonts.get(entry.font);
-          if (!prior || scores.baselineScore > prior.baselineScore) fonts.set(entry.font, {
-            font: entry.font, pack: entry.pack, baselineScore: scores.baselineScore,
+          if (!prior || raw.baselineScore > prior.baselineScore) fonts.set(entry.font, {
+            font: entry.font, pack: entry.pack, baselineScore: raw.baselineScore,
             aspect: d.aspect, inkDensity: d.count / d.pixels.length
           });
         }
@@ -459,10 +501,18 @@
           // Conditional on the leading character, not a confirmed font or italic classification.
           character: best?.text ?? null, uncertain: true, aspect: query.aspect,
           inkDensity: query.count / query.pixels.length,
+          ...(shear ? { slantEvidence: {
+            uncertain: true, correctionSlope: best?.correctionSlope ?? null,
+            correctionDegrees: best ? Math.atan(best.correctionSlope) * 180 / Math.PI : null,
+            gain: best ? best.score - best.uncorrectedScore : null,
+            // A preferred correction is not a confirmed italic classification.
+            classification: "undetermined"
+          } } : {}),
           fontCandidates: best ? [...styleByText.get(best.text).values()].sort((a, b) => b.baselineScore - a.baselineScore).slice(0, 5) : []
         } } : {}),
         diagnostics: { minScore, minMargin, candidateCount: ranked.length, experimental: true,
-          ...(styleByText ? { strategy, thresholdsCalibrated: false } : {}) } };
+          ...(styleByText ? { strategy, thresholdsCalibrated: false } : {}),
+          ...(shear ? { shearSlopes: shear.queries.map(q => q.slope), skippedShearSlopes: shear.skipped, shearPenalty: SHEAR_PENALTY } : {}) } };
     }
     return { packCount: ids.size, referenceCount: entries.length, match };
   }
