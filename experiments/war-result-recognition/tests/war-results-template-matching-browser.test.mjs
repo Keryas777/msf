@@ -151,6 +151,11 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(report.fields[0].usedTrophyLocatorStrategy, 'icon-anchored-total');
       assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
         `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
+      assert.deepEqual({ before: report.fields[0].segmentationDiagnostics.groupCountBefore,
+        after: report.fields[0].segmentationDiagnostics.groupCountAfter,
+        nativeComponents: report.fields[0].segmentationDiagnostics.nativeComponentCount },
+      { before: 4, after: 4, nativeComponents: 4 }, 'the original-resolution component check is exported without changing a clean four-glyph field');
+      assert.equal(await page.locator('.tm-trophy-glyph-segmentation').count(), 1, 'glyph segmentation diagnostics remain visible in the selected trophy field panel');
       assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
       const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
       const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
@@ -158,6 +163,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(isolation.configurations.trophyLocatorStrategy, 'icon-anchored-total');
       assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
       assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
+      assert.equal(isolation.fields[0].segmentationDiagnostics.groupCountAfter, 4, 'targeted isolation export carries glyph segmentation diagnostics');
     }
     const rankCallsAfterRecognition = await page.evaluate(() => window.__tmRankCalls);
     assert.ok(rankCallsAfterRecognition > 0);
@@ -175,6 +181,8 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     assert.equal(compact.schema, 'msf-template-matching-numeric-summary');
     assert.equal(compact.report.configurations.selectedThreshold, 0.005);
     assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].classes.length > 0);
+    if (selectedField.endsWith('Trophies')) assert.equal(compact.report.fields[0].segmentationDiagnostics.groupCountAfter, 4,
+      'compact export retains geometry-only segmentation diagnostics');
     const compactText = JSON.stringify(compact);
     assert.doesNotMatch(compactText, /"(?:glyphPreview|bestPreview|rgba|mask)"\s*:/, 'compact export excludes graphical payloads');
     assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition);

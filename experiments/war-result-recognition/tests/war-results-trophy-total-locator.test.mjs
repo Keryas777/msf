@@ -96,7 +96,66 @@ test('missing trophy icon abstains rather than choosing an unanchored numeric gr
 });
 
 test('reference locator API and defaults remain unchanged', () => {
-  assert.equal(trophyLocator.version, '0.7.0-experimental');
+  assert.equal(trophyLocator.version, '0.8.0-experimental-native-glyph-groups');
   assert.equal(trophyLocator.defaults.glyphCount, 4);
   assert.equal(typeof trophyLocator.locateWithVerticalRecovery, 'function');
+});
+
+test('native crop components separate adjacent italic glyphs even when their bounds overlap', () => {
+  const groups = [
+    { x: 4, y: 4, width: 21, height: 23, area: 240 },
+    { x: 21, y: 4, width: 28, height: 23, area: 314 },
+    { x: 46, y: 4, width: 21, height: 23, area: 265 }
+  ];
+  const native = [
+    { id: 1, x: 4, y: 4, width: 20, height: 22, area: 240 },
+    { id: 2, x: 21, y: 4, width: 18, height: 22, area: 169 },
+    { id: 3, x: 38, y: 4, width: 11, height: 22, area: 145 },
+    { id: 4, x: 47, y: 4, width: 19, height: 22, area: 265 }
+  ];
+  const result = trophyLocator.refineGlyphGroupsFromNativeComponents(groups, native);
+  assert.equal(result.diagnostics.groupCountBefore, 3);
+  assert.equal(result.diagnostics.groupCountAfter, 4);
+  assert.deepEqual(result.groups.map((group) => group.nativeComponentId ?? null), [null, 2, 3, null]);
+  assert.ok(result.diagnostics.groups[1].separated);
+  assert.equal(result.diagnostics.groups[1].reason, 'two-full-height-native-components-form-coherent-glyph-positions');
+  assert.ok(result.diagnostics.groups[1].metrics.leftWidthRatio > result.diagnostics.groups[1].metrics.rightWidthRatio,
+    'a narrow one-like component remains a separate glyph');
+  const scaled = trophyLocator.refineGlyphGroupsFromNativeComponents(
+    groups.map((group) => Object.fromEntries(Object.entries(group).map(([key, value]) => [key, typeof value === 'number' && key !== 'id' ? value * (key === 'area' ? 9 : 3) : value]))),
+    native.map((component) => Object.fromEntries(Object.entries(component).map(([key, value]) => [key, typeof value === 'number' && key !== 'id' ? value * (key === 'area' ? 9 : 3) : value])))
+  );
+  assert.equal(scaled.diagnostics.groupCountAfter, 4, 'proportional geometry keeps the same result at a larger raster resolution');
+  assert.deepEqual(scaled.groups.map((group) => group.nativeComponentId ?? null), [null, 2, 3, null]);
+});
+
+test('native grouping does not split short fragments or tightly overlapping same-glyph parts', () => {
+  const group = [{ x: 0, y: 0, width: 32, height: 24 }];
+  const fragments = [
+    { id: 1, x: 0, y: 0, width: 18, height: 22, area: 160 },
+    { id: 2, x: 15, y: 6, width: 17, height: 12, area: 82 }
+  ];
+  const result = trophyLocator.refineGlyphGroupsFromNativeComponents(group, fragments);
+  assert.equal(result.groups.length, 1);
+  assert.equal(result.diagnostics.groups[0].reason, 'native-components-not-row-aligned');
+  assert.equal(result.diagnostics.changed, false);
+});
+
+test('native grouping keeps ambiguous multi-fragment groups unchanged and accepts variable lengths', () => {
+  const merged = [{ x: 0, y: 0, width: 40, height: 24 }];
+  const fragments = [
+    { id: 1, x: 0, y: 0, width: 14, height: 22, area: 110 },
+    { id: 2, x: 13, y: 0, width: 13, height: 22, area: 102 },
+    { id: 3, x: 25, y: 0, width: 14, height: 22, area: 108 }
+  ];
+  const ambiguous = trophyLocator.refineGlyphGroupsFromNativeComponents(merged, fragments);
+  assert.equal(ambiguous.groups.length, 1);
+  assert.equal(ambiguous.diagnostics.groups[0].reason, 'multiple-components-may-include-glyph-fragments');
+  const variable = trophyLocator.refineGlyphGroupsFromNativeComponents(
+    [{ x: 0, y: 0, width: 18, height: 20 }, { x: 20, y: 0, width: 12, height: 20 }, { x: 34, y: 0, width: 17, height: 20 }],
+    [{ id: 1, x: 0, y: 0, width: 18, height: 20, area: 150 }, { id: 2, x: 20, y: 0, width: 12, height: 20, area: 80 }, { id: 3, x: 34, y: 0, width: 17, height: 20, area: 145 }]
+  );
+  assert.equal(variable.groups.length, 3, 'the component count is not forced to four');
+  assert.equal(variable.diagnostics.groupCountAfter, 3);
+  assert.equal(variable.diagnostics.groups.filter((item) => item.reason === 'single-native-component-already-grouped').length, 3);
 });
