@@ -50,3 +50,10 @@ assert.equal(measured.lineShearSlope,0);
 assert.equal(measured.lineShearPixelsPreserved,true);
 assert.equal(measured.lineShearComplete,true);
 assert.equal(summarize([measured],"lineShear").correctColors,2);
+
+assert.equal(measured.phaseShear.visibleSequenceExact,true);
+assert.equal(measured.phaseShearSlope,0);
+assert.equal(measured.phaseShearPhase,0);
+assert.equal(measured.phaseShearComplete,true);
+assert.equal(measured.phaseShearPixelsPreserved,true);
+assert.equal(summarize([measured],"phaseShear").correctColors,2);
