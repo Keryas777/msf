@@ -97,12 +97,14 @@ test('compact JSON keeps classes and provenance while removing graphical payload
   const compactDiagnostics = thresholds.compactReport({ fields: [{ ownershipDiagnostics: { components: [component] } }] });
   assert.equal('ownershipDiagnostics' in compactDiagnostics.fields[0], false,
     'compact numeric exports omit optional graphics and component-raster diagnostics');
-  const compactStrategies = thresholds.compactReport({ configurations: { maskStrategies: ['current', 'green-otsu', 'adaptive'] }, fields: [{ configurations: [{
+  const compactStrategies = thresholds.compactReport({ configurations: { maskStrategies: ['current', 'green-otsu', 'adaptive', 'adaptive-quality'] }, fields: [{ configurations: [{
     maskStrategy: 'adaptive', usedMaskStrategy: 'adaptive-green-otsu', referenceSelection: { excludedCaptureIds: ['source'] }, glyphResults: [{ classes: [{ digit: '8', similarity: .91 }], gap: .03 }]
-  }], isolationComparisons: [{ ownershipDiagnostics: component }] }] });
-  assert.deepEqual(compactStrategies.configurations.maskStrategies, ['current', 'green-otsu', 'adaptive']);
+  }], isolationComparisons: [{ requestedStrategy: 'adaptive-quality', usedStrategy: 'adaptive-quality-green-otsu', strategyDiagnostics: { version: 'adaptive-mask-quality-v1', qualitative: { reason: 'lower-fragmentation-with-bounded-pixel-change' }, ownershipDiagnostics: component }, ownershipDiagnostics: component }] }] });
+  assert.deepEqual(compactStrategies.configurations.maskStrategies, ['current', 'green-otsu', 'adaptive', 'adaptive-quality']);
   assert.equal(compactStrategies.fields[0].configurations[0].maskStrategy, 'adaptive');
   assert.equal(compactStrategies.fields[0].configurations[0].usedMaskStrategy, 'adaptive-green-otsu');
+  assert.equal(compactStrategies.fields[0].isolationComparisons[0].strategyDiagnostics.qualitative.reason, 'lower-fragmentation-with-bounded-pixel-change');
+  assert.equal('ownershipDiagnostics' in compactStrategies.fields[0].isolationComparisons[0], false);
   assert.equal('isolationComparisons' in compactStrategies.fields[0], false);
   assert.equal(compactStrategies.fields[0].configurations[0].glyphResults[0].classes[0].digit, '8');
   assert.doesNotThrow(() => JSON.stringify(compactStrategies));

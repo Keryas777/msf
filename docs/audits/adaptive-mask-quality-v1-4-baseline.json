@@ -1,7 +1,7 @@
 {
   "schema": "msf-adaptive-mask-quality-evaluation",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T17:24:50.120Z",
+  "generatedAt": "2026-12-07T17:35:34.955Z",
   "scope": "36 score crops from 18 captures; scores only; native representation; permanent library; source capture excluded; truths used only after extraction and matching",
   "versions": {
     "numericLibraryEngine": 1,
@@ -30,7 +30,8 @@
     "strategies": [
       "current",
       "green-otsu",
-      "adaptive"
+      "adaptive",
+      "adaptive-quality"
     ],
     "thresholds": [
       0.025,
@@ -135,6 +136,12 @@
       6
     ],
     "oldAdaptiveSelections": [
+      19,
+      20
+    ],
+    "qualitativeAdaptiveSelections": [
+      11,
+      12,
       19,
       20
     ]
@@ -310,14 +317,71 @@
         "exactFields": 35,
         "fields": 36
       }
+    ],
+    "adaptive-quality": [
+      {
+        "threshold": 0.025,
+        "expectedPositions": 216,
+        "bestCandidatesCorrect": 216,
+        "bestCandidatesIncorrect": 0,
+        "correctlyAccepted": 192,
+        "acceptedErrors": 0,
+        "abstentions": 24,
+        "exactFields": 18,
+        "fields": 36
+      },
+      {
+        "threshold": 0.02,
+        "expectedPositions": 216,
+        "bestCandidatesCorrect": 216,
+        "bestCandidatesIncorrect": 0,
+        "correctlyAccepted": 197,
+        "acceptedErrors": 0,
+        "abstentions": 19,
+        "exactFields": 21,
+        "fields": 36
+      },
+      {
+        "threshold": 0.015,
+        "expectedPositions": 216,
+        "bestCandidatesCorrect": 216,
+        "bestCandidatesIncorrect": 0,
+        "correctlyAccepted": 211,
+        "acceptedErrors": 0,
+        "abstentions": 5,
+        "exactFields": 31,
+        "fields": 36
+      },
+      {
+        "threshold": 0.01,
+        "expectedPositions": 216,
+        "bestCandidatesCorrect": 216,
+        "bestCandidatesIncorrect": 0,
+        "correctlyAccepted": 216,
+        "acceptedErrors": 0,
+        "abstentions": 0,
+        "exactFields": 36,
+        "fields": 36
+      },
+      {
+        "threshold": 0.005,
+        "expectedPositions": 216,
+        "bestCandidatesCorrect": 216,
+        "bestCandidatesIncorrect": 0,
+        "correctlyAccepted": 216,
+        "acceptedErrors": 0,
+        "abstentions": 0,
+        "exactFields": 36,
+        "fields": 36
+      }
     ]
   },
   "timingMs": {
-    "extractionTotal": 605.669482,
-    "comparisonTotal": 2420.901910000002,
-    "total": 3026.5713920000017,
-    "extractionMeanPerFieldStrategy": 5.608050759259259,
-    "comparisonMeanPerFieldStrategy": 22.415758425925944
+    "extractionTotal": 734.7168609999997,
+    "comparisonTotal": 3050.1034140000033,
+    "total": 3784.8202750000028,
+    "extractionMeanPerFieldStrategy": 5.102200423611109,
+    "comparisonMeanPerFieldStrategy": 21.181273708333357
   },
   "target312607": {
     "currentVsOtsu": {
@@ -441,18 +505,21 @@
           1255,
           642
         ],
-        "componentCounts": [
-          5,
-          2,
-          7,
-          3,
-          2,
-          4
-        ],
         "selectionDiagnostics": {
           "current": {
             "invalid": 0,
             "componentCount": 23,
+            "isolatedComponents": 23,
+            "componentsPerGlyph": [
+              5,
+              2,
+              7,
+              3,
+              2,
+              4
+            ],
+            "excessComponentsPerGlyph": 2.8333333333333335,
+            "secondaryFragmentPixelFraction": 0.0034019391052900155,
             "assigned": 23,
             "unassigned": 0
           }
@@ -578,24 +645,38 @@
           1596,
           922
         ],
-        "componentCounts": [
-          1,
-          1,
-          1,
-          1,
-          1,
-          1
-        ],
         "selectionDiagnostics": {
           "current": {
             "invalid": 0,
             "componentCount": 23,
+            "isolatedComponents": 23,
+            "componentsPerGlyph": [
+              5,
+              2,
+              7,
+              3,
+              2,
+              4
+            ],
+            "excessComponentsPerGlyph": 2.8333333333333335,
+            "secondaryFragmentPixelFraction": 0.0034019391052900155,
             "assigned": 23,
             "unassigned": 0
           },
           "alternative": {
             "invalid": 0,
             "componentCount": 6,
+            "isolatedComponents": 6,
+            "componentsPerGlyph": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "excessComponentsPerGlyph": 0,
+            "secondaryFragmentPixelFraction": 0,
             "assigned": 6,
             "unassigned": 0,
             "accepted": true,
@@ -726,24 +807,38 @@
           1255,
           642
         ],
-        "componentCounts": [
-          5,
-          2,
-          7,
-          3,
-          2,
-          4
-        ],
         "selectionDiagnostics": {
           "current": {
             "invalid": 0,
             "componentCount": 23,
+            "isolatedComponents": 23,
+            "componentsPerGlyph": [
+              5,
+              2,
+              7,
+              3,
+              2,
+              4
+            ],
+            "excessComponentsPerGlyph": 2.8333333333333335,
+            "secondaryFragmentPixelFraction": 0.0034019391052900155,
             "assigned": 23,
             "unassigned": 0
           },
           "alternative": {
             "invalid": 0,
             "componentCount": 6,
+            "isolatedComponents": 6,
+            "componentsPerGlyph": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "excessComponentsPerGlyph": 0,
+            "secondaryFragmentPixelFraction": 0,
             "assigned": 6,
             "unassigned": 0,
             "accepted": true,
@@ -752,6 +847,211 @@
             "coverage": 0.4431818181818182
           },
           "selected": "current"
+        }
+      },
+      "adaptive-quality": {
+        "usedMaskStrategy": "adaptive-quality-green-otsu",
+        "quality": {
+          "componentCount": 6,
+          "assignedComponentCount": 6,
+          "unassignedComponentCount": 0,
+          "validGlyphCount": 6,
+          "mainComponentPixelFraction": 1,
+          "secondaryFragmentPixelFraction": 0,
+          "heightCoefficientOfVariation": 0,
+          "widthCoefficientOfVariation": 0.16348969389760717,
+          "centerlineCoefficientOfVariation": 0,
+          "foregroundDensity": 0.4431818181818182
+        },
+        "glyphs": [
+          {
+            "position": 1,
+            "truth": "3",
+            "best": "3",
+            "second": "9",
+            "bestSimilarity": 0.9427459531181994,
+            "secondSimilarity": 0.8591943090314844,
+            "gap": 0.083551644086715,
+            "decisions": {
+              "0.025": "3",
+              "0.02": "3",
+              "0.015": "3",
+              "0.01": "3",
+              "0.005": "3"
+            }
+          },
+          {
+            "position": 2,
+            "truth": "1",
+            "best": "1",
+            "second": "7",
+            "bestSimilarity": 0.9606157876859064,
+            "secondSimilarity": 0.6847070438662692,
+            "gap": 0.27590874381963715,
+            "decisions": {
+              "0.025": "1",
+              "0.02": "1",
+              "0.015": "1",
+              "0.01": "1",
+              "0.005": "1"
+            }
+          },
+          {
+            "position": 3,
+            "truth": "2",
+            "best": "2",
+            "second": "3",
+            "bestSimilarity": 0.9662621923027449,
+            "secondSimilarity": 0.8024194056058086,
+            "gap": 0.1638427866969363,
+            "decisions": {
+              "0.025": "2",
+              "0.02": "2",
+              "0.015": "2",
+              "0.01": "2",
+              "0.005": "2"
+            }
+          },
+          {
+            "position": 4,
+            "truth": "6",
+            "best": "6",
+            "second": "8",
+            "bestSimilarity": 0.9545217929910187,
+            "secondSimilarity": 0.9326579805838552,
+            "gap": 0.021863812407163508,
+            "decisions": {
+              "0.025": "?",
+              "0.02": "6",
+              "0.015": "6",
+              "0.01": "6",
+              "0.005": "6"
+            }
+          },
+          {
+            "position": 5,
+            "truth": "0",
+            "best": "0",
+            "second": "8",
+            "bestSimilarity": 0.9471682306142487,
+            "secondSimilarity": 0.9204688749193575,
+            "gap": 0.026699355694891236,
+            "decisions": {
+              "0.025": "0",
+              "0.02": "0",
+              "0.015": "0",
+              "0.01": "0",
+              "0.005": "0"
+            }
+          },
+          {
+            "position": 6,
+            "truth": "7",
+            "best": "7",
+            "second": "1",
+            "bestSimilarity": 0.9517998092249936,
+            "secondSimilarity": 0.6998368902239781,
+            "gap": 0.25196291900101553,
+            "decisions": {
+              "0.025": "7",
+              "0.02": "7",
+              "0.015": "7",
+              "0.01": "7",
+              "0.005": "7"
+            }
+          }
+        ],
+        "pixelCounts": [
+          1423,
+          793,
+          1343,
+          1645,
+          1596,
+          922
+        ],
+        "selectionDiagnostics": {
+          "current": {
+            "invalid": 0,
+            "componentCount": 23,
+            "isolatedComponents": 23,
+            "componentsPerGlyph": [
+              5,
+              2,
+              7,
+              3,
+              2,
+              4
+            ],
+            "excessComponentsPerGlyph": 2.8333333333333335,
+            "secondaryFragmentPixelFraction": 0.0034019391052900155,
+            "assigned": 23,
+            "unassigned": 0
+          },
+          "alternative": {
+            "invalid": 0,
+            "componentCount": 6,
+            "isolatedComponents": 6,
+            "componentsPerGlyph": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "excessComponentsPerGlyph": 0,
+            "secondaryFragmentPixelFraction": 0,
+            "assigned": 6,
+            "unassigned": 0,
+            "accepted": true,
+            "reason": null,
+            "threshold": 149,
+            "coverage": 0.4431818181818182
+          },
+          "selected": "green-otsu",
+          "qualitative": {
+            "selected": "green-otsu",
+            "reason": "lower-fragmentation-with-bounded-pixel-change",
+            "fragmentationImproved": true,
+            "current": {
+              "invalid": 0,
+              "componentCount": 23,
+              "isolatedComponents": 23,
+              "componentsPerGlyph": [
+                5,
+                2,
+                7,
+                3,
+                2,
+                4
+              ],
+              "excessComponentsPerGlyph": 2.8333333333333335,
+              "secondaryFragmentPixelFraction": 0.0034019391052900155,
+              "assigned": 23,
+              "unassigned": 0
+            },
+            "alternative": {
+              "invalid": 0,
+              "componentCount": 6,
+              "isolatedComponents": 6,
+              "componentsPerGlyph": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "excessComponentsPerGlyph": 0,
+              "secondaryFragmentPixelFraction": 0,
+              "assigned": 6,
+              "unassigned": 0
+            },
+            "retainedFraction": 0.987412825310427,
+            "coverageRatio": 1.3134886885524748,
+            "pixelChangeSafe": true
+          },
+          "version": "adaptive-mask-quality-v1"
         }
       }
     },
@@ -782,14 +1082,6 @@
         "centerlineCoefficientOfVariation": 0.011069643452969258,
         "foregroundDensity": 0.33740817263544537
       },
-      "componentCountPerGlyph": [
-        5,
-        2,
-        7,
-        3,
-        2,
-        4
-      ],
       "glyphPixels": [
         1123,
         586,
@@ -804,8 +1096,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 1.4423790000000736,
-      "comparisonMs": 15.658730999999989,
+      "extractionMs": 1.5655480000000352,
+      "comparisonMs": 15.64047800000003,
       "rankings": [
         {
           "best": {
@@ -899,14 +1191,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.4431818181818182
       },
-      "componentCountPerGlyph": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
       "glyphPixels": [
         1423,
         793,
@@ -921,8 +1205,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 3.3498560000000452,
-      "comparisonMs": 18.64629200000013,
+      "extractionMs": 3.638652000000093,
+      "comparisonMs": 18.704835000000003,
       "rankings": [
         {
           "best": {
@@ -1016,14 +1300,6 @@
         "centerlineCoefficientOfVariation": 0.011069643452969258,
         "foregroundDensity": 0.33740817263544537
       },
-      "componentCountPerGlyph": [
-        5,
-        2,
-        7,
-        3,
-        2,
-        4
-      ],
       "glyphPixels": [
         1123,
         586,
@@ -1038,8 +1314,8 @@
         "addedFractionOfCurrent": 0.32607586324204796,
         "removedFractionOfCurrent": 0.012587174689573056
       },
-      "extractionMs": 3.5436620000000403,
-      "comparisonMs": 18.88787000000002,
+      "extractionMs": 5.7054189999998925,
+      "comparisonMs": 19.355113000000074,
       "rankings": [
         {
           "best": {
@@ -1110,6 +1386,115 @@
       ]
     },
     {
+      "fieldIndex": 11,
+      "strategy": "adaptive-quality",
+      "truth": "312607",
+      "decisions": {
+        "0.025": "312?07",
+        "0.02": "312607",
+        "0.015": "312607",
+        "0.01": "312607",
+        "0.005": "312607"
+      },
+      "usedMaskStrategy": "adaptive-quality-green-otsu",
+      "quality": {
+        "componentCount": 6,
+        "assignedComponentCount": 6,
+        "unassignedComponentCount": 0,
+        "validGlyphCount": 6,
+        "mainComponentPixelFraction": 1,
+        "secondaryFragmentPixelFraction": 0,
+        "heightCoefficientOfVariation": 0,
+        "widthCoefficientOfVariation": 0.16348969389760717,
+        "centerlineCoefficientOfVariation": 0,
+        "foregroundDensity": 0.4431818181818182
+      },
+      "glyphPixels": [
+        1423,
+        793,
+        1343,
+        1645,
+        1596,
+        922
+      ],
+      "maskDelta": {
+        "added": 1917,
+        "removed": 74,
+        "addedFractionOfCurrent": 0.32607586324204796,
+        "removedFractionOfCurrent": 0.012587174689573056
+      },
+      "extractionMs": 11.158523999999943,
+      "comparisonMs": 23.687156999999843,
+      "rankings": [
+        {
+          "best": {
+            "digit": "3",
+            "similarity": 0.9427459531181994
+          },
+          "second": {
+            "digit": "9",
+            "similarity": 0.8591943090314844
+          },
+          "gap": 0.083551644086715
+        },
+        {
+          "best": {
+            "digit": "1",
+            "similarity": 0.9606157876859064
+          },
+          "second": {
+            "digit": "7",
+            "similarity": 0.6847070438662692
+          },
+          "gap": 0.27590874381963715
+        },
+        {
+          "best": {
+            "digit": "2",
+            "similarity": 0.9662621923027449
+          },
+          "second": {
+            "digit": "3",
+            "similarity": 0.8024194056058086
+          },
+          "gap": 0.1638427866969363
+        },
+        {
+          "best": {
+            "digit": "6",
+            "similarity": 0.9545217929910187
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.9326579805838552
+          },
+          "gap": 0.021863812407163508
+        },
+        {
+          "best": {
+            "digit": "0",
+            "similarity": 0.9471682306142487
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.9204688749193575
+          },
+          "gap": 0.026699355694891236
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.9517998092249936
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.6998368902239781
+          },
+          "gap": 0.25196291900101553
+        }
+      ]
+    },
+    {
       "fieldIndex": 12,
       "strategy": "current",
       "truth": "247075",
@@ -1133,14 +1518,6 @@
         "centerlineCoefficientOfVariation": 0.008617168196860085,
         "foregroundDensity": 0.32490954319312526
       },
-      "componentCountPerGlyph": [
-        1,
-        3,
-        2,
-        6,
-        3,
-        3
-      ],
       "glyphPixels": [
         993,
         1062,
@@ -1155,8 +1532,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 2.645275999999967,
-      "comparisonMs": 21.63120600000002,
+      "extractionMs": 6.6627790000000005,
+      "comparisonMs": 21.03197399999999,
       "rankings": [
         {
           "best": {
@@ -1250,14 +1627,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.4288783355947535
       },
-      "componentCountPerGlyph": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
       "glyphPixels": [
         1347,
         1317,
@@ -1272,8 +1641,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 3.1872359999999844,
-      "comparisonMs": 19.371964000000162,
+      "extractionMs": 14.498385999999982,
+      "comparisonMs": 23.092861000000084,
       "rankings": [
         {
           "best": {
@@ -1367,14 +1736,6 @@
         "centerlineCoefficientOfVariation": 0.008617168196860085,
         "foregroundDensity": 0.32490954319312526
       },
-      "componentCountPerGlyph": [
-        1,
-        3,
-        2,
-        6,
-        3,
-        3
-      ],
       "glyphPixels": [
         993,
         1062,
@@ -1389,8 +1750,8 @@
         "addedFractionOfCurrent": 0.3332173307812772,
         "removedFractionOfCurrent": 0.013224290934400557
       },
-      "extractionMs": 3.558755000000019,
-      "comparisonMs": 18.426047000000153,
+      "extractionMs": 14.853027999999995,
+      "comparisonMs": 20.28796800000009,
       "rankings": [
         {
           "best": {
@@ -1461,6 +1822,115 @@
       ]
     },
     {
+      "fieldIndex": 12,
+      "strategy": "adaptive-quality",
+      "truth": "247075",
+      "decisions": {
+        "0.025": "247075",
+        "0.02": "247075",
+        "0.015": "247075",
+        "0.01": "247075",
+        "0.005": "247075"
+      },
+      "usedMaskStrategy": "adaptive-quality-green-otsu",
+      "quality": {
+        "componentCount": 6,
+        "assignedComponentCount": 6,
+        "unassignedComponentCount": 0,
+        "validGlyphCount": 6,
+        "mainComponentPixelFraction": 1,
+        "secondaryFragmentPixelFraction": 0,
+        "heightCoefficientOfVariation": 0,
+        "widthCoefficientOfVariation": 0.048534857704671246,
+        "centerlineCoefficientOfVariation": 0,
+        "foregroundDensity": 0.4288783355947535
+      },
+      "glyphPixels": [
+        1347,
+        1317,
+        921,
+        1593,
+        922,
+        1486
+      ],
+      "maskDelta": {
+        "added": 1915,
+        "removed": 76,
+        "addedFractionOfCurrent": 0.3332173307812772,
+        "removedFractionOfCurrent": 0.013224290934400557
+      },
+      "extractionMs": 17.714124999999967,
+      "comparisonMs": 22.479618000000073,
+      "rankings": [
+        {
+          "best": {
+            "digit": "2",
+            "similarity": 0.965664735503609
+          },
+          "second": {
+            "digit": "3",
+            "similarity": 0.8010072245130546
+          },
+          "gap": 0.16465751099055437
+        },
+        {
+          "best": {
+            "digit": "4",
+            "similarity": 0.9702187442431476
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.70339688342481
+          },
+          "gap": 0.2668218608183376
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.956853437143805
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.701837948937346
+          },
+          "gap": 0.25501548820645903
+        },
+        {
+          "best": {
+            "digit": "0",
+            "similarity": 0.94804652939759
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.9178355889588449
+          },
+          "gap": 0.03021094043874517
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.9606934515884592
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.6992665864011961
+          },
+          "gap": 0.2614268651872631
+        },
+        {
+          "best": {
+            "digit": "5",
+            "similarity": 0.9534449417950553
+          },
+          "second": {
+            "digit": "6",
+            "similarity": 0.8842721744863805
+          },
+          "gap": 0.06917276730867483
+        }
+      ]
+    },
+    {
       "fieldIndex": 19,
       "strategy": "current",
       "truth": "371277",
@@ -1484,14 +1954,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.3388929618768328
       },
-      "componentCountPerGlyph": [
-        11,
-        6,
-        5,
-        4,
-        4,
-        5
-      ],
       "glyphPixels": [
         0,
         0,
@@ -1506,8 +1968,8 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 4.099662999999964,
-      "comparisonMs": 2.536175000000185,
+      "extractionMs": 1.2944170000000668,
+      "comparisonMs": 2.0575619999999617,
       "rankings": [
         null,
         null,
@@ -1551,14 +2013,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.3875244379276637
       },
-      "componentCountPerGlyph": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
       "glyphPixels": [
         1428,
         924,
@@ -1573,8 +2027,8 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 13.93647800000008,
-      "comparisonMs": 20.64321599999994,
+      "extractionMs": 3.3818740000001526,
+      "comparisonMs": 15.608073000000331,
       "rankings": [
         {
           "best": {
@@ -1668,14 +2122,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.3875244379276637
       },
-      "componentCountPerGlyph": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
       "glyphPixels": [
         1428,
         924,
@@ -1690,8 +2136,117 @@
         "addedFractionOfCurrent": 0.18893095366864973,
         "removedFractionOfCurrent": 0.04542996214169821
       },
-      "extractionMs": 12.10658599999988,
-      "comparisonMs": 20.55231600000002,
+      "extractionMs": 2.8489779999999882,
+      "comparisonMs": 16.178894000000128,
+      "rankings": [
+        {
+          "best": {
+            "digit": "3",
+            "similarity": 0.9404301048345265
+          },
+          "second": {
+            "digit": "9",
+            "similarity": 0.8572963569885813
+          },
+          "gap": 0.08313374784594518
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.9539602167088397
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.7016988411642405
+          },
+          "gap": 0.25226137554459915
+        },
+        {
+          "best": {
+            "digit": "1",
+            "similarity": 0.9541130500198998
+          },
+          "second": {
+            "digit": "7",
+            "similarity": 0.6816744986315663
+          },
+          "gap": 0.2724385513883335
+        },
+        {
+          "best": {
+            "digit": "2",
+            "similarity": 0.9614738313376178
+          },
+          "second": {
+            "digit": "3",
+            "similarity": 0.8028601698326975
+          },
+          "gap": 0.1586136615049203
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.9646007278707979
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.6975724971443474
+          },
+          "gap": 0.26702823072645043
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.9508993958729568
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.7014152419542802
+          },
+          "gap": 0.24948415391867662
+        }
+      ]
+    },
+    {
+      "fieldIndex": 19,
+      "strategy": "adaptive-quality",
+      "truth": "371277",
+      "decisions": {
+        "0.025": "371277",
+        "0.02": "371277",
+        "0.015": "371277",
+        "0.01": "371277",
+        "0.005": "371277"
+      },
+      "usedMaskStrategy": "adaptive-quality-green-otsu",
+      "quality": {
+        "componentCount": 6,
+        "assignedComponentCount": 6,
+        "unassignedComponentCount": 0,
+        "validGlyphCount": 6,
+        "mainComponentPixelFraction": 1,
+        "secondaryFragmentPixelFraction": 0,
+        "heightCoefficientOfVariation": 0,
+        "widthCoefficientOfVariation": 0.16608431593621356,
+        "centerlineCoefficientOfVariation": 0,
+        "foregroundDensity": 0.3875244379276637
+      },
+      "glyphPixels": [
+        1428,
+        924,
+        793,
+        1350,
+        928,
+        920
+      ],
+      "maskDelta": {
+        "added": 1048,
+        "removed": 252,
+        "addedFractionOfCurrent": 0.18893095366864973,
+        "removedFractionOfCurrent": 0.04542996214169821
+      },
+      "extractionMs": 2.8225900000002184,
+      "comparisonMs": 17.594100000000253,
       "rankings": [
         {
           "best": {
@@ -1785,14 +2340,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.3736141906873614
       },
-      "componentCountPerGlyph": [
-        6,
-        5,
-        7,
-        9,
-        9,
-        13
-      ],
       "glyphPixels": [
         1197,
         0,
@@ -1807,8 +2354,8 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 4.674993000000086,
-      "comparisonMs": 7.597058000000061,
+      "extractionMs": 1.2931260000000293,
+      "comparisonMs": 7.488055999999688,
       "rankings": [
         {
           "best": {
@@ -1862,14 +2409,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.42060852426706086
       },
-      "componentCountPerGlyph": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
       "glyphPixels": [
         1328,
         796,
@@ -1884,8 +2423,8 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 46.34948200000008,
-      "comparisonMs": 24.970620000000054,
+      "extractionMs": 3.931213999999727,
+      "comparisonMs": 17.172628999999688,
       "rankings": [
         {
           "best": {
@@ -1979,14 +2518,6 @@
         "centerlineCoefficientOfVariation": 0,
         "foregroundDensity": 0.42060852426706086
       },
-      "componentCountPerGlyph": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
       "glyphPixels": [
         1328,
         796,
@@ -2001,8 +2532,117 @@
         "addedFractionOfCurrent": 0.1632047477744807,
         "removedFractionOfCurrent": 0.037421694691724364
       },
-      "extractionMs": 16.384332000000086,
-      "comparisonMs": 24.42666799999961,
+      "extractionMs": 3.4717069999996966,
+      "comparisonMs": 16.828901999999744,
+      "rankings": [
+        {
+          "best": {
+            "digit": "4",
+            "similarity": 0.9743896334107763
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.7088360344703322
+          },
+          "gap": 0.26555359894044417
+        },
+        {
+          "best": {
+            "digit": "1",
+            "similarity": 0.9645102957434805
+          },
+          "second": {
+            "digit": "7",
+            "similarity": 0.6846367560590286
+          },
+          "gap": 0.27987353968445183
+        },
+        {
+          "best": {
+            "digit": "6",
+            "similarity": 0.9551695591335664
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.9367140706846687
+          },
+          "gap": 0.01845548844889766
+        },
+        {
+          "best": {
+            "digit": "4",
+            "similarity": 0.9798877270120784
+          },
+          "second": {
+            "digit": "8",
+            "similarity": 0.7057586155915896
+          },
+          "gap": 0.2741291114204888
+        },
+        {
+          "best": {
+            "digit": "1",
+            "similarity": 0.9544314543382297
+          },
+          "second": {
+            "digit": "7",
+            "similarity": 0.6812616659109243
+          },
+          "gap": 0.27316978842730544
+        },
+        {
+          "best": {
+            "digit": "7",
+            "similarity": 0.9502350681202366
+          },
+          "second": {
+            "digit": "1",
+            "similarity": 0.7004832619511109
+          },
+          "gap": 0.24975180616912573
+        }
+      ]
+    },
+    {
+      "fieldIndex": 20,
+      "strategy": "adaptive-quality",
+      "truth": "416417",
+      "decisions": {
+        "0.025": "41?417",
+        "0.02": "41?417",
+        "0.015": "416417",
+        "0.01": "416417",
+        "0.005": "416417"
+      },
+      "usedMaskStrategy": "adaptive-quality-green-otsu",
+      "quality": {
+        "componentCount": 6,
+        "assignedComponentCount": 6,
+        "unassignedComponentCount": 0,
+        "validGlyphCount": 6,
+        "mainComponentPixelFraction": 1,
+        "secondaryFragmentPixelFraction": 0,
+        "heightCoefficientOfVariation": 0,
+        "widthCoefficientOfVariation": 0.21228792375189048,
+        "centerlineCoefficientOfVariation": 0,
+        "foregroundDensity": 0.42060852426706086
+      },
+      "glyphPixels": [
+        1328,
+        796,
+        1661,
+        1324,
+        793,
+        927
+      ],
+      "maskDelta": {
+        "added": 990,
+        "removed": 227,
+        "addedFractionOfCurrent": 0.1632047477744807,
+        "removedFractionOfCurrent": 0.037421694691724364
+      },
+      "extractionMs": 3.380952999999863,
+      "comparisonMs": 17.050468999999794,
       "rankings": [
         {
           "best": {

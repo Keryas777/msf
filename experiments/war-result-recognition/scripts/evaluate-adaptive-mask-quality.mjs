@@ -7,9 +7,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const [diagnosticsPath, summaryPath, evaluationPath] = process.argv.slice(2);
-if (!diagnosticsPath || !summaryPath || !evaluationPath) {
-  console.error("Usage: node experiments/war-result-recognition/scripts/evaluate-adaptive-mask-quality.mjs <isolation-diagnostics.json> <numeric-summary.json> <evaluation-truth.json>");
+const [diagnosticsPath, summaryPath, evaluationPath = "-"] = process.argv.slice(2);
+if (!diagnosticsPath || !summaryPath) {
+  console.error("Usage: node experiments/war-result-recognition/scripts/evaluate-adaptive-mask-quality.mjs <isolation-diagnostics.json> <numeric-summary.json> [evaluation-truth.json]");
   process.exit(2);
 }
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -21,14 +21,23 @@ const numeric = globalThis.WarResultsNumericLibrary;
 const matcher = globalThis.WarResultsTemplateMatching;
 const diagnostics = readJson(diagnosticsPath);
 const numericSummary = readJson(summaryPath).report;
-const evaluation = readJson(evaluationPath);
+const evaluation = evaluationPath === "-" ? null : readJson(evaluationPath);
 const permanentLibraryPath = path.join(root, "docs/data/numeric-references/library-v1.json");
 const library = readJson(permanentLibraryPath);
 const references = matcher.prepareReferences(library.references);
 const thresholds = [0.025, 0.020, 0.015, 0.010, 0.005];
-const strategies = ["current", "green-otsu", "adaptive"];
+const strategies = ["current", "green-otsu", "adaptive", "adaptive-quality"];
 const summaryByKey = new Map(numericSummary.fields.map((field) => [`${field.captureId}:${field.field}`, field]));
-const truthByKey = new Map(evaluation.fields.map((field) => [`${field.captureId}:${field.field}`, field]));
+const truthByKey = new Map();
+for (const field of evaluation?.fields || []) if (field.truth) truthByKey.set(`${field.captureId}:${field.field}`, field);
+for (const reference of library.references) {
+  const source = reference.source || {};
+  if (!source.captureId || !source.field || !source.confirmedValue || source.fieldType !== "score") continue;
+  const key = `${source.captureId}:${source.field}`;
+  const prior = truthByKey.get(key);
+  if (prior?.truth && prior.truth !== source.confirmedValue) throw new Error(`Conflicting evaluation truth for ${source.fileName || source.captureId}:${source.field}.`);
+  if (!prior?.truth) truthByKey.set(key, { captureId: source.captureId, field: source.field, truth: source.confirmedValue });
+}
 const scoreFields = diagnostics.fields.filter((field) => /^(local|opponent)Score$/.test(field.field));
 const percentile = (values, p) => {
   if (!values.length) return null;
@@ -122,7 +131,7 @@ for (const [fieldIndex, field] of scoreFields.entries()) {
       { strategy, includeOwnershipDiagnostics: true });
     const elapsedExtractionMs = performance.now() - extractionStart;
     extractionMs += elapsedExtractionMs;
-    const selectedMask = extraction.strategy === "adaptive-green-otsu" || strategy === "green-otsu" ? alternate.mask : originalMask;
+    const selectedMask = ["adaptive-green-otsu", "adaptive-quality-green-otsu"].includes(extraction.strategy) || strategy === "green-otsu" ? alternate.mask : originalMask;
     const q = quality(extraction, selectedMask, raster.width, raster.height);
     const ranks = [];
     const compareStart = performance.now();
@@ -136,7 +145,7 @@ for (const [fieldIndex, field] of scoreFields.entries()) {
     const decisions = Object.fromEntries(thresholds.map((threshold) => [String(threshold), ranks.map((rank) =>
       rank?.best && rank.second && rank.gap != null && rank.gap >= threshold ? String(rank.best.digit) : "?").join("")]));
     records.push({ fieldIndex: fieldIndex + 1, strategy, truth: truthEntry.truth, decisions, ranks, quality: q,
-      componentCountPerGlyph: (extraction.ownershipDiagnostics?.positions || []).map((position) => position.componentIds?.length || 0),
+    componentCountPerGlyph: q.componentsPerGlyph,
       glyphPixels: (extraction.glyphs || []).map((glyph) => glyph.native ? pixelCount(glyph.native.mask) : 0),
       usedMaskStrategy: extraction.strategy, selectionDiagnostics: extraction.strategyDiagnostics || {},
       maskDelta: delta,
@@ -158,7 +167,7 @@ const changedBestCandidates = currentFields.filter((row) => {
   return row.ranks.some((rank, index) => String(rank?.best?.digit ?? "") !== String(other.ranks[index]?.best?.digit ?? ""));
 }).map((row) => row.fieldIndex);
 const target = records.find((row) => row.strategy === "current" && row.truth === "312607");
-const compactTarget = Object.fromEntries(strategies.map((strategy) => {
+const compactTarget = target ? Object.fromEntries(strategies.map((strategy) => {
   const row = records.find((item) => item.strategy === strategy && item.truth === "312607");
   return [strategy, { usedMaskStrategy: row.usedMaskStrategy, quality: row.quality,
     glyphs: row.ranks.map((rank, index) => ({ position: index + 1, truth: row.truth[index],
@@ -167,7 +176,7 @@ const compactTarget = Object.fromEntries(strategies.map((strategy) => {
       gap: rank?.gap ?? null, decisions: Object.fromEntries(thresholds.map((threshold) => [String(threshold), row.decisions[String(threshold)][index]])) })),
     pixelCounts: row.glyphPixels, componentCounts: row.componentCountPerGlyph,
     selectionDiagnostics: row.selectionDiagnostics }];
-}));
+})) : null;
 const stripped = records.map((row) => ({ fieldIndex: row.fieldIndex, strategy: row.strategy, truth: row.truth,
   decisions: row.decisions, usedMaskStrategy: row.usedMaskStrategy, quality: row.quality,
   componentCountPerGlyph: row.componentCountPerGlyph, glyphPixels: row.glyphPixels, maskDelta: row.maskDelta,
@@ -175,20 +184,22 @@ const stripped = records.map((row) => ({ fieldIndex: row.fieldIndex, strategy: r
   rankings: row.ranks.map((rank) => rank ? { best: rank.best ? { digit: rank.best.digit, similarity: rank.best.similarity } : null,
     second: rank.second ? { digit: rank.second.digit, similarity: rank.second.similarity } : null, gap: rank.gap } : null) }));
 const output = { schema: "msf-adaptive-mask-quality-evaluation", schemaVersion: 1,
-  generatedAt: new Date().toISOString(), scope: "36 score crops from 18 captures; scores only; native representation; permanent library; source capture excluded; truths used only after extraction and matching",
+  generatedAt: new Date().toISOString(), scope: `${scoreFields.length} score crops from ${new Set(scoreFields.map((field) => field.captureId)).size} captures; scores only; native representation; permanent library; source capture excluded; truths used only after extraction and matching`,
   versions: { numericLibraryEngine: numeric.schemaVersion, templateMatching: matcher.version,
     permanentLibraryManifestSha256: library.manifestSha256, permanentLibraryFileSha256: digest(permanentLibraryPath),
-    diagnosticsSha256: digest(diagnosticsPath), numericSummarySha256: digest(summaryPath), evaluationTruthSha256: digest(evaluationPath) },
+    diagnosticsSha256: digest(diagnosticsPath), numericSummarySha256: digest(summaryPath),
+    ...(evaluationPath !== "-" ? { evaluationTruthSha256: digest(evaluationPath) } : {}) },
   references: { count: library.references.length, selectedByDigit: library.references.reduce((counts, ref) => (counts[ref.digit] = (counts[ref.digit] || 0) + 1, counts), {}) },
   method: { strategies, thresholds, shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class", compare: "native, score corpus, exclude source capture" },
   counts: { scoreFields: scoreFields.length, expectedDigits: scoreFields.reduce((sum, field) => sum + (truthByKey.get(`${field.captureId}:${field.field}`)?.truth.length || 0), 0),
     masksWithDifferentComponentCount: changedMasks.length, fieldsWithDifferentBestCandidates: changedBestCandidates.length,
     maskComponentCountChangedFieldIndices: changedMasks, bestCandidateChangedFieldIndices: changedBestCandidates,
     currentComponentsByField: currentFields.map((row) => row.quality.componentCount), otsuComponentsByField: otsuFields.map((row) => row.quality.componentCount),
-    oldAdaptiveSelections: adaptiveFields.filter((row) => row.usedMaskStrategy === "adaptive-green-otsu").map((row) => row.fieldIndex) },
+    oldAdaptiveSelections: adaptiveFields.filter((row) => row.usedMaskStrategy === "adaptive-green-otsu").map((row) => row.fieldIndex),
+    qualitativeAdaptiveSelections: records.filter((row) => row.strategy === "adaptive-quality" && row.usedMaskStrategy === "adaptive-quality-green-otsu").map((row) => row.fieldIndex) },
   totalsByStrategyAndThreshold: strategyTotals,
   timingMs: { extractionTotal: extractionMs, comparisonTotal: comparisonMs, total: extractionMs + comparisonMs,
     extractionMeanPerFieldStrategy: extractionMs / records.length, comparisonMeanPerFieldStrategy: comparisonMs / records.length },
-  target312607: { currentVsOtsu: compactTarget, note: "Only an evaluation label; not available to the mask-selection functions." },
+  target312607: compactTarget ? { currentVsOtsu: compactTarget, note: "Only an evaluation label; not available to the mask-selection functions." } : null,
   fieldResults: stripped.filter((row) => changedMasks.includes(row.fieldIndex) || row.fieldIndex === target?.fieldIndex) };
 process.stdout.write(`${JSON.stringify(output, null, 2)}\n`);

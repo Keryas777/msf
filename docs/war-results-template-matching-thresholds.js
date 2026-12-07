@@ -101,13 +101,20 @@
 
   function compactReport(report) {
     const omitted = new Set(["glyphPreview", "bestPreview", "rgba", "rgbaBase64", "mask", "cropPreview", "foregroundRgbaBase64",
-      "fieldRaster", "foregroundRuns", "ownershipDiagnostics", "isolationComparisons", "components"]);
+      "fieldRaster", "foregroundRuns", "ownershipDiagnostics", "components"]);
     const strip = (value) => {
       if (Array.isArray(value)) return value.map(strip);
       if (!value || typeof value !== "object") return value;
       const out = {};
       for (const [key, child] of Object.entries(value)) {
         if (omitted.has(key)) continue;
+        if (key === "isolationComparisons" && Array.isArray(child)) {
+          out[key] = child.map((item) => ({ requestedStrategy: item.requestedStrategy || "current",
+            usedStrategy: item.usedStrategy || "current", selectedStrategy: item.selectedStrategy || "current",
+            strategyDiagnostics: strip(item.strategyDiagnostics || null), glyphCount: item.glyphCount ?? null,
+            isolatedGlyphCount: item.isolatedGlyphCount ?? null, elapsedMs: item.elapsedMs ?? null, error: item.error || null }));
+          continue;
+        }
         out[key] = strip(child);
       }
       return out;

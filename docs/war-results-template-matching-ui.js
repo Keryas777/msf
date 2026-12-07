@@ -122,7 +122,8 @@
   }
   function checked(attr) { return [...root.document.querySelectorAll(`[${attr}]:checked`)].map((e) => e.getAttribute(attr)); }
   function selectedFields() { return [...root.document.querySelectorAll("#laboratoryFields input[data-lab-field]:checked")].map((e) => e.dataset.labField).filter((f) => fields.includes(f)); }
-  const strategyLabels = { current: "Masque actuel — référence", "green-otsu": "Canal vert + Otsu", adaptive: "Masque adaptatif" };
+  const strategyLabels = { current: "Masque actuel — référence", "green-otsu": "Canal vert + Otsu", adaptive: "Masque adaptatif V1.2",
+    "adaptive-quality": "Masque adaptatif qualitatif V1.4" };
   function strategyLabel(strategy) { return strategyLabels[strategy] || strategy || strategyLabels.current; }
   function pixelDifference(referenceRuns, comparisonRuns, width, height) {
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) return null;
@@ -281,11 +282,11 @@
         const summary = root.document.createElement("details"), componentCount = diagnostics.components?.length ?? 0;
         const ambiguous = (diagnostics.components || []).filter((item) => item.outcome !== "assigned").length;
         const positions = diagnostics.positions || [], isolated = comparison.isolatedGlyphCount ?? 0;
-        const chosen = comparison.selectedStrategy === "green-otsu" || comparison.usedStrategy === "adaptive-green-otsu";
+        const chosen = comparison.selectedStrategy === "green-otsu" || ["adaptive-green-otsu", "adaptive-quality-green-otsu"].includes(comparison.usedStrategy);
         const delta = comparison.requestedStrategy === "current" || !raster ? null : pixelDifference(currentRuns, diagnostics.foregroundRuns, raster.width, raster.height);
         const strategyDetail = comparison.strategyDiagnostics || {};
-        const reason = strategyDetail.alternative?.reason || (chosen ? "Masque Otsu retenu après échec du contrôle de qualité du masque actuel." :
-          comparison.requestedStrategy === "adaptive" ? "Le masque actuel est conservé : il passe le contrôle de qualité ou le masque alternatif ne satisfait pas tous les garde-fous." : "Masque actuel de référence.");
+        const reason = strategyDetail.qualitative?.reason || strategyDetail.alternative?.reason || (chosen ? "Masque Otsu retenu après échec du contrôle de qualité du masque actuel." :
+          ["adaptive", "adaptive-quality"].includes(comparison.requestedStrategy) ? "Le masque actuel est conservé : le contrôle qualitatif et les garde-fous ne démontrent pas un avantage suffisant pour Otsu." : "Masque actuel de référence.");
         summary.innerHTML = `<summary>${strategyLabel(comparison.requestedStrategy)} · utilisé : ${comparison.usedStrategy} · ${isolated}/${comparison.glyphCount} glyphes isolés · ${componentCount} composantes · ${ambiguous} ambiguës/non attribuées · ${Number(comparison.elapsedMs || 0).toFixed(1)} ms</summary>`;
         const detail = root.document.createElement("div");
         const componentRows = (diagnostics.components || []).map((component) => {
@@ -293,9 +294,11 @@
             .map((item) => `pos. ${item.groupIndex + 1}: recouvrement ${item.componentCoverage.toFixed(3)}, IoU ${item.intersectionOverUnion.toFixed(3)}, score ${item.ownershipScore.toFixed(3)}${item.eligible ? " (éligible)" : ""}`).join("; ");
           return `C${component.componentId} · ${component.outcome} · ${component.foregroundPixelCount} px · ${component.bounds.x},${component.bounds.y} ${component.bounds.width}×${component.bounds.height}${candidates ? ` · candidats ${candidates}` : ""}${component.reason ? ` · ${component.reason}` : ""}`;
         });
+        const qualitative = strategyDetail.qualitative;
         const geometry = strategyDetail.alternative ? `Seuil Otsu ${strategyDetail.alternative.threshold ?? "indisponible"} · ${strategyDetail.alternative.componentCount ?? 0} composantes · ${strategyDetail.alternative.assigned ?? 0} attribuées · ${strategyDetail.alternative.unassigned ?? 0} non attribuées${strategyDetail.alternative.reason ? ` · garde-fou : ${strategyDetail.alternative.reason}` : ""}.` : "";
+        const qualityText = qualitative ? `Qualité ${strategyDetail.version || "V1.4"} · excès de composantes/glyphe ${qualitative.current?.excessComponentsPerGlyph?.toFixed(3) ?? "n/a"} → ${qualitative.alternative?.excessComponentsPerGlyph?.toFixed(3) ?? "n/a"} · fragments secondaires ${qualitative.current?.secondaryFragmentPixelFraction?.toFixed(4) ?? "n/a"} → ${qualitative.alternative?.secondaryFragmentPixelFraction?.toFixed(4) ?? "n/a"} · pixels conservés ${(100 * (qualitative.retainedFraction ?? 0)).toFixed(1)} % · couverture ×${(qualitative.coverageRatio ?? 0).toFixed(3)} · garde-fou pixels ${qualitative.pixelChangeSafe ? "OK" : "refusé"}.` : "";
         const deltaText = delta ? `Pixels ajoutés par rapport au masque actuel : ${delta.added} · pixels retirés : ${delta.removed}.` : "Référence pixel : masque actuel.";
-        detail.innerHTML = `<p>${reason}</p><p>${geometry} ${deltaText}</p><p>${positions.map((p) => `Position ${p.position}: ${p.status}${p.reason ? ` (${p.reason})` : ""} · ${p.foregroundPixelCount} px · ${p.clippedBounds.width}×${p.clippedBounds.height} px · rectangle ${p.clippedBounds.x},${p.clippedBounds.y}`).join("<br>")}</p><p>${componentRows.join("<br>")}</p>`;
+        detail.innerHTML = `<p>${reason}</p><p>${geometry} ${qualityText} ${deltaText}</p><p>${positions.map((p) => `Position ${p.position}: ${p.status}${p.reason ? ` (${p.reason})` : ""} · ${p.foregroundPixelCount} px · ${p.clippedBounds.width}×${p.clippedBounds.height} px · rectangle ${p.clippedBounds.x},${p.clippedBounds.y}`).join("<br>")}</p><p>${componentRows.join("<br>")}</p>`;
         if (raster) detail.innerHTML += canvasPreview(maskPreview({ ...diagnostics, fieldRaster: raster }), raster.width, raster.height,
           { capture: field.fileName, field: field.field, maskStrategy: comparison.requestedStrategy, previewKind: "foreground-mask" });
         summary.append(detail); panel.append(summary);
@@ -323,7 +326,8 @@
     $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
     status("Chargement de la bibliothèque permanente…");
     const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
-      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies, trophyLocatorStrategy, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
+      startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies,
+        adaptiveMaskQualityVersion: strategies.includes("adaptive-quality") ? "adaptive-mask-quality-v1" : null, trophyLocatorStrategy, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
         compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
         initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
@@ -403,6 +407,7 @@
           if (!strategies.includes(strategy) && !(field.endsWith("Trophies") && strategy === "current")) continue;
           for (const representation of representations) for (const corpus of selectedCorpora) for (const useExclusion of exclusionModes) {
             const config = { maskStrategy: strategy, requestedMaskStrategy: field.endsWith("Score") ? strategy : "current",
+              maskStrategyVersion: strategy === "adaptive-quality" ? "adaptive-mask-quality-v1" : null,
               usedMaskStrategy: extraction.extracted.strategy, representation, corpus, exclusion: useExclusion ? "capture" : "none", glyphResults: [] }, refs = references.filter((r) => corpus === "mixed" || r.source.fieldType === corpus);
             row.configurations.push(config);
             const excluded = useExclusion ? [captureId] : [];
@@ -469,6 +474,7 @@
       createdAt: new Date().toISOString(), library: { version: report?.libraryVersion || null, manifestSha256: report?.libraryManifestSha256 || null },
       configurations: { representations: report?.configurations?.representations || [], corpora: report?.configurations?.corpora || [],
         maskStrategies: report?.configurations?.maskStrategies || ["current"],
+        adaptiveMaskQualityVersion: report?.configurations?.adaptiveMaskQualityVersion || null,
         trophyLocatorStrategy: report?.configurations?.trophyLocatorStrategy || "current",
         excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
