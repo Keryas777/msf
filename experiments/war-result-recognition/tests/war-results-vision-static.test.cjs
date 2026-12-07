@@ -13,6 +13,8 @@ assert.match(html, /war-results-trophy-locator-experiment\.js\?v=0\.8\.0-native-
 assert.match(html, /war-results-template-matching-ui\.js\?v=1\.6\.0-adaptive-mask-quality/);
 assert.match(html, /war-results-template-matching-thresholds\.js\?v=1\.1\.0-mask-strategy-summary/);
 for (const strategy of ['current', 'green-otsu', 'adaptive', 'adaptive-quality']) assert.match(html, new RegExp(`data-tm-mask-strategy="${strategy}"`));
+assert.match(html, /data-tm-mask-strategy="current" checked/, 'the current score mask remains the default selection');
+for (const strategy of ['green-otsu', 'adaptive', 'adaptive-quality']) assert.doesNotMatch(html, new RegExp(`data-tm-mask-strategy="${strategy}" checked`), `${strategy} stays opt-in`);
 assert.match(html, /templateMatchingThresholdPreset/);
 assert.match(html, /templateMatchingOwnershipDiagnostics/);
 assert.match(html, /exportTemplateMatchingIsolationJsonButton/);
