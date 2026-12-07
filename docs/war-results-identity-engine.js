@@ -742,5 +742,90 @@
       strategy,matchCalls,maxMatchCalls,maxCuts,maxRuns,runCount:runs.length,experimental:true,warnings}};
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations };
+
+  // Line-level slant comparison. A row translation is bijective: every ink
+  // pixel keeps its source index and RGB. Never rethreshold a transformed image.
+  function compareLineShears(imageData, library, options = {}) {
+    if (!library || typeof library.match !== "function") throw new TypeError("Expected glyph library");
+    const prepared = prepareIdentityMask(imageData, options);
+    const {width,height,mask} = prepared;
+    const maxMatchCalls=options.maxMatchCalls??96, maxRuns=options.maxRuns??96;
+    if(!Number.isInteger(maxMatchCalls)||maxMatchCalls<1||maxMatchCalls>256||
+       !Number.isInteger(maxRuns)||maxRuns<1||maxRuns>256)throw new RangeError("Invalid line shear budget");
+    const strategy=options.strategy??"tolerant-shape";
+    const slopes=[0,-0.1,0.1,-0.2,0.2], penalty=0.015, minGain=0.025, minSeparation=0.01;
+    const ink=[];
+    for(let p=0;p<mask.length;p++)if(mask[p])ink.push(p);
+    let matchCalls=0, incomplete=false;
+    const alternatives=[];
+    const warnings=[...prepared.diagnostics.warnings,"line-shear-experimental"];
+    function evaluate(slope){
+      const extent=Math.round((height-1)*Math.abs(slope));
+      const correctedWidth=width+extent;
+      const rowOffsets=Array.from({length:height},(_,y)=>Math.sign(slope)*Math.round((height-1-y)*Math.abs(slope))+(slope<0?extent:0));
+      if(!ink.length)return {slope,correctedWidth,rowOffsets,glyphs:[],score:null,foregroundPixels:0,complete:true};
+      if(correctedWidth*height>1000000){incomplete=true;return {slope,complete:false,reason:"oversize-shear"};}
+      const columns=new Uint32Array(correctedWidth);
+      for(const p of ink){const y=Math.floor(p/width);columns[p%width+rowOffsets[y]]++;}
+      const runs=[];let start=-1;
+      for(let x=0;x<=correctedWidth;x++){
+        if(x<correctedWidth&&columns[x]){if(start<0)start=x;}
+        else if(start>=0){runs.push({x0:start,x1:x});start=-1;}
+      }
+      if(runs.length>maxRuns||matchCalls+runs.length>maxMatchCalls){
+        incomplete=true;return {slope,correctedWidth,rowOffsets,runCount:runs.length,complete:false,reason:runs.length>maxRuns?"too-many-runs":"match-budget-exhausted"};
+      }
+      const columnOwner=new Int32Array(correctedWidth).fill(-1);
+      const groups=runs.map((r,i)=>{for(let x=r.x0;x<r.x1;x++)columnOwner[x]=i;return [];});
+      for(const p of ink){const y=Math.floor(p/width);groups[columnOwner[p%width+rowOffsets[y]]].push(p);}
+      const glyphs=[];
+      for(let i=0;i<groups.length;i++){
+        const pixels=groups[i],run=runs[i];
+        let top=height,bottom=0,left=width,right=0;
+        const bins=new Map();
+        for(const p of pixels){
+          const x=p%width,y=Math.floor(p/width);
+          top=Math.min(top,y);bottom=Math.max(bottom,y+1);left=Math.min(left,x);right=Math.max(right,x+1);
+          const rgb=[imageData.data[p*4],imageData.data[p*4+1],imageData.data[p*4+2]];
+          const key=rgb.map(v=>v>>4).join(","),bin=bins.get(key)||{sum:[0,0,0],n:0};
+          bin.n++;for(let c=0;c<3;c++)bin.sum[c]+=rgb[c];bins.set(key,bin);
+        }
+        const w=run.x1-run.x0,h=bottom-top;
+        const bounds={x0:left,x1:right,y0:top,y1:bottom},correctedBounds={...run,y0:top,y1:bottom};
+        const best=[...bins.values()].sort((a,b)=>b.n-a.n)[0];
+        let match=null,notes=[];
+        if(w*h>65536)notes.push("oversize-group");
+        else{
+          const local=new Uint8Array(w*h);
+          for(const p of pixels){const y=Math.floor(p/width);local[(y-top)*w+p%width+rowOffsets[y]-run.x0]=1;}
+          matchCalls++;
+          try{match=library.match({width:w,height:h,mask:local},{...options,strategy});}
+          catch(error){if(!(error instanceof TypeError)||error.message!=="Glyph disappears during sampling")throw error;notes.push("glyph-disappears-during-sampling");}
+        }
+        glyphs.push({bounds,correctedBounds,foregroundPixels:pixels.length,color:hexColor(...best.sum.map(v=>v/best.n)),
+          colorSupport:best.n/pixels.length,match,warnings:notes});
+      }
+      const total=glyphs.reduce((n,g)=>n+g.foregroundPixels,0);
+      if(total!==ink.length)throw new Error("Line shear lost foreground pixels");
+      // Pixel-weighted evidence prevents many tiny fragments from dominating.
+      // No OCR text, truth label, expected length or known alliance is used.
+      const scored=glyphs.every(g=>Number.isFinite(g.match?.candidates?.[0]?.score));
+      const score=scored?glyphs.reduce((n,g)=>n+g.foregroundPixels*g.match.candidates[0].score,0)/total-(slope?penalty:0):null;
+      return {slope,correctedWidth,rowOffsets,glyphs,score,foregroundPixels:total,complete:scored};
+    }
+    for(const slope of slopes)alternatives.push(evaluate(slope));
+    const baseline=alternatives[0], ranked=alternatives.filter(a=>a.complete&&Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
+    const best=ranked[0],runner=ranked[1];
+    const complete=!incomplete&&alternatives.every(a=>a.complete);
+    const prefer=complete&&baseline.complete&&Number.isFinite(baseline.score)&&best&&best.slope!==0&&
+      best.score-baseline.score>=minGain&&runner&&best.score-runner.score>=minSeparation;
+    const selected=prefer?best:baseline;
+    if(!complete)warnings.push("incomplete-line-comparison");
+    if(best&&best.slope!==0&&!prefer)warnings.push("slant-not-resolved");
+    return {glyphs:selected.glyphs??[],alternatives,preferredSlope:prefer?best.slope:null,selectedSlope:selected.slope,
+      uncertain:true,diagnostics:{...prepared.diagnostics,method:"line-shear-projection-v1",strategy,matchCalls,maxMatchCalls,maxRuns,
+        slopes,penalty,minGain,minSeparation,complete,experimental:true,warnings}};
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears };
 });
