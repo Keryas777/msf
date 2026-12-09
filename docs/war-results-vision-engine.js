@@ -89,6 +89,7 @@
     canvas.width = Math.min(4096, Math.round(rect.width * scale));
     canvas.height = Math.min(1024, Math.round(rect.height * scale));
     const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: grayscale });
+    if (!ctx) { canvas.width = canvas.height = 1; throw new Error("Contexte canvas indisponible pour la découpe graphique."); }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(source, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
@@ -607,14 +608,40 @@
             const locatorOptions = { paddingByGlyphHeight: .18, minimumPaddingPixels: 2,
               edgeSafePaddingByGlyphHeight: .3, iconAware: true };
             const readBandImageData = (bandRect) => {
-              const bandCanvas = crop(source, bandRect, 1, false);
-              if (!bandCanvas) return null;
-              try { return bandCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, bandCanvas.width, bandCanvas.height); }
-              finally { bandCanvas.width = bandCanvas.height = 1; }
+              let lastError = null;
+              for (let attempt = 0; attempt < 2; attempt++) {
+                let bandCanvas = null;
+                try {
+                  bandCanvas = crop(source, bandRect, 1, false);
+                  if (!bandCanvas) return null;
+                  const width = bandCanvas.width, height = bandCanvas.height;
+                  const context = bandCanvas.getContext("2d", { willReadFrequently: true });
+                  if (!context || width < 1 || height < 1) throw new DOMException("Canvas ou contexte invalide.", "InvalidStateError");
+                  const pixels = context.getImageData(0, 0, width, height);
+                  if (attempt) recoveryDiagnostics.push({ step: "trophy-band-getImageData", attempt: attempt + 1, width, height, recovered: true });
+                  return pixels;
+                } catch (error) {
+                  lastError = error;
+                  if (attempt === 1) break;
+                } finally {
+                  if (bandCanvas) bandCanvas.width = bandCanvas.height = 1;
+                }
+              }
+              lastError.resourceDiagnostics = { step: "trophy-band-getImageData", rect: bandRect, attempts: 2,
+                captureWidth: source.width, captureHeight: source.height, recoveries: recoveryDiagnostics.slice() };
+              throw lastError;
             };
+            const recoveryDiagnostics = [];
             searchBand = TROPHY_LOCATOR.proportionalBand(source.width, source.height, verticalRect, side, locatorOptions);
-            located = TROPHY_LOCATOR.locateWithVerticalRecovery(readBandImageData, source.width, source.height,
-              verticalRect, side, DIGIT_READER, locatorOptions);
+            try {
+              located = TROPHY_LOCATOR.locateWithVerticalRecovery(readBandImageData, source.width, source.height,
+                verticalRect, side, DIGIT_READER, locatorOptions);
+              if (recoveryDiagnostics.length) located.recoveries = [...(located.recoveries || []), ...recoveryDiagnostics];
+            } catch (error) {
+              error.resourceDiagnostics ||= { step: "trophy-vertical-recovery", rect: searchBand,
+                captureWidth: source.width, captureHeight: source.height, recoveries: recoveryDiagnostics };
+              throw error;
+            }
           }
           const finalRect = located.rect && !located.reason ? normalizeRect(located.rect, source.width, source.height) : null;
           const segmented = located.segmented || null;
