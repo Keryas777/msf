@@ -119,7 +119,9 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
         const failuresToInject = faultMode.startsWith('persistent-') ? 2 : 1;
         prototype.getImageData = function (...args) {
           const callSite = new Error().stack || '';
-          const targetCall = faultMode.endsWith('band-read') ? this.canvas.width >= 1000 && this.canvas.height < 500
+          // The trophy locator reads a proportional side band (38% of this
+          // 1400px fixture = 532px), not the full-width image canvas.
+          const targetCall = faultMode.endsWith('band-read') ? this.canvas.width >= 450 && this.canvas.width <= 650 && this.canvas.height < 500
             : this.canvas.width < 1000 && this.canvas.height < 500;
           if (window.__tmInjectedCanvasFailures < failuresToInject && targetCall) {
             window.__tmInjectedCanvasFailures++;
