@@ -99,6 +99,53 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     const fileProbe = await page.evaluate(() => window.__tmFileProbe);
     assert.equal(fileProbe?.isBlob, true, `imported File should be a browser Blob: ${JSON.stringify(fileProbe)}`);
     await page.evaluate((faultMode) => {
+      const widthDescriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+      const heightDescriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'height');
+      const canvasMetrics = window.__tmCanvasMetrics = { createdCanvasCount: 0, untrackedCanvasCount: 0,
+        currentActiveCanvasCount: 0, peakActiveCanvasCount: 0, currentSurfacePixels: 0, peakSurfacePixels: 0,
+        releasedCanvasCount: 0 };
+      const trackCanvas = canvas => {
+        if (!widthDescriptor?.get || !widthDescriptor?.set || !heightDescriptor?.get || !heightDescriptor?.set) {
+          canvasMetrics.untrackedCanvasCount++; return;
+        }
+        let activePixels = 0;
+        const measure = () => {
+          const width = widthDescriptor.get.call(canvas), height = heightDescriptor.get.call(canvas);
+          return width > 1 && height > 1 ? width * height : 0;
+        };
+        activePixels = measure();
+        if (activePixels) {
+          canvasMetrics.currentActiveCanvasCount++;
+          canvasMetrics.currentSurfacePixels += activePixels;
+          canvasMetrics.peakActiveCanvasCount = Math.max(canvasMetrics.peakActiveCanvasCount, canvasMetrics.currentActiveCanvasCount);
+          canvasMetrics.peakSurfacePixels = Math.max(canvasMetrics.peakSurfacePixels, canvasMetrics.currentSurfacePixels);
+        }
+        const update = () => {
+          const nextPixels = measure();
+          if (!activePixels && nextPixels) canvasMetrics.currentActiveCanvasCount++;
+          if (activePixels && !nextPixels) {
+            canvasMetrics.currentActiveCanvasCount--;
+            canvasMetrics.releasedCanvasCount++;
+          }
+          canvasMetrics.currentSurfacePixels += nextPixels - activePixels;
+          activePixels = nextPixels;
+          canvasMetrics.peakActiveCanvasCount = Math.max(canvasMetrics.peakActiveCanvasCount, canvasMetrics.currentActiveCanvasCount);
+          canvasMetrics.peakSurfacePixels = Math.max(canvasMetrics.peakSurfacePixels, canvasMetrics.currentSurfacePixels);
+        };
+        Object.defineProperty(canvas, 'width', { configurable: true, enumerable: true,
+          get() { return widthDescriptor.get.call(canvas); }, set(value) { widthDescriptor.set.call(canvas, value); update(); } });
+        Object.defineProperty(canvas, 'height', { configurable: true, enumerable: true,
+          get() { return heightDescriptor.get.call(canvas); }, set(value) { heightDescriptor.set.call(canvas, value); update(); } });
+      };
+      const createElement = document.createElement.bind(document);
+      document.createElement = (...args) => {
+        const element = createElement(...args);
+        if (String(args[0]).toLowerCase() === 'canvas') {
+          canvasMetrics.createdCanvasCount++;
+          trackCanvas(element);
+        }
+        return element;
+      };
       const library = window.WarResultsNumericLibrary, read = library.readFileBytes;
       window.__tmReadBytesProbe = [];
       library.readFileBytes = async function (file, options) {
@@ -341,7 +388,8 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       processedCaptures: report.processingSummary?.processedCaptures || 0, elapsedMs: report.elapsedMs,
       performance: report.performance, previewCanvasCount: await page.locator('#templateMatchingResults canvas.tm-reference-preview').count(),
       activePreviewCanvasCount: await page.locator('#templateMatchingResults canvas[data-preview-rendered]').count(),
-      previewSurfacePixels: await page.locator('#templateMatchingResults canvas.tm-reference-preview').evaluateAll(canvases => canvases.reduce((sum, canvas) => sum + canvas.width * canvas.height, 0)) };
+      previewSurfacePixels: await page.locator('#templateMatchingResults canvas.tm-reference-preview').evaluateAll(canvases => canvases.reduce((sum, canvas) => sum + canvas.width * canvas.height, 0)),
+      canvasMetrics: await page.evaluate(() => ({ ...window.__tmCanvasMetrics })) };
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 
@@ -388,12 +436,18 @@ test('WebKit sequentially processes 50 full-size captures and keeps per-capture 
   console.log(`TM_50_CAPTURE_PERFORMANCE ${JSON.stringify({ elapsedMs: result.elapsedMs, fields: result.performance.fields.length,
     captures: result.performance.captures.length, totalProcessingMs: result.performance.totalProcessingMs,
     previewCanvasCount: result.previewCanvasCount, activePreviewCanvasCount: result.activePreviewCanvasCount,
-    previewSurfacePixels: result.previewSurfacePixels,
+    previewSurfacePixels: result.previewSurfacePixels, canvasMetrics: result.canvasMetrics,
     firstCapture: result.performance.captures[0], lastCapture: result.performance.captures.at(-1) })}`);
   assert.equal(result.exportFields, 50);
   assert.equal(result.processedCaptures, 50);
   assert.equal(result.performance.captures.length, 50);
   assert.ok(result.performance.totalProcessingMs > 0);
+  assert.ok(result.canvasMetrics.createdCanvasCount > 0);
+  assert.equal(result.canvasMetrics.untrackedCanvasCount, 0, 'test canvas surface dimensions are tracked');
+  assert.ok(result.canvasMetrics.peakActiveCanvasCount > 0 && result.canvasMetrics.peakSurfacePixels > 0);
+  assert.equal(result.canvasMetrics.currentActiveCanvasCount, 0, 'all analysis canvases are released to 1x1 or discarded after the batch');
+  assert.equal(result.canvasMetrics.currentSurfacePixels, 0);
+  assert.ok(result.canvasMetrics.releasedCanvasCount > 0);
   assert.equal(result.activePreviewCanvasCount, 0, 'collapsed diagnostics retain no active canvas surfaces after the campaign');
   assert.equal(result.previewSurfacePixels, result.previewCanvasCount, 'collapsed preview canvases remain 1x1 placeholders rather than allocating glyph-sized surfaces');
 });
