@@ -220,6 +220,15 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(fullPartial.reportStatus, 'partial');
       assert.equal(fullPartial.processingSummary.technicalFailures, 1);
       assert.equal(fullPartial.fields.filter(field => field.processingStatus === 'technical-error').length, 1);
+      const failedField = fullPartial.fields.find(field => field.processingStatus === 'technical-error');
+      assert.equal(failedField.error.name, 'InvalidStateError');
+      const resourceError = failedField.error.resourceDiagnostics;
+      assert.equal(resourceError.step, faultMode === 'persistent-band-read' ? 'trophy-band-getImageData' : 'field-crop-getImageData');
+      assert.equal(resourceError.attempts, 2);
+      assert.deepEqual({ width: resourceError.captureWidth, height: resourceError.captureHeight }, { width: 1400, height: 1900 });
+      assert.ok(resourceError.canvasWidth > 0 && resourceError.canvasHeight > 0, 'canvas dimensions accompany the failed read');
+      assert.ok(resourceError.rect && resourceError.rect.width > 0 && resourceError.rect.height > 0,
+        'the failed canvas rectangle accompanies the resource error');
       assert.ok(fullPartial.fields.some(field => field.configurations.some(config => config.glyphResults.length > 0)),
         'the full report retains completed rankings beside the technical failure');
       const isolationPartialPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();

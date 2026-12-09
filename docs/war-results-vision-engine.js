@@ -608,13 +608,14 @@
             const locatorOptions = { paddingByGlyphHeight: .18, minimumPaddingPixels: 2,
               edgeSafePaddingByGlyphHeight: .3, iconAware: true };
             const readBandImageData = (bandRect) => {
-              let lastError = null;
+              let lastError = null, previousError = null, lastCanvasDimensions = null;
               for (let attempt = 0; attempt < 2; attempt++) {
                 let bandCanvas = null;
                 try {
                   bandCanvas = crop(source, bandRect, 1, false);
                   if (!bandCanvas) return null;
                   const width = bandCanvas.width, height = bandCanvas.height;
+                  lastCanvasDimensions = { width, height };
                   const context = bandCanvas.getContext("2d", { willReadFrequently: true });
                   if (!context || width < 1 || height < 1) throw new DOMException("Canvas ou contexte invalide.", "InvalidStateError");
                   const pixels = context.getImageData(0, 0, width, height);
@@ -622,13 +623,16 @@
                   return pixels;
                 } catch (error) {
                   lastError = error;
+                  if (attempt === 0) previousError = { name: error?.name || "Error", message: error?.message || String(error) };
                   if (attempt === 1) break;
                 } finally {
                   if (bandCanvas) bandCanvas.width = bandCanvas.height = 1;
                 }
               }
-              lastError.resourceDiagnostics = { step: "trophy-band-getImageData", rect: bandRect, attempts: 2,
-                captureWidth: source.width, captureHeight: source.height, recoveries: recoveryDiagnostics.slice() };
+              lastError.resourceDiagnostics = { step: "trophy-band-getImageData", rect: bandRect,
+                canvasWidth: lastCanvasDimensions?.width ?? null, canvasHeight: lastCanvasDimensions?.height ?? null,
+                attempts: 2, captureWidth: source.width, captureHeight: source.height, previousError,
+                recoveries: recoveryDiagnostics.slice() };
               throw lastError;
             };
             const recoveryDiagnostics = [];
