@@ -56,7 +56,7 @@ async function makeCapture(page) {
   return Buffer.from(base64, 'base64');
 }
 
-async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false) {
+async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false, faultMode = null) {
   const browser = await webkit.launch({ headless: true });
   const page = await browser.newPage({ acceptDownloads: true });
   const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
@@ -93,7 +93,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     await page.locator('#captureInput').setInputFiles({ name: 'synthetic-war.png', mimeType: 'image/png', buffer: png });
     const fileProbe = await page.evaluate(() => window.__tmFileProbe);
     assert.equal(fileProbe?.isBlob, true, `imported File should be a browser Blob: ${JSON.stringify(fileProbe)}`);
-    await page.evaluate(() => {
+    await page.evaluate((faultMode) => {
       const library = window.WarResultsNumericLibrary, read = library.readFileBytes;
       window.__tmReadBytesProbe = [];
       library.readFileBytes = async function (file, options) {
@@ -108,7 +108,19 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       const morphology = window.WarResultsTemplateMatchingMorphology, morphRank = morphology.rank;
       window.__tmMorphologyRankCalls = 0;
       morphology.rank = function (...args) { window.__tmMorphologyRankCalls++; return morphRank.apply(this, args); };
-    });
+      if (faultMode === 'transient-band-read') {
+        const prototype = CanvasRenderingContext2D.prototype, original = prototype.getImageData;
+        window.__tmInjectedCanvasFailures = 0;
+        prototype.getImageData = function (...args) {
+          const callSite = new Error().stack || '';
+          if (!window.__tmInjectedCanvasFailures && callSite.includes('readBandImageData')) {
+            window.__tmInjectedCanvasFailures++;
+            throw new DOMException('Injected one-time graphics state failure', 'InvalidStateError');
+          }
+          return original.apply(this, args);
+        };
+      }
+    }, faultMode);
     const fieldOptions = page.locator('[data-lab-field]');
     for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
     await page.locator(`[data-lab-field="${selectedField}"]`).check();
@@ -235,7 +247,15 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     }
     if (useFallback) { fallbackReads = await page.evaluate(() => window.__tmFileReaderFallbackReads || 0); assert.ok(fallbackReads >= 1, 'FileReader fallback was actually invoked'); }
     assert.deepEqual(pageErrors, []);
+    const injectedCanvasFailures = await page.evaluate(() => window.__tmInjectedCanvasFailures || 0);
+    if (faultMode === 'transient-band-read') {
+      assert.equal(injectedCanvasFailures, 1);
+      assert.equal(report.fields[0].processingStatus, 'processed');
+      assert.equal(report.fields[0].processing.recoveredAfterRetry, true);
+      assert.equal(report.processingSummary.recoveredFields, 1);
+    }
     return { fallback: useFallback, captureId, fallbackReads, libraryReferences: report.library.totalReferences,
+      injectedCanvasFailures, recoveredFields: report.processingSummary?.recoveredFields || 0,
       glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length };
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
@@ -247,6 +267,12 @@ test('WebKit real import-to-export flow works with native arrayBuffer and FileRe
   assert.ok(fallback.fallbackReads > 0);
   assert.equal(normal.captureId, fallback.captureId);
   assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
+});
+
+test('WebKit retries one transient trophy-band getImageData failure exactly once', { skip: !enabled, timeout: 120000 }, async () => {
+  const result = await runImportFlow(false, 'localTrophies', 'current', false, false, 'transient-band-read');
+  assert.equal(result.injectedCanvasFailures, 1);
+  assert.equal(result.recoveredFields, 1);
 });
 
 test('WebKit optional V1.5 morphology reuses visual extraction and exports threshold-only decisions', { skip: !enabled, timeout: 180000 }, async () => {
