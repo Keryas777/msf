@@ -74,6 +74,24 @@ Les exports complets et d’isolation disponibles ont été audités ; les rappo
 - Couverture ajoutée : exceptions `getImageData` transitoires et persistantes, reprise d’un seul champ, refus de reprise si les captures changent, préservation des lignes déjà réussies, seuils et exports partiels, campagne séquentielle de 50 captures de 1400×1900 pixels, surfaces d’aperçu repliées et schéma JSON v2.
 - Ces tests de navigateur sont définis pour GitHub Actions. WebKit automatisé vérifie le parcours et les fautes injectées ; il ne reproduit pas les limites mémoire d’un iPhone réel.
 - Sur le candidat de code `48ac3b115effa0dc25f01917c562e78739f6dd4c`, le workflow GitHub Actions #48367311418 a terminé avec succès : suite Node 153 tests, 141 réussis, 0 échec, 12 tests navigateur ignorés dans ce job; parcours WebKit séparé 11/11 réussis (lien : https://github.com/Keryas777/msf/actions/runs/48367311418). Les deux vérifient le même candidat et le job WebKit réalise le parcours navigateur complet.
+- Le test WebKit de charge sur ce candidat a traité 50 captures de 1400×1900 (50 champs) en 14,091 s de campagne, dont 14,049 s de traitement. La première capture a pris 361 ms et la dernière 281 ms. Il a créé 150 canvases suivis, n’en a laissé aucun actif, en a explicitement libéré 150; le pic a été de 2 surfaces simultanées et 2 705 000 pixels estimés cumulés. Aucun canvas temporaire n’est resté non suivi. Il s’agit d’un compte de surfaces/pixels, pas d’une mesure de mémoire réelle Safari. Sur le diagnostic d’encodage de 5 captures : 3 620 aperçus différés, aucun rendu anticipé et aucune erreur de page. Détails et mesures brutes de CI : https://github.com/Keryas777/msf/actions/runs/48367311418.
+
+## Protocole de validation sur iPhone
+
+Utiliser Safari iOS et la page publiée `https://keryas777.github.io/msf/war-results-vision.html`. Dans le laboratoire numérique, importer d’abord uniquement la capture JPEG `Screenshot_2026-11-06-20-52-27-15_739a42e8e21224657982c43bc631f015.jpeg` si elle est encore disponible.
+
+1. Dans « A. Champs à analyser », cocher les quatre champs : Score LoSP, Score adverse, Trophées LoSP et Trophées adverses; décocher les autres, puis toucher « Localiser et découper les champs sélectionnés ».
+2. Ouvrir « Template Matching V1 — expérimental, sans Tesseract ».
+3. Régler « Représentations » : cocher uniquement « Native isolée »; décocher « Normalisée » et « Redressée ».
+4. Régler « Corpus de références » : cocher uniquement « Scores uniquement »; décocher « Trophées uniquement » et « Mixte ».
+5. Régler « Masques des scores » : cocher uniquement « Masque adaptatif qualitatif — V1.4 expérimental »; décocher « Masque actuel — référence », « Canal vert + Otsu » et « Masque adaptatif ».
+6. Cocher « Template Matching + morphologie — V1.5 expérimentale ».
+7. Choisir « Pictogramme + groupe du total (expérimental) » pour le localisateur des trophées.
+8. Choisir le seuil « 0,010 ». Laisser « Exclure toutes les références de la capture analysée » coché; décocher « Comparer aussi à la bibliothèque complète »; laisser « Diagnostics approfondis d’attribution » coché.
+9. Toucher « Comparer le Template Matching ». Pour considérer le traitement technique réussi, vérifier que les quatre champs sont traités, que le panneau de statut ne signale aucun échec technique et que les totaux de captures/champs concordent. Une abstention de reconnaissance reste distincte d’un échec technique.
+10. Pour cette capture unique, télécharger les trois exports : diagnostics complets, synthèse numérique et diagnostics d’isolation. Vérifier la capture par empreinte, les quatre champs, le seuil sélectionné, les statuts, les tentatives/récupérations et l’accord entre les décisions exportées. Si un champ est en échec ou non traité, toucher une seule fois « Relancer les champs en échec ou non traités », puis contrôler que les lignes réussies restent uniques et inchangées.
+
+Pour la campagne des 43 captures, réimporter les mêmes captures disponibles et conserver exactement les options des étapes 2 à 8; sélectionner les quatre champs pour chacune. Lancer une seule comparaison, sans activer d’autres stratégies. Suivre les compteurs pendant le traitement. Après la fin, exporter la synthèse numérique et les diagnostics d’isolation; télécharger les diagnostics complets si un échec technique nécessite sa pile ou si l’on doit auditer la déduplication des aperçus. Si le rapport est partiel, contrôler les états par champ, relancer uniquement les champs en échec/non traités, puis réexporter. Ne qualifier la campagne de complète que si les 43 captures et 172 champs attendus ont des statuts finaux; sinon conserver et signaler le bilan partiel. Une fermeture ou un rechargement Safari perd la reprise en session.
 
 ## État de livraison
 
