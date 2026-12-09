@@ -6,7 +6,8 @@
   const reps = ["native", "normalized", "sheared"], corpora = ["score", "trophy", "mixed"];
   const thresholdTools = root.WarResultsTemplateMatchingThresholds;
   const $ = (s) => root.document.querySelector(s);
-  let files = [], lastReport = null, libraryPromise = null, morphologyReferences = null, morphologyGlyphDescriptors = new WeakMap(), fieldPreviews = new Map(), activeContext = { stage: "idle" };
+  let files = [], lastReport = null, libraryPromise = null, morphologyReferences = null, morphologyGlyphDescriptors = new WeakMap(), fieldPreviews = new Map(),
+    glyphPreviewPayloads = new WeakMap(), previewPayloads = new Map(), previewIdsByDimensions = new Map(), nextPreviewId = 1, activeContext = { stage: "idle" };
   const status = (s, error = false) => { const el = $("#templateMatchingStatus"); if (el) { el.textContent = s; el.classList.toggle("is-error", error); } };
   function selectedThreshold() {
     const preset = $("#templateMatchingThresholdPreset")?.value || "0.025";
@@ -95,13 +96,36 @@
   async function extract(file, field, includeOwnershipDiagnostics = false, strategy = "current", localizedOverride = null, currentExtraction = null, trophyLocatorStrategy = "current") {
     const located = localizedOverride ? { fields: { [field]: localizedOverride } } : await root.WarResultsVisionEngine.locateNumericFields(file, [field], () => {}, { trophyStrategy: trophyLocatorStrategy });
     const result = located.fields?.[field], rect = result?.finalRect;
-    if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed" };
+    if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed", failureClass: "not-localized", localizationStatus: result?.status || "failed" };
     const image = await decode(file);
+    let canvas = null;
     try {
-      const canvas = root.document.createElement("canvas"); canvas.width = Math.round(rect.width); canvas.height = Math.round(rect.height);
-      const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), grouping = groupsFor(field, result, rect, pixels), groups = grouping.groups;
-      if (!groups.length) return { error: "physical-groups-unavailable" };
+      let pixels = null, lastReadError = null, firstReadFailure = null;
+      const resourceRecoveries = [];
+      for (let attempt = 0; attempt < 2; attempt++) {
+        canvas = root.document.createElement("canvas"); canvas.width = Math.round(rect.width); canvas.height = Math.round(rect.height);
+        try {
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx || canvas.width < 1 || canvas.height < 1) throw new DOMException("Canvas ou contexte invalide.", "InvalidStateError");
+          ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
+          pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          if (attempt) resourceRecoveries.push({ step: "field-crop-getImageData", attempt: attempt + 1, recovered: true,
+            previousError: firstReadFailure });
+          break;
+        } catch (error) {
+          lastReadError = error; canvas.width = canvas.height = 1; canvas = null;
+          if (attempt === 0) firstReadFailure = { name: error?.name || "Error", message: error?.message || String(error) };
+          if (attempt === 1) {
+            error.resourceDiagnostics = { step: "field-crop-getImageData", attempts: 2,
+              captureWidth: image.width, captureHeight: image.height, canvasWidth: Math.round(rect.width), canvasHeight: Math.round(rect.height), rect,
+              previousError: firstReadFailure };
+            throw error;
+          }
+        }
+      }
+      if (!pixels) throw lastReadError || new Error("Lecture des pixels indisponible.");
+      const grouping = groupsFor(field, result, rect, pixels), groups = grouping.groups;
+      if (!groups.length) return { error: "physical-groups-unavailable", failureClass: "not-segmented", localizationStatus: "localized", resourceRecoveries };
       const reader = root.WarResultsNumericLibrary.componentReaderForField(field, pixels);
       const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBoundsWithStrategy(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
         { strategy, includeOwnershipDiagnostics, currentExtraction });
@@ -121,9 +145,10 @@
             foregroundPixelCount: measured.foregroundPixelCount, runs: measured.foregroundRuns },
           positions: measured.positions.map((position) => ({ ...position, captureBounds: toCaptureBounds(position.clippedBounds) })) };
       }
-      return { rect, extracted, ownershipDiagnostics, segmentationDiagnostics: grouping.diagnostics, cropPreview: canvas.toDataURL("image/png"),
-        dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [] };
-    } finally { image.close?.(); }
+      const cropPreview = canvas.toDataURL("image/png");
+      return { rect, extracted, ownershipDiagnostics, segmentationDiagnostics: grouping.diagnostics, cropPreview,
+        dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [], resourceRecoveries };
+    } finally { if (canvas) canvas.width = canvas.height = 1; image.close?.(); }
   }
   function checked(attr) { return [...root.document.querySelectorAll(`[${attr}]:checked`)].map((e) => e.getAttribute(attr)); }
   function selectedFields() { return [...root.document.querySelectorAll("#laboratoryFields input[data-lab-field]:checked")].map((e) => e.dataset.labField).filter((f) => fields.includes(f)); }
@@ -151,25 +176,51 @@
     }
     return bytesToBase64(pixels);
   }
+  function previewIdFor(bytes, width, height) {
+    const dimensionKey = `${width}x${height}`;
+    let entries = previewIdsByDimensions.get(dimensionKey);
+    if (!entries) { entries = new Map(); previewIdsByDimensions.set(dimensionKey, entries); }
+    let id = entries.get(bytes);
+    if (!id) { id = `tm-preview-${nextPreviewId++}`; entries.set(bytes, id); previewPayloads.set(id, { bytes, width, height }); }
+    return id;
+  }
   function canvasPreview(bytes, width, height, context = {}) {
     if (typeof bytes !== "string" || !bytes) return `<span class="tm-preview-unavailable" role="img" aria-label="Aperçu indisponible">Aperçu indisponible · ${context.reason || "données graphiques absentes"}</span>`;
     const encodedContext = encodeURIComponent(JSON.stringify(context));
-    return `<canvas class="tm-reference-preview" width="${width}" height="${height}" data-preview="${bytes}" data-width="${width}" data-height="${height}" data-preview-context="${encodedContext}"></canvas>`;
+    const id = previewIdFor(bytes, width, height);
+    return `<canvas class="tm-reference-preview" width="1" height="1" data-preview-id="${id}" data-preview-width="${width}" data-preview-height="${height}" data-preview-context="${encodedContext}"></canvas>`;
   }
-  function renderPreviewCanvases(report) {
-    for (const canvas of root.document.querySelectorAll("canvas[data-preview]")) {
+  function previewIsExpanded(canvas, scope) {
+    for (let node = canvas; node; node = node.parentElement) {
+      if (node.tagName === "DETAILS" && !node.open) return false;
+      if (node === scope) return true;
+    }
+    return scope === root.document;
+  }
+  function renderPreviewCanvases(report, scope = root.document) {
+    for (const canvas of scope.querySelectorAll("canvas[data-preview-id]:not([data-preview-rendered]):not([data-preview-failed])")) {
+      if (!previewIsExpanded(canvas, scope)) continue;
       const context = JSON.parse(decodeURIComponent(canvas.dataset.previewContext || "%7B%7D"));
-      const w = Number(canvas.dataset.width), h = Number(canvas.dataset.height), preview = canvas.dataset.preview;
+      const asset = previewPayloads.get(canvas.dataset.previewId);
+      if (!asset) { canvas.dataset.previewFailed = "true"; continue; }
+      const w = Number(canvas.dataset.previewWidth), h = Number(canvas.dataset.previewHeight), preview = asset.bytes;
       activeContext = { ...context, stage: "preview-decode", functionName: "decodeBase64 → atob", data: { type: "base64 string", length: preview.length, width: w, height: h } };
       try {
         const bytes = b64(preview);
         activeContext = { ...activeContext, stage: "preview-paint", functionName: "ImageData / putImageData", data: { type: bytes.constructor?.name || typeof bytes, length: bytes.length, width: w, height: h } };
+        canvas.width = w; canvas.height = h;
         canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(bytes), w, h), 0, 0);
-        canvas.removeAttribute("data-preview");
+        canvas.dataset.previewRendered = "true";
       } catch (error) {
         report.diagnostics.push({ ...activeContext, error: { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null } });
-        throw error;
+        report.previewFailureCount = (report.previewFailureCount || 0) + 1;
+        canvas.width = canvas.height = 1; canvas.dataset.previewFailed = "true";
       }
+    }
+  }
+  function releasePreviewCanvases(scope) {
+    for (const canvas of scope.querySelectorAll("canvas[data-preview-rendered]")) {
+      canvas.width = canvas.height = 1; canvas.removeAttribute("data-preview-rendered");
     }
   }
   function evaluate(report, fieldResult) {
@@ -284,7 +335,8 @@
   }
   function render(report) {
     const results = $("#templateMatchingResults");
-    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · ${config.morphologyVersion ? "TM + morphologie V1.5" : "TM visuel"} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
+    releasePreviewCanvases(results); previewPayloads = new Map(); previewIdsByDimensions = new Map(); nextPreviewId = 1;
+    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus} · traitement ${field.processingStatus || "inconnu"}</summary>${fieldErrorMarkup(field)}<img class="tm-field-crop" data-field-preview-id="${field.id}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · ${config.morphologyVersion ? "TM + morphologie V1.5" : "TM visuel"} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
       const previewContext = { capture: field.fileName, captureId: field.captureId, fileName: field.fileName, field: field.field, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion, glyphPosition: i + 1 };
       return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small data-tm-ambiguity>${g.ambiguity || ""}</small>${morphologyMarkup(g.morphology)}</div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
     }).join("")}</div></details>`).join("")}</details>`).join("");
@@ -350,7 +402,19 @@
       }
       const firstConfig = details.querySelector(".tm-config"); details.insertBefore(panel, firstConfig || details.querySelector("img"));
     });
-    renderPreviewCanvases(report);
+    results.querySelectorAll("details").forEach((details) => details.addEventListener("toggle", () => {
+      if (details.open) {
+        if (details.classList.contains("tm-field")) {
+          const image = details.querySelector("img[data-field-preview-id]"), src = image && fieldPreviews.get(image.dataset.fieldPreviewId);
+          if (image && src) image.src = src;
+        }
+        renderPreviewCanvases(report, details);
+      } else {
+        releasePreviewCanvases(details);
+        if (details.classList.contains("tm-field")) details.querySelector("img[data-field-preview-id]")?.removeAttribute("src");
+      }
+    }));
+    renderPreviewCanvases(report, results);
     results.querySelectorAll("[data-tm-truth]").forEach((input) => input.addEventListener("input", () => {
       const row = report.fields.find((f) => f.id === input.dataset.tmTruth); if (!row) return; row.truth = input.value;
       for (const c of row.configurations) for (let i = 0; i < c.glyphResults.length; i++) c.glyphResults[i].truthDigit = row.truth.replace(/\D/g, "")[i] ?? null;
@@ -361,18 +425,63 @@
     updateIsolationExportButton(report);
   }
   function referenceData(ref, representation) { return representation === "native" ? ref.native : representation === "sheared" ? ref.sheared : ref.normalized; }
-  async function run() {
+  async function captureManifestFor(items) {
+    const manifest = [];
+    for (const capture of items) {
+      const bytes = await bytesFor(capture.file);
+      manifest.push({ captureId: await hash(bytes), fileName: capture.name || capture.file?.name || "capture",
+        sizeBytes: Number(capture.file?.size) || bytes.byteLength });
+    }
+    return manifest;
+  }
+  function sameCaptureSet(previous, current) {
+    if (!Array.isArray(previous) || previous.length !== current.length) return false;
+    const left = previous.map((item) => item.captureId).sort(), right = current.map((item) => item.captureId).sort();
+    return left.every((captureId, index) => captureId === right[index]);
+  }
+  function fieldErrorMarkup(field) {
+    if (!field.error) return "";
+    if (field.processingStatus === "technical-error") return `<p class="analysis-status is-error">Champ en échec technique : ${field.error.message || field.error}</p><details><summary>Détails techniques</summary><pre>${JSON.stringify(field.error, null, 2)}</pre></details>`;
+    const label = field.processingStatus === "not-localized" ? "Champ non localisé" : field.processingStatus === "not-segmented" ? "Glyphes non segmentés" : "Champ non analysé";
+    return `<p class="analysis-status">${label} : ${field.error.message || field.error}</p>`;
+  }
+  async function run(retryOnly = false) {
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus"), strategies = checked("data-tm-mask-strategy");
     const morphologyEnabled = Boolean($("#templateMatchingMorphologyV15")?.checked);
     const trophyLocatorStrategy = $("#templateMatchingTrophyLocatorStrategy")?.value === "icon-anchored-total" ? "icon-anchored-total" : "current";
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length || !strategies.length) { status("Importe des captures et sélectionne des champs, représentations, stratégies de masque et corpus.", true); return; }
     try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
+    const previousReport = retryOnly ? lastReport : null;
+    if (retryOnly && (!previousReport || previousReport.schema !== "msf-template-matching-report")) { status("Aucune campagne partielle à reprendre.", true); return; }
     const button = $("#runTemplateMatchingButton"); button.disabled = true;
+    let captureManifest;
+    try { status(retryOnly ? "Vérification des fichiers de la campagne précédente…" : "Empreinte des captures…"); captureManifest = await captureManifestFor(files); }
+    catch (error) { button.disabled = false; status(`Impossible de vérifier les captures : ${error.message || error}`, true); return; }
+    if (retryOnly) {
+      const old = previousReport.configurations;
+      const compatible = JSON.stringify(old?.fields || []) === JSON.stringify(selected)
+        && JSON.stringify(old?.representations || []) === JSON.stringify(representations)
+        && JSON.stringify(old?.corpora || []) === JSON.stringify(selectedCorpora)
+        && JSON.stringify(old?.maskStrategies || []) === JSON.stringify(strategies)
+        && old?.recognitionStrategy === (morphologyEnabled ? "template-matching+morphology-v1.5-experimental" : "template-matching-v1.4-reference")
+        && old?.trophyLocatorStrategy === trophyLocatorStrategy
+        && old?.excludeSourceCapture === $("#templateMatchingExcludeCapture").checked
+        && old?.compareFullCorpus === $("#templateMatchingCompareFullCorpus").checked
+        && old?.includeOwnershipDiagnostics === $("#templateMatchingOwnershipDiagnostics").checked;
+      if (!sameCaptureSet(previousReport.captureManifest, captureManifest)) {
+        button.disabled = false; status("Les captures importées ne correspondent pas à la campagne interrompue. Réimporte les mêmes fichiers avant la reprise.", true); return;
+      }
+      if (!compatible) { button.disabled = false; status("Les paramètres de la campagne ont changé. Restaure les mêmes champs, corpus, stratégies et options avant la reprise ; le seuil peut changer.", true); return; }
+    }
+    const resultsPanel = $("#templateMatchingResults"); releasePreviewCanvases(resultsPanel);
+    if (!retryOnly) { fieldPreviews.clear(); resultsPanel.replaceChildren(); previewPayloads.clear(); previewIdsByDimensions.clear(); nextPreviewId = 1; }
     $("#copyTemplateMatchingJsonButton").disabled = true; $("#exportTemplateMatchingJsonButton").disabled = true;
     $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
     status("Chargement de la bibliothèque permanente…");
-    const report = { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
+    const report = previousReport || { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
+      captureManifest,
       startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies,
+        fields: selected,
         adaptiveMaskQualityVersion: strategies.includes("adaptive-quality") ? "adaptive-mask-quality-v1" : null, trophyLocatorStrategy, excludeSourceCapture: $("#templateMatchingExcludeCapture").checked,
         recognitionStrategy: morphologyEnabled ? "template-matching+morphology-v1.5-experimental" : "template-matching-v1.4-reference",
         morphologyVersion: morphologyEnabled ? root.WarResultsTemplateMatchingMorphology?.version || null : null,
@@ -380,6 +489,9 @@
         compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
         initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
+    report.configurations.selectedThreshold = selectedThreshold();
+    report.configurations.fields = selected;
+    report.reportStatus = "incomplete"; report.analysisCompleted = false; delete report.failure;
     lastReport = report;
     const started = performance.now();
     try {
@@ -393,15 +505,30 @@
         libraryManifestSha256: library.manifest.sha256, libraryExportedAt: library.exportedAt });
       Object.assign(report.library, { totalReferences: library.references.length, version: library.schemaVersion });
       for (const d of "0123456789") report.library.referencesByDigit[d] = references.filter((r) => r.digit === d).length;
-      for (const capture of files) {
+      for (const [captureIndex, capture] of files.entries()) {
         const file = capture.file, fileName = capture.name || file.name;
-        activeContext = { stage: "capture-hash", capture: fileName, functionName: "readFileBytes / SHA-256", data: { type: Object.prototype.toString.call(file), size: file?.size ?? null, arrayBuffer: typeof file?.arrayBuffer } };
-        const fileBytes = await bytesFor(file), captureId = await hash(fileBytes);
+        const captureId = captureManifest[captureIndex]?.captureId;
         report.library.excludedReferencesByCapture[captureId] = references.filter((r) => r.source.captureId === captureId).length;
         for (const field of selected) {
-          status(`Localisation et segmentation sans OCR · ${fileName} · ${labels[field]}…`);
-          const row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [], localizationStatus: "pending", glyphCount: 0 };
-          report.fields.push(row);
+          let row = report.fields.find((item) => item.id === `${captureId}:${field}`);
+          if (retryOnly && row && !["technical-error", "not-processed", "pending"].includes(row.processingStatus)) continue;
+          if (!row) {
+            row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [], localizationStatus: "pending", processingStatus: "pending", glyphCount: 0 };
+            report.fields.push(row);
+          } else {
+            report.diagnostics = report.diagnostics.filter((item) => !(item.stage === "field-processing" && item.captureId === captureId && item.field === field));
+            report.warnings = report.warnings.filter((item) => !(item.capture === fileName && item.field === field));
+            row.processing = row.processing || { attempts: 0, recoveries: [] };
+            Object.assign(row, { fileName, elapsedMs: 0, configurations: [], error: null, extractionRecoveries: [],
+              isolationComparisons: [], locatorDiagnostics: null, ownershipDiagnostics: null, segmentationDiagnostics: null,
+              selectedLocatorPreview: null, referencePreview: null, referenceCropRect: null, cropRect: null,
+              extractionDimensions: null, cropDimensions: null, performance: null,
+              processingStatus: "pending", localizationStatus: "pending", glyphCount: 0 });
+          }
+          const attemptsBeforeRun = retryOnly ? Number(row.processing?.attempts) || 0 : 0;
+          try {
+          const previouslyProcessed = report.fields.filter((item) => item.processingStatus === "processed").length;
+          status(`Capture ${captureIndex + 1}/${files.length} · ${previouslyProcessed} champ(s) traité(s) · ${fileName} · ${labels[field]}…`);
           activeContext = { stage: "localize-and-extract", capture: fileName, field, functionName: "extract / locateNumericFields / extractGlyphsFromBounds", data: { type: "original image file", size: file?.size ?? null } };
           const fieldStarted = performance.now();
           const exclusionModes = exclude ? ($( "#templateMatchingCompareFullCorpus").checked ? [true, false] : [true]) : [false];
@@ -416,7 +543,7 @@
       row.usedTrophyLocatorStrategy = field.endsWith("Trophies") ? localized?.usedStrategy || "current" : "not-applicable";
       row.localizationStatus = localized?.status || "failed";
       row.localizationWarnings = localized?.warnings || [];
-      row.locatorDiagnostics = localized?.locatorDiagnostics || null;
+      row.locatorDiagnostics = localized?.locatorDiagnostics || localized?.diagnostics || null;
       if (referenceLocalization) {
         row.referenceCropRect = referenceLocalization.finalRect || null;
         row.referencePreview = referenceLocalization.preview || "";
@@ -429,17 +556,23 @@
             functionName: "extract / extractGlyphsFromBoundsWithStrategy", data: { type: "original image file", size: file?.size ?? null } };
           const extractionStarted = performance.now();
           const extraction = await extract(file, field, report.configurations.includeOwnershipDiagnostics, strategy, localized, currentExtraction, trophyLocatorStrategy);
+          if (extraction.resourceRecoveries?.length) { row.extractionRecoveries ||= []; row.extractionRecoveries.push(...extraction.resourceRecoveries); }
           if (strategy === "current" && !extraction.error) currentExtraction = extraction.extracted;
           const extractionElapsedMs = performance.now() - extractionStarted;
           if (extraction.error) {
-            if (strategy === strategies[0]) { row.error = extraction.error; row.localizationStatus = "blocked"; }
+            if (strategy === strategies[0]) {
+              row.error = extraction.error;
+              row.localizationStatus = extraction.localizationStatus || (extraction.failureClass ? "failed" : "blocked");
+              if (extraction.failureClass === "not-localized") row.processingStatus = "not-localized";
+              else if (extraction.failureClass === "not-segmented") row.processingStatus = "not-segmented";
+            }
             row.isolationComparisons ||= []; row.isolationComparisons.push({ requestedStrategy: strategy,
               requestedTrophyLocatorStrategy: field.endsWith("Trophies") ? trophyLocatorStrategy : "not-applicable",
               error: extraction.error }); continue;
           }
           if (strategy === strategies[0]) {
             row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect;
-            row.locatorDiagnostics = localized?.locatorDiagnostics || null;
+            row.locatorDiagnostics = localized?.locatorDiagnostics || localized?.diagnostics || null;
             row.glyphCount = extraction.extracted.glyphs.length; row.extractionDimensions = extraction.dimensions;
             row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
             row.ownershipDiagnostics = extraction.ownershipDiagnostics; row.segmentationDiagnostics = extraction.segmentationDiagnostics || null;
@@ -483,7 +616,8 @@
                 glyphPosition: i + 1, functionName: "rank / btoa", data: { type: data?.rgba?.constructor?.name || typeof data?.rgba, width: data?.width, height: data?.height, length: data?.rgba?.length, byteLength: data?.rgba?.byteLength } };
               const ranked = root.WarResultsTemplateMatching.rank(asMask(data), refs, { representation, category: corpus, excludeCaptureIds: excluded, shiftTolerance: 1 });
               const best = ranked.best?.references?.[0], source = best && library.references.find((r) => r.id === best.id), previewData = source && referenceData(source, representation);
-              const glyphPreview = btoa(String.fromCharCode(...glyph.native.rgba));
+              let glyphPreview = glyphPreviewPayloads.get(glyph.native);
+              if (!glyphPreview) { glyphPreview = btoa(String.fromCharCode(...glyph.native.rgba)); glyphPreviewPayloads.set(glyph.native, glyphPreview); }
               const result = { ...ranked, similarity: ranked.best?.similarity ?? null, secondDigit: ranked.second?.digit ?? null, secondSimilarity: ranked.second?.similarity ?? null,
                 elapsedMs: performance.now() - t0, truthDigit: null, glyphPreview, glyphWidth: glyph.native.width, glyphHeight: glyph.native.height,
                 bestReference: best ? { id: best.id, captureId: best.captureId, fieldType: best.fieldType, field: best.field, side: best.side } : null,
@@ -522,25 +656,57 @@
           row.performance = { extractionAndComparisonMs: row.elapsedMs,
             visualComparisonMs: row.configurations.reduce((sum, config) => sum + (Number(config.elapsedMs) || 0), 0),
             morphologyMs: row.configurations.reduce((sum, config) => sum + (Number(config.morphologyElapsedMs) || 0), 0) };
+          if (row.configurations.some((config) => config.glyphResults?.length)) { row.processingStatus = "processed"; row.error = null; }
+          else if (!["not-localized", "not-segmented"].includes(row.processingStatus)) row.processingStatus = "technical-error";
+          const resourceRecoveries = [...(row.locatorDiagnostics?.recoveries || row.locatorDiagnostics?.diagnostics?.recoveries || []), ...(row.extractionRecoveries || [])];
+          const attemptsThisRun = 1 + resourceRecoveries.length;
+          row.processing = { attempts: attemptsBeforeRun + attemptsThisRun,
+            recoveredAfterRetry: attemptsBeforeRun > 0 || resourceRecoveries.length > 0,
+            recoveries: [...(row.processing?.recoveries || []), ...resourceRecoveries] };
+          } catch (error) {
+            row.processingStatus = "technical-error";
+            row.error = { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null,
+              resourceDiagnostics: error?.resourceDiagnostics || null };
+            const priorRecoveries = [...(row.locatorDiagnostics?.recoveries || row.locatorDiagnostics?.diagnostics?.recoveries || []), ...(row.extractionRecoveries || [])];
+            row.processing = { attempts: attemptsBeforeRun + (Number(error?.resourceDiagnostics?.attempts) || 1) + priorRecoveries.length, recoveredAfterRetry: false,
+              recoveries: [...(row.processing?.recoveries || []), ...priorRecoveries, ...(error?.resourceDiagnostics?.recoveries || [])] };
+            report.diagnostics.push({ stage: "field-processing", capture: fileName, captureId, field,
+              functionName: activeContext?.functionName || null, error: row.error, processing: row.processing });
+          }
         }
       }
-      report.analysisCompleted = true; report.reportStatus = "complete"; report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
+      const processingSummary = summarizeProcessing(report, files.length, selected.length);
+      report.processingSummary = processingSummary;
+      report.analysisCompleted = processingSummary.technicalFailures === 0 && processingSummary.pendingFields === 0;
+      report.reportStatus = report.analysisCompleted ? "complete" : "partial";
+      report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
       report.performance = summarizePerformance(report);
+      report.processingSummary = summarizeProcessing(report, files.length, selected.length);
       thresholdTools.applyThreshold(report, selectedThreshold());
       applyMorphologyThreshold(report, selectedThreshold());
+      report.configurations.selectedThreshold = selectedThreshold();
       activeContext = { stage: "render-report", functionName: "render / renderPreviewCanvases", data: { type: "diagnostic report", fields: report.fields.length } };
-      render(report); evaluate(report, report.fields[0] || { configurations: [] }); status(`Comparaison terminée · ${report.fields.length} champ(s). La valeur réelle n’a pas influencé la reconnaissance.`);
+      render(report); evaluate(report, report.fields[0] || { configurations: [] });
+      status(report.analysisCompleted ? `Comparaison terminée · ${processingSummary.processedFields}/${processingSummary.requestedFields} champs.`
+        : `Rapport partiel · ${processingSummary.processedFields} traités, ${processingSummary.technicalFailures} en échec, ${processingSummary.pendingFields} en attente. Les résultats disponibles sont finalisés et exportables.`, !report.analysisCompleted);
+      const retryButton = $("#retryIncompleteTemplateMatchingButton"); if (retryButton) retryButton.hidden = report.analysisCompleted;
     } catch (error) {
       const diagnostic = { ...activeContext, error: { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null } };
       if (!report.diagnostics.some((entry) => entry.error?.stack === diagnostic.error.stack && entry.stage === diagnostic.stage)) report.diagnostics.push(diagnostic);
       report.reportStatus = "incomplete"; report.completedAt = new Date().toISOString(); report.elapsedMs = performance.now() - started; report.failure = diagnostic;
       report.performance = summarizePerformance(report);
+      report.processingSummary = summarizeProcessing(report, files.length, selected.length);
+      try { thresholdTools.applyThreshold(report, selectedThreshold()); applyMorphologyThreshold(report, selectedThreshold());
+        report.configurations.selectedThreshold = selectedThreshold(); } catch (thresholdError) {
+        report.diagnostics.push({ stage: "partial-threshold-finalization", error: { name: thresholdError?.name || "Error", message: thresholdError?.message || String(thresholdError) } });
+      }
       lastReport = report;
       const where = [diagnostic.capture, labels[diagnostic.field] || diagnostic.field, diagnostic.representation, diagnostic.corpus, diagnostic.stage, diagnostic.functionName].filter(Boolean).join(" · ");
       status(`Rapport incomplet · ${where} · ${diagnostic.error.message}. Les diagnostics partiels peuvent être exportés en JSON.`, true);
       $("#copyTemplateMatchingJsonButton").disabled = false; $("#exportTemplateMatchingJsonButton").disabled = false;
       $("#exportTemplateMatchingSummaryJsonButton").disabled = false;
       updateIsolationExportButton(report);
+      const retryButton = $("#retryIncompleteTemplateMatchingButton"); if (retryButton) retryButton.hidden = false;
     }
     finally { button.disabled = false; }
   }
@@ -553,23 +719,58 @@
       const performanceData = field.performance || { extractionAndComparisonMs: Number(field.elapsedMs) || 0,
         visualComparisonMs: (field.configurations || []).reduce((sum, config) => sum + (Number(config.elapsedMs) || 0), 0),
         morphologyMs: (field.configurations || []).reduce((sum, config) => sum + (Number(config.morphologyElapsedMs) || 0), 0) };
-      fields.push({ fileName: field.fileName, field: field.field, ...performanceData });
-      if (!captures.has(field.fileName)) captures.set(field.fileName, { fileName: field.fileName, extractionAndComparisonMs: 0, visualComparisonMs: 0, morphologyMs: 0 });
-      const total = captures.get(field.fileName);
+      fields.push({ captureId: field.captureId, fileName: field.fileName, field: field.field, ...performanceData });
+      const captureKey = field.captureId || field.fileName;
+      if (!captures.has(captureKey)) captures.set(captureKey, { captureId: field.captureId || null, fileName: field.fileName,
+        extractionAndComparisonMs: 0, visualComparisonMs: 0, morphologyMs: 0, totalMs: 0 });
+      const total = captures.get(captureKey);
       for (const key of ["extractionAndComparisonMs", "visualComparisonMs", "morphologyMs"]) total[key] += Number(performanceData[key]) || 0;
+      total.totalMs += Number(performanceData.extractionAndComparisonMs) || 0;
     }
     return { fields, captures: [...captures.values()], totalMorphologyMs: fields.reduce((sum, item) => sum + item.morphologyMs, 0),
-      totalVisualComparisonMs: fields.reduce((sum, item) => sum + item.visualComparisonMs, 0) };
+      totalVisualComparisonMs: fields.reduce((sum, item) => sum + item.visualComparisonMs, 0),
+      totalProcessingMs: [...captures.values()].reduce((sum, item) => sum + item.totalMs, 0) };
+  }
+  function summarizeProcessing(report, requestedCaptures, fieldsPerCapture) {
+    const summary = { requestedCaptures, processedCaptures: 0, partialCaptures: 0, unprocessedCaptures: 0,
+      requestedFields: requestedCaptures * fieldsPerCapture, processedFields: 0, notLocalizedFields: 0, notSegmentedFields: 0,
+      technicalFailures: 0, pendingFields: 0, retryAttempts: 0, recoveredFields: 0 };
+    const captures = new Map();
+    for (const row of report?.fields || []) {
+      const state = captures.get(row.captureId) || { processed: 0, failed: 0, pending: 0 };
+      if (["processed", "not-localized", "not-segmented"].includes(row.processingStatus)) {
+        summary.processedFields++; state.processed++;
+        if (row.processingStatus === "not-localized") summary.notLocalizedFields++;
+        if (row.processingStatus === "not-segmented") summary.notSegmentedFields++;
+      }
+      else if (row.processingStatus === "technical-error") { summary.technicalFailures++; state.failed++; }
+      else { summary.pendingFields++; state.pending++; }
+      summary.retryAttempts += Math.max(0, (row.processing?.attempts || 1) - 1);
+      if (row.processing?.recoveredAfterRetry) summary.recoveredFields++;
+      captures.set(row.captureId, state);
+    }
+    summary.pendingFields += Math.max(0, summary.requestedFields - (summary.processedFields + summary.technicalFailures + summary.pendingFields));
+    for (const state of captures.values()) {
+      const allFieldsProcessed = state.processed === fieldsPerCapture;
+      if (allFieldsProcessed) summary.processedCaptures++;
+      else if (state.processed) summary.partialCaptures++;
+      else summary.unprocessedCaptures++;
+    }
+    summary.unprocessedCaptures += Math.max(0, requestedCaptures - captures.size);
+    return summary;
   }
   function json() { return root.WarResultsTemplateMatching.serializeReport(lastReport); }
   function exportFile() { const blob = new Blob([json()], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a"); a.href = url; a.download = "msf-template-matching-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   function exportCompactFile() {
-    const compact = { schema: "msf-template-matching-numeric-summary", schemaVersion: 1, report: thresholdTools.compactReport(lastReport) };
+    const compact = { schema: "msf-template-matching-numeric-summary", schemaVersion: 2,
+      reportStatus: lastReport?.reportStatus || "unknown", analysisCompleted: Boolean(lastReport?.analysisCompleted),
+      selectedThreshold: lastReport?.configurations?.selectedThreshold ?? null, processingSummary: lastReport?.processingSummary || null,
+      report: thresholdTools.compactReport(lastReport) };
     const blob = new Blob([JSON.stringify(compact)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
     a.href = url; a.download = "msf-template-matching-numeric-summary.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function isolationPayload(report) {
-    return { schema: "msf-template-matching-isolation-diagnostics", schemaVersion: 1,
+    return { schema: "msf-template-matching-isolation-diagnostics", schemaVersion: 2,
       reportStatus: report?.reportStatus || "incomplete", analysisCompleted: Boolean(report?.analysisCompleted),
       performance: report?.performance || summarizePerformance(report),
       createdAt: new Date().toISOString(), library: { version: report?.libraryVersion || null, manifestSha256: report?.libraryManifestSha256 || null },
@@ -582,8 +783,11 @@
         trophyLocatorStrategy: report?.configurations?.trophyLocatorStrategy || "current",
         excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
-      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics).map((field) => ({
+      reportStatus: report?.reportStatus || "unknown", analysisCompleted: Boolean(report?.analysisCompleted),
+      processingSummary: report?.processingSummary || null,
+      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics || field.error || ["technical-error", "not-processed", "pending", "not-localized", "not-segmented"].includes(field.processingStatus)).map((field) => ({
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
+        processingStatus: field.processingStatus || (field.error ? "technical-error" : "processed"), processing: field.processing || null, error: field.error || null,
         requestedTrophyLocatorStrategy: field.requestedTrophyLocatorStrategy || "current",
         performance: field.performance || null,
         usedTrophyLocatorStrategy: field.usedTrophyLocatorStrategy || "current", locatorDiagnostics: field.locatorDiagnostics || null,
@@ -620,7 +824,8 @@
     const panel = $("#templateMatchingPanel"); if (!panel || panel.dataset.ready) return; panel.dataset.ready = "true";
     root.addEventListener("war-results-capture-batch", (e) => { files = (e.detail || []).filter((x) => x.file).map((x) => ({ file: x.file, name: x.name || x.file.name })); updateButton(); });
     $("#laboratoryFields").addEventListener("change", updateButton);
-    $("#runTemplateMatchingButton").addEventListener("click", run);
+    $("#runTemplateMatchingButton").addEventListener("click", () => run(false));
+    $("#retryIncompleteTemplateMatchingButton")?.addEventListener("click", () => run(true));
     $("#copyTemplateMatchingJsonButton").addEventListener("click", async () => { try { await root.navigator.clipboard.writeText(json()); status("Diagnostics JSON copié."); } catch (e) { status(`Copie indisponible : ${e.message}`, true); } });
     $("#exportTemplateMatchingJsonButton").addEventListener("click", exportFile);
     $("#exportTemplateMatchingSummaryJsonButton").addEventListener("click", exportCompactFile);

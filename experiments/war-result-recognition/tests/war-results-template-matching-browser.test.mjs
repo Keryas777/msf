@@ -32,8 +32,8 @@ function syntheticLibrary(sourceCaptureId) {
     sha256: createHash('sha256').update(bytes).digest('hex'), sizeBytes: bytes.length, referenceCount: references.length } };
 }
 
-async function makeCapture(page) {
-  const base64 = await page.evaluate(() => {
+async function makeCapture(page, variation = 0) {
+  const base64 = await page.evaluate((variation) => {
     const canvas = document.createElement('canvas'); canvas.width = 1400; canvas.height = 1900;
     const ctx = canvas.getContext('2d'); ctx.fillStyle = '#10101a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     const digits = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','011','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
@@ -51,12 +51,13 @@ async function makeCapture(page) {
     ctx.fillRect(1023, 532, 9, 15); ctx.fillRect(1039, 532, 9, 15);
     ctx.fillRect(1056, 526, 2, 27);
     write('411597',224,1311,'rgb(230,200,120)'); write('257149',952,1311,'rgb(230,200,120)');
+    ctx.fillStyle = `rgb(${variation % 251},0,0)`; ctx.fillRect(1300, 1800, 1, 1); // unique hash outside every numeric zone
     return canvas.toDataURL('image/png').split(',')[1];
-  });
+  }, variation);
   return Buffer.from(base64, 'base64');
 }
 
-async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false) {
+async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false, faultMode = null, batchCount = 1, usePermanentFixture = false, rejectChangedCaptureSet = false) {
   const browser = await webkit.launch({ headless: true });
   const page = await browser.newPage({ acceptDownloads: true });
   const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
@@ -71,6 +72,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
   try {
     await page.addInitScript((hideArrayBuffer) => {
       window.addEventListener('war-results-capture-batch', event => {
+        window.__tmCaptureBatchCount = (window.__tmCaptureBatchCount || 0) + 1;
         const file = event.detail?.[0]?.file;
         window.__tmEventFile = file;
         window.__tmFileProbe = { tag: Object.prototype.toString.call(file), constructor: file?.constructor?.name,
@@ -84,16 +86,66 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       }
     }, useFallback);
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
-    const png = await makeCapture(page), captureId = createHash('sha256').update(png).digest('hex'), library = syntheticLibrary(captureId);
+    const captures = [];
+    if (usePermanentFixture) captures.push(...(await makePermanentCorpusCaptures(page)).slice(0, batchCount).map(capture => capture.buffer));
+    else for (let i = 0; i < batchCount; i++) captures.push(await makeCapture(page, i));
+    const png = captures[0], captureId = createHash('sha256').update(png).digest('hex'), library = syntheticLibrary(captureId);
     let fallbackReads = 0;
     if (!usePermanentLibrary) {
       await page.route('**/data/numeric-references/manifest.json', route => route.fulfill({ json: library.manifest }));
       await page.route('**/data/numeric-references/library-v1.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: library.bytes }));
     }
-    await page.locator('#captureInput').setInputFiles({ name: 'synthetic-war.png', mimeType: 'image/png', buffer: png });
+    await page.locator('#captureInput').setInputFiles(captures.map((buffer, index) => ({ name: `synthetic-war-${index}.png`, mimeType: 'image/png', buffer })));
     const fileProbe = await page.evaluate(() => window.__tmFileProbe);
     assert.equal(fileProbe?.isBlob, true, `imported File should be a browser Blob: ${JSON.stringify(fileProbe)}`);
-    await page.evaluate(() => {
+    await page.evaluate((faultMode) => {
+      const widthDescriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+      const heightDescriptor = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'height');
+      const canvasMetrics = window.__tmCanvasMetrics = { createdCanvasCount: 0, untrackedCanvasCount: 0,
+        currentActiveCanvasCount: 0, peakActiveCanvasCount: 0, currentSurfacePixels: 0, peakSurfacePixels: 0,
+        releasedCanvasCount: 0 };
+      const trackCanvas = canvas => {
+        if (!widthDescriptor?.get || !widthDescriptor?.set || !heightDescriptor?.get || !heightDescriptor?.set) {
+          canvasMetrics.untrackedCanvasCount++; return;
+        }
+        let activePixels = 0;
+        const measure = () => {
+          const width = widthDescriptor.get.call(canvas), height = heightDescriptor.get.call(canvas);
+          return width > 1 && height > 1 ? width * height : 0;
+        };
+        activePixels = measure();
+        if (activePixels) {
+          canvasMetrics.currentActiveCanvasCount++;
+          canvasMetrics.currentSurfacePixels += activePixels;
+          canvasMetrics.peakActiveCanvasCount = Math.max(canvasMetrics.peakActiveCanvasCount, canvasMetrics.currentActiveCanvasCount);
+          canvasMetrics.peakSurfacePixels = Math.max(canvasMetrics.peakSurfacePixels, canvasMetrics.currentSurfacePixels);
+        }
+        const update = () => {
+          const nextPixels = measure();
+          if (!activePixels && nextPixels) canvasMetrics.currentActiveCanvasCount++;
+          if (activePixels && !nextPixels) {
+            canvasMetrics.currentActiveCanvasCount--;
+            canvasMetrics.releasedCanvasCount++;
+          }
+          canvasMetrics.currentSurfacePixels += nextPixels - activePixels;
+          activePixels = nextPixels;
+          canvasMetrics.peakActiveCanvasCount = Math.max(canvasMetrics.peakActiveCanvasCount, canvasMetrics.currentActiveCanvasCount);
+          canvasMetrics.peakSurfacePixels = Math.max(canvasMetrics.peakSurfacePixels, canvasMetrics.currentSurfacePixels);
+        };
+        Object.defineProperty(canvas, 'width', { configurable: true, enumerable: true,
+          get() { return widthDescriptor.get.call(canvas); }, set(value) { widthDescriptor.set.call(canvas, value); update(); } });
+        Object.defineProperty(canvas, 'height', { configurable: true, enumerable: true,
+          get() { return heightDescriptor.get.call(canvas); }, set(value) { heightDescriptor.set.call(canvas, value); update(); } });
+      };
+      const createElement = document.createElement.bind(document);
+      document.createElement = (...args) => {
+        const element = createElement(...args);
+        if (String(args[0]).toLowerCase() === 'canvas') {
+          canvasMetrics.createdCanvasCount++;
+          trackCanvas(element);
+        }
+        return element;
+      };
       const library = window.WarResultsNumericLibrary, read = library.readFileBytes;
       window.__tmReadBytesProbe = [];
       library.readFileBytes = async function (file, options) {
@@ -108,7 +160,24 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       const morphology = window.WarResultsTemplateMatchingMorphology, morphRank = morphology.rank;
       window.__tmMorphologyRankCalls = 0;
       morphology.rank = function (...args) { window.__tmMorphologyRankCalls++; return morphRank.apply(this, args); };
-    });
+      if (['transient-band-read','persistent-band-read','transient-field-read','persistent-field-read'].includes(faultMode)) {
+        const prototype = CanvasRenderingContext2D.prototype, original = prototype.getImageData;
+        window.__tmInjectedCanvasFailures = 0;
+        const failuresToInject = faultMode.startsWith('persistent-') ? 2 : 1;
+        prototype.getImageData = function (...args) {
+          const callSite = new Error().stack || '';
+          // The trophy locator reads a proportional side band (38% of this
+          // 1400px fixture = 532px), not the full-width image canvas.
+          const targetCall = faultMode.endsWith('band-read') ? this.canvas.width >= 450 && this.canvas.width <= 650 && this.canvas.height < 500
+            : this.canvas.width < 1000 && this.canvas.height < 500;
+          if (window.__tmInjectedCanvasFailures < failuresToInject && targetCall) {
+            window.__tmInjectedCanvasFailures++;
+            throw new DOMException('Injected one-time graphics state failure', 'InvalidStateError');
+          }
+          return original.apply(this, args);
+        };
+      }
+    }, faultMode);
     const fieldOptions = page.locator('[data-lab-field]');
     for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
     await page.locator(`[data-lab-field="${selectedField}"]`).check();
@@ -128,7 +197,61 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       const el = document.querySelector('#templateMatchingStatus');
       return el?.textContent.includes('Comparaison terminée') || el?.classList.contains('is-error');
     }, null, { timeout: 60000 });
-    const statusText = await page.locator('#templateMatchingStatus').innerText();
+    let statusText = await page.locator('#templateMatchingStatus').innerText();
+    if (faultMode === 'persistent-band-read' || faultMode === 'persistent-field-read') {
+      assert.match(statusText, /Rapport partiel/);
+      assert.equal(await page.locator('#retryIncompleteTemplateMatchingButton').isVisible(), true);
+      const partialDownloadPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+      const partialDownload = await partialDownloadPromise, partialPath = await partialDownload.path();
+      const partial = JSON.parse(await readFile(partialPath, 'utf8'));
+      assert.equal(partial.reportStatus, 'partial');
+      assert.equal(partial.analysisCompleted, false);
+      assert.equal(partial.selectedThreshold, 0.025);
+      assert.equal(partial.report.configurations.selectedThreshold, 0.025);
+      assert.equal(partial.processingSummary.requestedCaptures, 2);
+      assert.equal(partial.processingSummary.processedFields, 1);
+      assert.equal(partial.processingSummary.technicalFailures, 1);
+      assert.equal(partial.processingSummary.pendingFields, 0);
+      assert.ok(partial.report.fields.flatMap(field => field.configurations).some(config =>
+        config.glyphResults.every(glyph => glyph.thresholdDecision?.threshold === 0.025)),
+      'available glyph decisions in a partial numeric export retain the selected threshold');
+      const fullPartialPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+      const fullPartialDownload = await fullPartialPromise, fullPartial = JSON.parse(await readFile(await fullPartialDownload.path(), 'utf8'));
+      assert.equal(fullPartial.reportStatus, 'partial');
+      assert.equal(fullPartial.processingSummary.technicalFailures, 1);
+      assert.equal(fullPartial.fields.filter(field => field.processingStatus === 'technical-error').length, 1);
+      const failedField = fullPartial.fields.find(field => field.processingStatus === 'technical-error');
+      assert.equal(failedField.error.name, 'InvalidStateError');
+      const resourceError = failedField.error.resourceDiagnostics;
+      assert.equal(resourceError.step, faultMode === 'persistent-band-read' ? 'trophy-band-getImageData' : 'field-crop-getImageData');
+      assert.equal(resourceError.attempts, 2);
+      assert.deepEqual({ width: resourceError.captureWidth, height: resourceError.captureHeight }, { width: 1400, height: 1900 });
+      assert.ok(resourceError.canvasWidth > 0 && resourceError.canvasHeight > 0, 'canvas dimensions accompany the failed read');
+      assert.ok(resourceError.rect && resourceError.rect.width > 0 && resourceError.rect.height > 0,
+        'the failed canvas rectangle accompanies the resource error');
+      assert.ok(fullPartial.fields.some(field => field.configurations.some(config => config.glyphResults.length > 0)),
+        'the full report retains completed rankings beside the technical failure');
+      const isolationPartialPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+      const isolationPartialDownload = await isolationPartialPromise, isolationPartial = JSON.parse(await readFile(await isolationPartialDownload.path(), 'utf8'));
+      assert.equal(isolationPartial.schemaVersion, 2);
+      assert.equal(isolationPartial.reportStatus, 'partial');
+      assert.equal(isolationPartial.processingSummary.technicalFailures, 1);
+      assert.ok(isolationPartial.fields.some(field => field.processingStatus === 'technical-error'));
+      assert.ok(isolationPartial.fields.some(field => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64),
+        'isolation export retains the raster from a field that succeeded');
+      if (rejectChangedCaptureSet) {
+        const rankCallsBeforeRetry = await page.evaluate(() => window.__tmRankCalls);
+        const replacement = await makeCapture(page, 99);
+        await page.locator('#captureInput').setInputFiles({ name: 'replacement.png', mimeType: 'image/png', buffer: replacement });
+        await page.locator('#retryIncompleteTemplateMatchingButton').click();
+        await page.waitForFunction(() => document.querySelector('#templateMatchingStatus')?.textContent.includes('ne correspondent pas à la campagne'), null, { timeout: 60000 });
+        assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsBeforeRetry, 'a changed capture set does not re-run recognition');
+        return { retryBlocked: true, exportFields: partial.report.fields.length, technicalFailures: partial.processingSummary.technicalFailures };
+      }
+      await page.locator('#retryIncompleteTemplateMatchingButton').click();
+      await page.waitForFunction(() => document.querySelector('#templateMatchingStatus')?.textContent.includes('Comparaison terminée'), null, { timeout: 60000 });
+      statusText = await page.locator('#templateMatchingStatus').innerText();
+    }
     const readerProbe = await page.evaluate(() => window.__tmReadBytesProbe);
     assert.match(statusText, /Comparaison terminée/, `comparaison status: ${statusText}; reader probe: ${JSON.stringify(readerProbe)}`);
     const fieldResult = page.locator('#templateMatchingResults details.tm-field').first();
@@ -151,6 +274,13 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     const downloadPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const download = await downloadPromise, filepath = await download.path(); assert.ok(filepath);
     const report = JSON.parse(await readFile(filepath, 'utf8'));
+    assert.equal(report.schemaVersion, 2, 'complete diagnostics use the versioned deduplicated-preview format');
+    assert.ok(Object.keys(report.previewAssets || {}).length > 0);
+    const exportedGlyph = report.fields[0].configurations[0].glyphResults.find(glyph => glyph.glyphPreview?.assetRef);
+    assert.ok(exportedGlyph, 'glyph previews point to the shared asset table');
+    const previewAsset = report.previewAssets[exportedGlyph.glyphPreview.assetRef];
+    assert.equal(Buffer.from(previewAsset.data, 'base64').length, previewAsset.width * previewAsset.height * 4,
+      'preview asset bytes still reconstruct the exact RGBA raster');
     if (morphologyEnabled) {
       assert.equal(report.configurations.morphologyVersion, '1.5.0-experimental');
       assert.equal(report.configurations.recognitionStrategy, 'template-matching+morphology-v1.5-experimental');
@@ -160,22 +290,24 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     if (selectedField.endsWith('Trophies')) {
       assert.equal(report.configurations.trophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].requestedTrophyLocatorStrategy, trophyLocatorStrategy);
-      assert.equal(report.fields[0].usedTrophyLocatorStrategy, 'icon-anchored-total');
-      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
-        `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
-      assert.deepEqual({ before: report.fields[0].segmentationDiagnostics.groupCountBefore,
-        after: report.fields[0].segmentationDiagnostics.groupCountAfter,
-        nativeComponents: report.fields[0].segmentationDiagnostics.nativeComponentCount },
-      { before: 4, after: 4, nativeComponents: 4 }, 'the original-resolution component check is exported without changing a clean four-glyph field');
-      assert.equal(await page.locator('.tm-trophy-glyph-segmentation').count(), 1, 'glyph segmentation diagnostics remain visible in the selected trophy field panel');
-      assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
-      const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
-      const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
-      const isolation = JSON.parse(await readFile(isolationPath, 'utf8'));
-      assert.equal(isolation.configurations.trophyLocatorStrategy, 'icon-anchored-total');
-      assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
-      assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
-      assert.equal(isolation.fields[0].segmentationDiagnostics.groupCountAfter, 4, 'targeted isolation export carries glyph segmentation diagnostics');
+      assert.equal(report.fields[0].usedTrophyLocatorStrategy, trophyLocatorStrategy === 'icon-anchored-total' ? 'icon-anchored-total' : 'current');
+      if (trophyLocatorStrategy === 'icon-anchored-total') {
+        assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
+          `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
+        assert.deepEqual({ before: report.fields[0].segmentationDiagnostics.groupCountBefore,
+          after: report.fields[0].segmentationDiagnostics.groupCountAfter,
+          nativeComponents: report.fields[0].segmentationDiagnostics.nativeComponentCount },
+        { before: 4, after: 4, nativeComponents: 4 }, 'the original-resolution component check is exported without changing a clean four-glyph field');
+        assert.equal(await page.locator('.tm-trophy-glyph-segmentation').count(), 1, 'glyph segmentation diagnostics remain visible in the selected trophy field panel');
+        assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
+        const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+        const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
+        const isolation = JSON.parse(await readFile(isolationPath, 'utf8'));
+        assert.equal(isolation.configurations.trophyLocatorStrategy, 'icon-anchored-total');
+        assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
+        assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
+        assert.equal(isolation.fields[0].segmentationDiagnostics.groupCountAfter, 4, 'targeted isolation export carries glyph segmentation diagnostics');
+      }
     } else if (morphologyEnabled) {
       assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
       const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
@@ -211,32 +343,62 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(compact.report.fields[0].configurations[0].glyphResults[0].morphology.version, '1.5.0-experimental');
       assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].morphology.thresholdDecisions['0.005']);
     }
-    if (selectedField.endsWith('Trophies')) assert.equal(compact.report.fields[0].segmentationDiagnostics.groupCountAfter, 4,
+    if (selectedField.endsWith('Trophies') && trophyLocatorStrategy === 'icon-anchored-total') assert.equal(compact.report.fields[0].segmentationDiagnostics.groupCountAfter, 4,
       'compact export retains geometry-only segmentation diagnostics');
     const compactText = JSON.stringify(compact);
     assert.doesNotMatch(compactText, /"(?:glyphPreview|bestPreview|rgba|mask)"\s*:/, 'compact export excludes graphical payloads');
     assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition);
-    assert.equal(report.fields.length, 1);
+    assert.equal(report.fields.length, batchCount);
     assert.equal(report.fields[0].captureId, captureId);
-    for (const field of report.fields) {
+    for (const [fieldIndex, field] of report.fields.entries()) {
       assert.ok(field.glyphCount > 0, `${field.field} glyph extraction ran`);
+      assert.equal(field.processingStatus, 'processed');
       assert.equal(field.configurations.length, 18);
       const mixedExcluded = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'capture');
       const mixedComplete = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'none');
       assert.equal(mixedComplete.referenceSelection.availableReferenceIds.length, usePermanentLibrary ? 88 : 40);
-      if (!usePermanentLibrary) assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
-      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : 20, 'source-capture references are excluded when present');
+      if (!usePermanentLibrary && fieldIndex === 0) assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
+      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : fieldIndex === 0 ? 20 : 0, 'all matching source-capture references are excluded');
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.length > 0, 'references from the independent capture remain available');
-      assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.every(id => !id.startsWith(`${captureId}-`)), 'no source-capture reference remains in the excluded corpus');
+      assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.every(id => !id.startsWith(`${field.captureId}-`)), 'no source-capture reference remains in the excluded corpus');
       const excluded = field.configurations.find(c => c.corpus === 'score' && c.exclusion === 'capture');
-      assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(captureId));
-      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : 10);
+      assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(field.captureId));
+      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : fieldIndex === 0 ? 10 : 0);
       assert.ok(excluded.glyphResults.length > 0);
     }
     if (useFallback) { fallbackReads = await page.evaluate(() => window.__tmFileReaderFallbackReads || 0); assert.ok(fallbackReads >= 1, 'FileReader fallback was actually invoked'); }
     assert.deepEqual(pageErrors, []);
+    const injectedCanvasFailures = await page.evaluate(() => window.__tmInjectedCanvasFailures || 0);
+    if (['transient-band-read','persistent-band-read','transient-field-read','persistent-field-read'].includes(faultMode)) {
+      assert.equal(injectedCanvasFailures, faultMode.startsWith('transient-') ? 1 : 2);
+      assert.equal(report.fields[0].processingStatus, 'processed');
+      assert.equal(report.fields[0].processing.recoveredAfterRetry, true);
+      assert.equal(report.processingSummary.recoveredFields, 1);
+      if (faultMode === 'persistent-band-read' || faultMode === 'persistent-field-read') {
+        assert.equal(report.processingSummary.technicalFailures, 0);
+        assert.equal(report.fields.length, batchCount, 'targeted retry updates the failed row instead of duplicating it');
+        assert.equal(report.fields[0].processing.attempts, 3, 'two failed read attempts plus the field retry are retained');
+        assert.equal(report.fields[1].processing.attempts, 1, 'the field that already succeeded is not reprocessed');
+        assert.equal(report.processingSummary.processedCaptures, batchCount);
+        const retryComparisons = report.fields[0].isolationComparisons || [];
+        assert.equal(new Set(retryComparisons.map(item => item.requestedStrategy)).size, retryComparisons.length,
+          'retry replaces old field comparisons instead of duplicating them');
+        assert.equal(report.diagnostics.filter(item => item.stage === 'field-processing' && item.captureId === report.fields[0].captureId && item.field === report.fields[0].field).length, 0,
+          'recovered field no longer retains its stale technical failure diagnostic');
+      }
+    }
+    if (batchCount > 1) {
+      if (await configResult.evaluate(element => element.open)) await configResult.locator('summary').first().click();
+      if (await fieldResult.evaluate(element => element.open)) await fieldResult.locator('summary').first().click();
+    }
     return { fallback: useFallback, captureId, fallbackReads, libraryReferences: report.library.totalReferences,
-      glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length };
+      injectedCanvasFailures, recoveredFields: report.processingSummary?.recoveredFields || 0,
+      glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length,
+      processedCaptures: report.processingSummary?.processedCaptures || 0, elapsedMs: report.elapsedMs,
+      performance: report.performance, previewCanvasCount: await page.locator('#templateMatchingResults canvas.tm-reference-preview').count(),
+      activePreviewCanvasCount: await page.locator('#templateMatchingResults canvas[data-preview-rendered]').count(),
+      previewSurfacePixels: await page.locator('#templateMatchingResults canvas.tm-reference-preview').evaluateAll(canvases => canvases.reduce((sum, canvas) => sum + canvas.width * canvas.height, 0)),
+      canvasMetrics: await page.evaluate(() => ({ ...window.__tmCanvasMetrics })) };
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 
@@ -247,6 +409,56 @@ test('WebKit real import-to-export flow works with native arrayBuffer and FileRe
   assert.ok(fallback.fallbackReads > 0);
   assert.equal(normal.captureId, fallback.captureId);
   assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
+});
+
+test('WebKit retries one transient trophy-band getImageData failure exactly once', { skip: !enabled, timeout: 120000 }, async () => {
+  const result = await runImportFlow(false, 'localTrophies', 'current', true, false, 'transient-band-read', 1, true);
+  assert.equal(result.injectedCanvasFailures, 1);
+  assert.equal(result.recoveredFields, 1);
+});
+test('WebKit retries one transient field-crop getImageData failure exactly once', { skip: !enabled, timeout: 120000 }, async () => {
+  const result = await runImportFlow(false, 'localScore', 'current', false, false, 'transient-field-read');
+  assert.equal(result.injectedCanvasFailures, 1);
+  assert.equal(result.recoveredFields, 1);
+});
+
+test('WebKit isolates a persistent field error, then resumes only that field without duplicating its report row', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'localTrophies', 'current', true, false, 'persistent-band-read', 2, true);
+  assert.equal(result.injectedCanvasFailures, 2);
+  assert.equal(result.recoveredFields, 1);
+});
+
+test('WebKit refuses a targeted retry when the imported capture set changed', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'localTrophies', 'current', true, false, 'persistent-band-read', 2, true, true);
+  assert.equal(result.retryBlocked, true);
+  assert.equal(result.exportFields, 2);
+  assert.equal(result.technicalFailures, 1);
+});
+test('WebKit isolates and resumes a persistent field-crop getImageData failure', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'localScore', 'current', false, false, 'persistent-field-read', 2);
+  assert.equal(result.injectedCanvasFailures, 2);
+  assert.equal(result.recoveredFields, 1);
+});
+
+test('WebKit sequentially processes 50 full-size captures and keeps per-capture status accounting', { skip: !enabled, timeout: 600000 }, async () => {
+  const result = await runImportFlow(false, 'localScore', 'current', false, false, null, 50);
+  console.log(`TM_50_CAPTURE_PERFORMANCE ${JSON.stringify({ elapsedMs: result.elapsedMs, fields: result.performance.fields.length,
+    captures: result.performance.captures.length, totalProcessingMs: result.performance.totalProcessingMs,
+    previewCanvasCount: result.previewCanvasCount, activePreviewCanvasCount: result.activePreviewCanvasCount,
+    previewSurfacePixels: result.previewSurfacePixels, canvasMetrics: result.canvasMetrics,
+    firstCapture: result.performance.captures[0], lastCapture: result.performance.captures.at(-1) })}`);
+  assert.equal(result.exportFields, 50);
+  assert.equal(result.processedCaptures, 50);
+  assert.equal(result.performance.captures.length, 50);
+  assert.ok(result.performance.totalProcessingMs > 0);
+  assert.ok(result.canvasMetrics.createdCanvasCount > 0);
+  assert.equal(result.canvasMetrics.untrackedCanvasCount, 0, 'test canvas surface dimensions are tracked');
+  assert.ok(result.canvasMetrics.peakActiveCanvasCount > 0 && result.canvasMetrics.peakSurfacePixels > 0);
+  assert.equal(result.canvasMetrics.currentActiveCanvasCount, 0, 'all analysis canvases are released to 1x1 or discarded after the batch');
+  assert.equal(result.canvasMetrics.currentSurfacePixels, 0);
+  assert.equal(result.canvasMetrics.releasedCanvasCount, result.canvasMetrics.createdCanvasCount, 'every tracked canvas surface is explicitly released at batch end');
+  assert.equal(result.activePreviewCanvasCount, 0, 'collapsed diagnostics retain no active canvas surfaces after the campaign');
+  assert.equal(result.previewSurfacePixels, result.previewCanvasCount, 'collapsed preview canvases remain 1x1 placeholders rather than allocating glyph-sized surfaces');
 });
 
 test('WebKit optional V1.5 morphology reuses visual extraction and exports threshold-only decisions', { skip: !enabled, timeout: 180000 }, async () => {
@@ -343,7 +555,8 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       fields:document.querySelectorAll('#templateMatchingResults details.tm-field').length,
       configs:document.querySelectorAll('#templateMatchingResults details.tm-config').length,
       previewCanvases:document.querySelectorAll('#templateMatchingResults canvas.tm-reference-preview').length,
-      pendingPreviews:document.querySelectorAll('#templateMatchingResults canvas[data-preview]').length,
+      pendingPreviews:document.querySelectorAll('#templateMatchingResults canvas[data-preview-id]:not([data-preview-rendered]):not([data-preview-failed])').length,
+      renderedPreviews:document.querySelectorAll('#templateMatchingResults canvas[data-preview-rendered]').length,
       fieldStates:[...document.querySelectorAll('#templateMatchingResults details.tm-field')].map(field=>({summary:field.querySelector('summary')?.innerText,configurationCount:field.querySelectorAll('details.tm-config').length,error:field.querySelector('.analysis-status')?.innerText||null})),
       copyEnabled:!document.querySelector('#copyTemplateMatchingJsonButton')?.disabled,
       exportEnabled:!document.querySelector('#exportTemplateMatchingJsonButton')?.disabled,
@@ -352,7 +565,8 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.match(diagnostic.status,/Comparaison terminée/,`batch result: ${JSON.stringify(diagnostic)}`);
     assert.equal(diagnostic.fields,20);
     assert.equal(diagnostic.configs,360);
-    assert.equal(diagnostic.pendingPreviews,0);
+    assert.ok(diagnostic.pendingPreviews>0,'previews remain deferred while their result details are collapsed');
+    assert.equal(diagnostic.renderedPreviews,0,'collapsed diagnostic details hold no active preview canvas surfaces');
     assert.equal(diagnostic.copyEnabled,true);
     assert.equal(diagnostic.exportEnabled,true);
     assert.equal(diagnostic.encodingFailure,null,'normal permanent-corpus rendering has no btoa/atob failures');
@@ -369,6 +583,10 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     const downloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const download=await downloadPromise, filepath=await download.path(); assert.ok(filepath);
     const report=JSON.parse(await readFile(filepath,'utf8'));
+    assert.equal(report.schemaVersion,2);
+    assert.ok(Object.keys(report.previewAssets||{}).length>0);
+    const firstGlyph=report.fields[0].configurations[0].glyphResults.find(glyph=>glyph.glyphPreview?.assetRef);
+    assert.ok(firstGlyph?.glyphPreview.assetRef&&report.previewAssets[firstGlyph.glyphPreview.assetRef]);
     assert.equal(report.library.totalReferences,88,'the permanent 88-glyph corpus was loaded from the local HTTP server');
     assert.equal(report.libraryManifestSha256,'c60e6b69b85cd64429f68c07e34e19eeb346c1662f5849a2f5fd71d0866ec8af');
     assert.equal(report.fields.length,20);
@@ -384,25 +602,24 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.deepEqual([...new Set(report.fields.flatMap(field=>field.configurations.map(c=>c.corpus)))].sort(),['mixed','score','trophy']);
     assert.ok(report.fields.every(field=>field.configurations.every(c=>c.glyphResults.length===field.glyphCount)));
 
-    // Keep one imported score field and fault the glyph preview after its
-    // mask preview. This preserves the full capture/field/configuration context
-    // while reproducing the WebKit InvalidCharacterError after recognition.
-    await page.locator('#captureInput').setInputFiles(captures.slice(0,1).map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
-    for(const input of await page.locator('[data-lab-field]').all()) if(await input.getAttribute('data-lab-field')!=='localScore'&&await input.isChecked()) await input.uncheck();
+    // Keep one imported score field and fault a preview only after the user
+    // opens its result details. Preview decoding must not invalidate recognition.
     await page.evaluate(()=>{window.__tmForceInvalidAtob=true;window.__tmForceInvalidAfterPreviewCount=1;window.__tmPreviewDecodeCount=0;});
-    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
-    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.classList.contains('is-error'),null,{timeout:60000});
-    const partialStatus=await page.locator('#templateMatchingStatus').innerText();
-    assert.match(partialStatus,/Rapport incomplet/);
+    const scoreField=page.locator('#templateMatchingResults details.tm-field').first();
+    if(!await scoreField.evaluate(element=>element.open)) await scoreField.locator('summary').first().click();
+    const scoreConfig=scoreField.locator('details.tm-config').first();
+    await scoreConfig.locator('summary').first().click();
+    await page.waitForFunction(()=>window.__tmEncodingFailure!==null,null,{timeout:30000});
     assert.equal(await page.locator('#copyTemplateMatchingJsonButton').isEnabled(),true);
     assert.equal(await page.locator('#exportTemplateMatchingJsonButton').isEnabled(),true);
     const partialDownloadPromise=page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
     const partialDownload=await partialDownloadPromise, partialPath=await partialDownload.path(); assert.ok(partialPath);
     const partial=JSON.parse(await readFile(partialPath,'utf8'));
-    assert.equal(partial.reportStatus,'incomplete');
-    assert.equal(partial.analysisCompleted,true,'recognition completed before the injected preview decoder failure');
-    assert.ok(partial.fields.length>0&&partial.fields.every(field=>field.configurations.length===18),'partial report retains completed field configurations');
-    const failure=partial.failure;
+    assert.equal(partial.reportStatus,'complete');
+    assert.equal(partial.analysisCompleted,true,'a preview-only error does not mark the recognition campaign incomplete');
+    assert.ok(partial.fields.length>0&&partial.fields.every(field=>field.configurations.length===18),'diagnostics retain completed field configurations');
+    assert.equal(partial.previewFailureCount,1);
+    const failure=partial.diagnostics.find(item=>item.stage==='preview-decode');
     assert.equal(failure.stage,'preview-decode');
     assert.equal(failure.functionName,'decodeBase64 → atob');
     assert.ok(failure.capture&&failure.fileName&&failure.field&&failure.representation&&failure.corpus&&failure.exclusion);
@@ -413,7 +630,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     assert.equal(encodingFailure.function,'atob'); assert.equal(encodingFailure.prefix,'undefined');
     assert.match(encodingFailure.callSite,/renderPreviewCanvases/);
     assert.ok(partial.fields.every(field=>field.ownershipDiagnostics?.components),
-      'an interrupted render retains component ownership diagnostics in the partial report');
+      'preview failure preserves component ownership diagnostics');
     assert.deepEqual(pageErrors,[]);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

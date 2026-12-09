@@ -48,6 +48,22 @@ test('permanent base64 image buffers are decoded for all three matcher represent
     assert.ok(exact.similarity > 0.999, `${representation} exact source reference remains losslessly comparable`);
   }
 });
+test('complete diagnostics JSON deduplicates previews and preserves them through versioned asset references', () => {
+  const rgba = Buffer.alloc(16, 1).toString('base64'), glyph = { classes: [{ digit: '6', similarity: 0.9 }], glyphPreview: rgba,
+    glyphWidth: 2, glyphHeight: 2, bestPreview: { rgba, width: 2, height: 2 } };
+  const report = { schema: 'msf-template-matching-report', schemaVersion: 1, captureManifest: [{ captureId: 'sha256', sizeBytes: 123 }],
+    fields: [{ field: 'localTrophies', processingStatus: 'technical-error', configurations: [{ glyphResults: [glyph, { ...glyph }] }] }] };
+  const serialized = tm.serializeReport(report);
+  const exported = JSON.parse(serialized), firstGlyph = exported.fields[0].configurations[0].glyphResults[0];
+  assert.equal(exported.schemaVersion, 2);
+  assert.equal(Object.keys(exported.previewAssets).length, 1, 'repeated pixel buffers are stored once');
+  assert.equal(firstGlyph.glyphPreview.assetRef, firstGlyph.bestPreview.assetRef);
+  assert.deepEqual(firstGlyph.glyphPreview, { assetRef: firstGlyph.bestPreview.assetRef });
+  assert.deepEqual(firstGlyph.bestPreview, { assetRef: firstGlyph.glyphPreview.assetRef, width: 2, height: 2 });
+  assert.equal(tm.resolvePreviewAsset(exported, firstGlyph.glyphPreview), rgba);
+  assert.equal(tm.resolvePreviewAsset(exported, exported.fields[0].configurations[0].glyphResults[1].bestPreview), rgba);
+  assert.ok(serialized.length < JSON.stringify(report, null, 2).length);
+});
 test('laboratory integration uses selected fields and shared locators without invoking Tesseract', async () => {
   const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
   const ui = await readFile(new URL('../../../docs/war-results-template-matching-ui.js', import.meta.url), 'utf8');
@@ -99,7 +115,10 @@ test('similar and unavailable class hypotheses abstain rather than claim certain
 test('numeric reconstruction preserves abstentions and diagnostics JSON round-trips', () => {
   assert.equal(tm.reconstructDigits([{ proposedDigit: '2' }, { proposedDigit: null }, { proposedDigit: '0' }]), '2?0');
   const report = { schema: 'msf-template-matching-report', schemaVersion: 1, fields: [{ field: 'localTrophies', configurations: [{ glyphResults: [{ classes: [{ digit: '9', similarity: .9 }], proposedDigit: null, ambiguity: 'insufficient-class-separation' }] }] }] };
-  assert.deepEqual(JSON.parse(tm.serializeReport(report)), report);
+  const exported = JSON.parse(tm.serializeReport(report));
+  assert.equal(exported.schemaVersion, 2);
+  assert.deepEqual(exported.fields, report.fields);
+  assert.deepEqual(exported.previewAssets, {});
   assert.throws(() => tm.serializeReport({}), /Rapport/);
 });
 
