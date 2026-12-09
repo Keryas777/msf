@@ -297,3 +297,34 @@ assert.equal(partialRefinement.selectedPhase,0);
 assert.deepEqual(partialRefinement.glyphs,partialBaseline.glyphs);
 assert.ok(partialRefinement.diagnostics.warnings.includes("incomplete-phase-comparison"));
 assert.equal(partialRefinement.diagnostics.matchCalls,partialBaseline.diagnostics.matchCalls);
+
+// A low-contrast black glyph on a varying blue background; bright RGB glyphs
+// remain detectable, and the original raster is unchanged.
+const gradient=image(96,32);
+for(let y=0;y<32;y++)for(let x=0;x<96;x++){
+  paint(gradient,x,y,[12+Math.floor(x/16),20+Math.floor(y/8),40+Math.floor(x/16)+Math.floor(y/8),255]);
+}
+for(let y=6;y<23;y++)for(let x=5;x<9;x++)paint(gradient,x,y,[0,0,0,255]);
+for(let y=6;y<23;y++)for(let x=18;x<22;x++)paint(gradient,x,y,[255,0,0,255]);
+for(let y=6;y<23;y++)for(let x=30;x<34;x++)paint(gradient,x,y,[0,0,255,255]);
+const localOptions={maskStrategy:"local-background",confirmBlankMargins:true};
+const originalGradient=Array.from(gradient.data);
+const localMask=identity.prepareIdentityMask(gradient,localOptions);
+assert.equal(identity.prepareIdentityMask(gradient).diagnostics.foreground,136);
+assert.equal(localMask.diagnostics.foreground,204);
+assert.equal(localMask.diagnostics.threshold,24);
+assert.equal(localMask.diagnostics.bottomForeground,0);
+assert.equal(localMask.diagnostics.rightForeground,0);
+assert.deepEqual(localMask.runs,[{x0:5,x1:9},{x0:18,x1:22},{x0:30,x1:34}]);
+assert.deepEqual(Array.from(gradient.data),originalGradient);
+assert.equal(identity.analyzeGlyphCandidates(gradient,lineLibrary,localOptions).glyphs.length,3);
+assert.equal(identity.compareLineShears(gradient,lineLibrary,localOptions).diagnostics.foreground,204);
+assert.throws(()=>identity.prepareIdentityMask(gradient,{maskStrategy:"local-background"}));
+assert.throws(()=>identity.prepareIdentityMask(gradient,{...localOptions,localThresholdFloor:1}));
+assert.throws(()=>identity.prepareIdentityMask(image(8,8),localOptions));
+const emptyLocal=image(96,32,[12,20,40,255]);
+assert.equal(identity.prepareIdentityMask(emptyLocal,localOptions).diagnostics.foreground,0);
+paint(emptyLocal,85,10,[255,0,0,255]);
+assert.ok(identity.prepareIdentityMask(emptyLocal,localOptions).diagnostics.warnings.includes("background-sampling-strip-foreground"));
+paint(emptyLocal,85,10,[255,0,0,0]);
+assert.throws(()=>identity.prepareIdentityMask(emptyLocal,localOptions));
