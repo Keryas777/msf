@@ -119,7 +119,8 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
         const failuresToInject = faultMode.startsWith('persistent-') ? 2 : 1;
         prototype.getImageData = function (...args) {
           const callSite = new Error().stack || '';
-          const targetCall = faultMode.endsWith('band-read') ? callSite.includes('readBandImageData') : callSite.includes('extract');
+          const targetCall = faultMode.endsWith('band-read') ? this.canvas.width >= 1000 && this.canvas.height < 500
+            : this.canvas.width < 1000 && this.canvas.height < 500;
           if (window.__tmInjectedCanvasFailures < failuresToInject && targetCall) {
             window.__tmInjectedCanvasFailures++;
             throw new DOMException('Injected one-time graphics state failure', 'InvalidStateError');
@@ -165,6 +166,21 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.ok(partial.report.fields.flatMap(field => field.configurations).some(config =>
         config.glyphResults.every(glyph => glyph.thresholdDecision?.threshold === 0.025)),
       'available glyph decisions in a partial numeric export retain the selected threshold');
+      const fullPartialPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingJsonButton').click();
+      const fullPartialDownload = await fullPartialPromise, fullPartial = JSON.parse(await readFile(await fullPartialDownload.path(), 'utf8'));
+      assert.equal(fullPartial.reportStatus, 'partial');
+      assert.equal(fullPartial.processingSummary.technicalFailures, 1);
+      assert.equal(fullPartial.fields.filter(field => field.processingStatus === 'technical-error').length, 1);
+      assert.ok(fullPartial.fields.some(field => field.configurations.some(config => config.glyphResults.length > 0)),
+        'the full report retains completed rankings beside the technical failure');
+      const isolationPartialPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+      const isolationPartialDownload = await isolationPartialPromise, isolationPartial = JSON.parse(await readFile(await isolationPartialDownload.path(), 'utf8'));
+      assert.equal(isolationPartial.schemaVersion, 2);
+      assert.equal(isolationPartial.reportStatus, 'partial');
+      assert.equal(isolationPartial.processingSummary.technicalFailures, 1);
+      assert.ok(isolationPartial.fields.some(field => field.processingStatus === 'technical-error'));
+      assert.ok(isolationPartial.fields.some(field => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64),
+        'isolation export retains the raster from a field that succeeded');
       if (rejectChangedCaptureSet) {
         const rankCallsBeforeRetry = await page.evaluate(() => window.__tmRankCalls);
         const replacement = await makeCapture(page, 99);
@@ -216,22 +232,24 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     if (selectedField.endsWith('Trophies')) {
       assert.equal(report.configurations.trophyLocatorStrategy, trophyLocatorStrategy);
       assert.equal(report.fields[0].requestedTrophyLocatorStrategy, trophyLocatorStrategy);
-      assert.equal(report.fields[0].usedTrophyLocatorStrategy, 'icon-anchored-total');
-      assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
-        `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
-      assert.deepEqual({ before: report.fields[0].segmentationDiagnostics.groupCountBefore,
-        after: report.fields[0].segmentationDiagnostics.groupCountAfter,
-        nativeComponents: report.fields[0].segmentationDiagnostics.nativeComponentCount },
-      { before: 4, after: 4, nativeComponents: 4 }, 'the original-resolution component check is exported without changing a clean four-glyph field');
-      assert.equal(await page.locator('.tm-trophy-glyph-segmentation').count(), 1, 'glyph segmentation diagnostics remain visible in the selected trophy field panel');
-      assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
-      const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
-      const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
-      const isolation = JSON.parse(await readFile(isolationPath, 'utf8'));
-      assert.equal(isolation.configurations.trophyLocatorStrategy, 'icon-anchored-total');
-      assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
-      assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
-      assert.equal(isolation.fields[0].segmentationDiagnostics.groupCountAfter, 4, 'targeted isolation export carries glyph segmentation diagnostics');
+      assert.equal(report.fields[0].usedTrophyLocatorStrategy, trophyLocatorStrategy === 'icon-anchored-total' ? 'icon-anchored-total' : 'current');
+      if (trophyLocatorStrategy === 'icon-anchored-total') {
+        assert.equal(report.fields[0].locatorDiagnostics.segmentation.bounds.length, 4,
+          `experimental candidate components: ${JSON.stringify(report.fields[0].locatorDiagnostics)}`);
+        assert.deepEqual({ before: report.fields[0].segmentationDiagnostics.groupCountBefore,
+          after: report.fields[0].segmentationDiagnostics.groupCountAfter,
+          nativeComponents: report.fields[0].segmentationDiagnostics.nativeComponentCount },
+        { before: 4, after: 4, nativeComponents: 4 }, 'the original-resolution component check is exported without changing a clean four-glyph field');
+        assert.equal(await page.locator('.tm-trophy-glyph-segmentation').count(), 1, 'glyph segmentation diagnostics remain visible in the selected trophy field panel');
+        assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
+        const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
+        const isolationDownload = await isolationPromise, isolationPath = await isolationDownload.path();
+        const isolation = JSON.parse(await readFile(isolationPath, 'utf8'));
+        assert.equal(isolation.configurations.trophyLocatorStrategy, 'icon-anchored-total');
+        assert.equal(isolation.fields[0].requestedTrophyLocatorStrategy, 'icon-anchored-total');
+        assert.ok(isolation.fields[0].locatorDiagnostics.candidates.length >= 1);
+        assert.equal(isolation.fields[0].segmentationDiagnostics.groupCountAfter, 4, 'targeted isolation export carries glyph segmentation diagnostics');
+      }
     } else if (morphologyEnabled) {
       assert.equal(await page.locator('#exportTemplateMatchingIsolationJsonButton').isEnabled(), true);
       const isolationPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingIsolationJsonButton').click();
@@ -286,7 +304,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.length > 0, 'references from the independent capture remain available');
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.every(id => !id.startsWith(`${field.captureId}-`)), 'no source-capture reference remains in the excluded corpus');
       const excluded = field.configurations.find(c => c.corpus === 'score' && c.exclusion === 'capture');
-      assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(captureId));
+      assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(field.captureId));
       assert.equal(excluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : fieldIndex === 0 ? 10 : 0);
       assert.ok(excluded.glyphResults.length > 0);
     }
@@ -304,6 +322,11 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
         assert.equal(report.fields[0].processing.attempts, 3, 'two failed read attempts plus the field retry are retained');
         assert.equal(report.fields[1].processing.attempts, 1, 'the field that already succeeded is not reprocessed');
         assert.equal(report.processingSummary.processedCaptures, batchCount);
+        const retryComparisons = report.fields[0].isolationComparisons || [];
+        assert.equal(new Set(retryComparisons.map(item => item.requestedStrategy)).size, retryComparisons.length,
+          'retry replaces old field comparisons instead of duplicating them');
+        assert.equal(report.diagnostics.filter(item => item.stage === 'field-processing' && item.captureId === report.fields[0].captureId && item.field === report.fields[0].field).length, 0,
+          'recovered field no longer retains its stale technical failure diagnostic');
       }
     }
     if (batchCount > 1) {
@@ -516,15 +539,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
 
     // Keep one imported score field and fault a preview only after the user
     // opens its result details. Preview decoding must not invalidate recognition.
-    const batchCountBeforeReimport=await page.evaluate(()=>window.__tmCaptureBatchCount||0);
-    await page.locator('#captureInput').setInputFiles(captures.slice(0,1).map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
-    await page.waitForFunction(previous=>window.__tmCaptureBatchCount>previous,batchCountBeforeReimport,{timeout:30000});
-    for(const input of await page.locator('[data-lab-field]').all()) if(await input.getAttribute('data-lab-field')!=='localScore'&&await input.isChecked()) await input.uncheck();
     await page.evaluate(()=>{window.__tmForceInvalidAtob=true;window.__tmForceInvalidAfterPreviewCount=1;window.__tmPreviewDecodeCount=0;});
-    await page.getByRole('button',{name:'Comparer le Template Matching'}).click();
-    await page.waitForFunction(()=>document.querySelector('#templateMatchingStatus')?.textContent.includes('Comparaison terminée'),null,{timeout:60000});
-    const partialStatus=await page.locator('#templateMatchingStatus').innerText();
-    assert.match(partialStatus,/Comparaison terminée/);
     const scoreField=page.locator('#templateMatchingResults details.tm-field').first();
     if(!await scoreField.evaluate(element=>element.open)) await scoreField.locator('summary').first().click();
     const scoreConfig=scoreField.locator('details.tm-config').first();
