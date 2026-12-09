@@ -3,7 +3,7 @@
 ## Référence et portée
 
 - Dépôt : `Keryas777/msf`.
-- Base examinée : `main` au SHA `e509a4a76ad173e2c58f5d7a1ef3eb9e3f15f893`.
+- Base examinée et synchronisée : `main` au SHA `3e3421e3337690c020b4dd0911bddeb9fcf86e07`.
 - PR de travail : #773, branche `work/war-results-campaign-robustness-v1-5-1`.
 - Cette version traite le cycle de vie des ressources graphiques, les erreurs locales, la reprise en session et les rapports partiels. Elle ne modifie aucun localisateur, masque, classement visuel, descripteur morphologique, règle de décision ou seuil.
 
@@ -73,8 +73,8 @@ Les exports complets et d’isolation disponibles ont été audités ; les rappo
 - Suite Node locale : 153 tests, 141 réussis, 0 échec, 12 parcours WebKit/iPhone ignorés car le moteur WebKit n’est pas installé localement.
 - Couverture ajoutée : exceptions `getImageData` transitoires et persistantes, reprise d’un seul champ, refus de reprise si les captures changent, préservation des lignes déjà réussies, seuils et exports partiels, campagne séquentielle de 50 captures de 1400×1900 pixels, surfaces d’aperçu repliées et schéma JSON v2.
 - Ces tests de navigateur sont définis pour GitHub Actions. WebKit automatisé vérifie le parcours et les fautes injectées ; il ne reproduit pas les limites mémoire d’un iPhone réel.
-- Les mesures de durée par champ/capture et le total de traitement sont inscrits dans les rapports. La durée/latence de la campagne de 50 captures et les contrôles WebKit du candidat final seront ajoutés à ce rapport après leur exécution CI.
+- Sur le candidat de code `48ac3b115effa0dc25f01917c562e78739f6dd4c`, le workflow GitHub Actions #48367311418 a terminé avec succès : suite Node 153 tests, 141 réussis, 0 échec, 12 tests navigateur ignorés dans ce job; parcours WebKit séparé 11/11 réussis (lien : https://github.com/Keryas777/msf/actions/runs/48367311418). Les deux vérifient le même candidat et le job WebKit réalise le parcours navigateur complet.
 
 ## État de livraison
 
-PR #773 reste le chantier unique. Le SHA candidat final, les résultats GitHub Actions, la fusion, le déploiement GitHub Pages et la vérification des ressources servies seront reportés ici après les contrôles correspondants. Aucun résultat de publication n’est revendiqué tant que ces contrôles ne sont pas terminés.
+PR #773 reste le chantier unique et sa tête est synchronisée avec `main`; le diff contient 9 fichiers du périmètre et aucun `docs/data/iso-reco.json`. Le candidat de code `48ac3b1…` a passé les suites Node et WebKit mentionnées ci-dessus. La suite Guest LoSP access checks #48367311362 a un échec préexistant hors périmètre : `tests/scoped-roster-pages.test.mjs:74` attend `joueur.js?v=7`; aucune page ou ressource joueur ne figure dans cette PR. La fusion, le déploiement Pages et la vérification des ressources servies seront ajoutés après leur exécution.
