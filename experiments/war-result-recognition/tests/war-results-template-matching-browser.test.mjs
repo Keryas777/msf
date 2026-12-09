@@ -456,7 +456,7 @@ test('WebKit sequentially processes 50 full-size captures and keeps per-capture 
   assert.ok(result.canvasMetrics.peakActiveCanvasCount > 0 && result.canvasMetrics.peakSurfacePixels > 0);
   assert.equal(result.canvasMetrics.currentActiveCanvasCount, 0, 'all analysis canvases are released to 1x1 or discarded after the batch');
   assert.equal(result.canvasMetrics.currentSurfacePixels, 0);
-  assert.ok(result.canvasMetrics.releasedCanvasCount > 0);
+  assert.equal(result.canvasMetrics.releasedCanvasCount, result.canvasMetrics.createdCanvasCount, 'every tracked canvas surface is explicitly released at batch end');
   assert.equal(result.activePreviewCanvasCount, 0, 'collapsed diagnostics retain no active canvas surfaces after the campaign');
   assert.equal(result.previewSurfacePixels, result.previewCanvasCount, 'collapsed preview canvases remain 1x1 placeholders rather than allocating glyph-sized surfaces');
 });
