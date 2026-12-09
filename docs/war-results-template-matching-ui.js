@@ -572,7 +572,7 @@
           }
           if (strategy === strategies[0]) {
             row.localizationStatus = "localized"; row.localizationWarnings = extraction.warnings; row.cropRect = extraction.rect;
-            row.locatorDiagnostics = localized?.locatorDiagnostics || null;
+            row.locatorDiagnostics = localized?.locatorDiagnostics || localized?.diagnostics || null;
             row.glyphCount = extraction.extracted.glyphs.length; row.extractionDimensions = extraction.dimensions;
             row.cropDimensions = { width: Math.round(extraction.rect.width), height: Math.round(extraction.rect.height) };
             row.ownershipDiagnostics = extraction.ownershipDiagnostics; row.segmentationDiagnostics = extraction.segmentationDiagnostics || null;
