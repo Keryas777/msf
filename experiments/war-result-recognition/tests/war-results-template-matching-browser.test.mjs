@@ -32,8 +32,8 @@ function syntheticLibrary(sourceCaptureId) {
     sha256: createHash('sha256').update(bytes).digest('hex'), sizeBytes: bytes.length, referenceCount: references.length } };
 }
 
-async function makeCapture(page) {
-  const base64 = await page.evaluate(() => {
+async function makeCapture(page, variation = 0) {
+  const base64 = await page.evaluate((variation) => {
     const canvas = document.createElement('canvas'); canvas.width = 1400; canvas.height = 1900;
     const ctx = canvas.getContext('2d'); ctx.fillStyle = '#10101a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     const digits = { 0:['111','101','101','101','111'],1:['010','110','010','010','111'],2:['111','001','111','100','111'],3:['111','001','111','001','111'],4:['101','101','111','001','001'],5:['111','100','111','001','111'],6:['111','100','111','101','111'],7:['111','001','011','010','010'],8:['111','101','111','101','111'],9:['111','101','111','001','111'] };
@@ -51,12 +51,13 @@ async function makeCapture(page) {
     ctx.fillRect(1023, 532, 9, 15); ctx.fillRect(1039, 532, 9, 15);
     ctx.fillRect(1056, 526, 2, 27);
     write('411597',224,1311,'rgb(230,200,120)'); write('257149',952,1311,'rgb(230,200,120)');
+    ctx.fillStyle = `rgb(${variation % 251},0,0)`; ctx.fillRect(1300, 1800, 1, 1); // unique hash outside every numeric zone
     return canvas.toDataURL('image/png').split(',')[1];
-  });
+  }, variation);
   return Buffer.from(base64, 'base64');
 }
 
-async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false, faultMode = null) {
+async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false, faultMode = null, batchCount = 1) {
   const browser = await webkit.launch({ headless: true });
   const page = await browser.newPage({ acceptDownloads: true });
   const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
@@ -84,13 +85,15 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       }
     }, useFallback);
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
-    const png = await makeCapture(page), captureId = createHash('sha256').update(png).digest('hex'), library = syntheticLibrary(captureId);
+    const captures = [];
+    for (let i = 0; i < batchCount; i++) captures.push(await makeCapture(page, i));
+    const png = captures[0], captureId = createHash('sha256').update(png).digest('hex'), library = syntheticLibrary(captureId);
     let fallbackReads = 0;
     if (!usePermanentLibrary) {
       await page.route('**/data/numeric-references/manifest.json', route => route.fulfill({ json: library.manifest }));
       await page.route('**/data/numeric-references/library-v1.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: library.bytes }));
     }
-    await page.locator('#captureInput').setInputFiles({ name: 'synthetic-war.png', mimeType: 'image/png', buffer: png });
+    await page.locator('#captureInput').setInputFiles(captures.map((buffer, index) => ({ name: `synthetic-war-${index}.png`, mimeType: 'image/png', buffer })));
     const fileProbe = await page.evaluate(() => window.__tmFileProbe);
     assert.equal(fileProbe?.isBlob, true, `imported File should be a browser Blob: ${JSON.stringify(fileProbe)}`);
     await page.evaluate((faultMode) => {
@@ -108,12 +111,13 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       const morphology = window.WarResultsTemplateMatchingMorphology, morphRank = morphology.rank;
       window.__tmMorphologyRankCalls = 0;
       morphology.rank = function (...args) { window.__tmMorphologyRankCalls++; return morphRank.apply(this, args); };
-      if (faultMode === 'transient-band-read') {
+      if (faultMode === 'transient-band-read' || faultMode === 'persistent-band-read') {
         const prototype = CanvasRenderingContext2D.prototype, original = prototype.getImageData;
         window.__tmInjectedCanvasFailures = 0;
+        const failuresToInject = faultMode === 'persistent-band-read' ? 2 : 1;
         prototype.getImageData = function (...args) {
           const callSite = new Error().stack || '';
-          if (!window.__tmInjectedCanvasFailures && callSite.includes('readBandImageData')) {
+          if (window.__tmInjectedCanvasFailures < failuresToInject && callSite.includes('readBandImageData')) {
             window.__tmInjectedCanvasFailures++;
             throw new DOMException('Injected one-time graphics state failure', 'InvalidStateError');
           }
@@ -140,7 +144,14 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       const el = document.querySelector('#templateMatchingStatus');
       return el?.textContent.includes('Comparaison terminée') || el?.classList.contains('is-error');
     }, null, { timeout: 60000 });
-    const statusText = await page.locator('#templateMatchingStatus').innerText();
+    let statusText = await page.locator('#templateMatchingStatus').innerText();
+    if (faultMode === 'persistent-band-read') {
+      assert.match(statusText, /Rapport partiel/);
+      assert.equal(await page.locator('#retryIncompleteTemplateMatchingButton').isVisible(), true);
+      await page.locator('#retryIncompleteTemplateMatchingButton').click();
+      await page.waitForFunction(() => document.querySelector('#templateMatchingStatus')?.textContent.includes('Comparaison terminée'), null, { timeout: 60000 });
+      statusText = await page.locator('#templateMatchingStatus').innerText();
+    }
     const readerProbe = await page.evaluate(() => window.__tmReadBytesProbe);
     assert.match(statusText, /Comparaison terminée/, `comparaison status: ${statusText}; reader probe: ${JSON.stringify(readerProbe)}`);
     const fieldResult = page.locator('#templateMatchingResults details.tm-field').first();
@@ -228,35 +239,42 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     const compactText = JSON.stringify(compact);
     assert.doesNotMatch(compactText, /"(?:glyphPreview|bestPreview|rgba|mask)"\s*:/, 'compact export excludes graphical payloads');
     assert.equal(await page.evaluate(() => window.__tmRankCalls), rankCallsAfterRecognition);
-    assert.equal(report.fields.length, 1);
+    assert.equal(report.fields.length, batchCount);
     assert.equal(report.fields[0].captureId, captureId);
-    for (const field of report.fields) {
+    for (const [fieldIndex, field] of report.fields.entries()) {
       assert.ok(field.glyphCount > 0, `${field.field} glyph extraction ran`);
+      assert.equal(field.processingStatus, 'processed');
       assert.equal(field.configurations.length, 18);
       const mixedExcluded = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'capture');
       const mixedComplete = field.configurations.find(c => c.corpus === 'mixed' && c.exclusion === 'none');
       assert.equal(mixedComplete.referenceSelection.availableReferenceIds.length, usePermanentLibrary ? 88 : 40);
-      if (!usePermanentLibrary) assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
-      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : 20, 'source-capture references are excluded when present');
+      if (!usePermanentLibrary && fieldIndex === 0) assert.ok(mixedComplete.referenceSelection.availableReferenceIds.some(id => id.startsWith(`${captureId}-`)), 'full corpus contains references from the imported capture');
+      assert.equal(mixedExcluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : fieldIndex === 0 ? 20 : 0, 'all matching source-capture references are excluded');
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.length > 0, 'references from the independent capture remain available');
       assert.ok(mixedExcluded.referenceSelection.availableReferenceIds.every(id => !id.startsWith(`${captureId}-`)), 'no source-capture reference remains in the excluded corpus');
       const excluded = field.configurations.find(c => c.corpus === 'score' && c.exclusion === 'capture');
       assert.ok(excluded.referenceSelection.excludedCaptureIds.includes(captureId));
-      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : 10);
+      assert.equal(excluded.referenceSelection.excludedReferenceIds.length, usePermanentLibrary ? 0 : fieldIndex === 0 ? 10 : 0);
       assert.ok(excluded.glyphResults.length > 0);
     }
     if (useFallback) { fallbackReads = await page.evaluate(() => window.__tmFileReaderFallbackReads || 0); assert.ok(fallbackReads >= 1, 'FileReader fallback was actually invoked'); }
     assert.deepEqual(pageErrors, []);
     const injectedCanvasFailures = await page.evaluate(() => window.__tmInjectedCanvasFailures || 0);
-    if (faultMode === 'transient-band-read') {
-      assert.equal(injectedCanvasFailures, 1);
+    if (faultMode === 'transient-band-read' || faultMode === 'persistent-band-read') {
+      assert.equal(injectedCanvasFailures, faultMode === 'transient-band-read' ? 1 : 2);
       assert.equal(report.fields[0].processingStatus, 'processed');
       assert.equal(report.fields[0].processing.recoveredAfterRetry, true);
       assert.equal(report.processingSummary.recoveredFields, 1);
+      if (faultMode === 'persistent-band-read') {
+        assert.equal(report.processingSummary.technicalFailures, 0);
+        assert.equal(report.fields.length, 1, 'targeted retry updates the failed row instead of duplicating it');
+        assert.equal(report.fields[0].processing.attempts, 3, 'two failed read attempts plus the field retry are retained');
+      }
     }
     return { fallback: useFallback, captureId, fallbackReads, libraryReferences: report.library.totalReferences,
       injectedCanvasFailures, recoveredFields: report.processingSummary?.recoveredFields || 0,
-      glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length };
+      glyphs: report.fields.reduce((n, field) => n + field.glyphCount, 0), exportFields: report.fields.length,
+      processedCaptures: report.processingSummary?.processedCaptures || 0 };
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 
@@ -273,6 +291,18 @@ test('WebKit retries one transient trophy-band getImageData failure exactly once
   const result = await runImportFlow(false, 'localTrophies', 'current', false, false, 'transient-band-read');
   assert.equal(result.injectedCanvasFailures, 1);
   assert.equal(result.recoveredFields, 1);
+});
+
+test('WebKit isolates a persistent field error, then resumes only that field without duplicating its report row', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'localTrophies', 'current', false, false, 'persistent-band-read');
+  assert.equal(result.injectedCanvasFailures, 2);
+  assert.equal(result.recoveredFields, 1);
+});
+
+test('WebKit sequentially processes 50 full-size captures and keeps per-capture status accounting', { skip: !enabled, timeout: 600000 }, async () => {
+  const result = await runImportFlow(false, 'localScore', 'current', false, false, null, 50);
+  assert.equal(result.exportFields, 50);
+  assert.equal(result.processedCaptures, 50);
 });
 
 test('WebKit optional V1.5 morphology reuses visual extraction and exports threshold-only decisions', { skip: !enabled, timeout: 180000 }, async () => {
