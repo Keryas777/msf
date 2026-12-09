@@ -41,7 +41,7 @@ assert.match(html, /war-results-numeric-library\.js\?v=2\.4\.0-adaptive-mask-qua
 assert.match(html, /war-results-numeric-library\.css\?v=2\.4\.0-morphology-v1-5/);
 assert.match(html, /war-results-vision\.css\?v=6\.8-numeric-lab-stable/);
 assert.match(fs.readFileSync(path.join(root, 'war-results-vision.css'), 'utf8'), /\[hidden\]\{display:none!important\}/, 'hidden legacy controls stay hidden despite display rules');
-assert.match(html, /war-results-vision-engine\.js\?v=6\.7-icon-anchored-total-lab/);
+assert.match(html, /war-results-vision-engine\.js\?v=6\.8-campaign-resource-recovery/);
 assert.match(html, /war-results-vision\.js\?v=5\.5-numeric-lab-stable/);
 assert.match(html, /<details id="numericGlyphLibrary"/);
 assert.doesNotMatch(html, /numericLibraryScoreLocator/, 'the builder uses the retained localizer without a duplicate strategy selector');
