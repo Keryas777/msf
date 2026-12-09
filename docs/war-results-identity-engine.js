@@ -283,6 +283,7 @@
   // Experimental, source-independent pixel preparation. Never applied implicitly
   // to production OCR. A border-derived background is a hypothesis, not a proof.
   function prepareIdentityMask(imageData, options = {}) {
+    if(options.maskStrategy==="local-background")return prepareLocalBackgroundMask(imageData,options);
     const { width, height, data } = imageData || {};
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 3 || height < 3 ||
         width * height > 1400 * 520 || !data || data.length !== width * height * 4) {
@@ -324,6 +325,73 @@
       threshold, background, foreground, borderForeground, transparent,
       warnings: [...(!background ? ["no-opaque-border"] : []), ...(borderForeground ? ["foreground-touches-border"] : []),
         ...(!foreground ? ["empty-mask"] : [])] } };
+  }
+
+  // Opt-in background model for a single opaque text line with known empty
+  // bottom/right margins. Never assume these margins exist in arbitrary crops.
+  // Samples are not erased from the result; contamination is diagnosed.
+  function prepareLocalBackgroundMask(imageData, options = {}) {
+    const {width,height,data}=imageData||{};
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<64||height<12||
+       width*height>1400*520||!data||data.length!==width*height*4)throw new TypeError("Invalid local-background raster");
+    const floor=options.localThresholdFloor??24;
+    if(!Number.isInteger(floor)||floor<12||floor>48)throw new RangeError("Invalid local threshold floor");
+    const bottomRows=5,rightColumns=32,radius=7;
+    const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)];
+    // A caller must explicitly assert the margin contract. No silent fallback.
+    if(options.confirmBlankMargins!==true)throw new TypeError("Local background requires confirmed blank margins");
+    for(let i=3;i<data.length;i+=4)if(data[i]!==255)throw new TypeError("Local background requires opaque raster");
+    const column=new Int16Array(width*3),smooth=new Int16Array(width*3);
+    for(let x=0;x<width;x++)for(let c=0;c<3;c++){
+      const values=[];
+      for(let y=height-bottomRows;y<height;y++)values.push(data[(y*width+x)*4+c]);
+      column[x*3+c]=median(values);
+    }
+    for(let x=0;x<width;x++)for(let c=0;c<3;c++){
+      const values=[];
+      for(let dx=-radius;dx<=radius;dx++)values.push(column[Math.max(0,Math.min(width-1,x+dx))*3+c]);
+      smooth[x*3+c]=median(values);
+    }
+    const rowBias=new Int16Array(height*3);
+    for(let y=0;y<height;y++)for(let c=0;c<3;c++){
+      const values=[];
+      for(let x=width-rightColumns;x<width;x++)values.push(data[(y*width+x)*4+c]-smooth[x*3+c]);
+      rowBias[y*3+c]=median(values);
+    }
+    const distances=new Uint8Array(width*height),noise=[];
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const p=y*width+x;
+      let d=0;
+      for(let c=0;c<3;c++){
+        const bg=Math.max(0,Math.min(255,smooth[x*3+c]+rowBias[y*3+c]));
+        d=Math.max(d,Math.abs(data[p*4+c]-bg));
+      }
+      distances[p]=d;
+      if(y>=height-bottomRows)noise.push(d);
+      if(x>=width-rightColumns)noise.push(d);
+    }
+    const noiseMedian=median(noise),noiseMad=median(noise.map(v=>Math.abs(v-noiseMedian)));
+    const noiseThreshold=noiseMedian+6*noiseMad+8;
+    const threshold=Math.max(floor,Math.min(48,noiseThreshold));
+    const mask=new Uint8Array(width*height),columns=new Uint8Array(width);
+    let foreground=0,borderForeground=0,bottomForeground=0,rightForeground=0;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const p=y*width+x;
+      if(distances[p]<threshold)continue;
+      mask[p]=1;columns[x]=1;foreground++;
+      if(x===0||x===width-1||y===0||y===height-1)borderForeground++;
+      if(y>=height-bottomRows)bottomForeground++;
+      if(x>=width-rightColumns)rightForeground++;
+    }
+    const runs=[];let start=-1;
+    for(let x=0;x<=width;x++){
+      if(x<width&&columns[x]){if(start<0)start=x;}
+      else if(start>=0){runs.push({x0:start,x1:x});start=-1;}
+    }
+    const warnings=["experimental-local-background",...(bottomForeground||rightForeground?["background-sampling-strip-foreground"]:[]),
+      ...(borderForeground?["foreground-touches-border"]:[]),...(noiseThreshold>48?["background-noise-high"]:[]),...(!foreground?["empty-mask"]:[])];
+    return {width,height,mask,runs,diagnostics:{method:"local-column-row-rgb-v1",threshold,noiseMedian,noiseMad,
+      foreground,borderForeground,bottomForeground,rightForeground,bottomRows,rightColumns,transparent:0,warnings}};
   }
 
   // A small fixed descriptor preserves aspect ratio separately. Tight cropping
