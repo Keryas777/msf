@@ -95,13 +95,31 @@
   async function extract(file, field, includeOwnershipDiagnostics = false, strategy = "current", localizedOverride = null, currentExtraction = null, trophyLocatorStrategy = "current") {
     const located = localizedOverride ? { fields: { [field]: localizedOverride } } : await root.WarResultsVisionEngine.locateNumericFields(file, [field], () => {}, { trophyStrategy: trophyLocatorStrategy });
     const result = located.fields?.[field], rect = result?.finalRect;
-    if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed" };
+    if (result?.status !== "localized" || !rect) return { error: result?.reason || result?.status || "localization-failed", failureClass: "not-localized", localizationStatus: result?.status || "failed" };
     const image = await decode(file);
+    let canvas = null;
     try {
-      const canvas = root.document.createElement("canvas"); canvas.width = Math.round(rect.width); canvas.height = Math.round(rect.height);
-      const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height), grouping = groupsFor(field, result, rect, pixels), groups = grouping.groups;
-      if (!groups.length) return { error: "physical-groups-unavailable" };
+      let pixels = null, lastReadError = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        canvas = root.document.createElement("canvas"); canvas.width = Math.round(rect.width); canvas.height = Math.round(rect.height);
+        try {
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          if (!ctx || canvas.width < 1 || canvas.height < 1) throw new DOMException("Canvas ou contexte invalide.", "InvalidStateError");
+          ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
+          pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          break;
+        } catch (error) {
+          lastReadError = error; canvas.width = canvas.height = 1; canvas = null;
+          if (attempt === 1) {
+            error.resourceDiagnostics = { step: "field-crop-getImageData", attempts: 2,
+              captureWidth: image.width, captureHeight: image.height, canvasWidth: Math.round(rect.width), canvasHeight: Math.round(rect.height), rect };
+            throw error;
+          }
+        }
+      }
+      if (!pixels) throw lastReadError || new Error("Lecture des pixels indisponible.");
+      const grouping = groupsFor(field, result, rect, pixels), groups = grouping.groups;
+      if (!groups.length) return { error: "physical-groups-unavailable", failureClass: "not-segmented", localizationStatus: "localized" };
       const reader = root.WarResultsNumericLibrary.componentReaderForField(field, pixels);
       const extracted = root.WarResultsNumericLibrary.extractGlyphsFromBoundsWithStrategy(pixels, field.endsWith("Score") ? "score" : "trophy", groups, reader,
         { strategy, includeOwnershipDiagnostics, currentExtraction });
@@ -121,9 +139,10 @@
             foregroundPixelCount: measured.foregroundPixelCount, runs: measured.foregroundRuns },
           positions: measured.positions.map((position) => ({ ...position, captureBounds: toCaptureBounds(position.clippedBounds) })) };
       }
-      return { rect, extracted, ownershipDiagnostics, segmentationDiagnostics: grouping.diagnostics, cropPreview: canvas.toDataURL("image/png"),
+      const cropPreview = canvas.toDataURL("image/png");
+      return { rect, extracted, ownershipDiagnostics, segmentationDiagnostics: grouping.diagnostics, cropPreview,
         dimensions: { width: image.width, height: image.height }, warnings: result.warnings || [] };
-    } finally { image.close?.(); }
+    } finally { if (canvas) canvas.width = canvas.height = 1; image.close?.(); }
   }
   function checked(attr) { return [...root.document.querySelectorAll(`[${attr}]:checked`)].map((e) => e.getAttribute(attr)); }
   function selectedFields() { return [...root.document.querySelectorAll("#laboratoryFields input[data-lab-field]:checked")].map((e) => e.dataset.labField).filter((f) => fields.includes(f)); }
@@ -367,11 +386,8 @@
     const trophyLocatorStrategy = $("#templateMatchingTrophyLocatorStrategy")?.value === "icon-anchored-total" ? "icon-anchored-total" : "current";
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length || !strategies.length) { status("Importe des captures et sélectionne des champs, représentations, stratégies de masque et corpus.", true); return; }
     try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
-    const button = $("#runTemplateMatchingButton"); button.disabled = true;
-    $("#copyTemplateMatchingJsonButton").disabled = true; $("#exportTemplateMatchingJsonButton").disabled = true;
-    $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
-    status("Chargement de la bibliothèque permanente…");
     const previousReport = retryOnly ? lastReport : null;
+    if (!retryOnly) fieldPreviews.clear();
     if (retryOnly && (!previousReport || previousReport.schema !== "msf-template-matching-report")) { status("Aucune campagne partielle à reprendre.", true); return; }
     if (retryOnly) {
       const old = previousReport.configurations;
@@ -386,6 +402,10 @@
         && old?.includeOwnershipDiagnostics === $("#templateMatchingOwnershipDiagnostics").checked;
       if (!compatible) { status("Les paramètres de la campagne ont changé. Restaure les mêmes champs, corpus, stratégies et options avant la reprise ; le seuil peut changer.", true); return; }
     }
+    const button = $("#runTemplateMatchingButton"); button.disabled = true;
+    $("#copyTemplateMatchingJsonButton").disabled = true; $("#exportTemplateMatchingJsonButton").disabled = true;
+    $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
+    status("Chargement de la bibliothèque permanente…");
     const report = previousReport || { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
       startedAt: new Date().toISOString(), configurations: { representations, corpora: selectedCorpora, maskStrategies: strategies,
         fields: selected,
@@ -424,8 +444,10 @@
             row = { id: `${captureId}:${field}`, captureId, fileName, field, truth: "", elapsedMs: 0, configurations: [], localizationStatus: "pending", processingStatus: "pending", glyphCount: 0 };
             report.fields.push(row);
           } else {
+            row.processing = row.processing || { attempts: 0, recoveries: [] };
             Object.assign(row, { fileName, elapsedMs: 0, configurations: [], error: null, processingStatus: "pending", localizationStatus: "pending", glyphCount: 0 });
           }
+          const attemptsBeforeRun = retryOnly ? Number(row.processing?.attempts) || 0 : 0;
           try {
           const previouslyProcessed = report.fields.filter((item) => item.processingStatus === "processed").length;
           status(`Capture ${captureIndex + 1}/${files.length} · ${previouslyProcessed} champ(s) traité(s) · ${fileName} · ${labels[field]}…`);
@@ -459,7 +481,12 @@
           if (strategy === "current" && !extraction.error) currentExtraction = extraction.extracted;
           const extractionElapsedMs = performance.now() - extractionStarted;
           if (extraction.error) {
-            if (strategy === strategies[0]) { row.error = extraction.error; row.localizationStatus = "blocked"; }
+            if (strategy === strategies[0]) {
+              row.error = extraction.error;
+              row.localizationStatus = extraction.localizationStatus || (extraction.failureClass ? "failed" : "blocked");
+              if (extraction.failureClass === "not-localized") row.processingStatus = "not-localized";
+              else if (extraction.failureClass === "not-segmented") row.processingStatus = "not-segmented";
+            }
             row.isolationComparisons ||= []; row.isolationComparisons.push({ requestedStrategy: strategy,
               requestedTrophyLocatorStrategy: field.endsWith("Trophies") ? trophyLocatorStrategy : "not-applicable",
               error: extraction.error }); continue;
@@ -549,15 +576,19 @@
           row.performance = { extractionAndComparisonMs: row.elapsedMs,
             visualComparisonMs: row.configurations.reduce((sum, config) => sum + (Number(config.elapsedMs) || 0), 0),
             morphologyMs: row.configurations.reduce((sum, config) => sum + (Number(config.morphologyElapsedMs) || 0), 0) };
-          row.processingStatus = row.configurations.some((config) => config.glyphResults?.length) ? "processed" : "technical-error";
+          if (row.configurations.some((config) => config.glyphResults?.length)) row.processingStatus = "processed";
+          else if (!["not-localized", "not-segmented"].includes(row.processingStatus)) row.processingStatus = "technical-error";
           const resourceRecoveries = row.locatorDiagnostics?.recoveries || row.locatorDiagnostics?.diagnostics?.recoveries || [];
-          row.processing = { attempts: resourceRecoveries.length ? 2 : 1, recoveredAfterRetry: resourceRecoveries.length > 0, recoveries: resourceRecoveries };
+          const attemptsThisRun = 1 + resourceRecoveries.length;
+          row.processing = { attempts: attemptsBeforeRun + attemptsThisRun,
+            recoveredAfterRetry: attemptsBeforeRun > 0 || resourceRecoveries.length > 0,
+            recoveries: [...(row.processing?.recoveries || []), ...resourceRecoveries] };
           } catch (error) {
             row.processingStatus = "technical-error";
             row.error = { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null,
               resourceDiagnostics: error?.resourceDiagnostics || null };
-            row.processing = { attempts: Number(error?.resourceDiagnostics?.attempts) || 1,
-              recoveries: error?.resourceDiagnostics?.recoveries || [] };
+            row.processing = { attempts: attemptsBeforeRun + (Number(error?.resourceDiagnostics?.attempts) || 1), recoveredAfterRetry: false,
+              recoveries: [...(row.processing?.recoveries || []), ...(error?.resourceDiagnostics?.recoveries || [])] };
             report.diagnostics.push({ stage: "field-processing", capture: fileName, captureId, field,
               functionName: activeContext?.functionName || null, error: row.error, processing: row.processing });
           }
@@ -616,11 +647,16 @@
   }
   function summarizeProcessing(report, requestedCaptures, fieldsPerCapture) {
     const summary = { requestedCaptures, processedCaptures: 0, partialCaptures: 0, unprocessedCaptures: 0,
-      requestedFields: requestedCaptures * fieldsPerCapture, processedFields: 0, technicalFailures: 0, pendingFields: 0, retryAttempts: 0, recoveredFields: 0 };
+      requestedFields: requestedCaptures * fieldsPerCapture, processedFields: 0, notLocalizedFields: 0, notSegmentedFields: 0,
+      technicalFailures: 0, pendingFields: 0, retryAttempts: 0, recoveredFields: 0 };
     const captures = new Map();
     for (const row of report?.fields || []) {
       const state = captures.get(row.captureId) || { processed: 0, failed: 0, pending: 0 };
-      if (row.processingStatus === "processed") { summary.processedFields++; state.processed++; }
+      if (["processed", "not-localized", "not-segmented"].includes(row.processingStatus)) {
+        summary.processedFields++; state.processed++;
+        if (row.processingStatus === "not-localized") summary.notLocalizedFields++;
+        if (row.processingStatus === "not-segmented") summary.notSegmentedFields++;
+      }
       else if (row.processingStatus === "technical-error") { summary.technicalFailures++; state.failed++; }
       else { summary.pendingFields++; state.pending++; }
       summary.retryAttempts += Math.max(0, (row.processing?.attempts || 1) - 1);
@@ -663,7 +699,7 @@
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
       reportStatus: report?.reportStatus || "unknown", analysisCompleted: Boolean(report?.analysisCompleted),
       processingSummary: report?.processingSummary || null,
-      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics || field.error || ["technical-error", "not-processed", "pending"].includes(field.processingStatus)).map((field) => ({
+      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics || field.error || ["technical-error", "not-processed", "pending", "not-localized", "not-segmented"].includes(field.processingStatus)).map((field) => ({
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
         processingStatus: field.processingStatus || (field.error ? "technical-error" : "processed"), processing: field.processing || null, error: field.error || null,
         requestedTrophyLocatorStrategy: field.requestedTrophyLocatorStrategy || "current",
