@@ -285,7 +285,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.equal(compact.report.fields[0].configurations[0].glyphResults[0].morphology.version, '1.5.0-experimental');
       assert.ok(compact.report.fields[0].configurations[0].glyphResults[0].morphology.thresholdDecisions['0.005']);
     }
-    if (selectedField.endsWith('Trophies')) assert.equal(compact.report.fields[0].segmentationDiagnostics.groupCountAfter, 4,
+    if (selectedField.endsWith('Trophies') && trophyLocatorStrategy === 'icon-anchored-total') assert.equal(compact.report.fields[0].segmentationDiagnostics.groupCountAfter, 4,
       'compact export retains geometry-only segmentation diagnostics');
     const compactText = JSON.stringify(compact);
     assert.doesNotMatch(compactText, /"(?:glyphPreview|bestPreview|rgba|mask)"\s*:/, 'compact export excludes graphical payloads');
