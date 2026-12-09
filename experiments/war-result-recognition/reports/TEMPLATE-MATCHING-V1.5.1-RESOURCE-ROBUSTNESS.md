@@ -95,4 +95,12 @@ Pour la campagne des 43 captures, réimporter les mêmes captures disponibles et
 
 ## État de livraison
 
-PR #773 reste le chantier unique et sa tête est synchronisée avec `main`; le diff contient 9 fichiers du périmètre et aucun `docs/data/iso-reco.json`. Le candidat de code `71b3b82…` a passé les suites Node et WebKit mentionnées ci-dessus. La suite Guest LoSP access checks #48368959596 a un échec préexistant hors périmètre : `tests/scoped-roster-pages.test.mjs:74` attend `joueur.js?v=7`; aucune page ou ressource joueur ne figure dans cette PR. La fusion, le déploiement Pages et la vérification des ressources servies seront ajoutés après leur exécution.
+PR #773 (https://github.com/Keryas777/msf/pull/773) est fusionnée. SHA de fusion et de publication du code : `5efced2c1ac72fbc93a50ada1c1653dce8c812e4`; le SHA `main` immédiatement après fusion était identique. Le SHA de code testé avant fusion est `71b3b828b6719a85df41b61b1387eae66025c9f1`; la tête de PR `f8c663dbd65a519e45da10bbc6c998dc5c0b3903` ne différait de ce code que par la correction du rapport.
+
+Après fusion, l’exécution GitHub Actions #48370330017 a réussi : Node 153 tests, 141 réussis, 0 échec, 12 tests WebKit ignorés dans ce job; WebKit 11/11 réussis. Son test de charge a traité 50 captures de 1400×1900 en 14,217 s, dont 14,180 s de traitement, avec 150 canvases suivis et libérés, 0 canvas actif en fin de campagne, 2 surfaces au pic et 2 705 000 pixels estimés. Première capture : 357 ms; dernière : 276 ms. Ces mesures décrivent les tests WebKit, pas la mémoire réelle d’un iPhone.
+
+La page de production a répondu en Safari/Chrome cloud à l’URL cache-bustée `https://keryas777.github.io/msf/war-results-vision.html?v=5efced2c1ac72fbc93a50ada1c1653dce8c812e4`. Le HTML servi référence le moteur `6.8-campaign-resource-recovery`, le comparateur `1.0.3-deduplicated-previews` et l’interface `1.8.1-campaign-manifest-v1-5-1`; l’interface du laboratoire s’affiche. La navigation directe vers un fichier JS seul a été interceptée par le navigateur (`ERR_BLOCKED_BY_CLIENT`), sans erreur HTTP de la page. Les références du HTML sont confirmées par le fichier de `main` et les tests; le contenu brut du fichier JS n’a pas été vérifié séparément depuis le navigateur.
+
+Les 9 fichiers de la PR appartiennent au périmètre; `docs/data/iso-reco.json` n’a pas été modifié. Le contrôle distinct Guest LoSP access checks #48368959596 échouait sur son assertion existante dans `tests/scoped-roster-pages.test.mjs:74` concernant `joueur.js?v=7`; aucun des fichiers concernés n’est dans la PR.
+
+Retour arrière : lancer `git revert 5efced2c1ac72fbc93a50ada1c1653dce8c812e4` sur une branche dédiée, puis fusionner le commit de réversion après vérification; cela annule uniquement la livraison V1.5.1.
