@@ -692,7 +692,7 @@
     const panel = $("#templateMatchingPanel"); if (!panel || panel.dataset.ready) return; panel.dataset.ready = "true";
     root.addEventListener("war-results-capture-batch", (e) => { files = (e.detail || []).filter((x) => x.file).map((x) => ({ file: x.file, name: x.name || x.file.name })); updateButton(); });
     $("#laboratoryFields").addEventListener("change", updateButton);
-    $("#runTemplateMatchingButton").addEventListener("click", run);
+    $("#runTemplateMatchingButton").addEventListener("click", () => run(false));
     $("#retryIncompleteTemplateMatchingButton")?.addEventListener("click", () => run(true));
     $("#copyTemplateMatchingJsonButton").addEventListener("click", async () => { try { await root.navigator.clipboard.writeText(json()); status("Diagnostics JSON copié."); } catch (e) { status(`Copie indisponible : ${e.message}`, true); } });
     $("#exportTemplateMatchingJsonButton").addEventListener("click", exportFile);
