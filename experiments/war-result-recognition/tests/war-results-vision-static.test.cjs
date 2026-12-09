@@ -7,10 +7,10 @@ for (const file of ['war-results-vision.css', 'war-results-vision-engine.js', 'w
 assert.ok(fs.existsSync(path.join(root, 'data/numeric-references/manifest.json')));
 assert.match(html, /war-counter-lab\.css/, 'reuses War Counter Vision styles');
 assert.match(html, /war-results-numeric-library\.css\?v=2\.4\.0-morphology-v1-5/);
-assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/);
+assert.match(html, /war-results-template-matching\.js\?v=1\.0\.3-deduplicated-previews/);
 assert.match(html, /war-results-numeric-library\.js\?v=2\.4\.0-adaptive-mask-quality/);
 assert.match(html, /war-results-trophy-locator-experiment\.js\?v=0\.8\.0-native-glyph-segmentation/);
-assert.match(html, /war-results-template-matching-ui\.js\?v=1\.8\.0-campaign-resume-v1-5-1/);
+assert.match(html, /war-results-template-matching-ui\.js\?v=1\.8\.1-campaign-manifest-v1-5-1/);
 assert.match(html, /war-results-vision-engine\.js\?v=6\.8-campaign-resource-recovery/);
 assert.match(html, /id="retryIncompleteTemplateMatchingButton"/, 'partial campaigns expose the targeted retry action');
 assert.match(html, /war-results-template-matching-morphology\.js\?v=1\.5\.0-experimental/);

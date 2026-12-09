@@ -5,7 +5,7 @@
   if (root) root.WarResultsTemplateMatching = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
-  const VERSION = "1.0.0";
+  const VERSION = "1.0.1";
   function maskFromRgba(rgba, width, height) {
     // Permanent glyph exports store pixel buffers as base64 strings. Decode at
     // this boundary so browser and Node callers can pass encoded or raw bytes.
@@ -100,6 +100,40 @@
     });
   }
   function reconstructDigits(results) { return (results || []).map((item) => /^\d$/.test(String(item?.proposedDigit ?? "")) ? String(item.proposedDigit) : "?").join(""); }
-  function serializeReport(report) { if (!report || report.schema !== "msf-template-matching-report" || !Array.isArray(report.fields)) throw new TypeError("Rapport Template Matching invalide."); return JSON.stringify(report, null, 2); }
-  return { version: VERSION, maskFromRgba, fitMask, shiftedSimilarity, rank, prepareReferences, decodeBase64, decodeBytes, reconstructDigits, serializeReport };
+  function serializeReport(report) {
+    if (!report || report.schema !== "msf-template-matching-report" || !Array.isArray(report.fields)) throw new TypeError("Rapport Template Matching invalide.");
+    const previewAssets = {}, assetsByDimensions = new Map(), glyphPreviewAssets = new WeakMap(), bestPreviewAssets = new WeakMap();
+    let nextAsset = 1;
+    const internPreview = (data, width, height) => {
+      if (typeof data !== "string" || !data || !(width > 0) || !(height > 0)) return null;
+      const dimensionKey = `${width}x${height}`;
+      let dimensionAssets = assetsByDimensions.get(dimensionKey);
+      if (!dimensionAssets) { dimensionAssets = new Map(); assetsByDimensions.set(dimensionKey, dimensionAssets); }
+      let id = dimensionAssets.get(data);
+      if (!id) {
+        id = `preview-${nextAsset++}`; dimensionAssets.set(data, id);
+        previewAssets[id] = { encoding: "base64-rgba", width, height, data };
+      }
+      return id;
+    };
+    for (const field of report.fields) for (const config of field.configurations || []) for (const glyph of config.glyphResults || []) {
+      const glyphPreview = internPreview(glyph.glyphPreview, glyph.glyphWidth, glyph.glyphHeight);
+      if (glyphPreview) glyphPreviewAssets.set(glyph, glyphPreview);
+      const bestPreview = glyph.bestPreview;
+      const bestPreviewAsset = internPreview(bestPreview?.rgba, bestPreview?.width, bestPreview?.height);
+      if (bestPreviewAsset) bestPreviewAssets.set(glyph, bestPreviewAsset);
+    }
+    const exportReport = { ...report, schemaVersion: 2, previewAssets };
+    return JSON.stringify(exportReport, function (key, value) {
+      if (key === "glyphPreview" && glyphPreviewAssets.has(this)) return { assetRef: glyphPreviewAssets.get(this) };
+      if (key === "bestPreview" && bestPreviewAssets.has(this)) return { assetRef: bestPreviewAssets.get(this), width: value.width, height: value.height };
+      return value;
+    });
+  }
+  function resolvePreviewAsset(report, preview) {
+    if (typeof preview === "string") return preview;
+    if (!preview?.assetRef) return null;
+    return report?.previewAssets?.[preview.assetRef]?.data || null;
+  }
+  return { version: VERSION, maskFromRgba, fitMask, shiftedSimilarity, rank, prepareReferences, decodeBase64, decodeBytes, reconstructDigits, serializeReport, resolvePreviewAsset };
 });
