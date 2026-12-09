@@ -284,7 +284,7 @@
   }
   function render(report) {
     const results = $("#templateMatchingResults");
-    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus}</summary>${field.error ? `<p class="analysis-status is-error">Champ non analysé : ${field.error}</p>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · ${config.morphologyVersion ? "TM + morphologie V1.5" : "TM visuel"} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
+    results.innerHTML = report.fields.map((field) => `<details class="tm-field"><summary>${field.fileName} · ${labels[field.field]} · ${field.glyphCount} glyphes · ${field.elapsedMs} ms · localisation ${field.localizationStatus} · traitement ${field.processingStatus || "inconnu"}</summary>${field.error ? `<p class="analysis-status is-error">Champ en échec technique : ${field.error.message || field.error}</p><details><summary>Détails techniques</summary><pre>${JSON.stringify(field.error, null, 2)}</pre></details>` : ""}<img class="tm-field-crop" src="${fieldPreviews.get(field.id) || ""}" alt="Découpe numérique de ${labels[field.field]}"><label>Valeur réelle (évaluation seulement)<input inputmode="numeric" pattern="[0-9]*" data-tm-truth="${field.id}" value="${field.truth || ""}" placeholder="Saisie manuelle après reconnaissance"></label>${field.configurations.map((config) => `<details class="tm-config"><summary>${strategyLabel(config.maskStrategy)} · ${config.morphologyVersion ? "TM + morphologie V1.5" : "TM visuel"} · utilisé ${config.usedMaskStrategy || config.maskStrategy || "current"} · ${config.representation} · corpus ${config.corpus} · ${config.exclusion === "capture" ? "capture source exclue" : "bibliothèque complète"} · ${config.reconstructed}</summary>${config.missingDigits.length ? `<p class="analysis-status is-error">Classes sans référence après exclusion : ${config.missingDigits.join(", ")}</p>` : ""}<div class="tm-glyph-list">${config.glyphResults.map((g, i) => {
       const previewContext = { capture: field.fileName, captureId: field.captureId, fileName: field.fileName, field: field.field, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion, glyphPosition: i + 1 };
       return `<article class="tm-glyph"><div>${canvasPreview(g.glyphPreview, g.glyphWidth, g.glyphHeight, { ...previewContext, previewKind: "analyzed-glyph", reason: g.ambiguity || "glyphe non isolé" })}<strong>Position ${i + 1}: ${g.proposedDigit ?? "abstention"}</strong><small>Indice ${g.similarity == null ? "—" : g.similarity.toFixed(4)} · second ${g.secondDigit ?? "—"} (${g.secondSimilarity == null ? "—" : g.secondSimilarity.toFixed(4)}) · écart ${g.gap == null ? "—" : g.gap.toFixed(4)} · ${g.elapsedMs} ms</small><small data-tm-ambiguity>${g.ambiguity || ""}</small>${morphologyMarkup(g.morphology)}</div><div>${g.bestPreview ? canvasPreview(g.bestPreview.rgba, g.bestPreview.width, g.bestPreview.height, { ...previewContext, previewKind: "best-reference" }) : ""}<small>${g.bestReference ? `Réf. ${g.bestReference.id} · ${g.bestReference.fieldType} · ${g.bestReference.field} · ${g.bestReference.side} · capture ${g.bestReference.captureId.slice(0, 12)}…` : "Aucune référence disponible"}</small><small>Classes: ${g.classes.map((x) => `${x.digit}:${x.similarity == null ? "n/a" : x.similarity.toFixed(3)}`).join(" · ")}</small></div></article>`;
     }).join("")}</div></details>`).join("")}</details>`).join("");
@@ -563,26 +563,13 @@
           }
         }
       }
-      const processingSummary = { requestedCaptures: files.length, processedCaptures: 0, partialCaptures: 0, unprocessedCaptures: 0,
-        requestedFields: files.length * selected.length, processedFields: 0, technicalFailures: 0, pendingFields: 0, retryAttempts: 0, recoveredFields: 0 };
-      const statesByCapture = new Map();
-      for (const row of report.fields) {
-        const state = statesByCapture.get(row.captureId) || { processed: 0, failed: 0, pending: 0 };
-        if (row.processingStatus === "processed") { processingSummary.processedFields++; state.processed++; }
-        else if (row.processingStatus === "technical-error") { processingSummary.technicalFailures++; state.failed++; }
-        else { processingSummary.pendingFields++; state.pending++; }
-        processingSummary.retryAttempts += Math.max(0, (row.processing?.attempts || 1) - 1);
-        if (row.processing?.recoveredAfterRetry) processingSummary.recoveredFields++;
-        statesByCapture.set(row.captureId, state);
-      }
-      processingSummary.processedCaptures = [...statesByCapture.values()].filter((s) => s.processed && !s.failed && !s.pending).length;
-      processingSummary.partialCaptures = [...statesByCapture.values()].filter((s) => s.processed && (s.failed || s.pending)).length;
-      processingSummary.unprocessedCaptures = Math.max(0, files.length - statesByCapture.size) + [...statesByCapture.values()].filter((s) => !s.processed).length;
+      const processingSummary = summarizeProcessing(report, files.length, selected.length);
       report.processingSummary = processingSummary;
       report.analysisCompleted = processingSummary.technicalFailures === 0 && processingSummary.pendingFields === 0;
       report.reportStatus = report.analysisCompleted ? "complete" : "partial";
       report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
       report.performance = summarizePerformance(report);
+      report.processingSummary = summarizeProcessing(report, files.length, selected.length);
       thresholdTools.applyThreshold(report, selectedThreshold());
       applyMorphologyThreshold(report, selectedThreshold());
       report.configurations.selectedThreshold = selectedThreshold();
@@ -627,6 +614,29 @@
     return { fields, captures: [...captures.values()], totalMorphologyMs: fields.reduce((sum, item) => sum + item.morphologyMs, 0),
       totalVisualComparisonMs: fields.reduce((sum, item) => sum + item.visualComparisonMs, 0) };
   }
+  function summarizeProcessing(report, requestedCaptures, fieldsPerCapture) {
+    const summary = { requestedCaptures, processedCaptures: 0, partialCaptures: 0, unprocessedCaptures: 0,
+      requestedFields: requestedCaptures * fieldsPerCapture, processedFields: 0, technicalFailures: 0, pendingFields: 0, retryAttempts: 0, recoveredFields: 0 };
+    const captures = new Map();
+    for (const row of report?.fields || []) {
+      const state = captures.get(row.captureId) || { processed: 0, failed: 0, pending: 0 };
+      if (row.processingStatus === "processed") { summary.processedFields++; state.processed++; }
+      else if (row.processingStatus === "technical-error") { summary.technicalFailures++; state.failed++; }
+      else { summary.pendingFields++; state.pending++; }
+      summary.retryAttempts += Math.max(0, (row.processing?.attempts || 1) - 1);
+      if (row.processing?.recoveredAfterRetry) summary.recoveredFields++;
+      captures.set(row.captureId, state);
+    }
+    summary.pendingFields += Math.max(0, summary.requestedFields - (summary.processedFields + summary.technicalFailures + summary.pendingFields));
+    for (const state of captures.values()) {
+      const allFieldsProcessed = state.processed === fieldsPerCapture;
+      if (allFieldsProcessed) summary.processedCaptures++;
+      else if (state.processed) summary.partialCaptures++;
+      else summary.unprocessedCaptures++;
+    }
+    summary.unprocessedCaptures += Math.max(0, requestedCaptures - captures.size);
+    return summary;
+  }
   function json() { return root.WarResultsTemplateMatching.serializeReport(lastReport); }
   function exportFile() { const blob = new Blob([json()], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a"); a.href = url; a.download = "msf-template-matching-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
   function exportCompactFile() {
@@ -653,7 +663,7 @@
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
       reportStatus: report?.reportStatus || "unknown", analysisCompleted: Boolean(report?.analysisCompleted),
       processingSummary: report?.processingSummary || null,
-      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics).map((field) => ({
+      fields: (report?.fields || []).filter((field) => field.ownershipDiagnostics || field.locatorDiagnostics || field.error || ["technical-error", "not-processed", "pending"].includes(field.processingStatus)).map((field) => ({
         captureId: field.captureId, fileName: field.fileName, field: field.field, localizationStatus: field.localizationStatus,
         processingStatus: field.processingStatus || (field.error ? "technical-error" : "processed"), processing: field.processing || null, error: field.error || null,
         requestedTrophyLocatorStrategy: field.requestedTrophyLocatorStrategy || "current",
