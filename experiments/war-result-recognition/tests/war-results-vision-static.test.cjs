@@ -11,6 +11,7 @@ assert.match(html, /war-results-template-matching\.js\?v=1\.0\.1-base64-buffers/
 assert.match(html, /war-results-numeric-library\.js\?v=2\.4\.0-adaptive-mask-quality/);
 assert.match(html, /war-results-trophy-locator-experiment\.js\?v=0\.8\.0-native-glyph-segmentation/);
 assert.match(html, /war-results-template-matching-ui\.js\?v=1\.8\.0-campaign-resume-v1-5-1/);
+assert.match(html, /war-results-vision-engine\.js\?v=6\.8-campaign-resource-recovery/);
 assert.match(html, /id="retryIncompleteTemplateMatchingButton"/, 'partial campaigns expose the targeted retry action');
 assert.match(html, /war-results-template-matching-morphology\.js\?v=1\.5\.0-experimental/);
 assert.match(html, /id="templateMatchingMorphologyV15" type="checkbox"/, 'V1.5 morphology remains opt-in');
