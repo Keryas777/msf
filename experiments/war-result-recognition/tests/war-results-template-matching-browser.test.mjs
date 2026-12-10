@@ -593,6 +593,11 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
       const status=document.querySelector('#templateMatchingStatus');
       return status?.textContent.includes('Comparaison terminée')||status?.classList.contains('is-error');
     },null,{timeout:540000});
+    await page.locator('#templateMatchingResults').evaluate(element => {
+      for (let parent = element; parent; parent = parent.parentElement) {
+        if (parent.tagName?.toLowerCase() === 'details') parent.open = true;
+      }
+    });
     const diagnostic=await page.evaluate(()=>({status:document.querySelector('#templateMatchingStatus')?.innerText,
       summary:document.querySelector('#templateMatchingSummary')?.innerText,
       fields:document.querySelectorAll('#templateMatchingResults details.tm-field').length,
