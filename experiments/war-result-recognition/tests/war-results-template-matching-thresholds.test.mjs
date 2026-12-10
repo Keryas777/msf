@@ -51,6 +51,23 @@ test('thresholds recalculate accepted decisions in both directions without reran
   assert.deepEqual(report.fields[0].configurations[0].glyphResults[0].classes, classesBefore);
 });
 
+test('per-field thresholds are applied to existing rankings and exported on each configuration', () => {
+  const scoreGlyph = rankedGlyph({ gap: 0.008 });
+  const trophyGlyph = rankedGlyph({ best: '6', second: '8', gap: 0.008 });
+  const report = { configurations: {}, fields: [
+    { field: 'localScore', truth: '1', configurations: [{ glyphResults: [scoreGlyph] }] },
+    { field: 'opponentTrophies', truth: '6', configurations: [{ glyphResults: [trophyGlyph] }] }
+  ] };
+  const rankingsBefore = structuredClone([scoreGlyph.classes, trophyGlyph.classes]);
+  thresholds.applyThreshold(report, { localScore: 0.010, opponentTrophies: 0.005 });
+  assert.equal(scoreGlyph.proposedDigit, null, 'the score keeps its abstention at 0.010');
+  assert.equal(trophyGlyph.proposedDigit, '6', 'the trophy is accepted at 0.005');
+  assert.equal(report.fields[0].configurations[0].appliedThreshold, 0.010);
+  assert.equal(report.fields[1].configurations[0].appliedThreshold, 0.005);
+  assert.deepEqual([scoreGlyph.classes, trophyGlyph.classes], rankingsBefore, 'rankings remain unchanged');
+  assert.deepEqual(report.thresholdAnalysis.selectedThresholds, { localScore: 0.010, opponentTrophies: 0.005 });
+});
+
 test('threshold synthesis reports accepted errors, abstentions, provenance, precision and coverage', () => {
   const accepted = rankedGlyph({ best: '2', gap: 0.04, ambiguity: null });
   const abstained = { ...rankedGlyph({ best: '2' }), initialProposedDigit: null, initialAmbiguity: 'insufficient-class-separation' };

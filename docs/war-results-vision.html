@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>MSF War Results Vision</title>
   <link rel="stylesheet" href="./war-counter-lab.css?v=r7-entry-5">
-  <link rel="stylesheet" href="./war-results-vision.css?v=6.8-numeric-lab-stable">
+  <link rel="stylesheet" href="./war-results-vision.css?v=6.9-three-engine-lab">
   <link rel="stylesheet" href="./war-results-numeric-library.css?v=2.4.0-morphology-v1-5">
 </head>
 <body>
@@ -36,15 +36,37 @@
     </section>
 
     <section class="panel recognition-lab" aria-labelledby="recognitionLabTitle">
-      <div class="section-heading"><div class="section-title"><span class="step">L</span><h2 id="recognitionLabTitle">Laboratoire numérique</h2></div><span class="status-chip">Traitement local</span></div>
-      <p class="muted">Choisis les champs, localise et découpe sans OCR, puis ouvre séparément le comparateur OCR pris en charge. Les images restent dans cet onglet.</p>
+      <div class="section-heading"><div class="section-title"><span class="step">L</span><h2 id="recognitionLabTitle">Laboratoire des trois moteurs</h2></div><span class="status-chip">Traitement local</span></div>
+      <p class="muted">Les captures importées ci-dessus sont partagées entre les trois moteurs. Chaque moteur garde son état et ses diagnostics propres.</p>
+      <details class="engine-lab-section" id="resultEngineLab">
+        <summary>Moteur Résultat — victoire ou défaite</summary>
+        <p class="muted">Point d’entrée existant : <code>WarResultsResultEngine.analyze</code>. La décision est déjà appelée dans le parcours normal d’analyse. Aucun lancement indépendant du moteur Résultat n’est actuellement exposé dans ce laboratoire; cette section documente cette limite sans exécuter les autres moteurs en arrière-plan.</p>
+        <button id="runResultEngineLabButton" class="secondary-button" type="button" disabled>Tester le moteur Résultat</button>
+        <p id="resultEngineLabStatus" class="analysis-status" role="status" aria-live="polite">En attente de captures.</p>
+        <div id="resultEngineLabResults" class="lab-results"></div>
+      </details>
+      <details class="engine-lab-section" id="identityEngineLab">
+        <summary>Moteur Identité — alliances</summary>
+        <p class="muted">Point d’entrée existant : <code>WarResultsIdentityEngine.analyzeRegion</code>. Le parcours normal lui fournit les régions et le lecteur OCR. Le laboratoire ne dispose pas encore d’un localisateur indépendant des deux noms; cette section reste distincte et n’invente pas de résultat.</p>
+        <p class="analysis-status">État laboratoire : non exécuté indépendamment.</p>
+      </details>
+      <details class="engine-lab-section" id="numericEngineLab" open>
+        <summary>Moteur Numérique — scores et trophées</summary>
+        <p class="muted">Profil de validation recommandé V1.5.2. Il réutilise la chaîne expérimentale existante et reste hors du parcours normal de production.</p>
+        <button id="runNumericReferenceProfileButton" class="primary-button" type="button" disabled>Analyser les scores et trophées</button>
+        <div class="lab-export-actions"><button id="numericReferenceSummaryExportButton" class="secondary-button" type="button" disabled>Télécharger la synthèse numérique JSON</button><button id="numericReferenceIsolationExportButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics d’isolation JSON</button></div>
+        <p class="muted">Profil automatique : quatre champs · scores V0.2.0 ancrés · trophées Pictogramme + groupe du total avec segmentation native · masque adaptatif qualitatif V1.4 · natif isolé · corpus scores · morphologie V1.5 · exclusion de la capture source · seuils 0,010 / 0,005.</p>
+        <p id="templateMatchingStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <p id="templateMatchingSummary" class="numeric-localization-summary" aria-live="polite"></p>
+        <details class="numeric-lab-section"><summary>Détails numériques par capture et par champ</summary><div id="templateMatchingResults"></div></details>
+        <details class="numeric-lab-section"><summary>Comparateur dynamique des seuils et synthèses</summary><div id="templateMatchingConfigurationSummary"></div><div id="templateMatchingThresholdSummary"></div></details>
       <input id="labEngineSelect" type="hidden" value="numeric">
-      <section class="numeric-lab-section" aria-labelledby="numericFieldsTitle">
-        <h3 id="numericFieldsTitle">A. Champs à analyser</h3>
+      <details class="numeric-lab-section">
+        <summary id="numericFieldsTitle">Réglage manuel des champs</summary>
         <fieldset class="lab-fieldset"><legend>Scores et trophées</legend><div id="laboratoryFields" class="lab-field-options"></div></fieldset>
-      </section>
-      <section class="numeric-lab-section" aria-labelledby="numericLocalizationTitle">
-        <h3 id="numericLocalizationTitle">B. Localisation et découpe</h3>
+      </details>
+      <details class="numeric-lab-section">
+        <summary id="numericLocalizationTitle">Localisation seule et diagnostics</summary>
         <div class="numeric-localizer-config">
           <p><strong>Scores :</strong> V0.2.0 — Regroupement + ancrage proportionnel <span>marge finale de 14 % de la hauteur médiane des glyphes (minimum 2 px)</span></p>
           <p><strong>Trophées :</strong> Localisation par groupes de chiffres dans les pixels · « Reprise + corrections combinées (référence) » <span>marge de 18 %, reprise verticale et rejet conditionnel des pictogrammes</span></p>
@@ -60,11 +82,11 @@
           <button id="copyNumericLocalizationJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics JSON</button>
           <button id="exportNumericLocalizationJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics JSON</button>
         </div>
-      </section>
-      <section class="numeric-lab-section" aria-labelledby="numericRecognitionTitle">
-        <h3 id="numericRecognitionTitle">C. Reconnaissance numérique</h3>
-        <p class="muted">Périmètre actuel : reconnaissance OCR des trophées uniquement. Les scores restent disponibles pour la localisation et la découpe ; leur OCR n’est pas pris en charge ici.</p>
-        <details class="numeric-recognition-controls" open>
+      </details>
+      <details class="numeric-lab-section numeric-advanced-settings">
+        <summary id="numericRecognitionTitle">Réglages expérimentaux avancés — OCR et Template Matching</summary>
+        <p class="muted">Les commandes expérimentales ci-dessous restent indépendantes du profil automatique. Modifier leurs options ne change pas la définition versionnée du profil V1.5.2.</p>
+        <details class="numeric-recognition-controls">
           <summary>Stratégies OCR à comparer</summary>
           <p class="muted">Les deux stratégies conservées sont PSM 8 — référence sans correction et PSM 8 + alignement OCR/glyphes.</p>
           <p id="ocrCombinationCount" class="muted" aria-live="polite"></p>
@@ -126,11 +148,8 @@
           <button id="exportTemplateMatchingJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics JSON</button>
           <button id="exportTemplateMatchingSummaryJsonButton" class="secondary-button" type="button" disabled>Télécharger la synthèse numérique JSON</button>
           <button id="exportTemplateMatchingIsolationJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics d’isolation JSON</button>
-          <p id="templateMatchingStatus" class="analysis-status" role="status" aria-live="polite"></p>
-          <div id="templateMatchingSummary"></div><div id="templateMatchingConfigurationSummary"></div>
-          <div id="templateMatchingThresholdSummary"></div><div id="templateMatchingResults"></div>
         </details>
-      </section>
+      </details>
       <!-- Historic locator/margin controls stay in source, hidden and inactive in the simplified numeric flow. -->
       <div id="labNumericOptions" class="lab-options" hidden><h3>Localisation et découpe</h3>
         <label for="labNumericLocatorSelect">Localisation initiale des quatre zones</label>
@@ -215,7 +234,7 @@
       <p class="muted">Pour relancer un champ après interruption, réimporte la capture : les résultats par moteur, champ, variante et marge sont restaurés depuis le stockage temporaire.</p>
       <a class="lab-diagnostic-link" href="#diagnosticPanel" hidden>Ouvrir le comparateur A/B des trophées</a>
     <!-- Historical trophy A/B controls remain retained for future work; they are not shown or run here. -->
-    <details id="diagnosticPanel" class="panel diagnostic-panel" hidden>
+      <details id="diagnosticPanel" class="panel diagnostic-panel" hidden>
       <summary>Résultats détaillés, diagnostics et exports</summary>
       <p id="diagnosticText" class="muted">Aucune analyse exécutée.</p>
       <pre id="diagnosticLog"></pre>
@@ -232,6 +251,7 @@
         <div id="locatorComparisonResults" class="locator-comparison-results"></div>
       </div>
     </details>
+      </details>
     </section>
     <section id="batchSummary" class="panel batch-summary" hidden aria-live="polite"><strong id="batchSummaryText"></strong></section>
     <div id="captureResults" class="capture-results"></div>
@@ -259,9 +279,10 @@
   <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
   <script src="./war-results-template-matching.js?v=1.0.3-deduplicated-previews" defer></script>
   <script src="./war-results-template-matching-morphology.js?v=1.5.0-experimental" defer></script>
-  <script src="./war-results-template-matching-thresholds.js?v=1.1.0-mask-strategy-summary" defer></script>
-  <script src="./war-results-template-matching-ui.js?v=1.8.1-campaign-manifest-v1-5-1" defer></script>
-  <script src="./war-results-vision.js?v=5.5-numeric-lab-stable" defer></script>
+  <script src="./war-results-template-matching-thresholds.js?v=1.2.0-field-thresholds" defer></script>
+  <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
+  <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
+  <script src="./war-results-vision.js?v=5.6-three-engine-lab" defer></script>
 </body>
 </html>
 

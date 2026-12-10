@@ -57,7 +57,7 @@ async function makeCapture(page, variation = 0) {
   return Buffer.from(base64, 'base64');
 }
 
-async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false, faultMode = null, batchCount = 1, usePermanentFixture = false, rejectChangedCaptureSet = false) {
+async function runImportFlow(useFallback, selectedField = 'localScore', trophyLocatorStrategy = 'current', usePermanentLibrary = false, morphologyEnabled = false, faultMode = null, batchCount = 1, usePermanentFixture = false, rejectChangedCaptureSet = false, useReferenceProfile = false) {
   const browser = await webkit.launch({ headless: true });
   const page = await browser.newPage({ acceptDownloads: true });
   const pageErrors = []; page.on('pageerror', error => pageErrors.push(error.message));
@@ -178,26 +178,50 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
         };
       }
     }, faultMode);
-    const fieldOptions = page.locator('[data-lab-field]');
-    for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
-    await page.locator(`[data-lab-field="${selectedField}"]`).check();
-    assert.equal(await page.locator('[data-lab-field]:checked').count(), 1, 'one numeric field is selected for the actual comparison');
-    await page.locator('#templateMatchingPanel > summary').click();
-    await page.locator('[data-tm-representation="native"]').check();
-    await page.locator('[data-tm-representation="sheared"]').check();
-    await page.locator('[data-tm-corpus="score"]').check();
-    await page.locator('[data-tm-corpus="trophy"]').check();
-    await page.locator('#templateMatchingTrophyLocatorStrategy').selectOption(trophyLocatorStrategy);
-    assert.equal(await page.locator('#templateMatchingMorphologyV15').isChecked(), false, 'the V1.5 experiment is off by default');
-    if (morphologyEnabled) await page.locator('#templateMatchingMorphologyV15').check();
-    assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(), true);
-    assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(), true);
-    await page.getByRole('button', { name: 'Comparer le Template Matching' }).click();
+    if (useReferenceProfile) await page.locator('#runNumericReferenceProfileButton').click();
+    else {
+      await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
+      const fieldOptions = page.locator('[data-lab-field]');
+      for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
+      await page.locator(`[data-lab-field="${selectedField}"]`).check();
+      assert.equal(await page.locator('[data-lab-field]:checked').count(), 1, 'one numeric field is selected for the actual comparison');
+      await page.locator('#templateMatchingPanel > summary').click();
+      await page.locator('[data-tm-representation="native"]').check();
+      await page.locator('[data-tm-representation="sheared"]').check();
+      await page.locator('[data-tm-corpus="score"]').check();
+      await page.locator('[data-tm-corpus="trophy"]').check();
+      await page.locator('#templateMatchingTrophyLocatorStrategy').selectOption(trophyLocatorStrategy);
+      assert.equal(await page.locator('#templateMatchingMorphologyV15').isChecked(), false, 'the V1.5 experiment is off by default');
+      if (morphologyEnabled) await page.locator('#templateMatchingMorphologyV15').check();
+      assert.equal(await page.locator('#templateMatchingExcludeCapture').isChecked(), true);
+      assert.equal(await page.locator('#templateMatchingCompareFullCorpus').isChecked(), true);
+      await page.getByRole('button', { name: 'Comparer le Template Matching' }).click();
+    }
     await page.waitForFunction(() => {
       const el = document.querySelector('#templateMatchingStatus');
       return el?.textContent.includes('Comparaison terminée') || el?.classList.contains('is-error');
     }, null, { timeout: 60000 });
     let statusText = await page.locator('#templateMatchingStatus').innerText();
+    if (useReferenceProfile) {
+      assert.match(statusText, /Comparaison terminée/);
+      const report = await page.evaluate(() => window.WarResultsTemplateMatchingUI.getReport());
+      assert.equal(report.configurations.profile.id, 'numeric-validation');
+      assert.equal(report.configurations.profile.version, '1.5.2');
+      assert.deepEqual(report.configurations.fieldThresholds, { localScore: 0.010, opponentScore: 0.010, localTrophies: 0.005, opponentTrophies: 0.005 });
+      assert.equal(report.configurations.representations.length, 1);
+      assert.equal(report.configurations.representations[0], 'native');
+      assert.deepEqual(report.configurations.corpora, ['score']);
+      assert.deepEqual(report.configurations.maskStrategies, ['adaptive-quality']);
+      assert.equal(report.configurations.trophyLocatorStrategy, 'icon-anchored-total');
+      assert.equal(report.fields.length, 4, 'one capture produces all four requested fields');
+      assert.ok(report.fields.every(field => field.configurations.every(config => config.appliedThreshold === (field.field.endsWith('Score') ? 0.010 : 0.005))));
+      await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
+      const summaryPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+      const summaryDownload = await summaryPromise, summary = JSON.parse(await readFile(await summaryDownload.path(), 'utf8'));
+      assert.deepEqual(summary.selectedThresholds, report.configurations.fieldThresholds);
+      assert.equal(summary.profile.version, '1.5.2');
+      return { referenceProfile: true, fields: report.fields.length, status: report.reportStatus };
+    }
     if (faultMode === 'persistent-band-read' || faultMode === 'persistent-field-read') {
       assert.match(statusText, /Rapport partiel/);
       assert.equal(await page.locator('#retryIncompleteTemplateMatchingButton').isVisible(), true);
@@ -409,6 +433,13 @@ test('WebKit real import-to-export flow works with native arrayBuffer and FileRe
   assert.ok(fallback.fallbackReads > 0);
   assert.equal(normal.captureId, fallback.captureId);
   assert.ok(normal.glyphs > 0 && fallback.glyphs > 0);
+});
+
+test('WebKit reference profile runs all four numeric fields and exports the field-specific thresholds', { skip: !enabled, timeout: 180000 }, async () => {
+  const result = await runImportFlow(false, 'localScore', 'current', false, false, null, 1, false, false, true);
+  assert.equal(result.referenceProfile, true);
+  assert.equal(result.fields, 4);
+  assert.equal(result.status, 'complete');
 });
 
 test('WebKit retries one transient trophy-band getImageData failure exactly once', { skip: !enabled, timeout: 120000 }, async () => {

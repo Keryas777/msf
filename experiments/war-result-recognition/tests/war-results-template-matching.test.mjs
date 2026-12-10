@@ -75,6 +75,21 @@ test('laboratory integration uses selected fields and shared locators without in
   assert.match(ui, /requestedTrophyLocatorStrategy/);
   assert.doesNotMatch(ui, /analyzeField\(|\.analyze\(/);
 });
+test('V1.5.2 reference profile configures the existing matcher once and preserves its custom controls', async () => {
+  const html = await readFile(new URL('../../../docs/war-results-vision.html', import.meta.url), 'utf8');
+  const ui = await readFile(new URL('../../../docs/war-results-template-matching-ui.js', import.meta.url), 'utf8');
+  assert.match(html, /id="runNumericReferenceProfileButton"/);
+  assert.match(html, /id="numericEngineLab" open/);
+  assert.match(html, /Réglages expérimentaux avancés — OCR et Template Matching/);
+  assert.match(ui, /id: "numeric-validation", version: "1\.5\.2"/);
+  assert.match(ui, /localScore: 0\.010, opponentScore: 0\.010, localTrophies: 0\.005, opponentTrophies: 0\.005/);
+  assert.match(ui, /selectOnly\("input\[data-tm-representation\]".*"native"/);
+  assert.match(ui, /selectOnly\("input\[data-tm-corpus\]".*"score"/);
+  assert.match(ui, /selectOnly\("input\[data-tm-mask-strategy\]".*"adaptive-quality"/);
+  assert.match(ui, /fieldThresholds, initialAbstentionGap/);
+  assert.match(ui, /profile: requestedProfile \? \{ id: requestedProfile\.id, version: requestedProfile\.version \}/);
+  assert.match(ui, /appliedThreshold: config\.appliedThreshold/);
+});
 test('matcher recognizes identical masks and provides class ranking and non-probability scores', () => {
   const refs = [...'0123456789'].map((d) => ref(d, `capture-${d}`, pattern(Number(d) === 0 ? 0 : 1), 12, 12));
   const result = tm.rank({ mask: pattern(0), width: 12, height: 12 }, refs, { representation: 'native', shiftTolerance: 1 });

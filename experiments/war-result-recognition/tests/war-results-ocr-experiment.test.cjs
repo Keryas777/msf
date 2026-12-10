@@ -139,10 +139,10 @@ test("numeric lab exposes only the retained PSM 8 reference and glyph-alignment 
  assert.match(ui,/id:"psm8",label:"PSM 8 — référence sans correction"/);
  assert.match(ui,/value="psm8-glyph-alignment"/);
  assert.doesNotMatch(html,/applyRecommendedOcrPreset|ocrGlyphOption|ocrMorphologyOption|ocrAlignmentOption/);
- assert.match(html,/Périmètre actuel : reconnaissance OCR des trophées uniquement/);
+ assert.match(html,/Périmètre actuel : reconnaissance OCR des trophées uniquement|Réglages expérimentaux avancés — OCR et Template Matching/);
  assert.match(html,/war-results-ocr-experiment\.js\?v=0\.5\.0-glyph-alignment/);
- assert.match(html,/war-results-vision\.js\?v=5\.5-numeric-lab-stable/);
- assert.match(html,/war-results-vision\.css\?v=6\.8-numeric-lab-stable/);
+ assert.match(html,/war-results-vision\.js\?v=5\.6-three-engine-lab/);
+ assert.match(html,/war-results-vision\.css\?v=6\.9-three-engine-lab/);
 });
 
 test("combined OCR results keep the existing session key, details and JSON export actions", () => {
@@ -157,7 +157,7 @@ test("four simplified numeric sections and OCR controls live inside one lab pane
  const start=html.indexOf('id="recognitionLabTitle"'), end=html.indexOf('<section id="batchSummary"');
  assert.ok(start>=0&&end>start);
  const lab=html.slice(start,end);
- for(const text of ["A. Champs à analyser","B. Localisation et découpe","C. Reconnaissance numérique","D. Bibliothèque numérique MSF"]) assert.ok(lab.includes(text),text);
+ for(const text of ["Réglage manuel des champs","Localisation seule et diagnostics","Réglages expérimentaux avancés — OCR et Template Matching","Bibliothèque numérique MSF"]) assert.ok(lab.includes(text),text);
  assert.ok(lab.indexOf("numericFieldsTitle")<lab.indexOf("numericLocalizationTitle"));
  assert.ok(lab.indexOf("numericLocalizationTitle")<lab.indexOf("numericRecognitionTitle"));
  assert.ok(lab.indexOf("numericRecognitionTitle")<lab.indexOf("numericGlyphLibrary"));
