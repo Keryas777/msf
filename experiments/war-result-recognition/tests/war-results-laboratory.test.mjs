@@ -23,6 +23,10 @@ test("the simplified lab exposes four ordered numeric sections without changing 
   assert.match(html, /marge de 18 %/);
   assert.match(html, /D\. Bibliothèque numérique MSF/);
   assert.match(html, /id="runRecognitionLabButton"[^>]*hidden/);
+  assert.match(html, /id="runIdentityEngineLabButton"/);
+  assert.match(app, /runIdentityEngineLabButton.*renderLaboratoryFields\("identity"\)/s);
+  assert.match(app, /WarResultsVisionLaboratory\s*=\s*Object\.freeze\(\{\s*renderFields:\s*renderLaboratoryFields\s*\}\)/);
+  assert.match(engineSource, /IDENTITY_ENGINE\.analyzeRegion\(source, safe/);
   assert.match(html, /id="scoreLocatorLab"[^>]*hidden/);
   assert.match(html, /id="scoreColorMeasure"[^>]*hidden/);
   assert.match(app, /data-lab-select="scores"/);
