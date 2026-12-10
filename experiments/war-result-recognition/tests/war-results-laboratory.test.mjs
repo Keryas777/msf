@@ -141,6 +141,33 @@ test("numeric lab invokes OCR only for selected numeric fields and no specialize
   assert.equal(result.fields.localScore.preprocessing.whitelist, "0123456789");
 });
 
+test("the isolated Identity lab entry delegates alliance regions to the existing identity engine", async () => {
+  const calls = [];
+  const source = { width: 1400, height: 900, closed: false, close() { this.closed = true; } };
+  const context = {
+    createImageBitmap: async () => source,
+    window: {
+      WarResultRecognition: {},
+      WarResultsIdentityEngine: { async analyzeRegion(image, rect, recognize, options) {
+        calls.push({ image, rect, hasOcrReader: typeof recognize === "function", options });
+        return { text: "Kronos", confidence: 91, uncertain: false, colorUncertain: false,
+          normalizedName: "kronos", alternatives: [], richName: null, symbols: [], uncertainty: [], diagnostics: { reads: 2 } };
+      } }
+    }
+  };
+  context.globalThis = context;
+  vm.runInNewContext(engineSource, context);
+  const rect = { x: 90, y: 120, width: 420, height: 70 };
+  const result = await context.window.WarResultsVisionEngine.analyzeField({ size: 1 }, "localAlliance", rect);
+  assert.equal(result.value, "Kronos");
+  assert.equal(result.source, "identity-ocr-and-original-color");
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0].rect)), rect);
+  assert.equal(calls[0].options.side, "local");
+  assert.equal(calls[0].hasOcrReader, true);
+  assert.equal(source.closed, true);
+});
+
 test("experimental pixel geometry is isolated, recorded, and safely refuses missing fields", async () => {
   const calls = [];
   const worker = {
