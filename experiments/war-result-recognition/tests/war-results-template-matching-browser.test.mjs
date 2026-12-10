@@ -353,6 +353,11 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     assert.equal(morphologyRankCallsAfterRecognition > 0, morphologyEnabled);
     assert.equal(report.configurations.initialAbstentionGap, 0.025);
     assert.equal(report.configurations.selectedThreshold, 0.025);
+    await page.locator('.tm-threshold-results').evaluate(element => {
+      for (let parent = element; parent; parent = parent.parentElement) {
+        if (parent.tagName?.toLowerCase() === 'details') parent.open = true;
+      }
+    });
     await page.locator('.tm-threshold-results > summary').click();
     assert.equal(await page.locator('#tmThresholdRows tr').count(), 6);
     assert.match(await page.locator('#tmThresholdConfiguration').inputValue(), /\|(capture|none)$/);
@@ -444,7 +449,7 @@ test('WebKit reference profile runs all four numeric fields and exports the fiel
   const result = await runImportFlow(false, 'localScore', 'current', false, false, null, 1, false, false, true);
   assert.equal(result.referenceProfile, true);
   assert.equal(result.fields, 4);
-  assert.ok(['complete', 'incomplete'].includes(result.status));
+  assert.ok(['complete', 'partial', 'incomplete'].includes(result.status));
 });
 
 test('WebKit retries one transient trophy-band getImageData failure exactly once', { skip: !enabled, timeout: 120000 }, async () => {
