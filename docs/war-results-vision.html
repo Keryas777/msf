@@ -47,8 +47,12 @@
       </details>
       <details class="engine-lab-section" id="identityEngineLab">
         <summary>Moteur Identité — alliances</summary>
-        <p class="muted">Point d’entrée existant : <code>WarResultsIdentityEngine.analyzeRegion</code>. Le parcours normal lui fournit les régions et le lecteur OCR. Le laboratoire ne dispose pas encore d’un localisateur indépendant des deux noms; cette section reste distincte et n’invente pas de résultat.</p>
-        <p class="analysis-status">État laboratoire : non exécuté indépendamment.</p>
+        <p class="muted">Le laboratoire réutilise le localisateur proportionnel et <code>WarResultsIdentityEngine.analyzeRegion</code> par le parcours existant de zones manuelles. Les deux noms sont testés seuls; l’analyse complète et l’enregistrement restent inactifs.</p>
+        <button id="runIdentityEngineLabButton" class="secondary-button" type="button" disabled>Tester les deux noms d’alliance</button>
+        <progress id="labProgress" max="100" value="0" hidden></progress>
+        <p id="labStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <div id="labResults" class="lab-results"></div>
+        <div class="lab-export-actions"><button id="copyLabJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics Identité JSON</button><button id="exportLabJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics Identité JSON</button></div>
       </details>
       <details class="engine-lab-section" id="numericEngineLab" open>
         <summary>Moteur Numérique — scores et trophées</summary>
@@ -200,9 +204,6 @@
         </details>
       </section>
       <button id="runRecognitionLabButton" class="primary-button" type="button" disabled hidden>Lancer le moteur sélectionné</button>
-      <progress id="labProgress" max="100" value="0" hidden></progress>
-      <p id="labStatus" class="analysis-status" role="status" aria-live="polite" hidden></p>
-      <div id="labResults" class="lab-results" hidden></div>
       <details id="numericGlyphLibrary" class="numeric-library-section">
         <summary>D. Bibliothèque numérique MSF</summary>
         <p class="muted">Extrais, identifie et valide manuellement les chiffres des scores et des trophées. Les captures et références restent sur cet appareil; aucune écriture GitHub ni moteur Template Matching n’est activé.</p>
@@ -230,7 +231,6 @@
         </div>
         <p id="numericLibraryStatus" class="analysis-status" role="status" aria-live="polite"></p>
       </details>
-      <div class="lab-export-actions" hidden><button id="copyLabJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics</button><button id="exportLabJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics (.json)</button></div>
       <p class="muted">Pour relancer un champ après interruption, réimporte la capture : les résultats par moteur, champ, variante et marge sont restaurés depuis le stockage temporaire.</p>
       <a class="lab-diagnostic-link" href="#diagnosticPanel" hidden>Ouvrir le comparateur A/B des trophées</a>
     <!-- Historical trophy A/B controls remain retained for future work; they are not shown or run here. -->
@@ -282,7 +282,7 @@
   <script src="./war-results-template-matching-thresholds.js?v=1.2.0-field-thresholds" defer></script>
   <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
   <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
-  <script src="./war-results-vision.js?v=5.6-three-engine-lab" defer></script>
+  <script src="./war-results-vision.js?v=5.7-independent-identity-lab" defer></script>
 </body>
 </html>
 
