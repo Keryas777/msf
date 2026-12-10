@@ -141,7 +141,7 @@ test("numeric lab exposes only the retained PSM 8 reference and glyph-alignment 
  assert.doesNotMatch(html,/applyRecommendedOcrPreset|ocrGlyphOption|ocrMorphologyOption|ocrAlignmentOption/);
  assert.match(html,/Périmètre actuel : reconnaissance OCR des trophées uniquement|Réglages expérimentaux avancés — OCR et Template Matching/);
  assert.match(html,/war-results-ocr-experiment\.js\?v=0\.5\.0-glyph-alignment/);
- assert.match(html,/war-results-vision\.js\?v=5\.6-three-engine-lab/);
+ assert.match(html,/war-results-vision\.js\?v=5\.7-independent-identity-lab/);
  assert.match(html,/war-results-vision\.css\?v=6\.9-three-engine-lab/);
 });
 
