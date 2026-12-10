@@ -40,7 +40,7 @@
       <p class="muted">Les captures importées ci-dessus sont partagées entre les trois moteurs. Chaque moteur garde son état et ses diagnostics propres.</p>
       <details class="engine-lab-section" id="resultEngineLab">
         <summary>Moteur Résultat — victoire ou défaite</summary>
-        <p class="muted">Point d’entrée existant : <code>WarResultsResultEngine.analyze</code>. La décision est déjà appelée dans le parcours normal d’analyse. Aucun lancement indépendant du moteur Résultat n’est actuellement exposé dans ce laboratoire; cette section documente cette limite sans exécuter les autres moteurs en arrière-plan.</p>
+        <p class="muted">Point d’entrée existant : <code>WarResultsResultEngine.analyze</code>. La décision est également appelée dans le parcours normal d’analyse. Le bouton ci-dessous lance uniquement ce moteur sur les captures déjà importées; il ne démarre pas le parcours normal ni l’enregistrement d’une guerre.</p>
         <button id="runResultEngineLabButton" class="secondary-button" type="button" disabled>Tester le moteur Résultat</button>
         <p id="resultEngineLabStatus" class="analysis-status" role="status" aria-live="polite">En attente de captures.</p>
         <div id="resultEngineLabResults" class="lab-results"></div>
