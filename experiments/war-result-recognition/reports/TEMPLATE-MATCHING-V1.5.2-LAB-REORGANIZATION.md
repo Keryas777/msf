@@ -45,11 +45,11 @@ Le moteur Identité conserve son point d’entrée et son usage en production. S
 
 ## Validation effectuée
 
-- Tests Node : `node --test experiments/war-result-recognition/tests/*.test.*` — 156 tests découverts, 143 réussis, 0 échec, 13 tests WebKit ignorés faute de `PLAYWRIGHT_WEBKIT=1`.
+- Tests Node : `node --test experiments/war-result-recognition/tests/*.test.mjs experiments/war-result-recognition/tests/*.test.cjs` — 157 tests découverts, 144 réussis, 0 échec, 13 parcours WebKit ignorés faute de `PLAYWRIGHT_WEBKIT=1` en local.
 - Test statique du laboratoire : réussi.
 - Tests ciblés des seuils, du Template Matching, des modules Identité/Résultat, des localisateurs, des campagnes et de la bibliothèque : réussis dans la suite.
 - Vérification syntaxique JS, imbrication HTML et `git diff --check` : réussies.
-- Test WebKit réel en local non exécuté : le paquet Playwright n’est pas installé dans ce checkout. Le workflow GitHub Actions du dépôt installe Playwright/WebKit et doit confirmer le parcours réel sur la PR.
+- Test WebKit réel en local non exécuté : Playwright n’est pas résolu depuis ce checkout. Le workflow GitHub Actions du dépôt installe Playwright/WebKit et doit confirmer le parcours réel sur la PR.
 - La fixture WebKit ajoutée exerce le bouton profil, les quatre champs et les seuils exportés par champ; son résultat dépend du workflow GitHub Actions.
 - Aucun rejeu des 712 chiffres n’a été présenté comme effectué dans cette mission. Les exports originaux de campagne ne sont pas joints à cette conversation; les scripts/données de référence présents dans le dépôt restent disponibles pour la campagne suivante.
 
