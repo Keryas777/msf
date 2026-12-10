@@ -220,7 +220,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.ok(report.fields.some(field => field.processingStatus === 'technical-error') || report.reportStatus === 'complete',
         'the reference profile preserves and reports any field-local technical failure');
       await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
-      const summaryPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
+      const summaryPromise = page.waitForEvent('download'); await page.locator('#numericReferenceSummaryExportButton').click();
       const summaryDownload = await summaryPromise, summary = JSON.parse(await readFile(await summaryDownload.path(), 'utf8'));
       assert.deepEqual(summary.selectedThresholds, report.configurations.fieldThresholds);
       assert.equal(summary.profile.version, '1.5.2');
@@ -282,6 +282,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     }
     const readerProbe = await page.evaluate(() => window.__tmReadBytesProbe);
     assert.match(statusText, /Comparaison terminée/, `comparaison status: ${statusText}; reader probe: ${JSON.stringify(readerProbe)}`);
+    await page.locator('#templateMatchingResults').evaluate(element => { element.closest('details').open = true; });
     const fieldResult = page.locator('#templateMatchingResults details.tm-field').first();
     await fieldResult.locator('summary').first().click();
     const configResult = fieldResult.locator('details.tm-config').first();
@@ -572,6 +573,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const captures=await makePermanentCorpusCaptures(page);
     await page.locator('#captureInput').setInputFiles(captures.map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
     await page.locator('#numericFieldsTitle').evaluate(element => { element.closest('details').open = true; });
     assert.equal(await page.locator('[data-lab-field]:checked').count(),4,'all four numerical fields are selected');
     await page.locator('#templateMatchingPanel').evaluate(element => { element.open = true; });
@@ -641,6 +643,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     // Keep one imported score field and fault a preview only after the user
     // opens its result details. Preview decoding must not invalidate recognition.
     await page.evaluate(()=>{window.__tmForceInvalidAtob=true;window.__tmForceInvalidAfterPreviewCount=1;window.__tmPreviewDecodeCount=0;});
+    await page.locator('#templateMatchingResults').evaluate(element => { element.closest('details').open = true; });
     const scoreField=page.locator('#templateMatchingResults details.tm-field').first();
     if(!await scoreField.evaluate(element=>element.open)) await scoreField.locator('summary').first().click();
     const scoreConfig=scoreField.locator('details.tm-config').first();
@@ -686,6 +689,7 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const capture=(await makePermanentCorpusCaptures(page))[3];
     await page.locator('#captureInput').setInputFiles({name:'Athéna-diagnostic-technique.png',mimeType:capture.mimeType,buffer:capture.buffer});
+    await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
     await page.locator('#numericFieldsTitle').evaluate(element => { element.closest('details').open = true; });
     await page.locator('[data-lab-field="localTrophies"]').uncheck();
     await page.locator('[data-lab-field="opponentTrophies"]').uncheck();
