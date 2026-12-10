@@ -62,6 +62,11 @@
   });
   labEngineSelect.addEventListener("change", renderLaboratoryFields);
   labFields.addEventListener("change", updateLaboratoryControls);
+  $("#runIdentityEngineLabButton")?.addEventListener("click", () => {
+    labEngineSelect.value = "identity";
+    renderLaboratoryFields("identity");
+    runRecognitionLaboratory().catch(showGlobalError);
+  });
   labFields.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-lab-select]"); if (!button) return;
     const selection = button.dataset.labSelect;
@@ -249,11 +254,15 @@
     updateLaboratoryControls();
   }
 
-  function renderLaboratoryFields() {
-    const fields = LAB_FIELDS.numeric;
-    labEngineSelect.value = "numeric";
-    const quick = `<div class="lab-quick-select"><button type="button" data-lab-select="all">4 champs</button><button type="button" data-lab-select="scores">2 scores</button><button type="button" data-lab-select="trophies">2 trophées</button></div>`;
+  function renderLaboratoryFields(engine = labEngineSelect.value || "numeric") {
+    const activeEngine = LAB_FIELDS[engine] ? engine : "numeric";
+    const fields = LAB_FIELDS[activeEngine];
+    labEngineSelect.value = activeEngine;
+    const quick = activeEngine === "numeric"
+      ? `<div class="lab-quick-select"><button type="button" data-lab-select="all">4 champs</button><button type="button" data-lab-select="scores">2 scores</button><button type="button" data-lab-select="trophies">2 trophées</button></div>` : "";
     labFields.innerHTML = `${quick}<div class="lab-checkbox-grid">${fields.map((field) => `<label><input type="checkbox" data-lab-field="${field}" checked><span>${escapeHtml(LABELS[field])}</span></label>`).join("")}</div>`;
+    const legend = labFields.closest?.("fieldset")?.querySelector("legend");
+    if (legend) legend.textContent = activeEngine === "identity" ? "Alliances" : activeEngine === "result" ? "Résultat" : "Scores et trophées";
     runLabButton.textContent = "Lancer le moteur Numérique";
     updateLaboratoryControls();
   }
@@ -281,15 +290,18 @@
   function updateLaboratoryControls() {
     const fields = selectedLabFields();
     runLabButton.disabled = analyzing || !fields.length || !records.some((record) => record.file);
-    numericLocalizationButton.disabled = analyzing || !fields.length || !records.some((record) => record.file);
-    $("#copyLabJsonButton").disabled = !laboratorySummary.length;
-    $("#exportLabJsonButton").disabled = !laboratorySummary.length;
+    const identityButton = $("#runIdentityEngineLabButton");
+    if (identityButton) identityButton.disabled = analyzing || !records.some((record) => record.file);
+    numericLocalizationButton.disabled = analyzing || labEngineSelect.value !== "numeric" || !fields.length || !records.some((record) => record.file);
+    const hasEngineDiagnostics = laboratorySummary.some((entry) => entry.engine === labEngineSelect.value);
+    $("#copyLabJsonButton").disabled = !hasEngineDiagnostics;
+    $("#exportLabJsonButton").disabled = !hasEngineDiagnostics;
     scoreLocatorButton.disabled = analyzing || labEngineSelect.value !== "numeric" || !fields.some((field) => field === "localScore" || field === "opponentScore") || !records.some((record) => record.file);
     $("#copyScoreLocatorJsonButton").disabled = !scoreLocatorSummary.length && !scoreV020Summary.length;
     $("#exportScoreLocatorJsonButton").disabled = !scoreLocatorSummary.length && !scoreV020Summary.length;
     $("#clearScoreLocatorResultsButton").disabled = !scoreLocatorSummary.length && !scoreV020Summary.length;
     const selectedTrophies = fields.some((field) => field === "localTrophies" || field === "opponentTrophies");
-    $("#compareNumericOcrButton").disabled = analyzing || !selectedTrophies || !records.some((record) => record.file);
+    $("#compareNumericOcrButton").disabled = analyzing || labEngineSelect.value !== "numeric" || !selectedTrophies || !records.some((record) => record.file);
     $("#clearNumericOcrButton").disabled = !numericOcrSummary.length;
     $("#copyNumericOcrButton").disabled = !numericOcrEntriesForDisplay().length;
     $("#exportNumericOcrButton").disabled = !numericOcrEntriesForDisplay().length;
@@ -786,7 +798,7 @@
   }
 
   function renderLaboratoryResults() {
-    labResults.innerHTML = laboratorySummary.map((entry) => {
+    labResults.innerHTML = laboratorySummary.filter((entry) => entry.engine === labEngineSelect.value).map((entry) => {
       const key = WarResultsLocatorComparisonStore.laboratoryRecordKey(entry), live = liveLabDiagnostics.get(key);
       const d = live?.diagnostic || entry.diagnostic || {}, rect = d.rect || d.locator?.rect || d.locator?.selectedRect;
       const box = (item, className) => item ? `<rect class="${className}" x="${Number(item.x)}" y="${Number(item.y)}" width="${Number(item.width)}" height="${Number(item.height)}"/>` : "";
@@ -807,14 +819,15 @@
     updateLaboratoryControls();
   }
 
-  function laboratoryPayload() { return WarResultsLocatorComparisonStore.laboratorySnapshot(laboratorySummary); }
+  function laboratoryPayload() { return WarResultsLocatorComparisonStore.laboratorySnapshot(laboratorySummary.filter((entry) => entry.engine === labEngineSelect.value)); }
   async function copyLaboratoryJson() {
     if (!laboratorySummary.length) return;
     const json = JSON.stringify(laboratoryPayload(), null, 2);
-    try { await navigator.clipboard.writeText(json); labStatus.textContent = "Diagnostics copiés. Les images et découpes ne figurent pas dans le JSON."; }
-    catch (_) { const area = document.createElement("textarea"); area.value = json; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0"; document.body.appendChild(area); area.select(); const copied = document.execCommand("copy"); area.remove(); labStatus.textContent = copied ? "Diagnostics copiés. Les images et découpes ne figurent pas dans le JSON." : "Copie refusée; télécharge le JSON local."; }
+    const label = LAB_ENGINE_LABELS[labEngineSelect.value] || labEngineSelect.value;
+    try { await navigator.clipboard.writeText(json); labStatus.textContent = `Diagnostics ${label} copiés. Les images et découpes ne figurent pas dans le JSON.`; }
+    catch (_) { const area = document.createElement("textarea"); area.value = json; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0"; document.body.appendChild(area); area.select(); const copied = document.execCommand("copy"); area.remove(); labStatus.textContent = copied ? `Diagnostics ${label} copiés. Les images et découpes ne figurent pas dans le JSON.` : "Copie refusée; télécharge le JSON local."; }
   }
-  function exportLaboratoryJson() { if (laboratorySummary.length) download(laboratoryPayload(), `war-results-laboratory-${new Date().toISOString().slice(0, 10)}.json`); }
+  function exportLaboratoryJson() { if (laboratorySummary.some((entry) => entry.engine === labEngineSelect.value)) download(laboratoryPayload(), `war-results-laboratory-${labEngineSelect.value}-${new Date().toISOString().slice(0, 10)}.json`); }
 
   function restoreNumericOcrResults() {
     try {
@@ -1384,5 +1397,6 @@
   }
   function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function escapeAttr(value) { return escapeHtml(value); }
+  window.WarResultsVisionLaboratory = Object.freeze({ renderFields: renderLaboratoryFields });
 })();
 
