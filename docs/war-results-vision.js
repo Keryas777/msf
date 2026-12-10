@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 33489)
-Total output lines: 1402
-
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
@@ -712,7 +709,144 @@ Total output lines: 1402
   async function runRecognitionLaboratory() {
     if (analyzing) return;
     const engine = labEngineSelect.value, fields = selectedLabFields();
-    const p…3489 tokens truncated…trategies || []).map((item) => ({ strategy: item.strategy, label: item.label, psm: item.psm, preprocessing: item.preprocessing, raw: item.raw, value: item.value, digits: item.digits, digitCount: item.digitCount, confidence: item.confidence, ms: item.ms, ocrMs: item.ocrMs, warnings: item.warnings, segmentation: item.segmentation, morphology: item.morphology, proposedCorrection: item.proposedCorrection,
+    const pending = records.filter((record) => record.file);
+    if (!fields.length || !pending.length) { labStatus.textContent = "Charge une capture et sélectionne au moins un champ."; return; }
+    analyzing = true; labProgress.hidden = false; labProgress.value = 0; labEngineSelect.disabled = true;
+    labFields.querySelectorAll("input,button").forEach((control) => { control.disabled = true; });
+    $("#labTrophyLocatorSelect").disabled = true; $("#labTrophyMarginSelect").disabled = true;
+    numericLocatorSelect.disabled = true;
+    render();
+    const desired = pending.flatMap((record) => fields.map((field) => laboratoryRecordKey(engine, field, record)));
+    const completed = new Set(laboratorySummary.filter((entry) => !entry.diagnostic?.error).map(WarResultsLocatorComparisonStore.laboratoryRecordKey));
+    const total = Math.max(1, desired.filter((key) => !completed.has(key)).length);
+    let done = 0;
+    try {
+      for (const record of pending) {
+        const missing = fields.filter((field) => !completed.has(laboratoryRecordKey(engine, field, record)));
+        if (!missing.length) { labStatus.textContent = `${record.fileName} : champs déjà traités, aucune relance OCR.`; continue; }
+        labStatus.textContent = `${record.fileName} — préparation du moteur ${LAB_ENGINE_LABELS[engine]}…`;
+        if (engine === "numeric") {
+          const marginPercent = Number($("#labTrophyMarginSelect").value || 18);
+          const variantId = $("#labTrophyLocatorSelect").value;
+          let result = null, engineError = null;
+          try {
+            result = await WarResultsVisionEngine.analyzeNumericFields(record.file, missing, (message) => {
+              if (message.status) labStatus.textContent = `${record.fileName} — ${message.status}`;
+              if (Number.isFinite(message.progress)) labProgress.value = Math.max(labProgress.value, Math.round((done + message.progress) / total * 100));
+            }, { variantId, marginPercent, geometryMode: numericLocatorSelect.value });
+          } catch (error) { engineError = errorMessage(error); }
+          for (const field of missing) {
+            const diagnostic = result?.fields?.[field] || { field, ...(engineError ? { error: engineError, uncertain: true, uncertainty: "execution" } : { warning: "zone-not-located", uncertainty: "localisation" }) };
+            const entry = { sourceKey: record.fileKey || WarResultsLocatorComparisonStore.fileKey(record.file), file: record.fileName, engine, field,
+              variantId: labVariant(engine, field), marginPercent: labMargin(engine, field), diagnostic };
+            const key = WarResultsLocatorComparisonStore.laboratoryRecordKey(entry);
+            liveLabDiagnostics.set(key, { diagnostic, sourceUrl: record.url, dimensions: result.dimensions });
+            saveLaboratoryRecord(entry); done++; labProgress.value = Math.round(done / total * 100); renderLaboratoryResults();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        } else {
+          for (const field of missing) {
+            labStatus.textContent = `${record.fileName} — localisation de ${LABELS[field]}…`;
+            try {
+              const located = await WarResultsVisionEngine.locateLaboratoryField(record.file, field);
+              const fieldDiagnostic = await WarResultsVisionEngine.analyzeField(record.file, field, located.rect, (message) => {
+                if (message.status) labStatus.textContent = `${record.fileName} — ${LABELS[field]} : ${message.status}`;
+              });
+              const diagnostic = { ...fieldDiagnostic, locator: located,
+                locatorWarning: located.geometryConfidence === "fallback" ? "proportional-layout-fallback" : null };
+              const entry = { sourceKey: record.fileKey || WarResultsLocatorComparisonStore.fileKey(record.file), file: record.fileName, engine, field,
+                variantId: "default", marginPercent: 0, diagnostic: { ...diagnostic, locator: located } };
+              const key = WarResultsLocatorComparisonStore.laboratoryRecordKey(entry);
+              liveLabDiagnostics.set(key, { diagnostic: entry.diagnostic, sourceUrl: record.url, dimensions: located.dimensions });
+              saveLaboratoryRecord(entry);
+            } catch (error) {
+              const entry = { sourceKey: record.fileKey || WarResultsLocatorComparisonStore.fileKey(record.file), file: record.fileName, engine, field,
+                variantId: "default", marginPercent: 0, diagnostic: { field, error: errorMessage(error), uncertain: true } };
+              saveLaboratoryRecord(entry);
+            }
+            done++; labProgress.value = Math.round(done / total * 100); renderLaboratoryResults();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        }
+      }
+      labStatus.textContent = `Laboratoire ${LAB_ENGINE_LABELS[engine]} terminé. Aucun autre moteur n’a été lancé; aucune donnée n’a été publiée.`;
+    } finally {
+      try { await WarResultsVisionEngine.release(); } catch (_) {}
+      analyzing = false; labProgress.hidden = true; labEngineSelect.disabled = false;
+      labFields.querySelectorAll("input,button").forEach((control) => { control.disabled = false; });
+      $("#labTrophyLocatorSelect").disabled = false; $("#labTrophyMarginSelect").disabled = false;
+      numericLocatorSelect.disabled = false;
+      render(); updateLaboratoryControls();
+    }
+  }
+
+  function saveLaboratoryRecord(entry) {
+    laboratorySummary = WarResultsLocatorComparisonStore.mergeLaboratoryRecords(laboratorySummary, [entry]);
+    try { sessionStorage.setItem(LABORATORY_KEY, JSON.stringify(WarResultsLocatorComparisonStore.laboratorySnapshot(laboratorySummary))); }
+    catch (_) { labStatus.textContent = "Stockage temporaire saturé ou indisponible. Copie ou télécharge les diagnostics avant de quitter."; }
+    updateLaboratoryControls();
+  }
+
+  function restoreLaboratory() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(LABORATORY_KEY) || "null");
+      if (saved?.diagnostic === "local-war-results-recognition-laboratory" && Array.isArray(saved.records)) {
+        laboratorySummary = WarResultsLocatorComparisonStore.mergeLaboratoryRecords([], saved.records);
+        labStatus.textContent = `${laboratorySummary.length} diagnostic(s) restauré(s). Réimporte les captures pour reprendre les champs déjà terminés sans relancer leur OCR.`;
+      }
+    } catch (_) { laboratorySummary = []; }
+  }
+
+  function renderLaboratoryResults() {
+    labResults.innerHTML = laboratorySummary.filter((entry) => entry.engine === labEngineSelect.value).map((entry) => {
+      const key = WarResultsLocatorComparisonStore.laboratoryRecordKey(entry), live = liveLabDiagnostics.get(key);
+      const d = live?.diagnostic || entry.diagnostic || {}, rect = d.rect || d.locator?.rect || d.locator?.selectedRect;
+      const box = (item, className) => item ? `<rect class="${className}" x="${Number(item.x)}" y="${Number(item.y)}" width="${Number(item.width)}" height="${Number(item.height)}"/>` : "";
+      const original = live?.sourceUrl ? `<details><summary>Inspecter les rectangles sur la capture</summary><p class="muted">Jaune : estimation actuelle · cyan : zone retenue après sélection · vert : découpe finale OCR · rouge : glyphes d’ancrage · violet : candidats concurrents (sélection en trait plein).</p><div class="lab-source-wrap" style="aspect-ratio:${Number(live.dimensions?.width)||16}/${Number(live.dimensions?.height)||9}"><img src="${escapeAttr(live.sourceUrl)}" alt="Capture source ${escapeAttr(entry.file)}"><svg viewBox="0 0 ${Number(live.dimensions?.width)||1600} ${Number(live.dimensions?.height)||900}" preserveAspectRatio="none">${box(d.initialRect,"lab-rect-initial")}${(d.locator?.candidates || []).slice(0,8).map((candidate)=>box(candidate.rect,candidate.selected?"lab-rect-candidate-selected":"lab-rect-candidate")).join("")}${(d.locator?.candidates || []).slice(0,8).map((candidate)=>box(candidate.iconAnchor,"lab-rect-icon-anchor")).join("")}${box(d.correctedRect,"lab-rect-corrected")}${box(rect,"lab-rect-final")}${(d.locator?.anchors || []).map((anchor)=>box(anchor,"lab-rect-anchor")).join("")}</svg></div></details>` : "";
+      const crops = live && (d.originalPreview || d.correctedPreview || d.preview) ? `<div class="lab-crop-grid">${d.originalPreview ? `<figure><a href="${escapeAttr(d.originalPreview)}" target="_blank" rel="noopener"><img src="${escapeAttr(d.originalPreview)}" alt="Zone estimée ${escapeAttr(LABELS[entry.field])}"></a><figcaption>Estimation actuelle · toucher pour agrandir</figcaption></figure>` : ""}${d.correctedPreview ? `<figure><a href="${escapeAttr(d.correctedPreview)}" target="_blank" rel="noopener"><img src="${escapeAttr(d.correctedPreview)}" alt="Zone rectifiée ${escapeAttr(LABELS[entry.field])}"></a><figcaption>Zone localisée avant raffinement · toucher pour agrandir</figcaption></figure>` : ""}${d.preview ? `<figure><a href="${escapeAttr(d.preview)}" target="_blank" rel="noopener"><img src="${escapeAttr(d.preview)}" alt="Découpe OCR prétraitée ${escapeAttr(LABELS[entry.field])}"></a><figcaption>Découpe finale envoyée à l’OCR · toucher pour agrandir</figcaption></figure>` : ""}</div>` : "";
+      const warnings = [...(Array.isArray(d.warnings) ? d.warnings : []), ...(d.warning ? [d.warning] : []), ...(d.locator?.reason ? [d.locator.reason] : []), ...(d.locatorWarning ? [d.locatorWarning] : []), ...(d.error ? [d.error] : [])];
+      const details = { zone_initiale: d.initialRect || null, candidats: d.locator?.candidates || [], candidat_retenu: d.locator?.selectedCandidate || null,
+        repères: d.locator?.anchors || [], zone_corrigée: d.correctedRect || null,
+        découpe_finale_ocr: rect || null, méthode_localisation: d.locator?.method || d.locatorMethod || null,
+        localisateur: d.locator || d.locatorMethod || null, prétraitement: d.preprocessing || null,
+        OCR_brut: d.raw ?? null, candidat: d.candidate ?? d.value ?? null, valeur_retenue: d.value ?? null, durée_ms: d.ms ?? null,
+        confiance: d.confidence ?? null, incertitude: d.uncertainty || (d.uncertain ? "à vérifier" : null), avertissements: warnings.length ? warnings : d.warning || null,
+        diagnostics_moteur: d.identityDiagnostics || d.resultDiagnostics || null };
+      const caution = warnings.length || d.uncertain ? `<p class="lab-warning">${escapeHtml(warnings.join(" · ") || "Lecture à vérifier")}${d.uncertainty ? ` · étape : ${escapeHtml(d.uncertainty)}` : ""}</p>` : `<p class="lab-success">Lecture sans avertissement explicite. Vérification humaine recommandée.</p>`;
+      const recognized = `<p class="lab-recognized">Valeur retenue : <strong>${escapeHtml(d.value || "—")}</strong>${d.raw ? ` · OCR brut : ${escapeHtml(d.raw)}` : ""}${Number.isFinite(d.ms) ? ` · ${d.ms} ms` : ""}${Number.isFinite(d.confidence) ? ` · confiance ${Math.round(d.confidence)} %` : ""}</p>`;
+      return `<article class="lab-result-card"><h3>${escapeHtml(LAB_ENGINE_LABELS[entry.engine] || entry.engine)} · ${escapeHtml(LABELS[entry.field] || entry.field)}</h3><p>${escapeHtml(entry.file || "Capture réimportée")} · variante ${escapeHtml(entry.variantId)}${entry.marginPercent ? ` · marge ${Number(entry.marginPercent)} %` : ""}</p>${recognized}${original}${crops}${caution}<details><summary>Diagnostic détaillé</summary><pre>${escapeHtml(JSON.stringify(details, null, 2))}</pre></details></article>`;
+    }).join("");
+    updateLaboratoryControls();
+  }
+
+  function laboratoryPayload() { return WarResultsLocatorComparisonStore.laboratorySnapshot(laboratorySummary.filter((entry) => entry.engine === labEngineSelect.value)); }
+  async function copyLaboratoryJson() {
+    if (!laboratorySummary.length) return;
+    const json = JSON.stringify(laboratoryPayload(), null, 2);
+    const label = LAB_ENGINE_LABELS[labEngineSelect.value] || labEngineSelect.value;
+    try { await navigator.clipboard.writeText(json); labStatus.textContent = `Diagnostics ${label} copiés. Les images et découpes ne figurent pas dans le JSON.`; }
+    catch (_) { const area = document.createElement("textarea"); area.value = json; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0"; document.body.appendChild(area); area.select(); const copied = document.execCommand("copy"); area.remove(); labStatus.textContent = copied ? `Diagnostics ${label} copiés. Les images et découpes ne figurent pas dans le JSON.` : "Copie refusée; télécharge le JSON local."; }
+  }
+  function exportLaboratoryJson() { if (laboratorySummary.some((entry) => entry.engine === labEngineSelect.value)) download(laboratoryPayload(), `war-results-laboratory-${labEngineSelect.value}-${new Date().toISOString().slice(0, 10)}.json`); }
+
+  function restoreNumericOcrResults() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(NUMERIC_OCR_KEY) || "[]");
+      if (Array.isArray(saved)) numericOcrSummary.push(...saved.filter((item) => item && item.captureId && item.field && item.variants).map((item) => ({ ...item, compact: item })));
+      if (numericOcrSummary.length) {
+        const visibleCount = numericOcrEntriesForDisplay().length;
+        renderNumericOcrResults(visibleCount
+          ? `${visibleCount} comparaison(s) restaurée(s). Seules les deux stratégies PSM 8 conservées sont affichées.`
+          : "Aucun résultat restauré pour les deux stratégies conservées. Les anciennes stratégies restent masquées.");
+      }
+    } catch (_) { sessionStorage.removeItem(NUMERIC_OCR_KEY); }
+  }
+
+  function compactNumericOcrEntry(entry) {
+    const { diagnostic: d } = entry;
+    return { captureId: entry.captureId, field: entry.field, dimensions: entry.dimensions, rect: d.rect, initialRect: d.initialRect,
+      correctedRect: d.correctedRect, rectFrozen: d.ocrRectFrozen === true,
+      variants: (d.ocrComparison?.strategies || []).map((item) => ({ strategy: item.strategy, label: item.label, psm: item.psm, preprocessing: item.preprocessing, raw: item.raw, value: item.value, digits: item.digits, digitCount: item.digitCount, confidence: item.confidence, ms: item.ms, ocrMs: item.ocrMs, warnings: item.warnings, segmentation: item.segmentation, morphology: item.morphology, proposedCorrection: item.proposedCorrection,
         glyphs: item.glyphs?.map((glyph) => ({ bounds: glyph.bounds, raw: glyph.raw, value: glyph.value, digits: glyph.digits,
           digitCount: glyph.digitCount, confidence: glyph.confidence, ms: glyph.ms, warnings: glyph.warnings })) || undefined,
         ocrSymbols: item.ocrSymbols, alignment: item.alignment, morphologyChecks: item.morphologyChecks, decision: item.decision,
