@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-09T21:36:10.532Z",
-  "revision": "d5eeecf37db260c4e039",
+  "updatedAt": "2026-12-10T16:46:52.986Z",
+  "revision": "b4f609274296e96a3385",
   "total": 129,
   "count": 129,
   "pages": 2,
@@ -159,28 +159,28 @@
       }
     },
     {
-      "id": "6b173a70637a74f7d5c80dd4",
-      "type": "donation",
-      "startTime": 1796688000,
-      "endTime": 1796774400
-    },
-    {
       "id": "6b188bf0637a74f7d5c81459",
       "type": "donation",
       "startTime": 1796774400,
       "endTime": 1796860800
     },
     {
+      "id": "6b19dd709272de128ff6d9f3",
+      "type": "donation",
+      "startTime": 1796860800,
+      "endTime": 1796947200
+    },
+    {
+      "id": "6b173a70637a74f7d5c80dd4",
+      "type": "donation",
+      "startTime": 1796688000,
+      "endTime": 1796774400
+    },
+    {
       "id": "6b15bec1637a74f7d5c804f2",
       "type": "warSeason",
       "startTime": 1796587205,
       "endTime": 1797796800
-    },
-    {
-      "id": "6b15e8f1637a74f7d5c806c8",
-      "type": "donation",
-      "startTime": 1796601600,
-      "endTime": 1796688000
     },
     {
       "id": "6b15b0b0637a74f7d5c804dc",
@@ -249,36 +249,6 @@
         "typeName": "Mythique",
         "id": "ADAMWARLOCK_EVENT",
         "ids": []
-      }
-    },
-    {
-      "id": "6b186c4c637a74f7d5c81274",
-      "type": "milestone",
-      "startTime": 1796763600,
-      "endTime": 1796850000,
-      "name": "Sauvez le monde !",
-      "subName": "Dépensez de l’énergie de campagne",
-      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
-          "methods": [
-            {
-              "description": "Dépensez 1 point d’énergie de campagne",
-              "points": 5
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
       }
     },
     {
@@ -3324,6 +3294,29 @@
       }
     },
     {
+      "id": "6b1a07a09272de128ff6dce6",
+      "type": "dimensionalArenaSeason",
+      "startTime": 1796868005,
+      "endTime": 1797278400
+    },
+    {
+      "id": "6b171e50637a74f7d5c80b8a",
+      "type": "episodic",
+      "startTime": 1796763600,
+      "endTime": 1796850000,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Surfer d'argent (Briseur)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_SURFERBREAKER"
+        ]
+      }
+    },
+    {
       "id": "6b186c4c637a74f7d5c81275",
       "type": "milestone",
       "startTime": 1796763600,
@@ -3424,23 +3417,6 @@
           {
             "id": "default"
           }
-        ]
-      }
-    },
-    {
-      "id": "6b171e50637a74f7d5c80b8a",
-      "type": "episodic",
-      "startTime": 1796763600,
-      "endTime": 1796850000,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Surfer d'argent (Briseur)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_SURFERBREAKER"
         ]
       }
     },
@@ -4101,7 +4077,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 531,
-  "localizedAt": "2026-12-09T21:36:10.532Z",
-  "lastChangedAt": "2026-12-09T21:36:10.532Z"
+  "localizedFields": 526,
+  "localizedAt": "2026-12-10T16:46:52.986Z",
+  "lastChangedAt": "2026-12-10T16:46:52.986Z"
 }
