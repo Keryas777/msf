@@ -186,7 +186,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
       await page.locator(`[data-lab-field="${selectedField}"]`).check();
       assert.equal(await page.locator('[data-lab-field]:checked').count(), 1, 'one numeric field is selected for the actual comparison');
-      await page.locator('#templateMatchingPanel > summary').click();
+      await page.locator('#templateMatchingPanel').evaluate(element => { element.open = true; });
       await page.locator('[data-tm-representation="native"]').check();
       await page.locator('[data-tm-representation="sheared"]').check();
       await page.locator('[data-tm-corpus="score"]').check();
@@ -574,7 +574,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     await page.locator('#captureInput').setInputFiles(captures.map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
     await page.locator('#numericFieldsTitle').evaluate(element => { element.closest('details').open = true; });
     assert.equal(await page.locator('[data-lab-field]:checked').count(),4,'all four numerical fields are selected');
-    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('#templateMatchingPanel').evaluate(element => { element.open = true; });
     await page.locator('[data-tm-representation="native"]').check();
     await page.locator('[data-tm-representation="sheared"]').check();
     await page.locator('[data-tm-corpus="score"]').check();
@@ -690,7 +690,7 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     await page.locator('[data-lab-field="localTrophies"]').uncheck();
     await page.locator('[data-lab-field="opponentTrophies"]').uncheck();
     assert.equal(await page.locator('[data-lab-field]:checked').count(),2);
-    await page.locator('#templateMatchingPanel > summary').click();
+    await page.locator('#templateMatchingPanel').evaluate(element => { element.open = true; });
     await page.locator('[data-tm-representation="native"]').check();
     await page.locator('[data-tm-representation="normalized"]').uncheck();
     await page.locator('[data-tm-representation="sheared"]').uncheck();
