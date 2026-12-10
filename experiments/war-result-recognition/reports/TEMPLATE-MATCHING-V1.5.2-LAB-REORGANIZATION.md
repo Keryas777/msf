@@ -13,11 +13,11 @@
 | Moteur | API / orchestration existante | Maturité et limite du laboratoire |
 | --- | --- | --- |
 | Résultat | `WarResultsResultEngine.analyze(source, options)`, `analyzePixels`, `analyzeRegions`; appelé par `WarResultsVisionEngine.analyze(file)` | L’API accepte une image décodée et décide à partir des pixels du titre/bandeau. La V1.5.2 ajoute un lancement indépendant, capture par capture, sans OCR ni autre moteur. |
-| Identité | `WarResultsIdentityEngine.analyzeRegion(source, rect, recognize, options)`; appelé par l’adaptateur commun | Le moteur existe, mais il dépend d’un rectangle d’alliance et d’un lecteur OCR local fournis par le parcours normal. Le laboratoire ne fournit pas encore de localisation indépendante des deux régions ni de worker isolé; son panneau reste explicitement « non exécuté indépendamment ». |
+| Identité | `WarResultsIdentityEngine.analyzeRegion(source, rect, recognize, options)`; accessible via `WarResultsVisionEngine.locateLaboratoryField` puis `analyzeField` | La section Identité lance les deux champs indépendamment, avec le localisateur proportionnel existant et le worker Tesseract local partagé. Aucun moteur Numérique ou Résultat n’est déclenché. La robustesse de localisation des noms reste à valider séparément. |
 | Numérique historique | `WarResultsVisionEngine.analyze(file)`, `analyzeField`, lecteurs OCR/corrections | Reste dans le parcours normal; non modifié. Les comparaisons OCR expérimentales restent accessibles dans les réglages avancés. |
 | Numérique expérimental | `WarResultsVisionEngine.locateNumericFields`; `WarResultsTemplateMatchingUI.run`; extraction, Template Matching et morphologie existants | La nouvelle action automatique règle le profil puis appelle cette même orchestration. Elle ne crée aucun localisateur ou moteur parallèle. |
 
-Le laboratoire unique partage `#captureInput` et l’événement `war-results-capture-batch`. Il comporte trois sections repliables. Le runner isolé du moteur Résultat se trouve dans `docs/war-results-lab-v1-5-2.js`. L’analyse combinée des trois moteurs n’est pas activée : il n’existe pas de point d’entrée commun permettant d’obtenir les trois résultats indépendamment, notamment parce que le localisateur Identité indépendant manque. Aucun bouton combiné fictif ni consolidation prédictive n’a été ajouté.
+Le laboratoire unique partage `#captureInput` et l’événement `war-results-capture-batch`. Il comporte trois sections repliables. Le runner isolé du moteur Résultat se trouve dans `docs/war-results-lab-v1-5-2.js`; Identité utilise l’orchestration manuelle déjà existante. L’analyse combinée n’est pas activée : les trois résultats n’ont pas encore de contrat commun de sortie, d’état et de consolidation testé. Aucun bouton combiné fictif ni consolidation prédictive n’a été ajouté.
 
 ## Profil numérique recommandé
 
@@ -41,7 +41,7 @@ Le bouton standard expose directement la synthèse numérique et les diagnostics
 
 Le moteur Résultat a un lancement individuel sur les captures déjà importées. Chaque capture fournit un état reconnu, abstention ou erreur technique. Une image décodée est libérée dans `finally`; aucun résultat ne déclenche l’enregistrement de guerre. Son export local versionné n’inclut pas les pixels source.
 
-Le moteur Identité conserve son point d’entrée et son usage dans le parcours normal, mais le laboratoire V1.5.2 n’affiche pas une action trompeuse : il ne peut produire une décision indépendante sans régions et worker OCR établis. La future finalisation devra lui fournir ces dépendances isolément avant qu’un parcours combiné soit fiable.
+Le moteur Identité conserve son point d’entrée et son usage en production. Son action de laboratoire utilise le parcours déjà présent pour les zones proportionnelles et `analyzeField`, qui appelle `analyzeRegion` avec le worker local. Le diagnostic reste indépendant des autres moteurs. La stratégie de localisation des noms n’est pas déclarée validée; la section permet de l’évaluer sans déclencher le parcours normal.
 
 ## Validation effectuée
 
@@ -59,10 +59,9 @@ Le fichier permanent vérifié reste strictement conforme : 88 références (48 
 
 ## Points restant avant l’intégration des trois moteurs
 
-1. Fournir au moteur Identité un localisateur autonome des deux régions et une orchestration OCR dédiée, avec états et export isolés.
-2. Tester cette interface Identité sur des captures réelles; finaliser son mode de référence séparément.
-3. Ajouter une consolidation par capture seulement après que les trois moteurs aient des contrats de sortie indépendants et des états complets.
-4. Ne pas intégrer le Template Matching expérimental au flux normal tant que la validation générale sur les 43 captures n’est pas terminée.
+1. Tester la localisation proportionnelle et l’OCR Identité sur des captures réelles; finaliser son mode de référence séparément.
+2. Ajouter une consolidation par capture seulement après que les trois moteurs aient des contrats de sortie indépendants et des états complets.
+3. Ne pas intégrer le Template Matching expérimental au flux normal tant que la validation générale sur les 43 captures n’est pas terminée.
 
 ## Validation iPhone prévue pour la campagne
 
@@ -71,7 +70,7 @@ Le fichier permanent vérifié reste strictement conforme : 88 références (48 
 3. Ouvrir « Moteur Numérique » puis appuyer sur « Analyser les scores et trophées »; aucune case technique n’est à régler.
 4. Suivre l’état. En cas de rapport partiel, ouvrir « Réglages expérimentaux avancés — OCR et Template Matching » puis « Template Matching V1 » et appuyer sur « Relancer les champs en échec ou non traités ». La configuration doit rester identique; le seuil peut être modifié seulement pour l’analyse de sensibilité.
 5. Télécharger la synthèse numérique JSON et les diagnostics d’isolation JSON via les deux boutons affichés sous le profil.
-6. Pour tester Résultat isolément, ouvrir sa section et utiliser son bouton ainsi que son export JSON. L’identité indépendante n’est pas encore fournie; ne pas lancer l’analyse normale en prétendant isoler ce moteur.
+6. Pour tester Résultat isolément, ouvrir sa section et utiliser son bouton ainsi que son export JSON. Pour évaluer Identité séparément, ouvrir sa section et lancer « Tester les deux noms d’alliance »; vérifier les propositions et télécharger ses diagnostics JSON. Cette action utilise le localisateur proportionnel existant et son résultat reste expérimental.
 
 ## Retour arrière
 
