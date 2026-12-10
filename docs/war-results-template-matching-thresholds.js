@@ -88,9 +88,15 @@
   }
 
   function applyThreshold(report, threshold) {
-    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 0.1) throw new RangeError("Le seuil doit être compris entre 0 et 0,100.");
+    const thresholdFor = (field) => {
+      const value = typeof threshold === "number" ? threshold : Number(threshold?.[field?.field] ?? threshold?.default);
+      if (!Number.isFinite(value) || value < 0 || value > 0.1) throw new RangeError("Chaque seuil doit être compris entre 0 et 0,100.");
+      return value;
+    };
     const morphologyApi = typeof globalThis !== "undefined" ? globalThis.WarResultsTemplateMatchingMorphology : null;
     for (const field of report?.fields || []) for (const config of field.configurations || []) {
+      const fieldThreshold = thresholdFor(field);
+      config.appliedThreshold = fieldThreshold;
       if (!Object.hasOwn(config, "referenceThreshold")) {
         config.referenceThreshold = 0.025;
         config.referenceReconstructed = config.reconstructed ?? null;
@@ -98,14 +104,14 @@
       for (const glyph of config.glyphResults || []) {
         if (!Object.hasOwn(glyph, "initialProposedDigit")) glyph.initialProposedDigit = glyph.proposedDigit ?? null;
         if (!Object.hasOwn(glyph, "initialAmbiguity")) glyph.initialAmbiguity = glyph.ambiguity ?? null;
-        const decision = decide(glyph, threshold);
+        const decision = decide(glyph, fieldThreshold);
         glyph.proposedDigit = decision.proposedDigit;
         glyph.ambiguity = decision.reason;
-        glyph.thresholdDecision = { threshold, proposedDigit: decision.proposedDigit, abstentionReason: decision.reason };
+        glyph.thresholdDecision = { threshold: fieldThreshold, proposedDigit: decision.proposedDigit, abstentionReason: decision.reason };
         if (glyph.morphology?.rank && morphologyApi) {
           glyph.morphology.thresholdDecisions ||= {};
-          glyph.morphology.thresholdDecisions[String(threshold)] = morphologyApi.decide(glyph.morphology.rank, glyph, threshold);
-          glyph.morphology.finalDecision = glyph.morphology.thresholdDecisions[String(threshold)];
+          glyph.morphology.thresholdDecisions[String(fieldThreshold)] = morphologyApi.decide(glyph.morphology.rank, glyph, fieldThreshold);
+          glyph.morphology.finalDecision = glyph.morphology.thresholdDecisions[String(fieldThreshold)];
         }
       }
       config.reconstructed = config.glyphResults.map((g) => g.proposedDigit ?? "?").join("");
@@ -118,7 +124,10 @@
         })()]));
       }
     }
-    report.thresholdAnalysis = { referenceThreshold: 0.025, selectedThreshold: threshold, simulatedThresholds: PRESETS.map((value) => ({ threshold: value, configurations: summarize(report, value) })) };
+    report.thresholdAnalysis = { referenceThreshold: 0.025,
+      selectedThreshold: typeof threshold === "number" ? threshold : null,
+      selectedThresholds: typeof threshold === "number" ? null : { ...threshold },
+      simulatedThresholds: PRESETS.map((value) => ({ threshold: value, configurations: summarize(report, value) })) };
     return report.thresholdAnalysis;
   }
 

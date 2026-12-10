@@ -15,11 +15,14 @@
     if (!Number.isFinite(value) || value < 0 || value > 0.1) throw new RangeError("Le seuil doit être compris entre 0 et 0,100.");
     return value;
   }
+  function reportThresholds(report) { return report?.configurations?.fieldThresholds || Number(report?.configurations?.selectedThreshold ?? 0.025); }
   function updateThresholdResults() {
     if (!lastReport || !thresholdTools) return;
     let threshold;
     try { threshold = selectedThreshold(); }
     catch (error) { status(error.message, true); return; }
+    lastReport.configurations.fieldThresholds = null;
+    lastReport.configurations.profile = { id: "custom", version: null };
     thresholdTools.applyThreshold(lastReport, threshold);
     applyMorphologyThreshold(lastReport, threshold);
     lastReport.configurations.selectedThreshold = threshold;
@@ -224,7 +227,7 @@
     }
   }
   function evaluate(report, fieldResult) {
-    thresholdTools.applyThreshold(report, Number(report.configurations.selectedThreshold ?? 0.025));
+    thresholdTools.applyThreshold(report, reportThresholds(report));
     const truth = String(fieldResult.truth || "").replace(/\D/g, "");
     for (const run of fieldResult.configurations) {
       run.evaluation = truth ? { truth, exactField: run.reconstructed === truth,
@@ -250,10 +253,11 @@
     const api = root.WarResultsTemplateMatchingMorphology;
     if (!api) return;
     for (const field of report?.fields || []) for (const config of field.configurations || []) {
+      const fieldThreshold = typeof threshold === "number" ? threshold : Number(threshold?.[field.field] ?? threshold?.default);
       let accepted = 0, interventions = 0, elapsedMs = 0;
       for (const glyph of config.glyphResults || []) {
         if (!glyph.morphology?.rank) continue;
-        api.applyThreshold(glyph, threshold);
+        api.applyThreshold(glyph, fieldThreshold);
         const decision = glyph.morphology.finalDecision;
         if (decision.proposedDigit != null) accepted++;
         if (decision.intervened) interventions++;
@@ -445,13 +449,15 @@
     const label = field.processingStatus === "not-localized" ? "Champ non localisé" : field.processingStatus === "not-segmented" ? "Glyphes non segmentés" : "Champ non analysé";
     return `<p class="analysis-status">${label} : ${field.error.message || field.error}</p>`;
   }
-  async function run(retryOnly = false) {
+  async function run(retryOnly = false, options = {}) {
     const selected = selectedFields(), representations = checked("data-tm-representation"), selectedCorpora = checked("data-tm-corpus"), strategies = checked("data-tm-mask-strategy");
     const morphologyEnabled = Boolean($("#templateMatchingMorphologyV15")?.checked);
     const trophyLocatorStrategy = $("#templateMatchingTrophyLocatorStrategy")?.value === "icon-anchored-total" ? "icon-anchored-total" : "current";
     if (!files.length || !selected.length || !representations.length || !selectedCorpora.length || !strategies.length) { status("Importe des captures et sélectionne des champs, représentations, stratégies de masque et corpus.", true); return; }
-    try { selectedThreshold(); } catch (error) { status(error.message, true); return; }
     const previousReport = retryOnly ? lastReport : null;
+    const requestedProfile = options.profile || (retryOnly && previousReport?.configurations?.profile?.id === REFERENCE_PROFILE.id ? REFERENCE_PROFILE : null);
+    const fieldThresholds = requestedProfile?.fieldThresholds || null;
+    try { if (!fieldThresholds) selectedThreshold(); else for (const value of Object.values(fieldThresholds)) if (!Number.isFinite(value) || value < 0 || value > 0.1) throw new RangeError("Seuil de profil invalide."); } catch (error) { status(error.message, true); return; }
     if (retryOnly && (!previousReport || previousReport.schema !== "msf-template-matching-report")) { status("Aucune campagne partielle à reprendre.", true); return; }
     const button = $("#runTemplateMatchingButton"); button.disabled = true;
     let captureManifest;
@@ -468,15 +474,18 @@
         && old?.excludeSourceCapture === $("#templateMatchingExcludeCapture").checked
         && old?.compareFullCorpus === $("#templateMatchingCompareFullCorpus").checked
         && old?.includeOwnershipDiagnostics === $("#templateMatchingOwnershipDiagnostics").checked;
+      const sameProfile = JSON.stringify(old?.fieldThresholds || null) === JSON.stringify(fieldThresholds)
+        && (old?.profile?.id || "custom") === (requestedProfile?.id || "custom");
       if (!sameCaptureSet(previousReport.captureManifest, captureManifest)) {
         button.disabled = false; status("Les captures importées ne correspondent pas à la campagne interrompue. Réimporte les mêmes fichiers avant la reprise.", true); return;
       }
-      if (!compatible) { button.disabled = false; status("Les paramètres de la campagne ont changé. Restaure les mêmes champs, corpus, stratégies et options avant la reprise ; le seuil peut changer.", true); return; }
+      if (!compatible || !sameProfile) { button.disabled = false; status("Les paramètres de la campagne ont changé. Restaure les mêmes champs, corpus, stratégies, profil et options avant la reprise ; le seuil peut changer.", true); return; }
     }
     const resultsPanel = $("#templateMatchingResults"); releasePreviewCanvases(resultsPanel);
     if (!retryOnly) { fieldPreviews.clear(); resultsPanel.replaceChildren(); previewPayloads.clear(); previewIdsByDimensions.clear(); nextPreviewId = 1; }
     $("#copyTemplateMatchingJsonButton").disabled = true; $("#exportTemplateMatchingJsonButton").disabled = true;
     $("#exportTemplateMatchingSummaryJsonButton").disabled = true; $("#exportTemplateMatchingIsolationJsonButton").disabled = true;
+    updateReferenceExports(null);
     status("Chargement de la bibliothèque permanente…");
     const report = previousReport || { schema: "msf-template-matching-report", schemaVersion: 1, reportStatus: "incomplete", analysisCompleted: false,
       captureManifest,
@@ -487,9 +496,11 @@
         morphologyVersion: morphologyEnabled ? root.WarResultsTemplateMatchingMorphology?.version || null : null,
         morphologyDecisionLimits: morphologyEnabled ? root.WarResultsTemplateMatchingMorphology?.DECISION_LIMITS || null : null,
         compareFullCorpus: $("#templateMatchingCompareFullCorpus").checked, includeOwnershipDiagnostics: $("#templateMatchingOwnershipDiagnostics").checked,
-        initialAbstentionGap: .025, selectedThreshold: selectedThreshold(), shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
+        profile: requestedProfile ? { id: requestedProfile.id, version: requestedProfile.version } : { id: "custom", version: null },
+        fieldThresholds, initialAbstentionGap: .025, selectedThreshold: fieldThresholds ? null : selectedThreshold(),
+        shiftTolerancePixels: 1, classAggregation: "mean-of-top-three-per-class" },
       library: { totalReferences: 0, excludedReferencesByCapture: {}, referencesByDigit: {}, version: null }, fields: [], diagnostics: [], warnings: [], elapsedMs: 0 };
-    report.configurations.selectedThreshold = selectedThreshold();
+    report.configurations.selectedThreshold = fieldThresholds ? null : selectedThreshold();
     report.configurations.fields = selected;
     report.reportStatus = "incomplete"; report.analysisCompleted = false; delete report.failure;
     lastReport = report;
@@ -682,22 +693,23 @@
       report.elapsedMs = performance.now() - started; report.completedAt = new Date().toISOString();
       report.performance = summarizePerformance(report);
       report.processingSummary = summarizeProcessing(report, files.length, selected.length);
-      thresholdTools.applyThreshold(report, selectedThreshold());
-      applyMorphologyThreshold(report, selectedThreshold());
-      report.configurations.selectedThreshold = selectedThreshold();
+      thresholdTools.applyThreshold(report, reportThresholds(report));
+      applyMorphologyThreshold(report, reportThresholds(report));
+      report.configurations.selectedThreshold = fieldThresholds ? null : selectedThreshold();
       activeContext = { stage: "render-report", functionName: "render / renderPreviewCanvases", data: { type: "diagnostic report", fields: report.fields.length } };
       render(report); evaluate(report, report.fields[0] || { configurations: [] });
       status(report.analysisCompleted ? `Comparaison terminée · ${processingSummary.processedFields}/${processingSummary.requestedFields} champs.`
         : `Rapport partiel · ${processingSummary.processedFields} traités, ${processingSummary.technicalFailures} en échec, ${processingSummary.pendingFields} en attente. Les résultats disponibles sont finalisés et exportables.`, !report.analysisCompleted);
       const retryButton = $("#retryIncompleteTemplateMatchingButton"); if (retryButton) retryButton.hidden = report.analysisCompleted;
+      updateReferenceExports(report);
     } catch (error) {
       const diagnostic = { ...activeContext, error: { name: error?.name || "Error", message: error?.message || String(error), stack: error?.stack || null } };
       if (!report.diagnostics.some((entry) => entry.error?.stack === diagnostic.error.stack && entry.stage === diagnostic.stage)) report.diagnostics.push(diagnostic);
       report.reportStatus = "incomplete"; report.completedAt = new Date().toISOString(); report.elapsedMs = performance.now() - started; report.failure = diagnostic;
       report.performance = summarizePerformance(report);
       report.processingSummary = summarizeProcessing(report, files.length, selected.length);
-      try { thresholdTools.applyThreshold(report, selectedThreshold()); applyMorphologyThreshold(report, selectedThreshold());
-        report.configurations.selectedThreshold = selectedThreshold(); } catch (thresholdError) {
+      try { thresholdTools.applyThreshold(report, reportThresholds(report)); applyMorphologyThreshold(report, reportThresholds(report));
+        report.configurations.selectedThreshold = fieldThresholds ? null : selectedThreshold(); } catch (thresholdError) {
         report.diagnostics.push({ stage: "partial-threshold-finalization", error: { name: thresholdError?.name || "Error", message: thresholdError?.message || String(thresholdError) } });
       }
       lastReport = report;
@@ -707,6 +719,7 @@
       $("#exportTemplateMatchingSummaryJsonButton").disabled = false;
       updateIsolationExportButton(report);
       const retryButton = $("#retryIncompleteTemplateMatchingButton"); if (retryButton) retryButton.hidden = false;
+      updateReferenceExports(report);
     }
     finally { button.disabled = false; }
   }
@@ -764,7 +777,9 @@
   function exportCompactFile() {
     const compact = { schema: "msf-template-matching-numeric-summary", schemaVersion: 2,
       reportStatus: lastReport?.reportStatus || "unknown", analysisCompleted: Boolean(lastReport?.analysisCompleted),
-      selectedThreshold: lastReport?.configurations?.selectedThreshold ?? null, processingSummary: lastReport?.processingSummary || null,
+      profile: lastReport?.configurations?.profile || { id: "custom", version: null },
+      selectedThreshold: lastReport?.configurations?.selectedThreshold ?? null,
+      selectedThresholds: lastReport?.configurations?.fieldThresholds || null, processingSummary: lastReport?.processingSummary || null,
       report: thresholdTools.compactReport(lastReport) };
     const blob = new Blob([JSON.stringify(compact)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
     a.href = url; a.download = "msf-template-matching-numeric-summary.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -780,6 +795,8 @@
         recognitionStrategy: report?.configurations?.recognitionStrategy || "template-matching-v1.4-reference",
         morphologyVersion: report?.configurations?.morphologyVersion || null,
         morphologyDecisionLimits: report?.configurations?.morphologyDecisionLimits || null,
+        profile: report?.configurations?.profile || { id: "custom", version: null },
+        fieldThresholds: report?.configurations?.fieldThresholds || null,
         trophyLocatorStrategy: report?.configurations?.trophyLocatorStrategy || "current",
         excludeSourceCapture: Boolean(report?.configurations?.excludeSourceCapture), compareFullCorpus: Boolean(report?.configurations?.compareFullCorpus),
         selectedThreshold: report?.configurations?.selectedThreshold ?? 0.025, includeOwnershipDiagnostics: Boolean(report?.configurations?.includeOwnershipDiagnostics) },
@@ -796,6 +813,7 @@
         cropDimensions: field.cropDimensions || null, ownershipDiagnostics: field.ownershipDiagnostics,
         recognitionDiagnostics: (field.configurations || []).filter((config) => config.morphologyVersion).map((config) => ({
           requestedRecognitionStrategy: config.requestedRecognitionStrategy, morphologyVersion: config.morphologyVersion,
+          appliedThreshold: config.appliedThreshold ?? null,
           maskStrategy: config.maskStrategy, representation: config.representation, corpus: config.corpus, exclusion: config.exclusion,
           elapsedMs: config.morphologyElapsedMs || 0,
           glyphs: (config.glyphResults || []).map((glyph, index) => ({ position: index + 1,
@@ -813,27 +831,65 @@
     const button = $("#exportTemplateMatchingIsolationJsonButton");
     if (button) button.disabled = !report || !report.fields?.some((field) => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64 || field.locatorDiagnostics);
   }
+  function updateReferenceExports(report = lastReport) {
+    const summary = $("#numericReferenceSummaryExportButton"), isolation = $("#numericReferenceIsolationExportButton");
+    if (summary) summary.disabled = !report;
+    if (isolation) isolation.disabled = !report || !report.fields?.some((field) => field.ownershipDiagnostics?.fieldRaster?.rgbaBase64 || field.locatorDiagnostics);
+  }
   function exportIsolationFile() {
     const payload = isolationPayload(lastReport);
       if (!payload.fields.length) { status("Aucun diagnostic approfondi de localisation ou d’isolation à exporter.", true); return; }
     const blob = new Blob([JSON.stringify(payload)], { type: "application/json" }), url = URL.createObjectURL(blob), a = root.document.createElement("a");
     a.href = url; a.download = "msf-template-matching-isolation-diagnostics.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function updateButton() { $("#runTemplateMatchingButton").disabled = !files.length || !selectedFields().length; }
+  function updateButton() {
+    $("#runTemplateMatchingButton").disabled = !files.length || !selectedFields().length;
+    const reference = $("#runNumericReferenceProfileButton"); if (reference) reference.disabled = !files.length;
+  }
+  const REFERENCE_PROFILE = Object.freeze({ id: "numeric-validation", version: "1.5.2", fieldThresholds: Object.freeze({
+    localScore: 0.010, opponentScore: 0.010, localTrophies: 0.005, opponentTrophies: 0.005
+  }) });
+  function selectOnly(selector, attribute, value) {
+    root.document.querySelectorAll(selector).forEach((input) => { input.checked = input.getAttribute(attribute) === value; });
+  }
+  async function runReferenceProfile() {
+    if (!files.length) { status("Importe les captures dans la zone commune avant de lancer le profil numérique.", true); return; }
+    if (lastReport && !root.confirm("Le lancement du profil de référence remplacera le rapport numérique affiché. Les captures, corrections saisies et exports déjà téléchargés restent inchangés. Continuer ?")) return;
+    if ($("#labEngineSelect")?.value !== "numeric") {
+      $("#labEngineSelect").value = "numeric";
+      root.WarResultsVisionLaboratory?.renderFields?.("numeric");
+    }
+    const fields = root.document.querySelectorAll("#laboratoryFields input[data-lab-field]"); fields.forEach((input) => { input.checked = true; });
+    selectOnly("input[data-tm-representation]", "data-tm-representation", "native");
+    selectOnly("input[data-tm-corpus]", "data-tm-corpus", "score");
+    selectOnly("input[data-tm-mask-strategy]", "data-tm-mask-strategy", "adaptive-quality");
+    $("#templateMatchingMorphologyV15").checked = true;
+    $("#templateMatchingTrophyLocatorStrategy").value = "icon-anchored-total";
+    $("#templateMatchingExcludeCapture").checked = true;
+    $("#templateMatchingCompareFullCorpus").checked = false;
+    $("#templateMatchingOwnershipDiagnostics").checked = true;
+    updateButton();
+    await run(false, { profile: REFERENCE_PROFILE });
+  }
   function init() {
     const panel = $("#templateMatchingPanel"); if (!panel || panel.dataset.ready) return; panel.dataset.ready = "true";
     root.addEventListener("war-results-capture-batch", (e) => { files = (e.detail || []).filter((x) => x.file).map((x) => ({ file: x.file, name: x.name || x.file.name })); updateButton(); });
     $("#laboratoryFields").addEventListener("change", updateButton);
     $("#runTemplateMatchingButton").addEventListener("click", () => run(false));
+    $("#runNumericReferenceProfileButton")?.addEventListener("click", runReferenceProfile);
     $("#retryIncompleteTemplateMatchingButton")?.addEventListener("click", () => run(true));
     $("#copyTemplateMatchingJsonButton").addEventListener("click", async () => { try { await root.navigator.clipboard.writeText(json()); status("Diagnostics JSON copié."); } catch (e) { status(`Copie indisponible : ${e.message}`, true); } });
     $("#exportTemplateMatchingJsonButton").addEventListener("click", exportFile);
     $("#exportTemplateMatchingSummaryJsonButton").addEventListener("click", exportCompactFile);
     $("#exportTemplateMatchingIsolationJsonButton").addEventListener("click", exportIsolationFile);
+    $("#numericReferenceSummaryExportButton")?.addEventListener("click", exportCompactFile);
+    $("#numericReferenceIsolationExportButton")?.addEventListener("click", exportIsolationFile);
     const preset = $("#templateMatchingThresholdPreset"), custom = $("#templateMatchingCustomThreshold");
     preset.addEventListener("change", () => { custom.disabled = preset.value !== "custom"; if (lastReport) updateThresholdResults(); });
     custom.addEventListener("input", () => { if (preset.value === "custom" && lastReport) updateThresholdResults(); });
     updateButton();
   }
+  root.WarResultsTemplateMatchingUI = Object.freeze({ run: () => run(false), retry: () => run(true), runReferenceProfile,
+    getReport: () => lastReport, referenceProfile: REFERENCE_PROFILE });
   if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", init, { once: true }); else init();
 })(typeof window !== "undefined" ? window : globalThis);

@@ -285,3 +285,9 @@
 .ocr-alignment-overlay svg{pointer-events:none}
 .ocr-align-symbol{fill:rgba(67,218,255,.08);stroke:#43daff;stroke-width:2;vector-effect:non-scaling-stroke}
 .ocr-align-glyph{fill:rgba(96,240,149,.06);stroke:#60f095;stroke-width:2;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+.engine-lab-section{margin:10px 0;padding:10px;border:1px solid #35425e;border-radius:12px;background:#151b31}
+.engine-lab-section>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#e5e9ff}
+.engine-lab-section[open]>summary{margin-bottom:8px}
+#runNumericReferenceProfileButton{width:100%;margin:8px 0}
+#numericEngineLab{border-color:#546b9b}
+#templateMatchingResults>.tm-field{margin:8px 0}
