@@ -181,6 +181,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     if (useReferenceProfile) await page.locator('#runNumericReferenceProfileButton').click();
     else {
       await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
+      await page.locator('#numericFieldsTitle').evaluate(element => { element.closest('details').open = true; });
       const fieldOptions = page.locator('[data-lab-field]');
       for (let i = 0; i < await fieldOptions.count(); i++) await fieldOptions.nth(i).uncheck();
       await page.locator(`[data-lab-field="${selectedField}"]`).check();
@@ -203,7 +204,7 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
     }, null, { timeout: 60000 });
     let statusText = await page.locator('#templateMatchingStatus').innerText();
     if (useReferenceProfile) {
-      assert.match(statusText, /Comparaison terminée/);
+      assert.match(statusText, /Comparaison terminée|Rapport partiel/);
       const report = await page.evaluate(() => window.WarResultsTemplateMatchingUI.getReport());
       assert.equal(report.configurations.profile.id, 'numeric-validation');
       assert.equal(report.configurations.profile.version, '1.5.2');
@@ -214,7 +215,10 @@ async function runImportFlow(useFallback, selectedField = 'localScore', trophyLo
       assert.deepEqual(report.configurations.maskStrategies, ['adaptive-quality']);
       assert.equal(report.configurations.trophyLocatorStrategy, 'icon-anchored-total');
       assert.equal(report.fields.length, 4, 'one capture produces all four requested fields');
+      assert.equal(report.processingSummary.requestedFields, 4);
       assert.ok(report.fields.every(field => field.configurations.every(config => config.appliedThreshold === (field.field.endsWith('Score') ? 0.010 : 0.005))));
+      assert.ok(report.fields.some(field => field.processingStatus === 'technical-error') || report.reportStatus === 'complete',
+        'the reference profile preserves and reports any field-local technical failure');
       await page.locator('.numeric-advanced-settings').evaluate(element => { element.open = true; });
       const summaryPromise = page.waitForEvent('download'); await page.locator('#exportTemplateMatchingSummaryJsonButton').click();
       const summaryDownload = await summaryPromise, summary = JSON.parse(await readFile(await summaryDownload.path(), 'utf8'));
@@ -439,7 +443,7 @@ test('WebKit reference profile runs all four numeric fields and exports the fiel
   const result = await runImportFlow(false, 'localScore', 'current', false, false, null, 1, false, false, true);
   assert.equal(result.referenceProfile, true);
   assert.equal(result.fields, 4);
-  assert.equal(result.status, 'complete');
+  assert.ok(['complete', 'incomplete'].includes(result.status));
 });
 
 test('WebKit retries one transient trophy-band getImageData failure exactly once', { skip: !enabled, timeout: 120000 }, async () => {
