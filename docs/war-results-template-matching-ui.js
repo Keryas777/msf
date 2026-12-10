@@ -855,6 +855,10 @@
   async function runReferenceProfile() {
     if (!files.length) { status("Importe les captures dans la zone commune avant de lancer le profil numérique.", true); return; }
     if (lastReport && !root.confirm("Le lancement du profil de référence remplacera le rapport numérique affiché. Les captures, corrections saisies et exports déjà téléchargés restent inchangés. Continuer ?")) return;
+    if ($("#labEngineSelect")?.value !== "numeric") {
+      $("#labEngineSelect").value = "numeric";
+      root.WarResultsVisionLaboratory?.renderFields?.("numeric");
+    }
     const fields = root.document.querySelectorAll("#laboratoryFields input[data-lab-field]"); fields.forEach((input) => { input.checked = true; });
     selectOnly("input[data-tm-representation]", "data-tm-representation", "native");
     selectOnly("input[data-tm-corpus]", "data-tm-corpus", "score");
