@@ -572,6 +572,7 @@ test('WebKit permanent-corpus batch preserves encoding diagnostics through all f
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const captures=await makePermanentCorpusCaptures(page);
     await page.locator('#captureInput').setInputFiles(captures.map(({name,mimeType,buffer})=>({name,mimeType,buffer})));
+    await page.locator('#numericFieldsTitle').evaluate(element => { element.closest('details').open = true; });
     assert.equal(await page.locator('[data-lab-field]:checked').count(),4,'all four numerical fields are selected');
     await page.locator('#templateMatchingPanel > summary').click();
     await page.locator('[data-tm-representation="native"]').check();
@@ -685,6 +686,7 @@ test('WebKit targeted isolation export reconstructs two score fields from the pe
     await page.goto(`http://127.0.0.1:${server.address().port}/war-results-vision.html`);
     const capture=(await makePermanentCorpusCaptures(page))[3];
     await page.locator('#captureInput').setInputFiles({name:'Athéna-diagnostic-technique.png',mimeType:capture.mimeType,buffer:capture.buffer});
+    await page.locator('#numericFieldsTitle').evaluate(element => { element.closest('details').open = true; });
     await page.locator('[data-lab-field="localTrophies"]').uncheck();
     await page.locator('[data-lab-field="opponentTrophies"]').uncheck();
     assert.equal(await page.locator('[data-lab-field]:checked').count(),2);
