@@ -273,3 +273,35 @@ Test de classement non filtré par label sur les 82 glyphes déjà isolés, seui
 Un outil reproductible de calibration supervisée est enregistré dans experiments/war-result-recognition/tools/calibrate_identity_fonts.py (NumPy, SciPy, Pillow, lz4). Commande : python experiments/war-result-recognition/tools/calibrate_identity_fonts.py /private/msf-10.5.0.data.gz /private/identity-ranking-corpus-v1.json /private/screenshots. Les réglages par rang sont explicitement réservés au benchmark. Il reproduit la méthode du prototype indépendant ; le fichier exact du dépôt n'a pas été exécuté intégralement localement. Les références et les rasters ne sont pas committés.
 
 Prochaine priorité : calibrer plusieurs rendus SDF sur des glyphes réels sans changer le code Unicode, mesurer les ambiguïtés et la marge de classement, exploiter des références supplémentaires pour les alphabets décoratifs (contours disponibles ou exemples empiriques confirmés), puis passer à des captures non utilisées pour la conception. Ne pas assouplir simplement les seuils pour réduire les abstentions. Conserver la distinction code Unicode / famille / poids / rendu / couleur. Aucune modification du moteur JS ni du parcours de production dans cette étape, pas de fusion, pas de déploiement. La branche est très en retard sur main : synchronisation et validation du laboratoire commun restent nécessaires. Les packs externes sont toujours facultatifs.
+
+## Étape contours natifs et polices libres complémentaires
+
+Les sources externes officielles ont été identifiées : https://notofonts.github.io/math/ ; https://github.com/notofonts/symbols ; https://github.com/liberationfonts/liberation-fonts. Le studio Swell Type décrit la police conçue pour MSF et commercialisée comme Ultimatum (https://swelltype.com/custom-fonts/marvel-strike-force/). L'identité exacte entre cette version commerciale et les Ultimus internes n'est pas prouvée. Aucun achat ni téléchargement de police commerciale. Téléchargement direct raw.githubusercontent.com impossible (DNS), donc utilisation des versions libres installées localement, pas des versions les plus récentes vérifiées.
+
+generate_identity_outline_packs.py, exécuté localement (FNV-1a 4de56594, 4139 caractères, identique au code enregistré), génère des silhouettes hors ligne à partir des contours SFNT détectés dans resources.assets (SHA-256 déjà vérifié) ou de fichiers de police fournis. Il conserve nom, version, SHA-256 du fichier de police, provenance, paramètres de rendu et métriques. Les références sont binarisées avec Pillow/FreeType, 32 px et seuil alpha 128 par défaut. Paramètres ajustables ; ce n'est pas le rendu TMP. La sélection des plages Unicode est fixe ; les caractères de contrôle, marques combinantes isolées et espaces sont exclus. 17 fichiers embarqués identifiés, 12 collections de silhouettes non vides (9124 références, 1784 Unicode distincts), quatre CJK et une police emoji réservées pour un chantier ultérieur. Les six versions libres locales donnent 7025 références, 3457 Unicode distincts.
+
+| Police externe locale | Version | Références |
+|---|---|---:|
+| Noto Sans Math | 2.001 | 1209 |
+| Noto Sans Symbols | 2.001 | 435 |
+| Noto Sans Symbols2 | 2.003 | 375 |
+| Noto Sans Regular | 2.004 | 1714 |
+| Noto Sans Bold | 2.004 | 1714 |
+| Liberation Sans | 2.1.5 | 1578 |
+
+996 références du bloc Mathematical Alphanumeric Symbols dans Noto Sans Math. Les Noto Sans embarqués sont version 1.04 et Liberation Sans 2.00.1 ; ne pas assimiler aux versions externes. Aucun fichier de police ni pack publié. Le nom de police et sa couverture ne prouvent pas son utilisation effective pour un glyphe MSF.
+
+Reproduction : extraire resources.assets via read_shared_assets(raw, 'resources.assets') de extract_identity_pack.py, puis python generate_identity_outline_packs.py /private/native.json --resources /private/resources.assets ; pour les polices libres, répéter --font /chemin/local/vers/police.ttf avec les six fichiers autorisés. Générer séparément les packs SDF aux seuils 96,128,160 avec --include-fallbacks, puis réunir les trois listes JSON pour la comparaison multirendu. Ne pas dépasser 10000 références dans createGlyphLibrary. Les sources restent des entrées privées.
+
+Benchmark réel sur les mêmes 82 glyphes supervisés que l'étape précédente. SHA-256 des dix captures vérifiés, 82 rasters régénérés depuis manifest/réglages et identiques octet pour octet dans leurs champs au corpus local précédent. Nouveau --export-queries dans calibrate_identity_fonts.py : python calibrate_identity_fonts.py /private/msf-10.5.0.data.gz /private/manifest.json /private/screenshots --export-queries /private/queries.json. Le protocole local a été reproduit ; le script distant modifié n'a pas été exécuté intégralement dans le conteneur. Nouveau benchmark_identity_library_sets.cjs : node benchmark_identity_library_sets.cjs /private/queries.json /private/sets.json, où sets est une liste d'objets {id,sources:[{path,fonts?}]} (fonts filtre les metadata.font, facultatif). Exemple sources pour le jeu SDF + décoratif : [{path:"/private/sdf128.json"},{path:"/private/external.json",fonts:["Noto Sans Math Regular","Noto Sans Symbols Regular","Noto Sans Symbols2 Regular"]}]. Smoke test réussi dans l'isolat JS. Mesures ci-dessous exécutées sous Node sur le vrai bloc matcher (FNV-1a 7e6e3419, 10702 caractères, contrôlé contre GitHub), et non par le script CLI final du dépôt.
+
+| Collection | Références | Top1 | Top5 | Proposition correcte | Fausse | Abstention |
+|---|---:|---:|---:|---:|---:|---:|
+| SDF 128 | 2277 | 49 | 76 | 2 | 0 | 80 |
+| Contours internes seuls | 9124 | 44 | 62 | 3 | 0 | 79 |
+| Contours externes seuls | 7025 | 2 | 17 | 0 | 2 | 80 |
+| SDF 128 + trois familles décoratives | 4296 | 48 | 73 | 2 | 0 | 80 |
+| SDF 96/128/160 | 6690 | 43 | 70 | 2 | 0 | 80 |
+| SDF multirendu + décoratives | 8709 | 43 | 70 | 2 | 0 | 80 |
+
+Tolerant-shape, mêmes seuils 0,90/0,04, mêmes glyphes déjà isolés, labels visuels provisoires. Ne pas extrapoler aux noms complets, caractères décoratifs, nouvelles captures, ni à Safari. Les 3 collections décoratives ajoutent 2019 références mais dégradent légèrement le classement latin ; le multirendu brut dégrade aussi le classement. Les deux erreurs des seuls contours externes montrent que la couverture seule ne suffit pas. Recommandation : SDF128 demeure référence expérimentale principale pour les caractères classiques ; collections spécialisées à évaluer par des hypothèses alternatives et sur un corpus Unicode décoratif confirmé, sans fusion globale ni abaissement aveugle des seuils. Tester les variantes d'un même caractère avec une calibration appropriée et comparer l'OCR. La limite 10000 reste inchangée. Aucun changement de production, aucun changement du matcher, aucune fusion ou publication. Branche toujours en retard sur main.
