@@ -233,3 +233,43 @@ Mesures sur les 40 régions, par comparaison NumPy/SciPy puis exécution Node de
 21513 pixels ajoutés, 0 pixel de l'ancien masque retiré. Le nouveau masque retrouve visuellement le préfixe noir du rang 35, mais aucune précision/rappel pixel n'est calculable sans annotation. Le compte historique non nul (163) diffère de l'audit sur une sous-zone plus étroite ; ne pas assimiler à une récupération du texte entier. Le seuil vaut 24 sur les 40 cas : l'ajustement par bruit n'a pas changé le plancher dans ce corpus. Les 32 colonnes servent elles-mêmes à estimer le fond ; zéro détection dans cette marge n'est pas une validation indépendante. 10 régions signalent des pixels au bord ; 9 présentent des pixels dans la marge inférieure. Les recadrages sont provisoires et leur marge doit être corrigée/contrôlée avant validation. Aucun taux de segmentation, de reconnaissance ou de couleur certifiée n'est annoncé.
 
 Reproduction privée : python experiments/war-result-recognition/tools/prepare_identity_crops.py /private/manifest.json /private/screenshots /private/crops.json ; node experiments/war-result-recognition/tools/benchmark_identity_masks.cjs /private/crops.json. Le premier vérifie les empreintes des captures, le second exécute les deux options du vrai moteur. Ne pas committer les entrées privées. Tests ciblés sur gradient, texte noir, RGB saturé, raster intact, marges et erreurs de contrat : 266 assertions glyphes, 38 mots, 39 historiques dans l'isolat JS (343). Aucun test Safari dans cette étape. Priorité suivante : corriger les recadrages, annoter des glyphes réels et identifier objectivement la police native parmi les références disponibles, puis comparer segmentation/matcher sur les images réelles. La branche reste en brouillon, pas de fusion ni publication.
+
+## Étape multipolice — extension des atlas et première calibration réelle (11 décembre 2026)
+
+Reprise après interruption : au début de la session, la PR ne contenait que l'extracteur Ultimus et les travaux précédents sur les masques. Aucun résultat multipolice n'était encore enregistré.
+
+Extraction locale de l'archive WebGL MSF 10.5.0 (Unity 6000.0.67f1), hash sharedassets1.assets a25dbb629c497bb7e178e37d1e49794d2ae18dade9b068d8686fb52c73a81d13 et resources.assets 0d9264f46a5292862cc8282ff69b8101d06b0c34f1b9f1936dc1a5e90d32b808. Quatre nouveaux atlas statiques remplis ; tables caractère/glyphe, unicité des mappings et rectangles vérifiés par lecture binaire locale.
+
+| Police | Dimensions | Mappings | Silhouettes non vides SDF >=128 |
+|---|---:|---:|---:|
+| Ultimus Regular | 1024² | 573 | 567 |
+| Ultimus Medium | 1024² | 571 | 565 |
+| Ultimus Bold | 1024² | 571 | 566 |
+| LiberationSans | 1024² | 250 | 235 |
+| JapanSans70 | 512² | 170 | 170 |
+| JS Synjai Normal | 256² | 87 | 87 |
+| NotoSansHebrew-Regular | 256² | 87 | 87 |
+| Total | | 2309 | 2277 |
+
+941 Unicode distincts parmi les 2277 références non vides, 373 distincts nouveaux par rapport à Ultimus seul. LiberationSans contient 94 caractères ASCII visibles, les trois autres ajouts sont japonais, thaï et hébreu. Aucun caractère Mathematical Alphanumeric Symbols dans les sept collections. Certains autres atlas portant des noms de polices (NotoSans-Bold, Anton, Roboto-Bold, Oswald, Bangers, Electronic Highway Sign) sont vides ou 1×1 dans les objets inspectés ; ne pas considérer ces ressources comme des silhouettes exploitables. Les fichiers de contours TTF/OTF éventuellement disponibles sont une autre source possible, à traiter et étiqueter séparément du rendu SDF natif ; aucune preuve de la police de substitution effective pour chaque caractère du classement.
+
+extract_identity_pack.py accepte désormais --include-fallbacks (option explicite, comportement Ultimus seul préservé) et ajoute les quatre packs avec le hash d'assets et les offsets contrôlés. Le pack reste privé. Reproduction : python experiments/war-result-recognition/tools/extract_identity_pack.py /private/msf-10.5.0.data.gz /private/identity-multipack.json --include-fallbacks. L'extraction locale équivalente a été exécutée à partir des octets sources ; le fichier Python final du dépôt n'a pas été exécuté intégralement dans le conteneur dans cette session. Les 2277 références ont toutes passé la normalisation 24×24 et le chargement effectif dans createGlyphLibrary.
+
+Calibration supervisée : 82 glyphes, 37 labels visuels distincts, sept noms de développement aux rangs 1,13,17,29,30,33,34. Recadrages selon le manifest privé existant. Exploration du seuil local, pente et phase avec nombre attendu de glyphes connu, puis contrôle visuel des bandes et labels sur montage local. Aucun nom des trois captures réservées dans le comparatif de scores. Les réglages sont choisis par nom : ce n'est pas une validation automatique de la segmentation. Les labels sont visuels, pas un référentiel Unicode certifié. Aucun nom décoratif ni caractère de fallback non latin dans ce petit comparatif.
+
+Comparaison numérique indépendante Python/NumPy/SciPy des descripteurs du matcher avec le caractère connu, à quatre seuils SDF ; moyenne du score tolerant-shape par famille éligible. Les trois collections non latines ne comportent pas ces labels, donc pas de score comparable pour elles.
+
+| Seuil SDF | Ultimus Regular | Ultimus Medium | Ultimus Bold | LiberationSans |
+|---|---:|---:|---:|---:|
+| 96 | 0,9015 | 0,9168 | 0,8967 | 0,8543 |
+| 128 | 0,8751 | 0,9253 | 0,9166 | 0,7856 |
+| 160 | 0,6627 | 0,8162 | 0,9005 | 0,5713 |
+| 192 | 0,4113 (8 glyphes) | 0,5127 (76 glyphes) | 0,7460 (82 glyphes) | non disponible |
+
+À 128 : Medium meilleure correspondance pour 55/82, Bold 27/82 ; à 160 : Bold 82/82. Au seuil 96 : Medium 52, Regular 11, Bold 10, LiberationSans 9. Un seuil élevé peut rendre un glyphe vide. Les scores sont des similarités, non des probabilités ; le résultat dépend du seuil et de la préparation. Ultimus Medium à 128 est un bon point de départ sur ces noms classiques, pas une identification exclusive ni définitive de la police de MSF.
+
+Test de classement non filtré par label sur les 82 glyphes déjà isolés, seuil SDF 128, stratégie tolerant-shape, minScore 0,90, minMargin 0,04 : 49 top1, 76 top5, 2 propositions exactes, 0 erronée, 80 abstentions, identiques en Ultimus seul (1698 références) et sept collections (2277 références). Les calculs indépendants ont été confirmés par exécution Node du bloc matcher copié à l'identique du moteur de branche blob b89a750e6447dd2cb6e07be3f1fa2d010a3fd352, bloc trim 10702 caractères, FNV-1a 7e6e3419 vérifiée avant exécution. Le test utilise le matcher réel, mais pas la chaîne automatique complète de traitement. Les égalités et labels confusables restent non résolus. Pas d'augmentation observée des erreurs dans cet échantillon ; pas une preuve de non-régression sur toutes les écritures.
+
+Un outil reproductible de calibration supervisée est enregistré dans experiments/war-result-recognition/tools/calibrate_identity_fonts.py (NumPy, SciPy, Pillow, lz4). Commande : python experiments/war-result-recognition/tools/calibrate_identity_fonts.py /private/msf-10.5.0.data.gz /private/identity-ranking-corpus-v1.json /private/screenshots. Les réglages par rang sont explicitement réservés au benchmark. Il reproduit la méthode du prototype indépendant ; le fichier exact du dépôt n'a pas été exécuté intégralement localement. Les références et les rasters ne sont pas committés.
+
+Prochaine priorité : calibrer plusieurs rendus SDF sur des glyphes réels sans changer le code Unicode, mesurer les ambiguïtés et la marge de classement, exploiter des références supplémentaires pour les alphabets décoratifs (contours disponibles ou exemples empiriques confirmés), puis passer à des captures non utilisées pour la conception. Ne pas assouplir simplement les seuils pour réduire les abstentions. Conserver la distinction code Unicode / famille / poids / rendu / couleur. Aucune modification du moteur JS ni du parcours de production dans cette étape, pas de fusion, pas de déploiement. La branche est très en retard sur main : synchronisation et validation du laboratoire commun restent nécessaires. Les packs externes sont toujours facultatifs.
