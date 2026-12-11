@@ -22,7 +22,7 @@ def unpack(fmt, data, pos):
 def align(pos, n):
     return (pos + n - 1) & ~(n - 1)
 
-def read_shared_assets(raw):
+def read_shared_assets(raw, asset_name='sharedassets1.assets'):
     data = gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw
     require(data.startswith(b'UnityWebData1.0\0'), 'Not UnityWebData1.0')
     end, = unpack('<I', data, 16)
@@ -66,9 +66,9 @@ def read_shared_assets(raw):
         stop = info.index(0, q)
         name = info[q:stop]
         q = stop+1
-        if name == b'sharedassets1.assets':
+        if name == asset_name.encode('utf-8'):
             return bytes(output[offset:offset+size])
-    raise ValueError('Missing sharedassets1.assets')
+    raise ValueError('Missing serialized asset: ' + asset_name)
 
 def extract(raw, threshold=128):
     require(1 <= threshold <= 255, 'Invalid SDF threshold')
@@ -112,14 +112,68 @@ def extract(raw, threshold=128):
         packs.append(dict(id=font+'-sdf-'+str(threshold), references=refs))
     return packs
 
+
+# Static, populated SDF atlases in resources.assets of this exact build.
+# Offset pairs (atlas name, glyph count) are pinned to its SHA-256.
+# Empty/dynamic atlases are deliberately not substituted with fabricated masks.
+FALLBACKS = (
+    ('LiberationSans', 5392644, 54084688, 250, 1024),
+    ('JapanSans70', 5130068, 53961576, 170, 512),
+    ('JS Synjai Normal', 6442196, 53952688, 87, 256),
+    ('NotoSansHebrew-Regular', 7641348, 54072784, 87, 256),
+)
+
+def extract_fallbacks(raw, threshold=128):
+    require(1 <= threshold <= 255, 'Invalid SDF threshold')
+    assets = read_shared_assets(raw, 'resources.assets')
+    require(hashlib.sha256(assets).hexdigest() == '0d9264f46a5292862cc8282ff69b8101d06b0c34f1b9f1936dc1a5e90d32b808', 'Unexpected resources.assets revision')
+    source_hash = hashlib.sha256(raw).hexdigest()
+    packs = []
+    for font, a, p, expected, dim in FALLBACKS:
+        atlas_name = (font + ' SDF Atlas').encode()
+        require(assets[a:a+len(atlas_name)] == atlas_name, 'Unexpected atlas name')
+        z = align(a+len(atlas_name), 4)
+        require(unpack('<4I', assets, z) == (0, dim, dim, dim*dim), 'Unexpected fallback atlas layout')
+        require(unpack('<I', assets, z+88)[0] == dim*dim, 'Unexpected fallback pixel length')
+        atlas = assets[z+92:z+92+dim*dim]
+        require(len(atlas) == dim*dim, 'Truncated fallback atlas')
+        count, = unpack('<I', assets, p)
+        require(count == expected, 'Unexpected fallback glyph count')
+        p += 4
+        glyphs = {}
+        for i in range(count):
+            idx, width, height, bx, by, advance, x, y, w, h, scale, atlas_index, _unused = unpack('<I5f4ifii', assets, p+i*52)
+            require(idx not in glyphs and atlas_index == 0 and 0 <= x <= dim-w and 0 <= y <= dim-h and w >= 0 and h >= 0, 'Invalid fallback glyph rectangle')
+            glyphs[idx] = (x, y, w, h, [width, height, bx, by, advance, scale])
+        q = p+count*52
+        count, = unpack('<I', assets, q)
+        require(count == expected, 'Unexpected fallback character count')
+        q += 4
+        refs = []
+        seen = set()
+        for i in range(count):
+            kind, cp, idx, scale = unpack('<IIIf', assets, q+i*16)
+            require(kind == 1 and idx in glyphs and cp not in seen and cp <= 0x10ffff and not 0xd800 <= cp <= 0xdfff, 'Invalid fallback character mapping')
+            seen.add(cp)
+            x, y, w, h, metrics = glyphs[idx]
+            mask = [int(atlas[row*dim+col] >= threshold) for row in range(y+h-1, y-1, -1) for col in range(x, x+w)]
+            if any(mask):
+                refs.append(dict(text=chr(cp), font=font, sourceHash=source_hash, width=w, height=h, mask=mask, metrics=metrics, characterScale=scale))
+        packs.append(dict(id=font+'-sdf-'+str(threshold), references=refs))
+    return packs
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--threshold', type=int, default=128)
+    parser.add_argument('--include-fallbacks', action='store_true', help='Include four populated fallback SDF atlases')
     args = parser.parse_args()
     require(args.source.resolve() != args.output.resolve(), 'Output must differ from source')
-    packs = extract(args.source.read_bytes(), args.threshold)
+    raw = args.source.read_bytes()
+    packs = extract(raw, args.threshold)
+    if args.include_fallbacks:
+        packs.extend(extract_fallbacks(raw, args.threshold))
     with args.output.open('x', encoding='utf-8') as f:
         json.dump(packs, f, ensure_ascii=True, separators=(',', ':'))
     print([(p['id'], len(p['references'])) for p in packs])
