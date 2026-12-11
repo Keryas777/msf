@@ -26,8 +26,12 @@ def embedded_fonts(asset):
         if p+size>len(asset): continue
         yield asset[p:p+size]
 
-def build_font(raw, origin, size=32, threshold=128):
+def build_font(raw, origin, size=32, threshold=128, codepoints=None):
     if not 8<=size<=96 or not 1<=threshold<=255: raise ValueError('Invalid raster parameters')
+    if codepoints is not None:
+        codepoints=set(codepoints)
+        if not codepoints or len(codepoints)>512 or any(not 0 <= cp <= 0x10ffff or 0xd800 <= cp <= 0xdfff for cp in codepoints):
+            raise ValueError('Invalid explicit Unicode selection')
     digest=hashlib.sha256(raw).hexdigest()
     with TTFont(io.BytesIO(raw)) as tt:
         name=tt['name'].getDebugName(4) or 'Unknown'
@@ -36,12 +40,16 @@ def build_font(raw, origin, size=32, threshold=128):
         license_text=tt['name'].getDebugName(13) or ''
     meta=dict(font=name,version=version,sourceHash=digest,origin=origin,cmapCount=len(cmap),licenseText=license_text)
     pack=dict(id=f'{origin}-{digest[:16]}-{size}-{threshold}',references=[],metadata=meta)
-    # Bitmap/color fonts and extensive CJK coverage are a separate future experiment.
-    if name.startswith(('Noto Sans SC','Noto Sans TC','Noto Sans JP','Noto Sans KR','Noto Color Emoji')):
+    if codepoints is not None:
+        selection=','.join(f'{cp:X}' for cp in sorted(codepoints))
+        pack['id']+='-selected-'+hashlib.sha256(selection.encode()).hexdigest()[:16]
+        meta['explicitCodepoints']=[f'U+{cp:04X}' for cp in sorted(codepoints)]
+    # Bitmap/color fonts remain separate; explicit selection may query CJK fonts.
+    if name.startswith('Noto Color Emoji') or (codepoints is None and name.startswith(('Noto Sans SC','Noto Sans TC','Noto Sans JP','Noto Sans KR'))):
         meta['skipped']='cjk-or-color-font';return pack
     font=ImageFont.truetype(io.BytesIO(raw),size)
     for cp in sorted(cmap):
-        if not selected(cp) or cmap[cp]=='.notdef': continue
+        if (cp not in codepoints if codepoints is not None else not selected(cp)) or cmap[cp]=='.notdef': continue
         ch=chr(cp)
         x0,y0,x1,y1=font.getbbox(ch,anchor='ls')
         if x1<=x0 or y1<=y0: continue
@@ -61,7 +69,9 @@ def main():
     ap.add_argument('--font',type=Path,action='append',default=[])
     ap.add_argument('--size',type=int,default=32)
     ap.add_argument('--threshold',type=int,default=128)
+    ap.add_argument('--codepoint',action='append',default=[],help='Explicit hexadecimal Unicode scalar, e.g. U+06DE; repeat up to 512')
     args=ap.parse_args()
+    codepoints={int(cp.upper().removeprefix('U+'),16) for cp in args.codepoint} if args.codepoint else None
     sources=[]
     if args.resources: sources.extend((b,'msf-outline') for b in embedded_fonts(args.resources.read_bytes()))
     sources.extend((f.read_bytes(),'external-outline') for f in args.font)
@@ -70,7 +80,7 @@ def main():
         key=(hashlib.sha256(b).hexdigest(),origin)
         if key in seen: continue
         seen.add(key)
-        packs.append(build_font(b,origin,args.size,args.threshold))
+        packs.append(build_font(b,origin,args.size,args.threshold,codepoints))
     with args.output.open('x',encoding='utf-8') as f: json.dump(packs,f,ensure_ascii=True,separators=(',',':'))
     print(json.dumps([dict(p['metadata'],references=len(p['references'])) for p in packs],ensure_ascii=True,indent=2))
 
