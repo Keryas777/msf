@@ -328,3 +328,25 @@ paint(emptyLocal,85,10,[255,0,0,255]);
 assert.ok(identity.prepareIdentityMask(emptyLocal,localOptions).diagnostics.warnings.includes("background-sampling-strip-foreground"));
 paint(emptyLocal,85,10,[255,0,0,0]);
 assert.throws(()=>identity.prepareIdentityMask(emptyLocal,localOptions));
+
+// A small raised rendering need not correspond to a superscript code point.
+const raisedLayout=identity.describeGlyphLayout({y0:4,y1:21},{baseline:33,capHeight:25});
+assert.equal(raisedLayout.appearance,"raised-small");
+assert.equal(raisedLayout.relativeHeight,0.68);
+assert.equal(raisedLayout.baselineLift,0.48);
+assert.equal(raisedLayout.unicodeConfirmed,false);
+assert.equal(identity.describeGlyphLayout({y0:8,y1:33},{baseline:33,capHeight:25}).appearance,"undetermined");
+assert.equal(identity.describeGlyphLayout({y0:20,y1:33},{baseline:33,capHeight:25}).appearance,"undetermined");
+assert.throws(()=>identity.describeGlyphLayout({y0:4,y1:21},{baseline:33,capHeight:0}));
+const decorA=ref("ᴬ","raised-ref",["010","101","111","101"]);
+const specialist=identity.createGlyphLibrary([{id:"specialist",references:[decorA]}]);
+const separatedEvidence=identity.compareGlyphCollections(a,[{id:"general",library:lib},{id:"specialist",library:specialist}],{strategy:"tolerant-shape",layout:{bounds:{y0:4,y1:21},anchors:{baseline:33,capHeight:25}}});
+assert.equal(separatedEvidence.text,null);
+assert.equal(separatedEvidence.reason,"collection-evidence-only");
+assert.equal(separatedEvidence.uncertain,true);
+assert.equal(separatedEvidence.collections.length,2);
+assert.equal(separatedEvidence.collections[1].result.text,"ᴬ");
+assert.equal(separatedEvidence.collections[0].result.text,null);
+assert.equal(separatedEvidence.layout.appearance,"raised-small");
+assert.throws(()=>identity.compareGlyphCollections(a,[]));
+assert.throws(()=>identity.compareGlyphCollections(a,[{id:"x",library:lib},{id:"x",library:specialist}]));
