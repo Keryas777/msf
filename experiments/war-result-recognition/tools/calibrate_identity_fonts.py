@@ -46,7 +46,7 @@ def scores(q, r):
     ink = 1-(bd[a].mean()+ad[b].mean())/8
     return float(dice*aspect), float((0.25*dice+0.75*ink)*aspect**0.2)
 
-def read_queries(manifest, directory):
+def read_queries(manifest, directory, raw_queries=None):
     result = []
     seen = set()
     for capture in manifest['captures']:
@@ -90,6 +90,9 @@ def read_queries(manifest, directory):
                     if q is None:
                         raise ValueError('Empty calibration glyph')
                     result.append((rank, i, ch, q))
+                    if raw_queries is not None:
+                        raw_queries.append(dict(rank=rank, text=ch, width=int(x1-x0), height=h,
+                                                mask=corrected[:, x0:x1].astype(int).ravel().tolist()))
     if seen != set(CALIBRATION):
         raise ValueError('Missing calibration ranks')
     return result
@@ -144,9 +147,16 @@ def main():
     parser.add_argument('source', type=Path)
     parser.add_argument('manifest', type=Path)
     parser.add_argument('screenshots', type=Path)
+    parser.add_argument('--export-queries', type=Path, help='Export private supervised query rasters and exit')
     args = parser.parse_args()
+    raw_queries = [] if args.export_queries else None
+    queries = read_queries(json.loads(args.manifest.read_text(encoding='utf-8')), args.screenshots, raw_queries)
+    if args.export_queries:
+        with args.export_queries.open('x', encoding='utf-8') as f:
+            json.dump(raw_queries, f, ensure_ascii=True, separators=(',', ':'))
+        print('Exported private queries:', len(raw_queries))
+        return
     raw = args.source.read_bytes()
-    queries = read_queries(json.loads(args.manifest.read_text(encoding='utf-8')), args.screenshots)
     report = {'queryCount': len(queries), 'distinctVisualCharacters': len({q[2] for q in queries}),
               'ranks': list(CALIBRATION), 'thresholds': {},
               'limitations': ['Supervised crop settings', 'Visual labels not verified Unicode',
