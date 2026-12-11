@@ -1,10 +1,27 @@
 // Supervised query benchmark; no query masks or font data are written to report.
 "use strict";
 const fs = require("node:fs");
-const {createGlyphLibrary}=require("../../../docs/war-results-identity-engine.js");
+const {createGlyphLibrary,describeGlyphLayout}=require("../../../docs/war-results-identity-engine.js");
 function evaluate(id,packs,queries) {
   const started=Date.now();
   const library=createGlyphLibrary(packs);
+  const hypothesesOnly=queries.every(q=>Array.isArray(q.hypotheses)&&q.hypotheses.length&&q.hypotheses.every(h=>typeof h==="string"&&h));
+  if(hypothesesOnly){
+    let top1Compatible=0,top5Compatible=0,proposals=0,compatibleProposals=0;
+    const rows=[];
+    for(const q of queries){
+      const result=library.match(q,{strategy:"tolerant-shape"});
+      top1Compatible+=Number(q.hypotheses.includes(result.candidates[0]?.text));
+      top5Compatible+=Number(result.candidates.some(c=>q.hypotheses.includes(c.text)));
+      proposals+=Number(result.text!==null);
+      compatibleProposals+=Number(q.hypotheses.includes(result.text));
+      rows.push({rank:q.rank,category:q.category,hypotheses:q.hypotheses,
+        candidates:result.candidates.map(c=>({text:c.text,font:c.font,score:c.score})),
+        proposal:result.text,layout:q.layout?describeGlyphLayout(q.layout.bounds,q.layout.anchors):null});
+    }
+    return {id,references:library.referenceCount,queries:queries.length,visualHypothesesOnly:true,
+      top1Compatible,top5Compatible,proposals,compatibleProposals,rows,durationMs:Date.now()-started};
+  }
   const out={id,references:library.referenceCount,queries:queries.length,top1:0,top5:0,correct:0,wrong:0,abstentions:0,wins:{}};
   for(const q of queries) {
     if(typeof q.text!=="string"||!q.text)throw new TypeError("Missing visual query label");
