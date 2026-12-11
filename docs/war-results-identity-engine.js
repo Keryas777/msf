@@ -920,5 +920,36 @@
         ...(refinePhases?{phaseGrid,minPhaseGain,phaseComplete:phaseAlternatives.every(a=>a.complete)}:{})}};
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears };
+
+  // Visual layout evidence, not a Unicode classifier. Anchors must be supplied
+  // by a separate line-layout estimator or supervised calibration.
+  function describeGlyphLayout(bounds, anchors) {
+    const {y0,y1}=bounds||{}, {baseline,capHeight}=anchors||{};
+    if (![y0,y1,baseline,capHeight].every(Number.isFinite)||y1<=y0||capHeight<=0)
+      throw new TypeError("Invalid glyph layout anchors");
+    const relativeHeight=(y1-y0)/capHeight;
+    const baselineLift=(baseline-y1)/capHeight;
+    const raised=relativeHeight<=0.8&&baselineLift>=0.25;
+    return {relativeHeight,baselineLift,appearance:raised?"raised-small":"undetermined",
+      uncertain:true,unicodeConfirmed:false};
+  }
+
+  // Preserve the evidence of each specialist rather than treating a restricted
+  // alphabet's high score or margin as a globally calibrated decision.
+  function compareGlyphCollections(reference, collections, options={}) {
+    if(!Array.isArray(collections)||!collections.length||collections.length>8)
+      throw new TypeError("Invalid glyph collections");
+    const ids=new Set();
+    const results=collections.map(c=>{
+      if(typeof c?.id!=="string"||!c.id.trim()||ids.has(c.id)||typeof c.library?.match!=="function")
+        throw new TypeError("Invalid or duplicate glyph collection");
+      ids.add(c.id);
+      const result=c.library.match(reference,options);
+      return {id:c.id,referenceCount:c.library.referenceCount,result};
+    });
+    const layout=options.layout?describeGlyphLayout(options.layout.bounds,options.layout.anchors):null;
+    return {text:null,uncertain:true,reason:"collection-evidence-only",layout,collections:results};
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections };
 });
