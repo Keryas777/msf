@@ -283,6 +283,7 @@
   // Experimental, source-independent pixel preparation. Never applied implicitly
   // to production OCR. A border-derived background is a hypothesis, not a proof.
   function prepareIdentityMask(imageData, options = {}) {
+    if(options.maskStrategy==="adaptive-core")return prepareAdaptiveCoreMask(imageData,options);
     if(options.maskStrategy==="local-background")return prepareLocalBackgroundMask(imageData,options);
     const { width, height, data } = imageData || {};
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 3 || height < 3 ||
@@ -393,6 +394,59 @@
     return {width,height,mask,runs,diagnostics:{method:"local-column-row-rgb-v1",threshold,noiseMedian,noiseMad,
       foreground,borderForeground,bottomForeground,rightForeground,bottomRows,rightColumns,transparent:0,warnings}};
   }
+
+// Experimental contrast-relative core, with independent dark and bright profiles.
+// A sensitive mask remains available as separate evidence; no source mutation.
+function prepareAdaptiveCoreMask(imageData, options = {}) {
+  const sensitive=prepareLocalBackgroundMask(imageData,options);
+  const {width,height,data}=imageData;
+  const fraction=options.coreFraction??0.75, radius=options.coreRadius??7;
+  if(!Number.isFinite(fraction)||fraction<0.4||fraction>0.9||!Number.isInteger(radius)||radius<1||radius>24)
+    throw new RangeError("Invalid adaptive core settings");
+  const median=v=>v.sort((a,b)=>a-b)[Math.floor(v.length/2)];
+  const col=new Int16Array(width*3), smooth=new Int16Array(width*3), bias=new Int16Array(height*3);
+  for(let x=0;x<width;x++)for(let c=0;c<3;c++){
+    const v=[];for(let y=height-5;y<height;y++)v.push(data[(y*width+x)*4+c]);col[x*3+c]=median(v);
+  }
+  for(let x=0;x<width;x++)for(let c=0;c<3;c++){
+    const v=[];for(let dx=-7;dx<=7;dx++)v.push(col[Math.max(0,Math.min(width-1,x+dx))*3+c]);smooth[x*3+c]=median(v);
+  }
+  for(let y=0;y<height;y++)for(let c=0;c<3;c++){
+    const v=[];for(let x=width-32;x<width;x++)v.push(data[(y*width+x)*4+c]-smooth[x*3+c]);bias[y*3+c]=median(v);
+  }
+  const distances=new Uint8Array(width*height), polarity=new Uint8Array(width*height);
+  const profiles=[new Uint8Array(width),new Uint8Array(width)];
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const p=y*width+x;if(!sensitive.mask[p])continue;
+    let pos=0,neg=0;
+    for(let c=0;c<3;c++){
+      const d=data[p*4+c]-Math.max(0,Math.min(255,smooth[x*3+c]+bias[y*3+c]));pos=Math.max(pos,d);neg=Math.max(neg,-d);
+    }
+    const k=pos<=8?0:1, d=Math.max(pos,neg);polarity[p]=k;distances[p]=d;
+    profiles[k][x]=Math.max(profiles[k][x],d);
+  }
+  const peaks=profiles.map(profile=>Array.from({length:width},(_,x)=>{
+    let peak=0;for(let j=Math.max(0,x-radius);j<=Math.min(width-1,x+radius);j++)peak=Math.max(peak,profile[j]);return peak;
+  }));
+  const mask=new Uint8Array(width*height), columns=new Uint8Array(width);
+  let foreground=0,darkForeground=0,brightForeground=0,borderForeground=0,bottomForeground=0,rightForeground=0;
+  for(let p=0;p<mask.length;p++){
+    if(!sensitive.mask[p])continue;
+    const x=p%width,y=Math.floor(p/width),k=polarity[p];
+    if(distances[p]<Math.max(sensitive.diagnostics.threshold,peaks[k][x]*fraction))continue;
+    mask[p]=1;columns[x]=1;foreground++;if(k===0)darkForeground++;else brightForeground++;
+    if(x===0||x===width-1||y===0||y===height-1)borderForeground++;
+    if(y>=height-5)bottomForeground++;if(x>=width-32)rightForeground++;
+  }
+  const runs=[];let start=-1;
+  for(let x=0;x<=width;x++){
+    if(x<width&&columns[x]){if(start<0)start=x;}
+    else if(start>=0){runs.push({x0:start,x1:x});start=-1;}
+  }
+  return {width,height,mask,runs,diagnostics:{...sensitive.diagnostics,method:"local-polarity-relative-core-v2",fraction,radius,
+    sensitiveForeground:sensitive.diagnostics.foreground,foreground,darkForeground,brightForeground,borderForeground,bottomForeground,rightForeground,
+    warnings:[...sensitive.diagnostics.warnings,"experimental-core-excludes-weak-ink",...(!foreground?["empty-core"]:[])]}};
+}
 
   // A small fixed descriptor preserves aspect ratio separately. Tight cropping
   // ignores surrounding padding, but not the original character or font label.
@@ -1428,5 +1482,54 @@
     }
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion };
+  // Compare hypotheses from DIFFERENT masks outside the same-foreground lattice.
+  // Reference core coverage and overwide boxes are heuristic evidence, not truth.
+  function rankNameMaskEvidence(reference, profiles, capHeight=24){
+    if(!reference?.mask||!Number.isFinite(capHeight)||capHeight<=0||
+      !Array.isArray(profiles)||!profiles.length||profiles.length>3)throw new TypeError("Invalid mask evidence");
+    const referencePixels=reference.mask.reduce((n,v)=>n+v,0);
+    const ids=new Set();
+    const ranked=profiles.map(profile=>{
+      if(typeof profile.id!=="string"||!profile.id||ids.has(profile.id)||profile.prepared?.mask?.length!==reference.mask.length||
+        profile.prepared.width!==reference.width||profile.prepared.height!==reference.height)throw new TypeError("Incompatible mask evidence");
+      ids.add(profile.id);
+      const h=profile.result?.preferredHypothesis;
+      const intersection=reference.mask.reduce((n,v,i)=>n+v*profile.prepared.mask[i],0);
+      const retention=referencePixels?intersection/referencePixels:null;
+      let weightedWide=0,area=0;
+      for(const g of h?.glyphs??[]){
+        const b=g.correctedBounds??g.bounds,w=b.x1-b.x0,boxArea=w*(b.y1-b.y0);
+        area+=boxArea;
+        weightedWide+=Math.max(0,Math.min(1,w/capHeight-1.2))*boxArea;
+      }
+      const widePenalty=area?weightedWide/area:0;
+      const rankScore=h&&Number.isFinite(h.score)&&h.glyphs?.length?
+        h.score-0.35*(1-(retention??1))-0.15*widePenalty:null;
+      return {id:profile.id,foregroundPixels:profile.prepared.diagnostics.foreground,referencePixels,intersection,
+        coreRetention:retention,widePenalty,rankScore,hypothesis:h??null,complete:h?.complete??false,
+        warnings:profile.result?.diagnostics?.warnings??[]};
+    }).sort((a,b)=>(b.rankScore??-Infinity)-(a.rankScore??-Infinity));
+    return {text:null,uncertain:true,exactEncodingConfirmed:false,
+      preferredProfile:ranked.find(p=>p.rankScore!==null)?.id??null,
+      preferredHypothesis:ranked.find(p=>p.rankScore!==null)?.hypothesis??null,ranked,
+      diagnostics:{method:"multi-mask-evidence-v2",referencePixels,coverageWeight:0.35,wideWeight:0.15,
+        warnings:["cross-mask-ranking-experimental","scores-not-calibrated",...(!referencePixels?["empty-reference-core"]:[])]}};
+  }
+
+  function analyzeNameMaskHypotheses(imageData,collections,ocrReads=[],options={}){
+    // Fixed profiles for a controlled benchmark; caller must explicitly confirm margins.
+    const {maskStrategy,threshold,localThresholdFloor,coreFraction,coreRadius,...common}=options;
+    const definitions=[
+      {id:"sensitive",options:{...common,maskStrategy:"local-background",localThresholdFloor:24}},
+      {id:"core",options:{...common,maskStrategy:"adaptive-core",localThresholdFloor:24,coreFraction:0.75,coreRadius:7}},
+      {id:"selective",options:{...common,threshold:120}}
+    ];
+    const profiles=definitions.map(d=>({id:d.id,prepared:prepareIdentityMask(imageData,d.options),
+      result:analyzeNameCandidates(imageData,collections,ocrReads,d.options)}));
+    const reference=profiles[1].prepared;
+    const ranked=rankNameMaskEvidence(reference,profiles,options.anchors?.capHeight??options.capHeight??24);
+    return {...ranked,profiles:profiles.map(p=>({id:p.id,maskDiagnostics:p.prepared.diagnostics,result:p.result}))};
+  }
+
+    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses };
 });
