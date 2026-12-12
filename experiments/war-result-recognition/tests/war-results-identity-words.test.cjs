@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
-const identity = require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const identity = globalThis.WarResultsIdentityEngine;
 const { renderWord, measure, evaluateWord, summarize, runBenchmark } = require("../tools/benchmark_identity_words.cjs");
 function glyph(text,rows,metrics) {
   return {text,font:"synthetic",sourceHash:"fixture",width:rows[0].length,height:rows.length,mask:rows.join("").split("").map(Number),metrics};

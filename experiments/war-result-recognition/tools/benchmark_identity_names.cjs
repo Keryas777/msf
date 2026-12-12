@@ -2,7 +2,8 @@
 "use strict";
 const fs=require("node:fs");
 const path=require("node:path");
-const {createGlyphLibrary,analyzeNameCandidates,analyzeNameMaskHypotheses}=require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const {createGlyphLibrary,analyzeNameCandidates,analyzeNameMaskHypotheses} = globalThis.WarResultsIdentityEngine;
 function distance(a,b){
   const x=Array.from(a),y=Array.from(b);
   let p=Array.from({length:y.length+1},(_,i)=>i);

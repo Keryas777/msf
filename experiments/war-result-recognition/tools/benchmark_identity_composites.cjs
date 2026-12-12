@@ -1,7 +1,8 @@
 // Private real composite-region benchmark. No pixel masks are written to report.
 "use strict";
 const fs=require("node:fs");
-const {proposeMarkAttachments}=require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const {proposeMarkAttachments} = globalThis.WarResultsIdentityEngine;
 function evaluate(q){
   if(typeof q.caseId!=="string"||!q.attachmentAnchors)throw new TypeError("Missing composite case metadata");
   const result=proposeMarkAttachments(q,q.attachmentAnchors);

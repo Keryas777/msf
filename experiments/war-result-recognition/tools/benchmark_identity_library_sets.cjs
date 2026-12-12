@@ -1,7 +1,8 @@
 // Supervised query benchmark; no query masks or font data are written to report.
 "use strict";
 const fs = require("node:fs");
-const {createGlyphLibrary,describeGlyphLayout}=require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const {createGlyphLibrary,describeGlyphLayout} = globalThis.WarResultsIdentityEngine;
 function evaluate(id,packs,queries) {
   const started=Date.now();
   const library=createGlyphLibrary(packs);

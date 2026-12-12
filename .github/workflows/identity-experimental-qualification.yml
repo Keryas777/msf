@@ -7,7 +7,7 @@ on:
       - .github/workflows/identity-experimental-qualification.yml
       - docs/war-results-identity-engine.js
       - experiments/war-result-recognition/tests/war-results-identity*.test.cjs
-      - experiments/war-result-recognition/tools/benchmark_identity_names.cjs
+      - experiments/war-result-recognition/tools/benchmark_identity*.cjs
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p identity-qualification
           git rev-parse HEAD > identity-qualification/commit.txt
-          git archive HEAD docs/war-results-identity-engine.js experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/extract_identity_pack.py > identity-qualification/source.tar
+          git archive HEAD package.json docs/war-results-identity-engine.js experiments/war-result-recognition/tests/war-results-identity-engine.test.cjs experiments/war-result-recognition/tests/war-results-identity-glyphs.test.cjs experiments/war-result-recognition/tests/war-results-identity-reconstruction.test.cjs experiments/war-result-recognition/tests/war-results-identity-words.test.cjs experiments/war-result-recognition/tools/benchmark_identity_words.cjs experiments/war-result-recognition/tools/benchmark_identity_pack.cjs experiments/war-result-recognition/tools/benchmark_identity_masks.cjs experiments/war-result-recognition/tools/benchmark_identity_library_sets.cjs experiments/war-result-recognition/tools/benchmark_identity_composites.cjs experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/extract_identity_pack.py > identity-qualification/source.tar
           sha256sum identity-qualification/source.tar > identity-qualification/sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()

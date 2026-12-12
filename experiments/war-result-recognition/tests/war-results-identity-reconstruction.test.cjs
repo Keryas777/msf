@@ -1,6 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
-const identity=require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const identity = globalThis.WarResultsIdentityEngine;
 function glyph(x,entries,extra={}){
   return {bounds:{x0:x,x1:x+5,y0:2,y1:22},foregroundPixels:20,color:"#ffffff",
     colorSupport:1,match:{text:entries[0]?.[0]??null,candidates:entries.map(([text,score])=>({text,score,font:"fixture",pack:"fixture",sourceHash:"fixture"}))},...extra};

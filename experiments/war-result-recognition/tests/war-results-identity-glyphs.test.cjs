@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
-const identity = require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const identity = globalThis.WarResultsIdentityEngine;
 function image(width, height, fill = [16, 20, 24, 255]) {
   const data = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < data.length; i += 4) data.set(fill, i);

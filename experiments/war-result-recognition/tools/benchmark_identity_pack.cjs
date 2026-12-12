@@ -1,7 +1,8 @@
 // Private native glyph benchmark. No images or reference pack are published.
 const fs = require("node:fs");
 const { performance } = require("node:perf_hooks");
-const { createGlyphLibrary } = require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const { createGlyphLibrary } = globalThis.WarResultsIdentityEngine;
 const path = process.argv[2];
 if (!path) throw new Error("Usage: node benchmark_identity_pack.cjs /private/pack.json [baseline|soft-aspect|tolerant-shape|shear-tolerant] [--shear]");
 const strategy = process.argv[3] || "baseline";

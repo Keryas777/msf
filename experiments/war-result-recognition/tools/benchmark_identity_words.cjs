@@ -1,6 +1,7 @@
 // Private synthetic line benchmark. Never save raster or reference packs in Git.
 "use strict";
-const identity = require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const identity = globalThis.WarResultsIdentityEngine;
 const PALETTE = [[245,245,245],[255,0,0],[0,0,255],[0,255,0],[235,190,40]];
 function renderWord(pack, text, options={}) {
   const scale=options.scale??1, tracking=options.tracking??0, slope=options.slope??0;

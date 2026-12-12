@@ -2,7 +2,8 @@
 // No images, masks, or visual labels are written to the report.
 "use strict";
 const fs=require("node:fs");
-const {prepareIdentityMask}=require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const {prepareIdentityMask} = globalThis.WarResultsIdentityEngine;
 function evaluate(crop){
   const {rank,width,height,rgba}=crop;
   if(!Array.isArray(rgba)||rgba.length!==width*height*4||!rgba.every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw new Error("Invalid crop RGBA");

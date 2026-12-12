@@ -1,7 +1,8 @@
 // Private supervised traversing-stroke benchmark. Never publish masks or packs.
 "use strict";
 const fs=require("node:fs");
-const {inspectTraversingStrokes,compareTraversingGlyph,createGlyphLibrary}=require("../../../docs/war-results-identity-engine.js");
+require("../../../docs/war-results-identity-engine.js");
+const {inspectTraversingStrokes,compareTraversingGlyph,createGlyphLibrary} = globalThis.WarResultsIdentityEngine;
 function evaluate(q,collections=[],skipMatch=false){
   if(typeof q.caseId!=="string"||!q.attachmentAnchors)throw new TypeError("Missing case metadata");
   const original=Array.from(q.mask);
