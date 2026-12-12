@@ -1120,18 +1120,22 @@
   function reconstructNameHypotheses(paths, ocrReads=[], options={}) {
     const beamWidth=options.beamWidth??12, maxCandidates=options.maxGlyphCandidates??5;
     const maxExpansions=options.maxExpansions??40000, ocrWeight=options.ocrWeight??0.2;
+    const maxAlignmentCells=options.maxAlignmentCells??4000000;
     const capHeight=options.anchors?.capHeight??options.capHeight??24;
     if(!Array.isArray(paths)||paths.length>16||!Array.isArray(ocrReads)||ocrReads.length>4||
        !Number.isInteger(beamWidth)||beamWidth<2||beamWidth>32||
        !Number.isInteger(maxCandidates)||maxCandidates<1||maxCandidates>8||
        !Number.isInteger(maxExpansions)||maxExpansions<1||maxExpansions>100000||
+       !Number.isInteger(maxAlignmentCells)||maxAlignmentCells<1||maxAlignmentCells>16000000||
        !Number.isFinite(ocrWeight)||ocrWeight<0||ocrWeight>0.4||
        !Number.isFinite(capHeight)||capHeight<=0)throw new RangeError("Invalid name reconstruction budget");
     const reads=ocrReads.map((read,index)=>{
       const raw=typeof read==="string"?read:read?.data?.text??read?.text;
       if(typeof raw!=="string"||Array.from(raw).length>256)throw new TypeError("Invalid OCR name read");
       const comparisonText=raw.replace(/\s+/gu," ").trim();
-      return {id:index,rawText:raw,comparisonText,confidence:typeof read==="string"?null:confidenceOf(read),tokens:graphemes(comparisonText)};
+      return {id:index,rawText:raw,comparisonText,
+        psm:typeof read==="object"&&[7,11].includes(read?.psm)?read.psm:null,
+        confidence:typeof read==="string"||(read?.data?.confidence??read?.confidence)==null?null:confidenceOf(read),tokens:graphemes(comparisonText)};
     }).filter(r=>r.comparisonText);
     // Incremental Levenshtein rows: extend once per candidate, rather than
     // recomputing the whole edit matrix for every sort comparison.
@@ -1157,7 +1161,7 @@
       const ocr=reads.length?Math.max(...reads.map((r,i)=>similarity(s,i,prefix))):null;
       return visual(s)*(ocr===null?1:1-weight)+(ocr??0)*weight;
     };
-    let expansions=0,beamPruned=false,budgetExhausted=false,candidatesTruncated=false;
+    let expansions=0,alignmentCells=0,beamPruned=false,budgetExhausted=false,alignmentBudgetExhausted=false,candidatesTruncated=false;
     const warnings=["experimental-name-reconstruction","scores-not-calibrated"];
     function keep(states){
       // Keep separate visual and OCR-aware beams to retain shape-only evidence.
@@ -1196,6 +1200,9 @@
         const value=c?.text??null;
         const extra=[...(gap.text?[" "]:[]),...(value?graphemes(value):[null])];
         if(s.tokens.length+extra.length>256){budgetExhausted=true;return [];}
+        const cost=extra.length*reads.reduce((n,r)=>n+r.tokens.length+1,0);
+        if(alignmentCells+cost>maxAlignmentCells){budgetExhausted=true;alignmentBudgetExhausted=true;return [];}
+        alignmentCells+=cost;
         const typography=options.anchors?describeGlyphLayout(g.correctedBounds??g.bounds,options.anchors):null;
         const sequence=value?describeCompositeSequence(value):null;
         const item={text:value,bounds:g.bounds,correctedBounds:g.correctedBounds??null,
@@ -1211,11 +1218,14 @@
     }
     const completed=[];
     const seenIds=new Set();
+    let expectedNamePixels=null;
     for(const path of paths){
       if(typeof path?.id!=="string"||!path.id||seenIds.has(path.id)||!Array.isArray(path.stages)||path.stages.length>96||
          !Number.isInteger(path.expectedPixels)||path.expectedPixels<1||
          !Number.isFinite(path.penalty??0)||(path.penalty??0)<0||(path.penalty??0)>1)throw new TypeError("Invalid name segmentation path");
       seenIds.add(path.id);
+      if(expectedNamePixels===null)expectedNamePixels=path.expectedPixels;
+      if(expectedNamePixels!==path.expectedPixels)throw new Error("Name paths must describe the same foreground");
       if(!path.stages.length)continue;
       let states=[{tokens:[],ocrRows:reads.map(r=>Array.from({length:r.tokens.length+1},(_,i)=>i)),items:[],previous:null,ink:0,sum:0,unknown:0,pathPenalty:path.penalty??0,methods:[]}];
       for(const stage of path.stages){
@@ -1244,7 +1254,8 @@
         const exactText=s.unknown?null:s.tokens.join("");
         const agreements=reads.map((r,i)=>({id:r.id,similarity:similarity(s,i,false),
           comparisonExact:exactText!==null&&exactText===r.comparisonText,rawExact:exactText!==null&&exactText===r.rawText}));
-        completed.push({pathId:path.id,complete:path.complete!==false,text:exactText,displayText:s.tokens.map(t=>t??"�").join(""),
+        completed.push({pathId:path.id,complete:path.complete!==false,text:exactText,
+          canonicalName:exactText===null?null:exactText.normalize("NFC"),displayText:s.tokens.map(t=>t??"�").join(""),
           unknownGlyphs:s.unknown,foregroundPixels:s.ink,visualScore:visual(s),score:rank(s,false,ocrWeight),
           ocrEvidence:agreements,methods:s.methods,glyphs:s.items,
           segments:s.items.map(g=>({text:g.text,color:g.color,colorSupport:g.colorSupport,gapBefore:g.gapBefore.text})),
@@ -1258,10 +1269,12 @@
     const distinct=new Map();
     for(const h of completed){
       const key=JSON.stringify(h.glyphs.flatMap(g=>[g.gapBefore.text,g.text]));
-      if(!distinct.has(key))distinct.set(key,{...h,alternatePaths:[]});
+      if(!distinct.has(key))distinct.set(key,{...h,alternatePaths:[],alternateReadings:[]});
       else {
         const d=distinct.get(key);
         if(d.alternatePaths.length<8&&h.pathId!==d.pathId&&!d.alternatePaths.includes(h.pathId))d.alternatePaths.push(h.pathId);
+        if(d.alternateReadings.length<3)d.alternateReadings.push({pathId:h.pathId,complete:h.complete,score:h.score,
+          visualScore:h.visualScore,methods:h.methods,glyphs:h.glyphs,segments:h.segments});
       }
     }
     const hypotheses=[...distinct.values()].slice(0,beamWidth);
@@ -1270,6 +1283,7 @@
     if(beamPruned)warnings.push("beam-pruned");
     if(candidatesTruncated)warnings.push("glyph-candidates-truncated");
     if(budgetExhausted)warnings.push("name-search-budget-exhausted");
+    if(alignmentBudgetExhausted)warnings.push("ocr-alignment-budget-exhausted");
     if(paths.some(p=>p.complete===false))warnings.push("incomplete-segmentation-comparison");
     if(!reads.length)warnings.push("no-ocr-evidence");
     if(new Set(reads.map(r=>r.comparisonText)).size>1)warnings.push("ocr-reads-disagree");
@@ -1277,7 +1291,7 @@
     if(top&&reads.length&&!top.ocrEvidence.some(a=>a.comparisonExact))warnings.push("ocr-disagrees-with-ranked-reading");
     return {text:null,uncertain:true,exactEncodingConfirmed:false,reason:"experimental-name-evidence-only",
       preferredHypothesis:top,visualBest,ocrReads:reads.map(({tokens,...r})=>r),hypotheses,
-      diagnostics:{beamWidth,maxCandidates,maxExpansions,expansions,beamPruned,budgetExhausted,candidatesTruncated,
+      diagnostics:{beamWidth,maxCandidates,maxExpansions,expansions,maxAlignmentCells,alignmentCells,alignmentBudgetExhausted,beamPruned,budgetExhausted,candidatesTruncated,
         pathCount:paths.length,completedCount:completed.length,ocrWeight,warnings}};
   }
 
@@ -1288,6 +1302,7 @@
     if(!options.anchors||!selected?.rowOffsets)return {path:null,reason:"anchors-or-shear-unavailable"};
     const prepared=prepareIdentityMask(imageData,options);
     const {width,height,mask}=prepared, w=selected.correctedWidth, offsets=selected.rowOffsets;
+    if(w*height>1400*520)return {path:null,reason:"oversize-attachment-line"};
     const corrected=new Uint8Array(w*height);
     for(let p=0;p<mask.length;p++)if(mask[p]){
       const y=Math.floor(p/width);corrected[y*w+p%width+offsets[y]]=1;
@@ -1400,7 +1415,7 @@
           if(typeof raw!=="string"||Array.from(raw).length>256){
             calls.push({psm,status:"invalid-ocr-text",confidence});continue;
           }
-          reads.push({text:raw,confidence});
+          reads.push({text:raw,confidence,psm});
           calls.push({psm,status:"read",confidence});
         }catch(error){calls.push({psm,status:"ocr-error"});}
       }
