@@ -38,7 +38,7 @@ jobs:
           path: identity-qualification/
           retention-days: 7
   identity-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
