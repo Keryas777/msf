@@ -1774,5 +1774,100 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
     return {...ranked,profiles:profiles.map(p=>({id:p.id,maskDiagnostics:p.prepared.diagnostics,result:p.result}))};
   }
 
-    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts, targetedNamePath };
+
+  // Comparison keys are diagnostic only. Never use them as returned names.
+  function compareNameUnicode(left,right){
+    if(typeof left!=="string"||typeof right!=="string"||[left,right].some(v=>Array.from(v).length>256))
+      throw new TypeError("Invalid Unicode name comparison");
+    const fold=v=>v.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+    const a=graphemes(left),b=graphemes(right);
+    const groups=["O0ОΟ","AАΑ","PРΡ","BВΒ","CСϹ","EЕΕ","HНΗ","KКΚ","MМΜ","TТΤ","XХΧ","YУΥ","I1lІΙ","oоο°ø","SЅ","sѕ"];
+    const scalars=v=>Array.from(v,c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"));
+    const differences=[];
+    if(a.length===b.length)for(let i=0;i<a.length;i++){
+      if(a[i]===b[i])continue;
+      const x=a[i],y=b[i];
+      const kind=x.normalize("NFC")===y.normalize("NFC")?"canonical-equivalent":
+        fold(x)===fold(y)?"case-or-marks":
+        groups.some(g=>Array.from(g).includes(x)&&Array.from(g).includes(y))?"visual-neighbors":"different";
+      differences.push({index:i,left:x,right:y,leftCodepoints:scalars(x),rightCodepoints:scalars(y),kind});
+    }
+    const scriptSummary=v=>["Latin","Greek","Cyrillic","Hebrew","Arabic"].filter(s=>new RegExp("\\p{Script="+s+"}","u").test(v));
+    return {exact:left===right,canonicalEquivalent:left.normalize("NFC")===right.normalize("NFC"),
+      caseMarkEquivalent:fold(left)===fold(right),spaceEquivalent:left.replace(/\s/gu,"")===right.replace(/\s/gu,""),
+      positionalComparison:a.length===b.length,differences,leftScripts:scriptSummary(left),rightScripts:scriptSummary(right),
+      uncertain:true,exactEncodingConfirmed:false};
+  }
+
+  // Independent source arbitration. V3 hypotheses are supplied intact, not
+  // rescored as if OCR confidence and template similarity were comparable.
+  function arbitrateNameEvidence(ocrReads,visualResult,options={}){
+    const policy=options.policy??"fallback";
+    const weakConfidence=options.weakConfidence??40;
+    if(!["fallback","contextual"].includes(policy)||!Number.isFinite(weakConfidence)||weakConfidence<0||weakConfidence>100||
+      !Array.isArray(ocrReads)||ocrReads.length>4)throw new TypeError("Invalid arbitration settings");
+    const seen=new Set(), candidates=new Map();
+    function add(text,source){
+      if(typeof text!=="string"||!text.trim()||Array.from(text).length>256)return;
+      if(!candidates.has(text))candidates.set(text,{text,sources:[]});
+      candidates.get(text).sources.push(source);
+    }
+    const reads=ocrReads.map(r=>{
+      if(!r||![7,11].includes(r.psm)||seen.has(r.psm)||typeof r.text!=="string"||Array.from(r.text).length>256||
+        (r.confidence!=null&&(!Number.isFinite(r.confidence)||r.confidence<0||r.confidence>100)))throw new TypeError("Invalid OCR evidence");
+      seen.add(r.psm);
+      // Preserve raw OCR separately. Whitespace cleanup matches the V3 comparison.
+      const text=r.text.replace(/\s+/gu," ").trim();
+      const read={psm:r.psm,rawText:r.text,text,confidence:r.confidence??null};
+      add(text,{kind:"ocr",psm:r.psm,confidence:read.confidence});return read;
+    });
+    const h=visualResult?.preferredHypothesis??null;
+    const validVisual=h&&typeof h.text==="string"&&h.text.trim()&&Array.from(h.text).length<=256&&
+      h.complete===true&&h.unknownGlyphs===0&&Number.isFinite(h.visualScore)&&h.visualScore>=0&&h.visualScore<=1&&
+      !visualResult.diagnostics?.budgetExhausted;
+    const selectedProfile=visualResult?.ranked?.find(p=>p.id===visualResult.preferredProfile);
+    const retention=selectedProfile?.coreRetention??null;
+    if(h?.text)add(h.text,{kind:"hybrid",profile:visualResult.preferredProfile??null,pathId:h.pathId??null,
+      visualScore:h.visualScore??null,complete:h.complete===true,coreRetention:retention});
+    for(const p of (visualResult?.ranked??[]).slice(0,3)){
+      const q=p.hypothesis;if(q?.text)add(q.text,{kind:"mask-alternative",profile:p.id,score:p.rankScore??null});
+    }
+    for(const q of (visualResult?.hypotheses??[]).slice(0,12))
+      if(q?.text)add(q.text,{kind:"hybrid-alternative",pathId:q.pathId??null,score:q.score??null});
+    const usable=reads.filter(r=>r.text).sort((a,b)=>(b.confidence??-1)-(a.confidence??-1)||b.psm-a.psm);
+    const best=usable[0]??null;
+    let preferred=best?.text??null, source=best?"ocr":null, reason=best?"nonempty-ocr":"no-readable-source";
+    const warnings=["experimental-source-arbitration","scores-not-calibrated"];
+    if(usable.length===2&&usable[0].text!==usable[1].text)warnings.push("ocr-reads-disagree");
+    if(!best&&validVisual){preferred=h.text;source="hybrid";reason="ocr-empty-visual-fallback";}
+    // Optional development policy: keep decorative evidence when only case/
+    // marks differ, or prefer a complete visual reading over TWO weak OCR reads.
+    // These are hypotheses, not acceptance thresholds. Missing confidence
+    // and a single nonempty OCR read cannot trigger the weak-pair rule.
+    if(best&&validVisual&&policy==="contextual"&&Number.isFinite(retention)&&retention>=0.8){
+      const diff=compareNameUnicode(best.text,h.text);
+      const markCount=s=>Array.from(s.normalize("NFD")).filter(c=>/\p{M}/u.test(c)).length;
+      if(usable.length===2&&usable.every(r=>r.text===best.text)&&!diff.exact&&diff.caseMarkEquivalent&&
+        markCount(h.text)>markCount(best.text)&&h.visualScore>=0.90&&retention>=0.9){
+        preferred=h.text;source="hybrid";reason="decorative-mark-hypothesis";
+      }else if(usable.length===2&&usable.every(r=>r.confidence!==null&&r.confidence<weakConfidence)&&h.visualScore>=0.88){
+        preferred=h.text;source="hybrid";reason="two-weak-ocr-reads";
+      }
+    }
+    const preferredHypothesis=preferred===null?null:{...candidates.get(preferred),source,reason,
+      // Never transfer visual colors or positions to a conflicting OCR string.
+      visualGlyphs:validVisual&&preferred===h.text?h.glyphs??null:null};
+    const alternatives=[...candidates.values()].filter(c=>c.text!==preferred).map(c=>({...c,
+      comparison:preferred===null?null:compareNameUnicode(preferred,c.text)}));
+    return {text:null,uncertain:true,exactEncodingConfirmed:false,policy,preferredHypothesis,alternatives,ocrReads:reads,
+      diagnostics:{reason,warnings,visualEligible:!!validVisual,coreRetention:retention,weakConfidence}};
+  }
+
+  function arbitrateNameMaskResult(ocrReads,result,options={}){
+    const chosen=result?.profiles?.find(p=>p.id===result.preferredProfile)?.result;
+    return arbitrateNameEvidence(ocrReads,{...result,hypotheses:chosen?.hypotheses??[],
+      diagnostics:{...result?.diagnostics,budgetExhausted:result?.profiles?.some(p=>p.result.diagnostics.budgetExhausted)??true}},options);
+  }
+
+    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts, targetedNamePath, compareNameUnicode, arbitrateNameEvidence, arbitrateNameMaskResult };
 });
