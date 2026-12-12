@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-11T21:05:10.159Z",
-  "revision": null,
-  "total": 160,
-  "count": 160,
+  "updatedAt": "2026-12-12T02:16:35.838Z",
+  "revision": "acd6a956de16c9d621b2",
+  "total": 159,
+  "count": 159,
   "pages": 2,
   "events": [
     {
@@ -159,10 +159,10 @@
       }
     },
     {
-      "id": "6b19dd709272de128ff6d9f3",
+      "id": "6b1c8070a49acc825ca16d79",
       "type": "donation",
-      "startTime": 1796860800,
-      "endTime": 1796947200
+      "startTime": 1797033600,
+      "endTime": 1797120000
     },
     {
       "id": "6b1b2ef09272de128ff6e331",
@@ -171,10 +171,10 @@
       "endTime": 1797033600
     },
     {
-      "id": "6b188bf0637a74f7d5c81459",
+      "id": "6b19dd709272de128ff6d9f3",
       "type": "donation",
-      "startTime": 1796774400,
-      "endTime": 1796860800
+      "startTime": 1796860800,
+      "endTime": 1796947200
     },
     {
       "id": "6b15bec1637a74f7d5c804f2",
@@ -502,7 +502,7 @@
           "description": "Renforcez vos héros avec des losanges !",
           "methods": [
             {
-              "description": "Récupérez des points de l’événement de phase Héros de 2026 dans les offres pour obtenir davantage de récompenses au fur et à mesure de votre progression !",
+              "description": "Récupérer des points de cet événement dans les offres pour plus de récompenses lors de votre progression !",
               "points": 1
             }
           ],
@@ -1711,6 +1711,64 @@
                 {
                   "description": "Dépenser 1 point d'énergie de campagne Iso-8 (joueur de niveau 55)",
                   "points": 20
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6ae67d7c80ca01738646722d",
+      "type": "milestone",
+      "startTime": 1793491200,
+      "endTime": 1797379200,
+      "name": "S.T.R.I.K.E. : premier assaut",
+      "subName": "Participez aux campagnes, combattez en raid et dans l'arène",
+      "details": "Dépensez de l’énergie de campagne, utilisez des noyaux d’énergie et combattez en raid (à partir du niveau de joueur 25) et en arène (niveau 30).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_Card_65c673d80339d98fca9097daf2d1019baf06.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_EventBanner_65c677040339d98fca9097e1abdbdea223e5.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Participez aux campagnes, combattez en raid et dans l'arène",
+          "methods": [
+            {
+              "description": "Utiliser 1 noyau d’énergie",
+              "points": 5
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 35000,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne",
+                  "points": 2
+                }
+              ]
+            },
+            {
+              "cap": 31500,
+              "methods": [
+                {
+                  "description": "Combattre en raid (niveau de joueur 25)",
+                  "points": 250
+                }
+              ]
+            },
+            {
+              "cap": 21000,
+              "methods": [
+                {
+                  "description": "Combattre en arène (niveau de joueur 30)",
+                  "points": 500
                 }
               ]
             }
@@ -3305,64 +3363,6 @@
       }
     },
     {
-      "id": "6ae67d7c80ca01738646722d",
-      "type": "milestone",
-      "startTime": 1793491200,
-      "endTime": 1797379200,
-      "name": "S.T.R.I.K.E. : premier assaut",
-      "subName": "Participez aux campagnes, combattez en raid et dans l'arène",
-      "details": "Dépensez de l’énergie de campagne, utilisez des noyaux d’énergie et combattez en raid (à partir du niveau de joueur 25) et en arène (niveau 30).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_Card_65c673d80339d98fca9097daf2d1019baf06.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_EventBanner_65c677040339d98fca9097e1abdbdea223e5.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Participez aux campagnes, combattez en raid et dans l'arène",
-          "methods": [
-            {
-              "description": "Utiliser 1 noyau d’énergie",
-              "points": 5
-            }
-          ],
-          "cappedScorings": [
-            {
-              "cap": 35000,
-              "methods": [
-                {
-                  "description": "Dépenser 1 point d'énergie de campagne",
-                  "points": 2
-                }
-              ]
-            },
-            {
-              "cap": 31500,
-              "methods": [
-                {
-                  "description": "Combattre en raid (niveau de joueur 25)",
-                  "points": 250
-                }
-              ]
-            },
-            {
-              "cap": 21000,
-              "methods": [
-                {
-                  "description": "Combattre en arène (niveau de joueur 30)",
-                  "points": 500
-                }
-              ]
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6b1c5641a49acc825ca16b36",
       "type": "milestone",
       "startTime": 1797022800,
@@ -4623,167 +4623,19 @@
       }
     },
     {
-      "id": "6b1c6450a49acc825ca16c8c",
-      "type": "info",
-      "startTime": 1803848400,
-      "endTime": 1803934800,
-      "name": "ASSAUT SUR DOOMSTADT",
-      "subName": "Barrière mystique : ACTIVÉE",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/AOD_CARD_6b1b3d72f1fa73be70234f523f4aaa099aa7.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/DoomsdayIncursion_ECM_InboxBanner_6b04d82fb6ff03a25ed5e389d95bb5091726.jpg"
-    },
-    {
-      "id": "6b1c6450a49acc825ca16c8b",
+      "id": "6b19c1509272de128ff6d971",
       "type": "episodic",
-      "startTime": 1797109200,
-      "endTime": 1797195600,
+      "startTime": 1796936400,
+      "endTime": 1797022800,
       "name": "Compte à rebours de Groël",
-      "subName": "Avec Riot",
+      "subName": "Avec Angel",
       "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
       "episodic": {
         "type": "eventCampaign",
         "typeName": "Personnage",
         "id": "",
         "ids": [
-          "ECM_ADVENT_RIOT"
-        ]
-      }
-    },
-    {
-      "id": "6b19bdcc9272de128ff6d952",
-      "type": "milestone",
-      "startTime": 1796850000,
-      "endTime": 1796936400,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b171040637a74f7d5c80975",
-      "type": "blitz",
-      "startTime": 1796677200,
-      "endTime": 1797022800,
-      "name": "Homme sans peur",
-      "subName": "Gagnez des éclats de Daredevil !",
-      "details": "Affrontez d'autres joueurs pour gagner des récompenses de phase, avec une chance d'obtenir des éclats de Daredevil !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Generic_Card_DareDevil_6afd54c90f830f2b6b42f48d7b4d3cb43b9c.jpg"
-    },
-    {
-      "id": "6b1477cc637a74f7d5c8021d",
-      "type": "raid",
-      "startTime": 1797022800,
-      "endTime": 1797108900,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6af776d147f5070146e7b876",
-      "type": "pickYourPoison",
-      "startTime": 1794603600,
-      "endTime": 1797022800,
-      "name": "TOUR DES PUISSANTS : CYCLOPE",
-      "subName": "Grimpez pour gagner Cyclope (Puissant) !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/CyclopsMightyTower_TopCard_6aee3f461ff73ed2af6d591ecfcec945d2eb.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Leaderboard_ExatledX-Men_Banner_6aee3f5b1ff73ed2af6d591f076b08813012.jpg",
-      "pickYourPoison": {
-        "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6aee31c0aba9eda13c26925b",
-      "type": "milestone",
-      "startTime": 1793998800,
-      "endTime": 1797022800,
-      "name": "ORBE ÉCHO",
-      "locationHints": [
-        "mercy_orb"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b1c5641a49acc825ca16b32",
-      "type": "milestone",
-      "startTime": 1797022800,
-      "endTime": 1800651600,
-      "name": "ORBE ÉCHO",
-      "locationHints": [
-        "mercy_orb"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b1b12d09272de128ff6e296",
-      "type": "episodic",
-      "startTime": 1797022800,
-      "endTime": 1797109200,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Morph",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_MORPH"
+          "ECM_ADVENT_ANGEL"
         ]
       }
     },
@@ -4856,6 +4708,35 @@
       }
     },
     {
+      "id": "6b171040637a74f7d5c80975",
+      "type": "blitz",
+      "startTime": 1796677200,
+      "endTime": 1797022800,
+      "name": "Homme sans peur",
+      "subName": "Gagnez des éclats de Daredevil !",
+      "details": "Affrontez d'autres joueurs pour gagner des récompenses de phase, avec une chance d'obtenir des éclats de Daredevil !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Generic_Card_DareDevil_6afd54c90f830f2b6b42f48d7b4d3cb43b9c.jpg"
+    },
+    {
+      "id": "6b1c5641a49acc825ca16b2f",
+      "type": "episodic",
+      "startTime": 1797022800,
+      "endTime": 1799442000,
+      "name": "L'attaque des Acolytes !",
+      "subName": "Débloquez les Acolytes de Fatalis",
+      "details": "Libérés de leur captivité dans le futur et voués au service de Fatalis, ses acolytes se tiennent désormais prêts à exécuter les ordres de leur seigneur. Alliez-vous à l’Homme-taupe et Bastion alors qu’ils mettent en œuvre certaines parties du sinistre plan de Fatalis pour échapper à l’effondrement du multivers.Les missions bonus nécessitent l’Homme-taupe et Bastion à des niveaux d'étoiles jaunes croissants.",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ACOLYTES_MOLEMAN",
+          "ECM_ACOLYTES_BASTION",
+          "ECM_ACOLYTES_BONUS"
+        ]
+      }
+    },
+    {
       "id": "6b1b0f4c9272de128ff6e289",
       "type": "milestone",
       "startTime": 1796936400,
@@ -4892,19 +4773,130 @@
       }
     },
     {
-      "id": "6b19c1509272de128ff6d971",
-      "type": "episodic",
-      "startTime": 1796936400,
+      "id": "6af776d147f5070146e7b876",
+      "type": "pickYourPoison",
+      "startTime": 1794603600,
       "endTime": 1797022800,
+      "name": "TOUR DES PUISSANTS : CYCLOPE",
+      "subName": "Grimpez pour gagner Cyclope (Puissant) !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/CyclopsMightyTower_TopCard_6aee3f461ff73ed2af6d591ecfcec945d2eb.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Leaderboard_ExatledX-Men_Banner_6aee3f5b1ff73ed2af6d591f076b08813012.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6aee31c0aba9eda13c26925b",
+      "type": "milestone",
+      "startTime": 1793998800,
+      "endTime": 1797022800,
+      "name": "ORBE ÉCHO",
+      "locationHints": [
+        "mercy_orb"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b13264c637a74f7d5c7fc0f",
+      "type": "raid",
+      "startTime": 1796936400,
+      "endTime": 1797022500,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b1c6450a49acc825ca16c8c",
+      "type": "info",
+      "startTime": 1803848400,
+      "endTime": 1803934800,
+      "name": "ASSAUT SUR DOOMSTADT",
+      "subName": "Barrière mystique : ACTIVÉE",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/AOD_CARD_6b1b3d72f1fa73be70234f523f4aaa099aa7.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/DoomsdayIncursion_ECM_InboxBanner_6b04d82fb6ff03a25ed5e389d95bb5091726.jpg"
+    },
+    {
+      "id": "6b1c6450a49acc825ca16c8b",
+      "type": "episodic",
+      "startTime": 1797109200,
+      "endTime": 1797195600,
       "name": "Compte à rebours de Groël",
-      "subName": "Avec Angel",
+      "subName": "Avec Riot",
       "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
       "episodic": {
         "type": "eventCampaign",
         "typeName": "Personnage",
         "id": "",
         "ids": [
-          "ECM_ADVENT_ANGEL"
+          "ECM_ADVENT_RIOT"
+        ]
+      }
+    },
+    {
+      "id": "6b1477cc637a74f7d5c8021d",
+      "type": "raid",
+      "startTime": 1797022800,
+      "endTime": 1797108900,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b1c5641a49acc825ca16b32",
+      "type": "milestone",
+      "startTime": 1797022800,
+      "endTime": 1800651600,
+      "name": "ORBE ÉCHO",
+      "locationHints": [
+        "mercy_orb"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b1b12d09272de128ff6e296",
+      "type": "episodic",
+      "startTime": 1797022800,
+      "endTime": 1797109200,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Morph",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_MORPH"
         ]
       }
     },
@@ -5022,25 +5014,6 @@
       }
     },
     {
-      "id": "6b1c5641a49acc825ca16b2f",
-      "type": "episodic",
-      "startTime": 1797022800,
-      "endTime": 1799355600,
-      "name": "L'attaque des Acolytes !",
-      "subName": "Débloquez les Acolytes de Fatalis",
-      "details": "Libérés de leur captivité dans le futur et voués au service de Fatalis, ses acolytes se tiennent désormais prêts à exécuter les ordres de leur seigneur. Alliez-vous à l’Homme-taupe et Bastion alors qu’ils mettent en œuvre certaines parties du sinistre plan de Fatalis pour échapper à l’effondrement du multivers.Les missions bonus nécessitent l’Homme-taupe et Bastion à des niveaux d'étoiles jaunes croissants.",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ACOLYTES_MOLEMAN",
-          "ECM_ACOLYTES_BASTION",
-          "ECM_ACOLYTES_BONUS"
-        ]
-      }
-    },
-    {
       "id": "6b1c5641a49acc825ca16b2e",
       "type": "episodic",
       "startTime": 1797022800,
@@ -5056,15 +5029,6 @@
           "ECM_SAVENYC_HORDE"
         ]
       }
-    },
-    {
-      "id": "6b13264c637a74f7d5c7fc0f",
-      "type": "raid",
-      "startTime": 1796936400,
-      "endTime": 1797022500,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b1b0f4d9272de128ff6e291",
@@ -5512,7 +5476,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 745,
-  "localizedAt": "2026-12-11T21:05:10.159Z",
-  "lastChangedAt": "2026-12-11T21:05:10.159Z"
+  "localizedFields": 741,
+  "localizedAt": "2026-12-12T02:16:35.838Z",
+  "lastChangedAt": "2026-12-12T02:16:35.838Z"
 }
