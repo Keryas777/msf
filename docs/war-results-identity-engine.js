@@ -1483,6 +1483,127 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
       reason:"attachment-hypothesis",attachments:marks.attachments,matchCalls:glyphs.length};
   }
 
+function proposeTargetedCuts(raster, capHeight, options={}) {
+  const {width,height,mask}=raster||{};
+  const maxAlternatives=options.maxAlternatives??8;
+  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||width>128||height<1||height>128||
+    !mask||mask.length!==width*height||!Number.isFinite(capHeight)||capHeight<3||
+    !Number.isInteger(maxAlternatives)||maxAlternatives<1||maxAlternatives>12)throw new TypeError("Invalid targeted cut input");
+  const columns=new Uint32Array(width),prefix=new Uint32Array(width+1),crossings=new Uint32Array(width);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const v=mask[y*width+x];if(v!==0&&v!==1)throw new TypeError("Expected binary mask");
+    columns[x]+=v;
+    if(v&&x+1<width)for(let dy=-1;dy<=1;dy++)if(y+dy>=0&&y+dy<height&&mask[(y+dy)*width+x+1]===1)crossings[x+1]++;
+  }
+  for(let x=0;x<width;x++)prefix[x+1]=prefix[x]+columns[x];
+  const minWidth=Math.max(2,Math.round(capHeight*0.15)), minInk=Math.max(3,Math.round(capHeight*0.25));
+  const valid=(a,b)=>b-a>=minWidth&&prefix[b]-prefix[a]>=minInk;
+  const candidates=[];
+  function offer(cuts){
+    const edges=[0,...cuts,width];
+    if(!edges.slice(1).every((b,i)=>valid(edges[i],b)))return;
+    const crossing=cuts.reduce((n,x)=>n+crossings[x],0);
+    const valley=cuts.reduce((n,x)=>n+columns[x-1]+columns[x],0);
+    const balance=edges.slice(1).reduce((n,b,i)=>n+Math.abs((b-edges[i])/width-1/(cuts.length+1)),0);
+    const cost=crossing/height+0.12*valley/height+0.18*balance;
+    candidates.push({cuts,crossing,cost,penalty:0.012*cuts.length+0.018*crossing/height});
+  }
+  const eligible=[];
+  for(let x=minWidth;x<=width-minWidth;x++)if(crossings[x]<=Math.max(3,height*0.55)&&valid(0,x)&&valid(x,width))eligible.push(x);
+  for(const x of eligible)offer([x]);
+  if(width/capHeight>=1.35)for(let i=0;i<eligible.length;i++)for(let j=i+1;j<eligible.length;j++)offer([eligible[i],eligible[j]]);
+  // Allocate space to both split counts; adjacent cuts may yield different glyphs.
+  const ranked=[];
+  for(const count of [1,2]){
+    const ordered=candidates.filter(c=>c.cuts.length===count).sort((a,b)=>a.cost-b.cost||a.cuts[0]-b.cuts[0]||(a.cuts[1]??0)-(b.cuts[1]??0));
+    const limit=count===1?Math.ceil(maxAlternatives*0.75):Math.floor(maxAlternatives*0.25);
+    const selected=[];
+    for(const c of ordered){
+      if(selected.length>=limit)break;
+      if(selected.some(s=>s.cuts.every((v,i)=>Math.abs(v-c.cuts[i])<2)))continue;
+      selected.push(c);
+    }
+    ranked.push(...selected);
+  }
+  return {foregroundPixels:prefix[width],alternatives:ranked,eligibleBoundaries:eligible.length,uncertain:true};
+}
+
+  // Explore only suspicious, full-height regions in the preferred shear path.
+  // All other glyphs and the original segmentation remain available.
+  function targetedNamePath(imageData,adapter,selected,options){
+    const capHeight=options.anchors?.capHeight??options.capHeight??24;
+    const maxGroups=options.targetedMaxGroups??3, maxMatchCalls=options.targetedMatchCalls??48;
+    if(!Number.isInteger(maxGroups)||maxGroups<1||maxGroups>6||
+       !Number.isInteger(maxMatchCalls)||maxMatchCalls<1||maxMatchCalls>96)
+      throw new RangeError("Invalid targeted segmentation budget");
+    const diagnostic={groups:[],matchCalls:0,budgetExhausted:false,uncertain:true};
+    if(!selected?.complete||!selected.rowOffsets||!selected.glyphs?.length)
+      return {path:null,...diagnostic,reason:"complete-shear-path-required"};
+    const suspicious=selected.glyphs.map((g,index)=>({g,index,extent:inspectGlyphExtent(g.correctedBounds??g.bounds,capHeight)}))
+      .filter(v=>v.extent.reviewWidth).sort((a,b)=>b.extent.widthRatio-a.extent.widthRatio);
+    if(!suspicious.length)return {path:null,...diagnostic,reason:"no-suspicious-region"};
+    const prepared=prepareIdentityMask(imageData,options),{width,height,mask}=prepared;
+    if(prepared.diagnostics.foreground!==selected.foregroundPixels)throw new Error("Targeted source foreground mismatch");
+    const offsets=selected.rowOffsets;
+    const stages=selected.glyphs.map(g=>[{method:"projection",glyphs:[g]}]);
+    for(const {g,index,extent} of suspicious.slice(0,maxGroups)){
+      const b=g.correctedBounds,w=b.x1-b.x0,h=b.y1-b.y0;
+      const group={index,bounds:b,extent,alternatives:0};diagnostic.groups.push(group);
+      if(w>128||h>128){group.reason="oversize-region";continue;}
+      const local=new Uint8Array(w*h),sourceIndices=new Int32Array(w*h).fill(-1);
+      for(let y=b.y0;y<b.y1;y++)for(let x=b.x0;x<b.x1;x++){
+        const sx=x-offsets[y];
+        if(sx<0||sx>=width)continue;
+        const p=y*width+sx,j=(y-b.y0)*w+x-b.x0;
+        if(mask[p]){local[j]=1;sourceIndices[j]=p;}
+      }
+      const proposals=proposeTargetedCuts({width:w,height:h,mask:local},capHeight);
+      if(proposals.foregroundPixels!==g.foregroundPixels)throw new Error("Targeted region ownership mismatch");
+      const memo=new Map();
+      function part(l,r){
+        const key=l+":"+r;if(memo.has(key))return memo.get(key);
+        if(diagnostic.matchCalls>=maxMatchCalls){diagnostic.budgetExhausted=true;return null;}
+        const pixels=[],bins=new Map();
+        let sx0=width,sx1=0,cy0=h,cy1=0,cx0=r,cx1=l;
+        for(let y=0;y<h;y++)for(let x=l;x<r;x++){
+          const p=sourceIndices[y*w+x];if(p<0)continue;
+          pixels.push({x,y,p});sx0=Math.min(sx0,p%width);sx1=Math.max(sx1,p%width+1);
+          cx0=Math.min(cx0,x);cx1=Math.max(cx1,x+1);cy0=Math.min(cy0,y);cy1=Math.max(cy1,y+1);
+          const rgb=[imageData.data[p*4],imageData.data[p*4+1],imageData.data[p*4+2]];
+          const k=rgb.map(v=>v>>4).join(","),bin=bins.get(k)||{sum:[0,0,0],n:0};
+          bin.n++;for(let c=0;c<3;c++)bin.sum[c]+=rgb[c];bins.set(k,bin);
+        }
+        if(!pixels.length)return null;
+        const gw=cx1-cx0,gh=cy1-cy0,partMask=new Uint8Array(gw*gh);
+        for(const p of pixels)partMask[(p.y-cy0)*gw+p.x-cx0]=1;
+        const best=[...bins.values()].sort((a,b)=>b.n-a.n)[0];
+        let match=null;diagnostic.matchCalls++;
+        try{match=adapter.match({width:gw,height:gh,mask:partMask},options);}
+        catch(error){if(!(error instanceof TypeError)||error.message!=="Glyph disappears during sampling")throw error;}
+        const item={bounds:{x0:sx0,x1:sx1,y0:b.y0+cy0,y1:b.y0+cy1},
+          correctedBounds:{x0:b.x0+cx0,x1:b.x0+cx1,y0:b.y0+cy0,y1:b.y0+cy1},foregroundPixels:pixels.length,
+          color:hexColor(...best.sum.map(v=>v/best.n)),colorSupport:best.n/pixels.length,match,warnings:["targeted-cut-hypothesis"]};
+        memo.set(key,item);return item;
+      }
+      for(const proposal of proposals.alternatives){
+        const edges=[0,...proposal.cuts,w],parts=[];
+        for(let i=1;i<edges.length;i++){
+          const g=part(edges[i-1],edges[i]);if(!g)break;parts.push(g);
+        }
+        if(parts.length!==edges.length-1)continue;
+        if(parts.reduce((n,p)=>n+p.foregroundPixels,0)!==g.foregroundPixels)throw new Error("Targeted partition lost pixels");
+        stages[index].push({method:"targeted-cut:"+proposal.cuts.join(","),glyphs:parts,penalty:proposal.penalty});
+        group.alternatives++;
+      }
+      if(diagnostic.budgetExhausted)break;
+    }
+    diagnostic.skippedGroups=Math.max(0,suspicious.length-diagnostic.groups.length);
+    if(!diagnostic.groups.some(g=>g.alternatives))return {path:null,...diagnostic,reason:"no-usable-cut"};
+    return {path:{id:"targeted:"+selected.slope+":"+(selected.phase??0),expectedPixels:selected.foregroundPixels,
+      complete:!diagnostic.budgetExhausted&&!diagnostic.skippedGroups,penalty:selected.slope?0.015:0,stages},
+      ...diagnostic,reason:"targeted-partition-hypotheses"};
+  }
+
   // Connect the existing segmentation methods to independent collections.
   // This is a lab-only API; the caller provides raw OCR reads for the same crop.
   function analyzeNameCandidates(imageData,collections,ocrReads=[],options={}){
@@ -1522,10 +1643,26 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     const selected=[...shear.alternatives,...(shear.phaseAlternatives??[])].find(a=>a.slope===shear.selectedSlope&&(a.phase??0)===(shear.selectedPhase??0));
     const attachment=attachmentNamePath(imageData,adapter,selected,opts);
     if(attachment.path)paths.push(attachment.path);
-    const result=reconstructNameHypotheses(paths,ocrReads,options);
+    let result=reconstructNameHypotheses(paths,ocrReads,options);
+    let targetedDiagnostics=null;
+    if(options.targetedSegmentation===true){
+      const base=result, top=base.preferredHypothesis;
+      const shearPath=[...shear.alternatives,...(shear.phaseAlternatives??[])].find(a=>"shear:"+a.slope+":"+(a.phase??0)===top?.pathId);
+      const {path:extra,...diagnostics}=targetedNamePath(imageData,adapter,shearPath,opts);
+      targetedDiagnostics=diagnostics;
+      if(extra){
+        const alternative=reconstructNameHypotheses([extra],ocrReads,options);
+        const improved=alternative.preferredHypothesis?.glyphs.some(g=>g.warnings.includes("targeted-cut-hypothesis"))&&
+          alternative.preferredHypothesis.complete&&!alternative.diagnostics.budgetExhausted&&
+          alternative.preferredHypothesis.score>(top?.score??-Infinity)+0.000001;
+        if(improved)result={...alternative,visualBest:[base.visualBest,alternative.visualBest].filter(Boolean).sort((a,b)=>b.visualScore-a.visualScore)[0]??null};
+        targetedDiagnostics={...diagnostics,preferred:!!improved,baseline:top,alternative:alternative.preferredHypothesis,
+          reconstructionDiagnostics:alternative.diagnostics};
+      }
+    }
     const {path:attachmentPath,...attachmentDiagnostics}=attachment;
-    return {...result,segmentationDiagnostics:{partition:partition.diagnostics,shear:shear.diagnostics,attachment:attachmentDiagnostics},
-      collectionIds:[...ids]};
+    return {...result,segmentationDiagnostics:{partition:partition.diagnostics,shear:shear.diagnostics,attachment:attachmentDiagnostics,
+      ...(targetedDiagnostics?{targeted:targetedDiagnostics}:{})},collectionIds:[...ids]};
   }
 
 
@@ -1610,5 +1747,5 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     return {...ranked,profiles:profiles.map(p=>({id:p.id,maskDiagnostics:p.prepared.diagnostics,result:p.result}))};
   }
 
-    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent };
+    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts };
 });
