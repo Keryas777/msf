@@ -1038,7 +1038,7 @@
   function inspectTraversingStrokes(raster, anchors, options={}) {
     const {width,height,mask}=raster||{}, {capHeight,baseline}=anchors||{};
     if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||
-       width*height>65536||!mask||mask.length!==width*height||
+       width>512||height>256||width*height>65536||!mask||mask.length!==width*height||
        !Number.isFinite(capHeight)||capHeight<3||capHeight>height*2||!Number.isFinite(baseline))
       throw new TypeError("Invalid traversing stroke raster or anchors");
     const maxCandidates=options.maxCandidates??16;
