@@ -385,3 +385,19 @@ assert.equal(attachments.attachments[1].candidates[0].position,"below");
 assert.equal(identity.proposeMarkAttachments(mm,{capHeight:12,baseline:20},{maxComponents:1}).complete,false);
 assert.equal(attachments.uncertain,true);
 assert.throws(()=>identity.proposeMarkAttachments({...mm,mask:[]},{capHeight:12,baseline:20}));
+
+// Equal attachment evidence must not silently choose a base.
+const tiedMarks=image(26,26);
+for(let y=8;y<20;y++)for(const start of [7,15])for(let x=start;x<start+3;x++)paint(tiedMarks,x,y,[255,255,255,255]);
+paint(tiedMarks,12,4,[255,255,255,255]);
+const tied=identity.proposeMarkAttachments(identity.prepareIdentityMask(tiedMarks),{capHeight:12,baseline:20});
+assert.equal(tied.attachments.length,1);
+assert.equal(tied.attachments[0].candidates.length,2);
+assert.equal(tied.attachments[0].preferredBaseId,null);
+const crossing=image(24,26);
+for(let y=8;y<20;y++)for(let x=10;x<13;x++)paint(crossing,x,y,[255,255,255,255]);
+for(let x=6;x<17;x++)paint(crossing,x,13,[255,255,255,255]);
+const crossingEvidence=identity.proposeMarkAttachments(identity.prepareIdentityMask(crossing),{capHeight:12,baseline:20});
+assert.equal(crossingEvidence.components.length,1);
+assert.equal(crossingEvidence.attachments.length,0);
+assert.equal(crossingEvidence.foregroundPixels,44);
