@@ -2,7 +2,7 @@
 "use strict";
 const fs=require("node:fs");
 const path=require("node:path");
-const {createGlyphLibrary,analyzeNameCandidates}=require("../../../docs/war-results-identity-engine.js");
+const {createGlyphLibrary,analyzeNameCandidates,analyzeNameMaskHypotheses}=require("../../../docs/war-results-identity-engine.js");
 function distance(a,b){
   const x=Array.from(a),y=Array.from(b);
   let p=Array.from({length:y.length+1},(_,i)=>i);
@@ -57,6 +57,18 @@ function run(crops,annotations,config,load){
   }
   const libraries=config.collections.map(c=>({id:c.id,library:createGlyphLibrary(load(c.path))}));
   const options=config.options??{};
+  const multiMask=config.multiMask===true;
+  const analyze=multiMask?analyzeNameMaskHypotheses:analyzeNameCandidates;
+  function compact(out){
+    if(!multiMask)return brief(out);
+    const selected=out.profiles.find(p=>p.id===out.preferredProfile)?.result;
+    return {...brief({...out,hypotheses:selected?.hypotheses??[],segmentationDiagnostics:selected?.segmentationDiagnostics,
+      diagnostics:{...out.diagnostics,budgetExhausted:out.profiles.some(p=>p.result.diagnostics.budgetExhausted)}}),
+      preferredProfile:out.preferredProfile,
+      ranked:out.ranked.map(({id,foregroundPixels,coreRetention,widePenalty,rankScore,hypothesis})=>({id,foregroundPixels,coreRetention,
+        widePenalty,rankScore,text:hypothesis?.text??null,displayText:hypothesis?.displayText??"",glyphCount:hypothesis?.glyphs.length??0})),
+      maskDiagnostics:out.profiles.map(p=>({id:p.id,...p.maskDiagnostics}))};
+  }
   const selected=new Set();
   const report=[];
   for(const row of annotations){
@@ -76,8 +88,8 @@ function run(crops,annotations,config,load){
     }}}));
     let visual=null,hybrid=null,visualMs=null,hybridCachedMs=null,error=null;
     try{
-      const t=Date.now();visual=brief(analyzeNameCandidates(input,collections,[],options));visualMs=Date.now()-t;
-      const t2=Date.now();hybrid=brief(analyzeNameCandidates(input,collections,row.reads,options));hybridCachedMs=Date.now()-t2;
+      const t=Date.now();visual=compact(analyze(input,collections,[],options));visualMs=Date.now()-t;
+      const t2=Date.now();hybrid=compact(analyze(input,collections,row.reads,options));hybridCachedMs=Date.now()-t2;
     }catch(e){error=String(e);}
     report.push({rank:row.rank,split:row.split,label:row.label,reads:row.reads,visual,hybrid,visualMs,hybridCachedMs,misses,hits,error});
   }
@@ -86,7 +98,7 @@ function run(crops,annotations,config,load){
   for(const [split,rows] of [["all",report],...Array.from(new Set(report.map(r=>r.split))).map(s=>[s,report.filter(r=>r.split===s)])]){
     summary[split]=Object.fromEntries(["psm11","psm7","visual","hybrid"].map(m=>[m,summarize(rows,m)]));
   }
-  return {schemaVersion:1,options,referenceCounts:libraries.map(c=>({id:c.id,count:c.library.referenceCount})),
+  return {schemaVersion:1,options,multiMask,referenceCounts:libraries.map(c=>({id:c.id,count:c.library.referenceCount})),
     labelsUnicodeVerified:false,hybridTimingUsesMatchCache:true,summary,rows:report};
 }
 module.exports={distance,summarize,run};
