@@ -478,3 +478,37 @@ Réduction 217/382 = 56,8 % des erreurs hybrides par rapport au V1. 359 glyphes 
 Tests : 28 assertions nouvelles, 92 reconstruction + 334 glyphes + 38 mots + 39 historiques = 503 réussies en isolat JS sur le code GitHub. Test synthétique noir/rouge avec pont faible : sensible 147 pixels et 2 régions, relatif 144 pixels et 3 régions, sélectif 96 pixels (perte du noir). Source inchangée, pénalités de couverture/largeur, marges obligatoires, limites, masque vide et absence d'acceptation testées. benchmark_identity_names.cjs prend config.multiMask=true ; smoke test réussi sur le moteur complet du dépôt. Les CLI finaux n'ont pas été exécutés intégralement ensemble ; le benchmark réel a été exécuté avec les blocs GitHub vérifiés. Rapport privé identity-real-benchmark-v2.json, sans masques ni polices, remis séparément.
 
 Reproduction : même protocole V1, config {multiMask:true,split:"development",collections:[{id:"native",path:"/private/native-sdf128.json"}],options:{confirmBlankMargins:true,anchors:{baseline:32,capHeight:25},strategy:"tolerant-shape"}}. Aucun changement de production, aucune fusion, aucun déploiement. Prochaine priorité : segmentation des mots encore jointifs avec pentes réalistes, contrôles morphologiques par glyphe (proportions/épaisseur/structure, pas seulement pénalité globale des boîtes), puis réévaluation avant test indépendant. Vérifier également l'impact sur les couleurs, accents et exposants, les coûts des trois passes, et envisager des hypothèses inter-masques au niveau du segment tout en conservant la provenance des pixels. Ne pas assouplir les seuils de décision ni ajouter des références sans preuve de gain. 
+
+## Contrôle morphologique V1 — diagnostic conservateur (12 décembre 2026)
+
+Nouvelle fonction describeGlyphMorphology : à partir du descripteur existant 24×24, aspect, densité d'encre, cavités de fond à 4 voisins (aire minimale 4), composantes d'encre à 8 voisins (aire minimale 3), fraction des pixels d'encre possédant quatre voisins d'encre (proxy d'épaisseur, pas épaisseur physique), profils de nombre de runs horizontaux/verticaux répartis en quatre bandes chacun. Cache des descripteurs morphologiques. Aucune modification du raster ni du score historique. Les cavités et composantes dépendent de la binarisation/résolution ; ce n'est pas une squelettisation ni un comptage d'intersections/extrémités.
+
+Comparaison numérique indépendante Python/NumPy/SciPy sur les 82 glyphes réels supervisés aux rangs 1,13,17,29,30,33,34 déjà utilisés pour la calibration, 2277 références natives SDF128 réextraites, SHA-256 des deux assets Unity et des dix captures vérifiés. Même préparation supervisée qu'avant, aucun nouveau corpus indépendant. Le témoin tolerant-shape reproduit 49 top1, 76 top5, 2 propositions correctes, 0 erreur, 80 abstentions. Quatre variantes (B=score tolerant-shape, A=similarité d'aspect, D=densité, H=nombre de cavités, HA=aire des cavités, C=composantes, T=interior, R=profil de runs) :
+- témoin B ;
+- aspect B × A^0,6 ;
+- morphologie forte B × A^0,6 × (0,45 + 0,12 D + 0,12 H + 0,08 HA + 0,08 C + 0,07 T + 0,08 R) ;
+- morphologie modérée B × A^0,35 × (0,65 + 0,08 D + 0,08 H + 0,05 HA + 0,04 C + 0,05 T + 0,05 R).
+
+| Variante | Top1 | Top5 | Propositions exactes simulées | Fausses simulées | Abstentions simulées |
+|---|---:|---:|---:|---:|---:|
+| témoin |49|76|2|0|80|
+| aspect |33|51|4|2|76|
+| morphologie forte |40|69|3|1|78|
+| morphologie modérée |45|71|4|1|77|
+
+Les propositions simulées utilisent les seuils historiques 0,90 et 0,04 : ce ne sont pas des décisions de la nouvelle API. Les trois variantes dégradent le classement et introduisent des erreurs acceptées si les seuils sont repris tels quels. Ne pas adopter. La stratégie JS morphology-soft implémente uniquement la variante modérée, à titre de recherche, text=null systématique. Le prototype Python sur glyphes réels n'est pas une exécution de cette stratégie JS sur les 82 rasters ; la stratégie JS a été testée sur fixtures. Le mode opt-in morphologyDiagnostics=true expose les mesures et similarités sans modifier le score ni le choix du matcher historique. Pour shear-tolerant, les diagnostics morphologiques non intégrés au score concernent le descripteur original. Aucune modification des seuils ni de la production.
+
+Nouvelle fonction inspectGlyphExtent : diagnostic de largeur relative à capHeight fourni ; reviewWidth >=1,35 et heightRatio>=0,65 ; suspectedGroup >=1,8 et heightRatio>=0,65. Les traits fins très larges ne sont donc pas systématiquement signalés. Ces seuils sont heuristiques et ne prouvent pas la présence de plusieurs lettres. Les informations sont exposées par glyphe dans les hypothèses complètes lorsque morphologyDiagnostics=true. Aucun découpage automatique nouveau.
+
+Audit rétrospectif des rapports privés V1 et V2 sur les mêmes 28 noms de développement, capHeight=25, coordonnées redressées si disponibles, sans réexécution de la reconnaissance :
+
+| Rapport | Glyphes hybrides | reviewWidth | suspectedGroup |
+|---|---:|---:|---:|
+| V1 local24 |119|56|50|
+| V2 multimasque |355|4|0|
+
+En visuel seul V1 : 118 glyphes, 55 reviewWidth, 50 suspectedGroup ; V2 : 359 glyphes, 4 reviewWidth, 0 suspectedGroup. Les quatre alertes hybrides V2 sont les rangs 12,17,18,29, régions respectivement 44×25, 37×19, 40×24 et 41×26, toutes proposées comme signe moins. Le V2 résout donc déjà beaucoup des erreurs grossières de largeur ; ces quatre régions sont prioritaires pour une segmentation concurrente ciblée, mais aucun label de frontière certifié ne permet de quantifier précision/rappel de l'alerte.
+
+Validation JS sur le code complet relu depuis GitHub, isolat à assertions minimales : 30 nouvelles assertions (122 reconstruction +334 glyphes +38 mots +39 historiques =533). Cavités ouvertes/fermées/multiples, composantes détachées, raster inchangé, diagnostics de largeur, comparaison exacte des candidats et scores historiques avec/sans diagnostics, stratégie morphologique abstentionniste, pipeline multimasque synthétique identique avec/sans diagnostic. Pas de test Node complet, pas de Safari, pas de nouvelle campagne de noms entiers. Le rapport privé identity-morphology-pilot-v1.json contient les résultats Python et l'audit rétrospectif, pas de masques ni de fichiers de police. 
+
+Prochaine étape : comparer des découpages supplémentaires des régions encore suspectes (notamment rangs 12,17,18,29), sur les masques redressés, avec conservation du nombre et de la provenance des pixels, puis évaluer sur les 28 noms complets. Les critères morphologiques restent des diagnostics ou hypothèses concurrentes, non une règle de rejet systématique. Explorer séparément les profils de traits, la calibration des proportions du rendu et les ambiguïtés Unicode. Aucune fusion, aucun déploiement.
