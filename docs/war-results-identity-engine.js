@@ -565,7 +565,8 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     if(!bounds||![bounds.x0,bounds.x1,bounds.y0,bounds.y1,capHeight].every(Number.isFinite)||
       bounds.x1<=bounds.x0||bounds.y1<=bounds.y0||capHeight<=0)throw new TypeError("Invalid glyph extent");
     const widthRatio=(bounds.x1-bounds.x0)/capHeight,heightRatio=(bounds.y1-bounds.y0)/capHeight;
-    return {widthRatio,heightRatio,suspectedGroup:widthRatio>=1.8&&heightRatio>=0.65,uncertain:true};
+    return {widthRatio,heightRatio,suspectedGroup:widthRatio>=1.8&&heightRatio>=0.65,
+      reviewWidth:widthRatio>=1.35&&heightRatio>=0.65,uncertain:true};
   }
 
   function glyphShapeScores(query, reference, strategy) {
@@ -1338,6 +1339,8 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
           foregroundPixels:g.foregroundPixels,color:g.color??null,colorSupport:g.colorSupport??null,
           candidate:c,sequence,layout:typography,matchProposal:g.match?.text??null,
           typography:g.match?.typography??null,collectionEvidence:g.match?.collectionEvidence??null,
+          ...(options.morphologyDiagnostics===true?{extent:inspectGlyphExtent(g.correctedBounds??g.bounds,capHeight),
+            morphology:g.match?.morphology??null}:{}),
           warnings:g.warnings??[],gapBefore:gap};
         out.push({...s,previous:g,tokens:[...s.tokens,...extra],ocrRows:extendRows(s,extra),
           items:[...s.items,item],ink:s.ink+g.foregroundPixels,
@@ -1499,7 +1502,8 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
       }
       const candidates=[...byText.values()].sort((a,b)=>b.score-a.score);
       // The collection-specific margins are not comparable; no global acceptance.
-      return {text:null,uncertain:true,candidates:candidates.slice(0,8),candidatePoolTruncated:candidates.length>8||evidence.collections.some(c=>(c.result.diagnostics?.candidateCount??0)>c.result.candidates.length),collectionEvidence:evidence.collections};
+      return {text:null,uncertain:true,candidates:candidates.slice(0,8),
+        ...(opts.morphologyDiagnostics===true?{morphology:describeGlyphMorphology(reference)}:{}),candidatePoolTruncated:candidates.length>8||evidence.collections.some(c=>(c.result.diagnostics?.candidateCount??0)>c.result.candidates.length),collectionEvidence:evidence.collections};
     }};
     const opts={...options,strategy:options.strategy??"tolerant-shape"};
     const partition=compareGlyphSegmentations(imageData,adapter,{...opts,maxMatchCalls:options.partitionMatchCalls??48});
