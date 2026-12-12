@@ -117,3 +117,48 @@ assert.throws(()=>identity.reconstructNameHypotheses([path("different",split),pa
 const rawRead=identity.reconstructNameHypotheses(fixture,[{text:"Lo SP",confidence:null,psm:7}]);
 assert.equal(rawRead.ocrReads[0].confidence,null);
 assert.equal(rawRead.ocrReads[0].psm,7);
+
+ // Fixed multicontrast profiles: a weak bridge disappears in the core,
+ // but a black letter is not suppressed by an adjacent saturated red letter.
+const adaptive=image(96,32,[12,20,40,255]);
+for(let y=8;y<20;y++)for(let x=5;x<9;x++)paint(adaptive,x,y,[0,0,0,255]);
+for(let y=8;y<20;y++)for(const start of [15,22])for(let x=start;x<start+4;x++)paint(adaptive,x,y,[255,0,0,255]);
+for(let x=19;x<22;x++)paint(adaptive,x,13,[60,20,40,255]);
+const adaptiveBefore=Array.from(adaptive.data);
+const sensitive=identity.prepareIdentityMask(adaptive,{maskStrategy:"local-background",confirmBlankMargins:true});
+const core=identity.prepareIdentityMask(adaptive,{maskStrategy:"adaptive-core",confirmBlankMargins:true});
+const selective=identity.prepareIdentityMask(adaptive,{threshold:120});
+assert.equal(sensitive.diagnostics.foreground,147);
+assert.equal(core.diagnostics.foreground,144);
+assert.equal(core.diagnostics.darkForeground,48);
+assert.equal(core.diagnostics.brightForeground,96);
+assert.equal(selective.diagnostics.foreground,96);
+assert.equal(sensitive.runs.length,2);
+assert.equal(core.runs.length,3);
+assert.ok(core.mask.every((v,i)=>!v||sensitive.mask[i]));
+assert.deepEqual(Array.from(adaptive.data),adaptiveBefore);
+assert.throws(()=>identity.prepareIdentityMask(adaptive,{maskStrategy:"adaptive-core"}));
+assert.throws(()=>identity.prepareIdentityMask(adaptive,{maskStrategy:"adaptive-core",confirmBlankMargins:true,coreFraction:0.99}));
+assert.throws(()=>identity.prepareIdentityMask(adaptive,{maskStrategy:"adaptive-core",confirmBlankMargins:true,coreRadius:25}));
+const evidence=(score,gs)=>({preferredHypothesis:{score,glyphs:gs,complete:true},diagnostics:{warnings:[]}});
+const narrow=[glyph(5,[["I",0.9]])], wide=[glyph(5,[["-",0.98]],{bounds:{x0:5,x1:60,y0:2,y1:22}})];
+const ranked=identity.rankNameMaskEvidence(core,[{id:"sensitive",prepared:sensitive,result:evidence(0.98,wide)},
+ {id:"core",prepared:core,result:evidence(0.90,narrow)},{id:"selective",prepared:selective,result:evidence(0.98,narrow)}],12);
+assert.equal(ranked.preferredProfile,"core");
+assert.equal(ranked.text,null);
+assert.equal(ranked.exactEncodingConfirmed,false);
+assert.equal(ranked.ranked.find(p=>p.id==="selective").intersection,96);
+assert.equal(ranked.ranked.find(p=>p.id==="selective").coreRetention,2/3);
+assert.equal(ranked.ranked.find(p=>p.id==="sensitive").widePenalty,1);
+assert.throws(()=>identity.rankNameMaskEvidence(core,[{id:"bad",prepared:{...core,width:95},result:null}],12));
+const fullMulti=identity.analyzeNameMaskHypotheses(adaptive,collections,["III"],{confirmBlankMargins:true,anchors:{baseline:20,capHeight:12}});
+assert.equal(fullMulti.profiles.length,3);
+assert.equal(fullMulti.text,null);
+assert.equal(fullMulti.profiles.find(p=>p.id==="core").maskDiagnostics.foreground,144);
+assert.equal(fullMulti.profiles.find(p=>p.id==="selective").maskDiagnostics.foreground,96);
+assert.ok(fullMulti.profiles.every(p=>p.result.text===null));
+assert.deepEqual(Array.from(adaptive.data),adaptiveBefore);
+const emptyMulti=identity.analyzeNameMaskHypotheses(image(96,32,[12,20,40,255]),collections,[],{confirmBlankMargins:true});
+assert.equal(emptyMulti.preferredHypothesis,null);
+assert.equal(emptyMulti.preferredProfile,null);
+assert.ok(emptyMulti.diagnostics.warnings.includes("empty-reference-core"));
