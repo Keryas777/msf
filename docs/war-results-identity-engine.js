@@ -1380,5 +1380,38 @@
       collectionIds:[...ids]};
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates };
+
+  // Independent browser entry point: use the same local OCR callback as the
+  // production reader, but retain both raw reads and their separate evidence.
+  async function analyzeNameRegion(source,rect,recognize,collections,options={}){
+    if(typeof recognize!=="function")throw new TypeError("Expected local OCR reader");
+    const started=now();
+    const colorCrop=makeCanvas(source,rect,1400,520,1);
+    let ocrCrop=null;
+    try{
+      const data=colorCrop.canvas.getContext("2d",{willReadFrequently:true}).getImageData(0,0,colorCrop.canvas.width,colorCrop.canvas.height);
+      ocrCrop=makeCanvas(source,rect,4096,1024,2);
+      const reads=[],calls=[];
+      for(const psm of [11,7]){
+        try{
+          const read=await recognize(ocrCrop.canvas,psm);
+          const raw=read?.data?.text??read?.text;
+          const confidence=confidenceOf(read);
+          if(typeof raw!=="string"||Array.from(raw).length>256){
+            calls.push({psm,status:"invalid-ocr-text",confidence});continue;
+          }
+          reads.push({text:raw,confidence});
+          calls.push({psm,status:"read",confidence});
+        }catch(error){calls.push({psm,status:"ocr-error"});}
+      }
+      const result=analyzeNameCandidates(data,collections,reads,options);
+      return {...result,regionDiagnostics:{sourceRect:colorCrop.rect,colorScale:colorCrop.scale,ocrScale:ocrCrop.scale,
+        calls,durationMs:Math.round(now()-started),experimental:true}};
+    }finally{
+      colorCrop.canvas.width=colorCrop.canvas.height=1;
+      if(ocrCrop)ocrCrop.canvas.width=ocrCrop.canvas.height=1;
+    }
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion };
 });
