@@ -951,5 +951,86 @@
     return {text:null,uncertain:true,reason:"collection-evidence-only",layout,collections:results};
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections };
+
+  // A deliberately limited Latin/Greek/Cyrillic-style base + marks diagnostic.
+  // Never normalize the stored candidate or equate compatibility characters.
+  function describeCompositeSequence(value) {
+    if(typeof value!=="string"||!value||Array.from(value).length>16)
+      throw new TypeError("Invalid composite sequence");
+    const scalars=Array.from(value), nfd=value.normalize("NFD"), parts=Array.from(nfd);
+    const base=parts[0], marks=parts.slice(1);
+    const supported=/^\p{L}$/u.test(base)&&marks.every(c=>/^\p{M}$/u.test(c));
+    return {text:value,codepoints:scalars.map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")),
+      canonicalKey:value.normalize("NFC"),decomposed:nfd,base:supported?base:null,
+      marks:supported?marks:[],supported,composite:supported&&marks.length>0,uncertain:true};
+  }
+
+  // Group only the visible evidence, never turn canonical equivalence into
+  // a claim about the exact original encoding. No automatic decision.
+  function compareCompositeGlyph(reference, collections, options={}) {
+    const evidence=compareGlyphCollections(reference,collections,options);
+    const groups=new Map();
+    for(const c of evidence.collections)for(const candidate of c.result.candidates){
+      const sequence=describeCompositeSequence(candidate.text);
+      let group=groups.get(sequence.canonicalKey);
+      if(!group){group={canonicalKey:sequence.canonicalKey,variants:[],observedEncodings:[],bestScore:0};groups.set(sequence.canonicalKey,group);}
+      group.bestScore=Math.max(group.bestScore,candidate.score);
+      if(!group.observedEncodings.includes(candidate.text))group.observedEncodings.push(candidate.text);
+      group.variants.push({collection:c.id,...candidate,sequence});
+    }
+    return {...evidence,reason:"composite-evidence-only",canonicalGroups:[...groups.values()].sort((a,b)=>b.bestScore-a.bestScore),
+      exactEncodingConfirmed:false};
+  }
+
+  // Input is an already isolated/redressed binary line mask. Coordinates refer
+  // to that mask. No pixel is removed; attachment is a hypothesis, not a split.
+  function proposeMarkAttachments(raster, anchors, options={}) {
+    const {width,height,mask}=raster||{}, {capHeight,baseline}=anchors||{};
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>1400*520||
+       !mask||mask.length!==width*height||!Number.isFinite(capHeight)||capHeight<=0||!Number.isFinite(baseline))
+      throw new TypeError("Invalid composite raster or anchors");
+    const maxComponents=options.maxComponents??128;
+    if(!Number.isInteger(maxComponents)||maxComponents<1||maxComponents>256)throw new RangeError("Invalid component limit");
+    const seen=new Uint8Array(mask.length),components=[];
+    let foreground=0;
+    for(const v of mask){if(v!==0&&v!==1)throw new TypeError("Expected binary mask");foreground+=v;}
+    for(let p=0;p<mask.length;p++){
+      if(!mask[p]||seen[p])continue;
+      if(components.length>=maxComponents)return {components:[],attachments:[],foregroundPixels:foreground,uncertain:true,complete:false,reason:"component-budget"};
+      const pixels=[p];seen[p]=1;
+      let x0=width,x1=0,y0=height,y1=0;
+      for(let k=0;k<pixels.length;k++){
+        const q=pixels[k],x=q%width,y=Math.floor(q/width);
+        x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1);
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          const nx=x+dx,ny=y+dy;if((!dx&&!dy)||nx<0||nx>=width||ny<0||ny>=height)continue;
+          const n=ny*width+nx;if(mask[n]&&!seen[n]){seen[n]=1;pixels.push(n);}
+        }
+      }
+      components.push({id:components.length,bounds:{x0,x1,y0,y1},foregroundPixels:pixels.length,pixels});
+    }
+    const bases=components.filter(c=>c.bounds.y1-c.bounds.y0>=0.5*capHeight&&Math.abs(c.bounds.y1-baseline)<=0.45*capHeight);
+    const attachments=[];
+    for(const mark of components){
+      const m=mark.bounds,mh=m.y1-m.y0,mw=m.x1-m.x0;
+      if(bases.includes(mark)||mh>0.45*capHeight||mw>0.8*capHeight)continue;
+      const candidates=[];
+      for(const base of bases){
+        const b=base.bounds, above=m.y1<=b.y0, below=m.y0>=b.y1;
+        if(!above&&!below)continue;
+        const gap=above?b.y0-m.y1:m.y0-b.y1;
+        const horizontalGap=Math.max(0,b.x0-m.x1,m.x0-b.x1);
+        const centerDistance=Math.abs((m.x0+m.x1-b.x0-b.x1)/2);
+        if(gap>0.35*capHeight||horizontalGap>0.2*capHeight||centerDistance>0.65*capHeight)continue;
+        const cost=(gap+horizontalGap*2+centerDistance*0.5)/capHeight;
+        candidates.push({baseId:base.id,position:above?"above":"below",cost});
+      }
+      candidates.sort((a,b)=>a.cost-b.cost);
+      const preferred=candidates.length&&(!candidates[1]||candidates[1].cost-candidates[0].cost>=0.12)?candidates[0].baseId:null;
+      attachments.push({markId:mark.id,candidates,preferredBaseId:preferred,uncertain:true});
+    }
+    return {components,attachments,foregroundPixels:foreground,uncertain:true,complete:true,reason:"mark-attachment-hypotheses"};
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments };
 });
