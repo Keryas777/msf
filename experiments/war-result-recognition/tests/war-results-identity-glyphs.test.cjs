@@ -401,3 +401,33 @@ const crossingEvidence=identity.proposeMarkAttachments(identity.prepareIdentityM
 assert.equal(crossingEvidence.components.length,1);
 assert.equal(crossingEvidence.attachments.length,0);
 assert.equal(crossingEvidence.foregroundPixels,44);
+
+// A connected overlay is not removed, and ordinary crossbars stay uncertain.
+const overlayInput=identity.prepareIdentityMask(crossing);
+const overlayBefore=Array.from(overlayInput.mask);
+const overlayEvidence=identity.inspectTraversingStrokes(overlayInput,{capHeight:12,baseline:20});
+assert.equal(overlayEvidence.foregroundPixels,44);
+assert.ok(overlayEvidence.strokeCandidates.some(c=>c.slope===0));
+assert.equal(overlayEvidence.overlayConfirmed,false);
+assert.deepEqual(Array.from(overlayInput.mask),overlayBefore);
+const naturalH=image(24,26);
+for(let y=8;y<20;y++)for(const start of [6,16])for(let x=start;x<start+3;x++)paint(naturalH,x,y,[255,255,255,255]);
+for(let x=6;x<19;x++)paint(naturalH,x,13,[255,255,255,255]);
+const hEvidence=identity.inspectTraversingStrokes(identity.prepareIdentityMask(naturalH),{capHeight:12,baseline:20});
+assert.ok(hEvidence.strokeCandidates.some(c=>c.slope===0));
+assert.equal(hEvidence.overlayConfirmed,false);
+const bareStem=identity.inspectTraversingStrokes(lineRef,{capHeight:31,baseline:31});
+assert.equal(bareStem.strokeCandidates.length,0);
+const diagonalRaster=image(26,26);
+for(let y=7;y<20;y++)for(let x=11;x<14;x++)paint(diagonalRaster,x,y,[255,255,255,255]);
+for(let x=6;x<19;x++)paint(diagonalRaster,x,22-x,[255,255,255,255]);
+const diagonalEvidence=identity.inspectTraversingStrokes(identity.prepareIdentityMask(diagonalRaster),{capHeight:15,baseline:20});
+assert.ok(diagonalEvidence.strokeCandidates.some(c=>c.slope===-1));
+assert.equal(diagonalEvidence.overlayConfirmed,false);
+assert.throws(()=>identity.inspectTraversingStrokes({...overlayInput,mask:[2]},{capHeight:12,baseline:20}));
+assert.throws(()=>identity.inspectTraversingStrokes(overlayInput,{capHeight:12,baseline:20},{maxCandidates:0}));
+const completeOverlay=identity.compareTraversingGlyph(a,[{id:"composites",library:compositeRefs}],{capHeight:4,baseline:4});
+assert.equal(completeOverlay.text,null);
+assert.equal(completeOverlay.overlayConfirmed,false);
+assert.equal(completeOverlay.exactEncodingConfirmed,false);
+assert.equal(completeOverlay.canonicalGroups.length,1);
