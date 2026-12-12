@@ -1114,5 +1114,201 @@
     return {...evidence,geometry,encodingEvidence,reason:"traversing-glyph-evidence-only",overlayConfirmed:false};
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph };
+
+  // Experimental whole-line lattice. OCR may rerank visible hypotheses, never
+  // invent a missing glyph. Keep exact strings and uncalibrated evidence apart.
+  function reconstructNameHypotheses(paths, ocrReads=[], options={}) {
+    const beamWidth=options.beamWidth??12, maxCandidates=options.maxGlyphCandidates??5;
+    const maxExpansions=options.maxExpansions??40000, ocrWeight=options.ocrWeight??0.2;
+    const capHeight=options.anchors?.capHeight??options.capHeight??24;
+    if(!Array.isArray(paths)||paths.length>16||!Array.isArray(ocrReads)||ocrReads.length>4||
+       !Number.isInteger(beamWidth)||beamWidth<2||beamWidth>32||
+       !Number.isInteger(maxCandidates)||maxCandidates<1||maxCandidates>8||
+       !Number.isInteger(maxExpansions)||maxExpansions<1||maxExpansions>100000||
+       !Number.isFinite(ocrWeight)||ocrWeight<0||ocrWeight>0.4||
+       !Number.isFinite(capHeight)||capHeight<=0)throw new RangeError("Invalid name reconstruction budget");
+    const reads=ocrReads.map((read,index)=>{
+      const raw=typeof read==="string"?read:read?.data?.text??read?.text;
+      if(typeof raw!=="string"||Array.from(raw).length>256)throw new TypeError("Invalid OCR name read");
+      const comparisonText=raw.replace(/\s+/gu," ").trim();
+      return {id:index,rawText:raw,comparisonText,confidence:typeof read==="string"?null:confidenceOf(read),tokens:graphemes(comparisonText)};
+    }).filter(r=>r.comparisonText);
+    function similarity(tokens,target,prefix){
+      let prior=Array.from({length:target.length+1},(_,i)=>i);
+      for(let i=0;i<tokens.length;i++){
+        const next=[i+1];
+        for(let j=1;j<=target.length;j++)next[j]=Math.min(prior[j]+1,next[j-1]+1,
+          prior[j-1]+Number(tokens[i]===null||tokens[i]!==target[j-1]));
+        prior=next;
+      }
+      const distance=prefix?Math.min(...prior):prior[target.length];
+      return Math.max(0,1-distance/Math.max(1,tokens.length,prefix?0:target.length));
+    }
+    const visual=s=>s.ink?s.sum/s.ink-s.pathPenalty:0;
+    const rank=(s,prefix,weight)=> {
+      const ocr=reads.length?Math.max(...reads.map(r=>similarity(s.tokens,r.tokens,prefix))):null;
+      return visual(s)*(ocr===null?1:1-weight)+(ocr??0)*weight;
+    };
+    let expansions=0,beamPruned=false,budgetExhausted=false,candidatesTruncated=false;
+    const warnings=["experimental-name-reconstruction","scores-not-calibrated"];
+    function keep(states){
+      // Keep separate visual and OCR-aware beams to retain shape-only evidence.
+      const by=(weight)=>states.slice().sort((a,b)=>rank(b,true,weight)-rank(a,true,weight)).slice(0,beamWidth);
+      const chosen=[...new Set([...by(0),...by(ocrWeight)])];
+      if(chosen.length<states.length)beamPruned=true;
+      return chosen;
+    }
+    function glyphChoices(g){
+      const raw=g.match?.candidates??[];
+      const sorted=raw.filter(c=>typeof c.text==="string"&&c.text&&!/\s/u.test(c.text)&&
+        Array.from(c.text).length<=16&&Number.isFinite(c.score)&&c.score>=0&&c.score<=1)
+        .slice().sort((a,b)=>b.score-a.score);
+      const distinct=[...new Map(sorted.slice().reverse().map(c=>[c.text,c])).values()].sort((a,b)=>b.score-a.score);
+      if(distinct.length>maxCandidates)candidatesTruncated=true;
+      // Do not turn low scores into an assertion; preserve the unknown option.
+      return [...distinct.slice(0,maxCandidates),null];
+    }
+    function gaps(previous,current){
+      if(!previous)return [{text:"",penalty:0,uncertain:false}];
+      const gap=(current.correctedBounds??current.bounds).x0-(previous.correctedBounds??previous.bounds).x1;
+      const ratio=gap/capHeight;
+      if(ratio<=0.10)return [{text:"",penalty:0,uncertain:false,gap}];
+      if(ratio>=0.32)return [{text:" ",penalty:0,uncertain:true,gap},{text:"",penalty:0.035,uncertain:true,gap}];
+      return [{text:"",penalty:ratio>0.21?0.015:0,uncertain:true,gap},{text:" ",penalty:ratio<=0.21?0.015:0,uncertain:true,gap}];
+    }
+    function append(states,g){
+      const out=[];
+      if(!g?.bounds||![g.bounds.x0,g.bounds.x1,g.bounds.y0,g.bounds.y1].every(Number.isFinite)||
+        g.bounds.x1<=g.bounds.x0||g.bounds.y1<=g.bounds.y0||!Number.isInteger(g.foregroundPixels)||g.foregroundPixels<1)
+        throw new TypeError("Invalid name glyph evidence");
+      const choices=glyphChoices(g);
+      for(const s of states)for(const gap of gaps(s.previous,g))for(const c of choices){
+        if(expansions>=maxExpansions){budgetExhausted=true;return [];}
+        expansions++;
+        const value=c?.text??null;
+        const typography=options.anchors?describeGlyphLayout(g.correctedBounds??g.bounds,options.anchors):null;
+        const sequence=value?describeCompositeSequence(value):null;
+        const item={text:value,bounds:g.bounds,correctedBounds:g.correctedBounds??null,
+          foregroundPixels:g.foregroundPixels,color:g.color??null,colorSupport:g.colorSupport??null,
+          candidate:c,sequence,layout:typography,matchProposal:g.match?.text??null,
+          typography:g.match?.typography??null,collectionEvidence:g.match?.collectionEvidence??null,
+          warnings:g.warnings??[],gapBefore:gap};
+        out.push({...s,previous:g,tokens:[...s.tokens,...(gap.text?[" "]:[]),...(value?graphemes(value):[null])],
+          items:[...s.items,item],ink:s.ink+g.foregroundPixels,
+          sum:s.sum+((c?.score??0)-gap.penalty)*g.foregroundPixels,unknown:s.unknown+Number(!c)});
+      }
+      return keep(out);
+    }
+    const completed=[];
+    const seenIds=new Set();
+    for(const path of paths){
+      if(typeof path?.id!=="string"||!path.id||seenIds.has(path.id)||!Array.isArray(path.stages)||path.stages.length>96||
+         !Number.isInteger(path.expectedPixels)||path.expectedPixels<1||
+         !Number.isFinite(path.penalty??0)||(path.penalty??0)<0||(path.penalty??0)>1)throw new TypeError("Invalid name segmentation path");
+      seenIds.add(path.id);
+      if(!path.stages.length)continue;
+      let states=[{tokens:[],items:[],previous:null,ink:0,sum:0,unknown:0,pathPenalty:path.penalty??0,methods:[]}];
+      for(const stage of path.stages){
+        if(!Array.isArray(stage)||!stage.length||stage.length>16)throw new TypeError("Invalid name stage");
+        let merged=[];
+        let expected=null;
+        for(const alt of stage){
+          if(!Array.isArray(alt.glyphs)||!alt.glyphs.length||alt.glyphs.length>96||
+            !Number.isFinite(alt.penalty??0)||(alt.penalty??0)<0||(alt.penalty??0)>1)throw new TypeError("Invalid segmentation alternative");
+          const ink=alt.glyphs.reduce((n,g)=>n+g.foregroundPixels,0);
+          if(expected===null)expected=ink;
+          if(ink!==expected)throw new Error("Alternative pixel count mismatch");
+          let local=states.map(s=>({...s,methods:[...s.methods,alt.method??"unspecified"],sum:s.sum-(alt.penalty??0)*ink}));
+          for(const g of alt.glyphs){
+            local=append(local,g);
+            if(!local.length)break;
+          }
+          merged.push(...local);
+          if(budgetExhausted)break;
+        }
+        if(budgetExhausted){states=[];break;}
+        states=keep(merged);
+      }
+      for(const s of states){
+        if(s.ink!==path.expectedPixels)throw new Error("Name path pixel count mismatch");
+        const exactText=s.unknown?null:s.tokens.join("");
+        const agreements=reads.map(r=>({id:r.id,similarity:similarity(s.tokens,r.tokens,false),
+          comparisonExact:exactText!==null&&exactText===r.comparisonText,rawExact:exactText!==null&&exactText===r.rawText}));
+        completed.push({pathId:path.id,complete:path.complete!==false,text:exactText,displayText:s.tokens.map(t=>t??"�").join(""),
+          unknownGlyphs:s.unknown,foregroundPixels:s.ink,visualScore:visual(s),score:rank(s,false,ocrWeight),
+          ocrEvidence:agreements,methods:s.methods,glyphs:s.items,
+          segments:s.items.map(g=>({text:g.text,color:g.color,colorSupport:g.colorSupport,gapBefore:g.gapBefore.text})),
+          glyphProposalsAgree:s.items.every(g=>g.text!==null&&g.text===g.matchProposal)});
+      }
+      if(budgetExhausted)break;
+    }
+    completed.sort((a,b)=>b.score-a.score);
+    // Keep distinct exact readings, including canonical alternatives. Unknown
+    // paths remain separate from literal replacement-character hypotheses.
+    const distinct=new Map();
+    for(const h of completed){
+      const key=JSON.stringify(h.glyphs.flatMap(g=>[g.gapBefore.text,g.text]));
+      if(!distinct.has(key))distinct.set(key,{...h,alternatePaths:[]});
+      else {
+        const d=distinct.get(key);
+        if(d.alternatePaths.length<8&&h.pathId!==d.pathId&&!d.alternatePaths.includes(h.pathId))d.alternatePaths.push(h.pathId);
+      }
+    }
+    const hypotheses=[...distinct.values()].slice(0,beamWidth);
+    const top=hypotheses[0]??null;
+    const visualBest=completed.slice().sort((a,b)=>b.visualScore-a.visualScore)[0]??null;
+    if(beamPruned)warnings.push("beam-pruned");
+    if(candidatesTruncated)warnings.push("glyph-candidates-truncated");
+    if(budgetExhausted)warnings.push("name-search-budget-exhausted");
+    if(paths.some(p=>p.complete===false))warnings.push("incomplete-segmentation-comparison");
+    if(!reads.length)warnings.push("no-ocr-evidence");
+    if(top?.unknownGlyphs)warnings.push("unresolved-glyphs");
+    if(top&&reads.length&&!top.ocrEvidence.some(a=>a.comparisonExact))warnings.push("ocr-disagrees-with-ranked-reading");
+    return {text:null,uncertain:true,exactEncodingConfirmed:false,reason:"experimental-name-evidence-only",
+      preferredHypothesis:top,visualBest,ocrReads:reads.map(({tokens,...r})=>r),hypotheses,
+      diagnostics:{beamWidth,maxCandidates,maxExpansions,expansions,beamPruned,budgetExhausted,candidatesTruncated,
+        pathCount:paths.length,completedCount:completed.length,ocrWeight,warnings}};
+  }
+
+  // Connect the existing segmentation methods to independent collections.
+  // This is a lab-only API; the caller provides raw OCR reads for the same crop.
+  function analyzeNameCandidates(imageData,collections,ocrReads=[],options={}){
+    if(!Array.isArray(collections)||!collections.length||collections.length>8)throw new TypeError("Invalid name collections");
+    const ids=new Set();
+    for(const c of collections){
+      if(typeof c?.id!=="string"||!c.id.trim()||ids.has(c.id)||typeof c.library?.match!=="function")throw new TypeError("Invalid name collection");
+      ids.add(c.id);
+    }
+    const adapter={match(reference,opts){
+      const evidence=compareGlyphCollections(reference,collections,opts);
+      const byText=new Map();
+      for(const c of evidence.collections)for(const candidate of c.result.candidates){
+        const prior=byText.get(candidate.text);
+        const item={...candidate,collection:c.id};
+        if(!prior||candidate.score>prior.score)byText.set(candidate.text,item);
+      }
+      const candidates=[...byText.values()].sort((a,b)=>b.score-a.score);
+      // The collection-specific margins are not comparable; no global acceptance.
+      return {text:null,uncertain:true,candidates:candidates.slice(0,8),collectionEvidence:evidence.collections};
+    }};
+    const opts={...options,strategy:options.strategy??"tolerant-shape"};
+    const partition=compareGlyphSegmentations(imageData,adapter,{...opts,maxMatchCalls:options.partitionMatchCalls??48});
+    const shear=compareLineShears(imageData,adapter,{...opts,maxMatchCalls:options.shearMatchCalls??96,refinePhases:true});
+    const paths=[];
+    if(partition.runs.length&&partition.runs.every(r=>r.alternatives.length)){
+      paths.push({id:"partition",expectedPixels:partition.diagnostics.foreground,
+        complete:!partition.diagnostics.warnings.includes("match-budget-exhausted"),
+        stages:partition.runs.map(r=>r.alternatives.map(a=>({method:a.method,glyphs:a.glyphs,penalty:a.penalty})))});
+    }
+    for(const a of [...shear.alternatives,...(shear.phaseAlternatives??[])]){
+      if(!a.glyphs?.length)continue;
+      paths.push({id:"shear:"+a.slope+":"+(a.phase??0),expectedPixels:a.foregroundPixels,complete:a.complete,
+        penalty:a.slope?0.015:0,stages:[[{method:"projection",glyphs:a.glyphs}]]});
+    }
+    const result=reconstructNameHypotheses(paths,ocrReads,options);
+    return {...result,segmentationDiagnostics:{partition:partition.diagnostics,shear:shear.diagnostics},
+      collectionIds:[...ids]};
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates };
 });
