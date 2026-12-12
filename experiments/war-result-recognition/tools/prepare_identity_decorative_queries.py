@@ -37,15 +37,22 @@ def prepare(manifest, directory):
         x0,x1=row['correctedColumns']
         if not (0<=x0<x1<=corrected.shape[1]):
             raise ValueError('Invalid corrected columns')
-        b=corrected[:,x0:x1]
+        y0,y1=row.get('correctedRows',[0,corrected.shape[0]])
+        if not (0<=y0<y1<=corrected.shape[0]):
+            raise ValueError('Invalid corrected rows')
+        b=corrected[y0:y1,x0:x1]
         yy,xx=np.where(b)
         if not len(xx):
             raise ValueError('Empty glyph')
-        bounds=dict(x0=int(xx.min()+x0),y0=int(yy.min()),x1=int(xx.max()+x0+1),y1=int(yy.max()+1))
+        bounds=dict(x0=int(xx.min()+x0),y0=int(yy.min()+y0),x1=int(xx.max()+x0+1),y1=int(yy.max()+1+y0))
         q=dict(rank=row['rank'],category=row['category'],hypotheses=row['hypotheses'],width=b.shape[1],
                height=b.shape[0],mask=b.astype(int).ravel().tolist(),correctedBounds=bounds)
         if 'anchors' in row:
             q['layout']=dict(bounds=bounds,anchors=row['anchors'])
+        if 'attachmentAnchors' in row:
+            q['attachmentAnchors']=row['attachmentAnchors']
+        if 'caseId' in row:
+            q['caseId']=row['caseId']
         queries.append(q)
     return queries
 
