@@ -358,3 +358,44 @@ Générateur hors ligne generate_identity_composite_packs.py : utilise Pillow/Fr
 Manifest privé identity-composite-corpus-v1.json (huit entrées) : prepare_identity_decorative_queries.py accepte désormais correctedRows, attachmentAnchors et caseId ; node benchmark_identity_composites.cjs /private/queries.json rapporte les préférences et la conservation des pixels sans publier les masques. Smoke test du benchmark réussi ; les nouveaux CLI de préparation et de benchmark n'ont pas été exécutés intégralement ensemble dans le conteneur. Tests moteur : 311 assertions glyphes, 38 mots, 39 historiques (388) dans l'isolat JS à assertions minimales ; égalité de coûts, budget, marques dessus/dessous, conservation et overlay connecté sans découpe forcée. Préfixe de production identique à main. Aucun changement de production, aucune fusion, aucun déploiement.
 
 Priorité suivante : reconnaissance des overlays connectés avec silhouettes composites et références natives quand disponibles ; comparer sur les graphèmes réels complexes en conservant les hypothèses, puis obtenir des noms Unicode exacts auprès d'une source autorisée. Estimer les ancres de ligne automatiquement, vérifier les masques sur les faibles contrastes, intégrer les hypothèses à la segmentation existante seulement après validation. Resynchronisation, exécution Node complète et Safari toujours nécessaires.
+
+## Étape marques traversantes — distinction entre trait visuel et encodage (12 décembre 2026)
+
+Nouvelles fonctions opt-in inspectTraversingStrokes et compareTraversingGlyph. La première examine les suites de pixels d'encre le long de sept pentes (0, ±0,5, ±1, ±2) dans une région déjà isolée et redressée. Elle recherche des suites dans le corps du caractère, avec support d'encre vertical de part et d'autre et portions sans support, puis déduplique approximativement les traits parallèles proches. Les scores géométriques ne sont ni des probabilités ni des scores Unicode. Les limites sont 512 × 256 et 65536 pixels, 16 candidats par défaut (maximum 64), ancres fournies. La seconde compare le glyphe complet sans effacer les traits, conserve les résultats des collections et les groupes canoniques, et ajoute des diagnostics de séquences : scalar unique, marques combinatoires U+0334–U+0338 ou autre séquence. Aucun caractère ni overlay confirmé automatiquement ; text=null. Aucun changement de la production OCR.
+
+Pilote supervisé réel : six fenêtres du rang 9 (u, yi jointif, A découpé manuellement dans W+A, deux r et o) et quatre témoins classiques A/H/T/L des rangs 30/33/29/30. Captures vérifiées SHA-256, préparation RGB locale, seuil 120, composantes <3 px éliminées avant redressement -0,25 phase 0,25, ancrages approximatifs hauteur 25, baseline 35 pour rang 9, 34 pour témoins. 10 masques transférés avec empreintes FNV-1a vérifiées individuellement ; exécution du vrai inspectTraversingStrokes dans l'isolat JS. Tous les 1789 pixels des masques fournis conservés, sans mutation. Une erreur de transcription de la fixture H a été détectée par son empreinte et corrigée avant comptabilisation.
+
+| Fenêtre | Pixels | Traits retenus | Horizontal |
+|---|---:|---:|---|
+| u | 165 | 16 | 19 px, score géométrique 9 |
+| yi jointif | 240 | 8 | 24 px, score 3 |
+| A-window | 206 | 5 | aucun |
+| r1 | 90 | 4 | aucun |
+| o | 230 | 0 | aucun |
+| r3 | 89 | 5 | aucun |
+| A témoin | 231 | 8 | 14 px, score 2 |
+| H témoin | 246 | 11 | 14 px, score 2 |
+| T témoin | 148 | 6 | aucun |
+| L témoin | 144 | 1 | aucun |
+
+Les quatre témoins ordinaires présentent aussi des indices directionnels : la géométrie seule ne discrimine pas les caractères barrés. L'absence de trait détecté dans o ne permet pas de rejeter une forme barrée. Aucune mesure de rappel/précision des marques n'est possible sans annotation indépendante.
+
+Comparatif de silhouettes complètes : 92 chaînes présélectionnées après inspection (lettres usuelles, lettres autonomes barrées, combinaisons U+0335 à U+0338), 3 polices locales (Noto Sans Regular et Bold 2.004, Liberation Sans Regular 2.1.5), 276 références rendues à 32 px alpha 128 par RAQM ; toutes chargées par createGlyphLibrary. Génération locale selon le même principe que generate_identity_composite_packs.py, sans publication des polices. Neuf fenêtres comparées (yi exclu : plusieurs lettres). Le calcul numérique Python indépendant a été confirmé par le vrai bloc matcher JavaScript exécuté sous Node, trim 10702 caractères, FNV-1a 7e6e3419 vérifié contre GitHub. Les neuf premiers candidats et leurs scores concordent. Les scores sont des similarités, pas des probabilités. Ensemble fermé, sélection de références supervisée, codes Unicode réels inconnus.
+
+| Fenêtre | Meilleur candidat | Similarité | Alternative notable | Proposition interne aux seuils 0,90/0,04 |
+|---|---|---:|---|---|
+| u | Ʉ U+0244 | 0,93450 | ʉ 0,92028 ; u 0,79491 | abstention (marge) |
+| A-window | Ⱥ U+023A | 0,93623 | A 0,83585 | Ⱥ |
+| r1 | ɍ U+024D | 0,88611 | r 0,83682 | abstention |
+| o | o + U+0338 | 0,86478 | ø 0,86214 ; s 0,86146 | abstention |
+| r3 | ɍ U+024D | 0,95114 | r 0,77423 | ɍ |
+| A témoin | A | 0,85961 | Ⱥ 0,85307 | abstention |
+| H témoin | H | 0,82414 | h 0,82328 | abstention |
+| T témoin | T | 0,88605 | I 0,87281 | abstention |
+| L témoin | L | 0,87530 | Ł 0,81540 | abstention |
+
+Les quatre témoins ont un premier candidat attendu visuellement, sans proposition automatique. Les deux propositions internes du rang 9 restent des hypothèses et non une reconnaissance Unicode confirmée. L'aspect du premier u peut être une lettre autonome Ʉ/ʉ plutôt qu'un u avec barre combinatoire. Ne pas reconstruire le nom complet sur ces résultats. L'échantillon ne teste pas le rappel sur les 108 références précédentes ni le classement face à toute la bibliothèque native ; ne pas assimiler aux performances globales. La fonction de comparaison globale reste volontairement abstentionniste.
+
+Reproduction privée : manifest identity-traversing-corpus-v1.json, séquences identity-traversing-sequences-v1.json, rapport identity-traversing-outline-pilot-v1.json. Préparer les requêtes avec prepare_identity_decorative_queries.py /private/manifest.json /private/screenshots /private/queries.json ; générer les packs avec generate_identity_composite_packs.py /private/packs.json --sequences /private/sequences.json --font /chemin/police.ttf (répéter pour les trois polices) ; exécuter node experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs /private/queries.json /private/packs.json yi-joined. Nouveau CLI testé en fixture ; pas exécuté intégralement avec les captures dans le conteneur (mesures réelles obtenues par exécution du code géométrique en isolat et du bloc matcher vérifié sous Node). Tous les fichiers privés restent hors Git.
+
+Tests ciblés : 334 assertions glyphes, 38 mots et 39 historiques (411) réussies sur la source JavaScript réelle dans l'isolat JS avec assertions minimales ; tests de barre horizontale, diagonale, H ordinaire, stem, conservation, dimensions et ambiguïtés d'encodage. Pas de validation Safari ou chaîne de production complète. Priorité : intégrer les références autonomes aux collections natives avec évaluation contrôlée de la concurrence, puis séparation des zones yi et W+A, et comparaison sur d'autres noms décoratifs indépendants. Les preuves exactes Unicode doivent venir de noms copiés ou d'une source autorisée. Branche en brouillon, aucun merge ni déploiement.
