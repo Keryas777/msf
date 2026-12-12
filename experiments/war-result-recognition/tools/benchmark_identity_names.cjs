@@ -13,6 +13,18 @@ function distance(a,b){
   }
   return p[y.length];
 }
+function hypothesisBrief(h){
+  return h?{text:h.text,displayText:h.displayText,score:h.score,visualScore:h.visualScore,pathId:h.pathId,
+    complete:h.complete,foregroundPixels:h.foregroundPixels,glyphCount:h.glyphs.length}:null;
+}
+function compactSegmentation(d){
+  if(!d?.targeted)return d;
+  const {baseline,baselineHypotheses,alternatives,...rest}=d.targeted;
+  return {...d,targeted:{...rest,baseline:hypothesisBrief(baseline),
+    baselineHypotheses:baselineHypotheses.map(hypothesisBrief),
+    alternatives:alternatives.map(a=>({id:a.id,hypothesis:hypothesisBrief(a.hypothesis),
+      hypotheses:a.hypotheses.map(hypothesisBrief),diagnostics:a.diagnostics}))}};
+}
 function brief(out){
   const h=out.preferredHypothesis;
   return {text:out.text,hypothesis:h?.text??null,displayText:h?.displayText??"",glyphCount:h?.glyphs.length??0,
@@ -22,7 +34,7 @@ function brief(out){
       correctedBounds:g.correctedBounds,font:g.candidate?.font,collection:g.candidate?.collection,
       score:g.candidate?.score,gapBefore:g.gapBefore.text,codepoints:g.sequence?.codepoints}))??[],
     hypotheses:out.hypotheses.map(h=>({text:h.text,displayText:h.displayText,score:h.score,pathId:h.pathId,complete:h.complete})),
-    diagnostics:out.diagnostics,segmentationDiagnostics:out.segmentationDiagnostics};
+    diagnostics:out.diagnostics,segmentationDiagnostics:compactSegmentation(out.segmentationDiagnostics)};
 }
 function summarize(rows,mode){
   let exact=0,empty=0,ed=0,n=0,top12=0,abstentions=0,glyphs=0,budgetExhausted=0,failures=0;
@@ -67,7 +79,9 @@ function run(crops,annotations,config,load){
       preferredProfile:out.preferredProfile,
       ranked:out.ranked.map(({id,foregroundPixels,coreRetention,widePenalty,rankScore,hypothesis})=>({id,foregroundPixels,coreRetention,
         widePenalty,rankScore,text:hypothesis?.text??null,displayText:hypothesis?.displayText??"",glyphCount:hypothesis?.glyphs.length??0})),
-      maskDiagnostics:out.profiles.map(p=>({id:p.id,...p.maskDiagnostics}))};
+      maskDiagnostics:out.profiles.map(p=>({id:p.id,...p.maskDiagnostics})),
+      ...(options.targetedSegmentation===true?{targetedProfiles:out.profiles.map(p=>({id:p.id,
+        targeted:compactSegmentation(p.result.segmentationDiagnostics)?.targeted??null}))}:{})};
   }
   const selected=new Set();
   const report=[];
