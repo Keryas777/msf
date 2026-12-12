@@ -431,3 +431,15 @@ assert.equal(completeOverlay.text,null);
 assert.equal(completeOverlay.overlayConfirmed,false);
 assert.equal(completeOverlay.exactEncodingConfirmed,false);
 assert.equal(completeOverlay.canonicalGroups.length,1);
+
+const overlayEncodingRefs=identity.createGlyphLibrary([{id:"overlay-encodings",references:[{...a,text:"Ⱥ"},{...a,text:"A\u0338"},{...a,text:"A"}]}]);
+const encodings=identity.compareTraversingGlyph(a,[{id:"encodings",library:overlayEncodingRefs}],{capHeight:4,baseline:4});
+const variants=encodings.encodingEvidence.flatMap(g=>g.variants);
+assert.equal(variants.find(v=>v.text==="Ⱥ").kind,"single-scalar");
+assert.equal(variants.find(v=>v.text==="A\u0338").kind,"combining-overlay");
+assert.deepEqual(variants.find(v=>v.text==="A\u0338").overlayMarks,["U+0338"]);
+assert.equal(variants.find(v=>v.text==="A").kind,"single-scalar");
+assert.equal(encodings.text,null);
+assert.equal(encodings.overlayConfirmed,false);
+assert.throws(()=>identity.inspectTraversingStrokes({width:513,height:3,mask:new Uint8Array(1539)},{capHeight:3,baseline:3}));
+assert.throws(()=>identity.inspectTraversingStrokes({width:3,height:257,mask:new Uint8Array(771)},{capHeight:3,baseline:3}));
