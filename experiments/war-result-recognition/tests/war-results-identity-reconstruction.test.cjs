@@ -106,3 +106,14 @@ assert.ok(pipeline.hypotheses.some(h=>h.glyphs.some(g=>g.collectionEvidence?.len
 assert.deepEqual(Array.from(img.data),before);
 assert.throws(()=>identity.analyzeNameCandidates(img,[collections[0],collections[0]],[]));
 console.log("Whole-name reconstruction tests: OK");
+
+assert.equal(composite.preferredHypothesis.canonicalName,"é");
+assert.ok(both.preferredHypothesis.alternateReadings.some(h=>h.pathId==="two"&&h.glyphs.length===2));
+const cellLimited=identity.reconstructNameHypotheses(fixture,["Lo SP"],{maxAlignmentCells:1});
+assert.equal(cellLimited.diagnostics.alignmentBudgetExhausted,true);
+assert.ok(cellLimited.diagnostics.warnings.includes("ocr-alignment-budget-exhausted"));
+assert.equal(cellLimited.text,null);
+assert.throws(()=>identity.reconstructNameHypotheses([path("different",split),path("other",[glyphs[0]])]));
+const rawRead=identity.reconstructNameHypotheses(fixture,[{text:"Lo SP",confidence:null,psm:7}]);
+assert.equal(rawRead.ocrReads[0].confidence,null);
+assert.equal(rawRead.ocrReads[0].psm,7);
