@@ -8,6 +8,8 @@ on:
       - docs/war-results-identity-engine.js
       - experiments/war-result-recognition/tests/war-results-identity*.test.cjs
       - experiments/war-result-recognition/tools/benchmark_identity*.cjs
+      - experiments/war-result-recognition/tools/prepare_identity_local_v5_inputs.py
+      - experiments/war-result-recognition/tools/qualify_identity_browser.mjs
 permissions:
   contents: read
 jobs:
@@ -27,7 +29,7 @@ jobs:
         run: |
           mkdir -p identity-qualification
           git rev-parse HEAD > identity-qualification/commit.txt
-          git archive HEAD package.json docs/war-results-identity-engine.js experiments/war-result-recognition/tests/war-results-identity-engine.test.cjs experiments/war-result-recognition/tests/war-results-identity-glyphs.test.cjs experiments/war-result-recognition/tests/war-results-identity-reconstruction.test.cjs experiments/war-result-recognition/tests/war-results-identity-words.test.cjs experiments/war-result-recognition/tools/benchmark_identity_words.cjs experiments/war-result-recognition/tools/benchmark_identity_pack.cjs experiments/war-result-recognition/tools/benchmark_identity_masks.cjs experiments/war-result-recognition/tools/benchmark_identity_library_sets.cjs experiments/war-result-recognition/tools/benchmark_identity_composites.cjs experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/extract_identity_pack.py > identity-qualification/source.tar
+          git archive HEAD package.json docs/war-results-identity-engine.js experiments/war-result-recognition/tests/war-results-identity-engine.test.cjs experiments/war-result-recognition/tests/war-results-identity-glyphs.test.cjs experiments/war-result-recognition/tests/war-results-identity-reconstruction.test.cjs experiments/war-result-recognition/tests/war-results-identity-words.test.cjs experiments/war-result-recognition/tests/war-results-identity-local-v5.test.cjs experiments/war-result-recognition/tools/benchmark_identity_words.cjs experiments/war-result-recognition/tools/benchmark_identity_pack.cjs experiments/war-result-recognition/tools/benchmark_identity_masks.cjs experiments/war-result-recognition/tools/benchmark_identity_library_sets.cjs experiments/war-result-recognition/tools/benchmark_identity_composites.cjs experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5.cjs experiments/war-result-recognition/tools/extract_identity_pack.py experiments/war-result-recognition/tools/prepare_identity_local_v5_inputs.py experiments/war-result-recognition/tools/qualify_identity_browser.mjs > identity-qualification/source.tar
           sha256sum identity-qualification/source.tar > identity-qualification/sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -35,3 +37,17 @@ jobs:
           name: identity-qualification-source
           path: identity-qualification/
           retention-days: 7
+  identity-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned existing Playwright dependency
+        run: npm install --no-save --package-lock=false playwright@1.54.0
+      - name: Install Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
+      - name: Run synthetic engine qualification in Chromium and WebKit
+        run: node experiments/war-result-recognition/tools/qualify_identity_browser.mjs

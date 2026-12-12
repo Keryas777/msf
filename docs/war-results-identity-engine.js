@@ -1712,17 +1712,438 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
           if(typeof raw!=="string"||Array.from(raw).length>256){
             calls.push({psm,status:"invalid-ocr-text",confidence});continue;
           }
-          reads.push({text:raw,confidence,psm});
+          reads.push({text:raw,confidence,psm,wordBoxes:Array.isArray(read?.data?.words)?read.data.words:[],symbolBoxes:Array.isArray(read?.data?.symbols)?read.data.symbols:[]});
           calls.push({psm,status:"read",confidence});
         }catch(error){calls.push({psm,status:"ocr-error"});}
       }
       const result=analyzeNameCandidates(data,collections,reads,options);
-      return {...result,regionDiagnostics:{sourceRect:colorCrop.rect,colorScale:colorCrop.scale,ocrScale:ocrCrop.scale,
+      const localHybrid=options.localHybrid===true?reconstructLocalNameEvidence(data,reads,result,{...options,
+        scaleX:colorCrop.canvas.width/ocrCrop.canvas.width,scaleY:colorCrop.canvas.height/ocrCrop.canvas.height}):null;
+      return {...result,...(options.localHybrid===true?{localHybrid}:{}),regionDiagnostics:{sourceRect:colorCrop.rect,colorScale:colorCrop.scale,ocrScale:ocrCrop.scale,
         calls,durationMs:Math.round(now()-started),experimental:true}};
     }finally{
       colorCrop.canvas.width=colorCrop.canvas.height=1;
       if(ocrCrop)ocrCrop.canvas.width=ocrCrop.canvas.height=1;
     }
+  }
+
+
+  function normalizeOcrSpatialTokens(read, width, height, scaleX=1, scaleY=1){
+    const data=read?.data??read??{};
+    const rawWords=read?.wordBoxes??read?.words??data.words??[];
+    const rawSymbols=read?.symbolBoxes??read?.symbols??data.symbols??[];
+    if(!Array.isArray(rawWords)||!Array.isArray(rawSymbols)||rawWords.length>512||rawSymbols.length>1024)
+      throw new TypeError("Invalid OCR box collection");
+    function convert(items,kind){
+      const out=[];
+      for(const item of items){
+        const text=String(item?.text??item?.symbol??"");
+        if(!text||Array.from(text).length>64)continue;
+        const raw=wordBounds(item);
+        if(!raw)continue;
+        const x0=Math.max(0,Math.min(width,raw.x0*scaleX));
+        const x1=Math.max(0,Math.min(width,raw.x1*scaleX));
+        const y0=Math.max(0,Math.min(height,raw.y0*scaleY));
+        const y1=Math.max(0,Math.min(height,raw.y1*scaleY));
+        if(x1<=x0||y1<=y0)continue;
+        const confidence=Number(item?.confidence??item?.conf);
+        out.push({text,kind,source:"ocr-"+kind,confidence:Number.isFinite(confidence)?Math.max(0,Math.min(100,confidence)):null,
+          bounds:{x0,y0,x1,y1},rawBounds:raw});
+      }
+      return out.sort((a,b)=>a.bounds.y0-b.bounds.y0||a.bounds.x0-b.bounds.x0);
+    }
+    const words=convert(rawWords,"word"),symbols=convert(rawSymbols,"symbol");
+    return {words,symbols,tokens:words.length?words:symbols};
+  }
+
+  function analyzeOcrSpatialCoverage(imageData, ocrReads, options={}){
+    const {width,height,data}=imageData||{};
+    const scaleX=options.scaleX??1,scaleY=options.scaleY??1,threshold=options.coverageThreshold??48;
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<3||height<3||width*height>1400*520||
+       !data||data.length!==width*height*4||!Array.isArray(ocrReads)||ocrReads.length>4||
+       !Number.isFinite(scaleX)||scaleX<=0||scaleX>16||!Number.isFinite(scaleY)||scaleY<=0||scaleY>16||
+       !Number.isFinite(threshold)||threshold<1||threshold>255)
+      throw new TypeError("Invalid OCR spatial coverage input");
+    const prepared=prepareIdentityMask(imageData,{threshold}),mask=prepared.mask;
+    const totalInkPixels=prepared.diagnostics.foreground;
+    const reads=ocrReads.map(read=>{
+      const boxes=normalizeOcrSpatialTokens(read,width,height,scaleX,scaleY);
+      const all=[...boxes.words,...boxes.symbols];
+      const covered=new Uint8Array(mask.length);
+      for(const box of all){
+        const x0=Math.max(0,Math.floor(box.bounds.x0)),x1=Math.min(width,Math.ceil(box.bounds.x1));
+        const y0=Math.max(0,Math.floor(box.bounds.y0)),y1=Math.min(height,Math.ceil(box.bounds.y1));
+        for(let y=y0;y<y1;y++)covered.fill(1,y*width+x0,y*width+x1);
+      }
+      let coveredInkPixels=0,ignoredInkPixels=0;
+      const columnMissing=new Uint32Array(width),columnTop=new Int32Array(width).fill(height),columnBottom=new Int32Array(width);
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+        const p=y*width+x;if(!mask[p])continue;
+        if(covered[p])coveredInkPixels++;
+        else{ignoredInkPixels++;columnMissing[x]++;columnTop[x]=Math.min(columnTop[x],y);columnBottom[x]=Math.max(columnBottom[x],y+1);}
+      }
+      const ignoredRegions=[];let start=-1,pixels=0,y0=height,y1=0;
+      function flush(end){
+        if(start<0)return;
+        ignoredRegions.push({bounds:{x0:start,x1:end,y0,y1},foregroundPixels:pixels,
+          uncertain:true,source:"uncovered-image-ink"});
+        start=-1;pixels=0;y0=height;y1=0;
+      }
+      for(let x=0;x<=width;x++){
+        if(x<width&&columnMissing[x]){
+          if(start<0)start=x;
+          pixels+=columnMissing[x];y0=Math.min(y0,columnTop[x]);y1=Math.max(y1,columnBottom[x]);
+        }else flush(x);
+      }
+      const tokenInk=token=>{let count=0;
+        const x0=Math.max(0,Math.floor(token.bounds.x0)),x1=Math.min(width,Math.ceil(token.bounds.x1));
+        const y0=Math.max(0,Math.floor(token.bounds.y0)),y1=Math.min(height,Math.ceil(token.bounds.y1));
+        for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)count+=mask[y*width+x];
+        return count;
+      };
+      const words=boxes.words.map(t=>({...t,foregroundPixels:tokenInk(t)}));
+      const symbols=boxes.symbols.map(t=>({...t,foregroundPixels:tokenInk(t)}));
+      const geometryAvailable=all.length>0;
+      const inkCoverage=geometryAvailable&&totalInkPixels?coveredInkPixels/totalInkPixels:null;
+      return {psm:[7,11].includes(read?.psm)?read.psm:null,rawText:String(read?.text??read?.data?.text??""),
+        geometryAvailable,wordBoxes:words,symbolBoxes:symbols,inkCoverage,
+        totalInkPixels,coveredInkPixels:geometryAvailable?coveredInkPixels:null,ignoredInkPixels:geometryAvailable?ignoredInkPixels:null,
+        ignoredRegions:geometryAvailable?ignoredRegions:[],
+        coverageStatus:!geometryAvailable?"geometry-unavailable":!totalInkPixels?"no-detected-ink":ignoredInkPixels?"uncovered-ink":"all-detected-ink-boxed",
+        mask:{method:prepared.diagnostics.method,threshold:prepared.diagnostics.threshold,
+          foreground:totalInkPixels,warnings:prepared.diagnostics.warnings}};
+    });
+    return {kind:"ocr-spatial-coverage-v1",uncertain:true,exactEncodingConfirmed:false,scale:{x:scaleX,y:scaleY},reads,
+      diagnostics:{method:"ocr-box-union-v1",threshold,totalInkPixels,maskWarnings:prepared.diagnostics.warnings,
+        warning:"Box coverage is geometric evidence only; it is not OCR completeness or confidence calibration."}};
+  }
+
+  function localVisualGlyphChoices(glyph,maxChoices=4){
+    const found=[];
+    function add(item,source){
+      const text=typeof item==="string"?item:item?.text;
+      if(typeof text!=="string"||!text||/\s/u.test(text)||Array.from(text).length>16)return;
+      const score=typeof item==="object"&&Number.isFinite(item.score)?item.score:null;
+      if(!found.some(v=>v.text===text))found.push({text,source,score,
+        collection:typeof item==="object"&&typeof item.collection==="string"?item.collection:null,
+        font:typeof item==="object"&&typeof item.font==="string"?item.font:null});
+    }
+    if(typeof glyph?.text==="string")add(glyph.text,"selected-visual-hypothesis");
+    add(glyph?.candidate,"visual-glyph-candidate");
+    for(const collection of glyph?.collectionEvidence??[])
+      for(const candidate of collection?.result?.candidates??[])add({...candidate,collection:collection.id},"visual-glyph-candidate");
+    return found.slice(0,maxChoices);
+  }
+
+  function localWordVisualVariants(glyphs,indices,maxVariants,maxChoices){
+    let states=[{text:"",glyphEvidence:[],complete:true}];
+    for(let n=0;n<indices.length;n++){
+      const index=indices[n],glyph=glyphs[index],choices=localVisualGlyphChoices(glyph,maxChoices);
+      const gap=n===0?"":(typeof glyph?.gapBefore?.text==="string"?glyph.gapBefore.text:null);
+      if(!choices.length)return [{text:null,glyphEvidence:[...states[0].glyphEvidence,{index,text:null,candidates:[]}],complete:false}];
+      const next=[];
+      for(const state of states)for(const choice of choices){
+        next.push({text:state.text===null||gap===null?null:state.text+gap+choice.text,
+          glyphEvidence:[...state.glyphEvidence,{index,text:choice.text,source:choice.source,score:choice.score,
+            collection:choice.collection,font:choice.font,color:glyph.color??null,colorSupport:glyph.colorSupport??null,bounds:glyph.bounds}],
+          complete:state.complete&&state.text!==null&&gap!==null});
+        if(next.length>=maxVariants)break;
+      }
+      states=next.slice(0,maxVariants);
+    }
+    return states;
+  }
+
+  function reconstructLocalNameEvidence(imageData,ocrReads,visualResult,options={}){
+    const maxVisualHypotheses=options.localMaxVisualHypotheses??6;
+    const maxCombinations=options.localMaxCombinations??32;
+    const maxGlyphChoices=options.localMaxGlyphChoices??3;
+    const minGlyphOverlap=options.localMinGlyphOverlap??0.18;
+    const scaleX=options.scaleX??1,scaleY=options.scaleY??1;
+    if(!Array.isArray(ocrReads)||ocrReads.length>4||!Number.isInteger(maxVisualHypotheses)||maxVisualHypotheses<1||maxVisualHypotheses>12||
+       !Number.isInteger(maxCombinations)||maxCombinations<1||maxCombinations>64||!Number.isInteger(maxGlyphChoices)||maxGlyphChoices<1||maxGlyphChoices>6||
+       !Number.isFinite(minGlyphOverlap)||minGlyphOverlap<0||minGlyphOverlap>1)
+      throw new RangeError("Invalid local reconstruction budget");
+    const visual=visualResult?.profiles?.find(p=>p.id===visualResult.preferredProfile)?.result??visualResult;
+    const allHypotheses=[visual?.preferredHypothesis,visual?.visualBest,...(visual?.hypotheses??[])].filter(Boolean);
+    const seen=new Set(),hypotheses=[];
+    for(const h of allHypotheses){
+      const key=JSON.stringify([h.pathId??null,h.text??null,h.glyphs?.length??0]);
+      if(seen.has(key)||!Array.isArray(h.glyphs)||!h.glyphs.length||h.glyphs.length>96)continue;
+      seen.add(key);hypotheses.push(h);if(hypotheses.length>=maxVisualHypotheses)break;
+    }
+    const coverage=analyzeOcrSpatialCoverage(imageData,ocrReads,{...options,scaleX,scaleY});
+    const perRead=[];
+    const visualReadHypotheses=hypotheses.filter(h=>typeof h.text==="string"&&h.text.trim()).map(h=>({
+      text:h.text,displayText:h.displayText??h.text,complete:h.complete===true&&h.unknownGlyphs===0,
+      assemblyComplete:h.complete===true&&h.unknownGlyphs===0,
+      source:"standalone-visual-hypothesis",localReconstruction:false,ranked:false,
+      visualPathId:h.pathId??null,visualScore:h.visualScore??null,ocrPsm:null,
+      uncertain:true,exactEncodingConfirmed:false,
+      segments:(h.glyphs??[]).map((g,index)=>({text:g.text??null,source:"visual-glyph",bounds:g.bounds,
+        separatorBefore:g.gapBefore?.text??null,separatorSource:"visual-spacing-hypothesis",
+        choice:{source:"visual-glyph",text:g.text??null,glyphIndex:index,color:g.color??null,
+          colorSupport:g.colorSupport??null,candidate:g.candidate??null,collectionEvidence:g.collectionEvidence??null,
+          unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false}}))}));
+    let combinationBudgetExhausted=false,generated=0;
+    for(let ri=0;ri<ocrReads.length;ri++){
+      const read=ocrReads[ri],spatial=coverage.reads[ri],
+        tokens=spatial.symbolBoxes.length?spatial.symbolBoxes:spatial.wordBoxes;
+      const rawReadText=String(read?.text??read?.data?.text??"");
+      const standaloneRead=rawReadText?{text:rawReadText,displayText:rawReadText,complete:false,
+        assemblyComplete:false,spatiallyCovered:Boolean(spatial.geometryAvailable&&spatial.inkCoverage===1),
+        source:"standalone-ocr-read",localReconstruction:false,ranked:false,visualPathId:null,visualScore:null,
+        ocrPsm:spatial.psm,uncertain:true,exactEncodingConfirmed:false,
+        segments:[{text:rawReadText,source:"standalone-ocr-read",bounds:null,separatorBefore:"",
+          choice:{text:rawReadText,source:"standalone-ocr-read",psm:spatial.psm,confidence:confidenceOf(read),
+            unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false}}]}:null;
+      if(!spatial.geometryAvailable||!tokens.length){
+        const candidates=standaloneRead?[standaloneRead]:[];
+        perRead.push({psm:spatial.psm,coverage:spatial,candidates,localCandidates:[],standaloneRead,
+          reason:"ocr-box-geometry-unavailable"});
+        continue;
+      }
+      const visualCandidates=[];
+      let readCombinationBudgetExhausted=false;
+      for(const h of hypotheses){
+        const glyphs=h.glyphs;
+        const owners=Array(glyphs.length).fill(null),assignments=tokens.map(()=>[]);
+        const boxes=tokens.map(t=>t.bounds);
+        for(let gi=0;gi<glyphs.length;gi++){
+          const g=glyphs[gi],b=g.correctedBounds??g.bounds;
+          if(!b||![b.x0,b.x1,b.y0,b.y1].every(Number.isFinite)||b.x1<=b.x0||b.y1<=b.y0)continue;
+          const area=(b.x1-b.x0)*(b.y1-b.y0),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+          const matches=boxes.map((q,ti)=>{
+            const iw=Math.max(0,Math.min(b.x1,q.x1)-Math.max(b.x0,q.x0));
+            const ih=Math.max(0,Math.min(b.y1,q.y1)-Math.max(b.y0,q.y0));
+            let ratio=area?iw*ih/area:0;
+            if(cx>=q.x0&&cx<=q.x1&&cy>=q.y0&&cy<=q.y1)ratio=Math.max(ratio,0.5);
+            return {ti,ratio};
+          }).filter(v=>v.ratio>=minGlyphOverlap).sort((a,b)=>b.ratio-a.ratio||a.ti-b.ti);
+          if(matches.length&&!(matches.length>1&&matches[0].ratio-matches[1].ratio<0.05)){
+            owners[gi]=matches[0].ti;assignments[matches[0].ti].push(gi);
+          }
+        }
+        const events=[];
+        let cursor=0;const rawText=String(read?.text??read?.data?.text??"");
+        const tokenReadOrder=tokens.map((t,ti)=>{
+          let at=rawText.indexOf(t.text,cursor);
+          if(at<0)at=rawText.indexOf(t.text);
+          const end=at<0?-1:at+t.text.length;
+          if(end>cursor)cursor=end;
+          return {ti,at,end};
+        });
+        function rawSeparator(prevIndex,nextIndex){
+          if(prevIndex==null)return "";
+          const before=tokenReadOrder[prevIndex],after=tokenReadOrder[nextIndex];
+          if(!before||!after||before.end<0||after.at<before.end)return null;
+          const between=rawText.slice(before.end,after.at);
+          return /\s/u.test(between)?between:"";
+        }
+        for(let ti=0;ti<tokens.length;ti++){
+          const token=tokens[ti],indices=assignments[ti].slice().sort((a,b)=>a-b);
+          if(!indices.length){
+            events.push({kind:"unanchored-ocr-token",bounds:token.bounds,tokenIndex:ti,separatorBefore:null,
+              choices:[{text:null,source:"unanchored-ocr",psm:spatial.psm,confidence:token.confidence??null,ocrText:token.text}],
+              ocrText:token.text,provenance:{kind:token.kind,psm:spatial.psm,confidence:token.confidence??null}});
+            continue;
+          }
+          const variants=localWordVisualVariants(glyphs,indices,8,maxGlyphChoices);
+          const firstIndex=indices[0],firstGlyph=glyphs[firstIndex];
+          const visualBounds={x0:Math.min(...indices.map(i=>(glyphs[i].correctedBounds??glyphs[i].bounds).x0)),
+            x1:Math.max(...indices.map(i=>(glyphs[i].correctedBounds??glyphs[i].bounds).x1)),
+            y0:Math.min(...indices.map(i=>(glyphs[i].correctedBounds??glyphs[i].bounds).y0)),
+            y1:Math.max(...indices.map(i=>(glyphs[i].correctedBounds??glyphs[i].bounds).y1))};
+          const separator=firstIndex===0?"":(typeof firstGlyph.gapBefore?.text==="string"?firstGlyph.gapBefore.text:null);
+          const tokenGraphemes=graphemes(String(token.text??""));
+          const containsRightToLeft=tokenGraphemes.some(value=>Array.from(value).some(ch=>{
+            const cp=ch.codePointAt(0);
+            return (cp>=0x0590&&cp<=0x08ff)||(cp>=0xfb1d&&cp<=0xfdff)||
+              (cp>=0xfe70&&cp<=0xfeff)||(cp>=0x1ee00&&cp<=0x1eeff);
+          }));
+          const leftToRightGeometry=indices.every((gi,n)=>{
+            if(n===0)return true;
+            const prior=glyphs[indices[n-1]].correctedBounds??glyphs[indices[n-1]].bounds;
+            const current=glyphs[gi].correctedBounds??glyphs[gi].bounds;
+            return prior&&current&&(prior.x0+prior.x1)<(current.x0+current.x1);
+          });
+          if(tokenGraphemes.length===indices.length&&!containsRightToLeft&&leftToRightGeometry){
+            // Tesseract supplies word boxes much more often than symbol boxes.
+            // If, and only if, the visual path has a one-to-one ordered glyph
+            // count for that word, project the word's graphemes onto those
+            // glyph regions. These are explicit alignment hypotheses, not
+            // character-level OCR boxes.
+            for(let ci=0;ci<indices.length;ci++){
+              const gi=indices[ci],glyph=glyphs[gi],bounds=glyph.correctedBounds??glyph.bounds;
+              const grapheme=tokenGraphemes[ci];
+              const localChoices=localVisualGlyphChoices(glyph,maxGlyphChoices);
+              const alignmentMethod=token.kind==="symbol"?"tesseract-symbol-box":
+                "equal-word-grapheme-and-visual-glyph-count";
+              const ocrSource=token.kind==="symbol"?"ocr-symbol":"ocr-word-character-projection";
+              const choices=[{text:grapheme,source:ocrSource,psm:spatial.psm,
+                ocrTokenConfidence:token.confidence??null,
+                confidenceLevel:token.kind==="symbol"?"symbol":"word",
+                tokenIndex:ti,graphemeIndex:ci,ocrTokenText:token.text,
+                ocrTokenBounds:token.bounds,alignmentMethod,
+                visualGlyphIndices:[gi],visualBounds:bounds,color:glyph.color??null,
+                colorSupport:glyph.colorSupport??null,colorEvidenceSource:"aligned-visual-glyph-hypothesis",
+                comparison:localChoices[0]?.text?{exact:localChoices[0].text===grapheme,
+                  canonicalEquivalent:localChoices[0].text.normalize("NFC")===grapheme.normalize("NFC"),
+                  uncertain:true,exactEncodingConfirmed:false}:null,
+                unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false}];
+              for(const choice of localChoices)if(!choices.some(c=>c.text===choice.text))
+                choices.push({text:choice.text,source:choice.source,pathId:h.pathId??null,
+                  visualScore:h.visualScore??null,visualGlyphIndices:[gi],
+                  glyphEvidence:[{index:gi,text:choice.text,source:choice.source,score:choice.score,
+                    collection:choice.collection,font:choice.font,color:glyph.color??null,
+                    colorSupport:glyph.colorSupport??null,bounds}],
+                  color:glyph.color??null,colorSupport:glyph.colorSupport??null,
+                  unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false});
+              const charSeparator=ci>0?"":separator;
+              events.push({kind:"ocr-region",bounds,ocrBounds:token.bounds,visualBounds:bounds,
+                visualGlyphIndices:[gi],tokenIndex:ti,tokenCharacterIndex:ci,
+                tokenCharacterCount:indices.length,separatorBefore:charSeparator,
+                separatorSource:ci>0?"ocr-word-token-interior":"visual-gap-hypothesis",
+                choices,ocrText:grapheme,ocrTokenText:token.text,
+                provenance:{kind:token.kind,psm:spatial.psm,confidence:token.confidence??null,
+                  visualPathId:h.pathId??null,visualScore:h.visualScore??null,
+                  alignmentMethod,
+                  tokenIndex:ti,graphemeIndex:ci,graphemeCount:indices.length}});
+            }
+            continue;
+          }
+          const choices=[{text:token.text,source:token.source,psm:spatial.psm,confidence:token.confidence??null,
+            bounds:token.bounds,visualGlyphIndices:indices,visualBounds,visualVariants:variants,
+            unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false,
+            comparison:variants[0]?.text?{exact:variants[0].text===token.text,
+              canonicalEquivalent:variants[0].text.normalize("NFC")===token.text.normalize("NFC"),
+              uncertain:true,exactEncodingConfirmed:false}:null,
+            alignmentMethod:containsRightToLeft?"whole-word-region-rtl-order-not-projected":
+              tokenGraphemes.length===indices.length?"whole-word-region-nonmonotonic-glyph-order":
+                "whole-word-region-grapheme-count-mismatch"}];
+          for(const variant of variants)if(variant.text&& !choices.some(c=>c.text===variant.text))
+            choices.push({text:variant.text,source:"visual-glyph-run",pathId:h.pathId??null,
+              visualScore:h.visualScore??null,visualGlyphIndices:indices,glyphEvidence:variant.glyphEvidence,
+              unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false});
+          events.push({kind:"ocr-region",bounds:token.bounds,visualBounds,visualGlyphIndices:indices,
+            tokenIndex:ti,separatorBefore:separator,choices,ocrText:token.text,
+            provenance:{kind:token.kind,psm:spatial.psm,confidence:token.confidence??null,
+              visualPathId:h.pathId??null,visualScore:h.visualScore??null}});
+        }
+        for(let gi=0;gi<glyphs.length;gi++)if(owners[gi]===null){
+          const g=glyphs[gi],b=g.correctedBounds??g.bounds,choices=localVisualGlyphChoices(g,maxGlyphChoices)
+            .map(c=>({text:c.text,source:c.source,pathId:h.pathId??null,visualScore:h.visualScore??null,
+              candidateScore:c.score,collection:c.collection,font:c.font,bounds:b,
+              glyphIndex:gi,color:g.color??null,colorSupport:g.colorSupport??null,unicodeIdentity:"unconfirmed",
+              uncertain:true,exactEncodingConfirmed:false}));
+          if(!choices.length)choices.push({text:null,source:"unresolved-visual-glyph",pathId:h.pathId??null,
+            bounds:b,glyphIndex:gi,color:g.color??null,colorSupport:g.colorSupport??null,
+            unicodeIdentity:"unconfirmed",uncertain:true,exactEncodingConfirmed:false});
+          events.push({kind:"visual-only-glyph",bounds:b,visualGlyphIndices:[gi],
+            separatorBefore:gi===0?"":(typeof g.gapBefore?.text==="string"?g.gapBefore.text:null),choices,
+            provenance:{kind:"visual-segmentation-hypothesis",pathId:h.pathId??null,visualScore:h.visualScore??null}});
+        }
+        events.sort((a,b)=>a.bounds.y0-b.bounds.y0||a.bounds.x0-b.bounds.x0||
+          (a.kind==="ocr-region"?-1:1));
+        // Preserve OCR spacing when adjacent recognized words provide it; use
+        // the visual spacing hypothesis only where no OCR word boundary exists.
+        let priorToken=null;
+        for(const event of events){
+          if(event.kind==="ocr-region"){
+            if(Number.isInteger(event.tokenCharacterIndex)&&event.tokenCharacterIndex>0){
+              event.separatorBefore="";event.separatorSource="ocr-word-token-interior";
+              continue;
+            }
+            const sep=rawSeparator(priorToken,event.tokenIndex);
+            if(priorToken===null&&event.visualGlyphIndices?.[0]!==0){
+              event.separatorSource="visual-gap-hypothesis";
+            }else if(sep!==null){event.separatorBefore=sep;event.separatorSource="ocr-raw-text";}
+            else event.separatorSource="visual-gap-hypothesis";
+            priorToken=event.tokenIndex;
+          }else event.separatorSource="visual-gap-hypothesis";
+        }
+        // Ink outside OCR boxes must be accounted for by a visual glyph box or
+        // remain an explicit unknown portion in every assembled candidate.
+        for(const miss of spatial.ignoredRegions){
+          const hits=glyphs.some(g=>{
+            const b=g.correctedBounds??g.bounds;
+            return b&&Math.max(b.x0,miss.bounds.x0)<Math.min(b.x1,miss.bounds.x1)&&
+              Math.max(b.y0,miss.bounds.y0)<Math.min(b.y1,miss.bounds.y1);
+          });
+          if(!hits)events.push({kind:"unlocated-ink",bounds:miss.bounds,separatorBefore:null,
+            separatorSource:null,choices:[{text:null,source:"unlocated-image-ink",foregroundPixels:miss.foregroundPixels,
+              bounds:miss.bounds,uncertain:true,exactEncodingConfirmed:false}],
+            provenance:{kind:"coverage-gap",foregroundPixels:miss.foregroundPixels}});
+        }
+        events.sort((a,b)=>a.bounds.y0-b.bounds.y0||a.bounds.x0-b.bounds.x0);
+        let states=[{parts:[]}];
+        for(const event of events){
+          const buckets=event.choices.map(()=>[]);
+          const perChoiceLimit=Math.max(1,Math.ceil(maxCombinations/Math.max(1,event.choices.length)));
+          let overflow=false;
+          for(let choiceIndex=0;choiceIndex<event.choices.length;choiceIndex++){
+            const choice=event.choices[choiceIndex];
+            for(const state of states){
+              if(buckets[choiceIndex].length>=perChoiceLimit){overflow=true;break;}
+              buckets[choiceIndex].push({parts:[...state.parts,{text:choice.text,separatorBefore:event.separatorBefore,
+                separatorSource:event.separatorSource??null,source:choice.source,choice,eventKind:event.kind,
+                bounds:event.bounds,ocrText:event.ocrText??null,provenance:event.provenance}]});
+            }
+          }
+          // Keep the source alternatives represented round-robin. Reaching the
+          // cap prunes branches, but never stops assembly before later regions.
+          const next=[];
+          for(let offset=0;next.length<maxCombinations;offset++){
+            let added=false;
+            for(const bucket of buckets)if(offset<bucket.length){
+              next.push(bucket[offset]);added=true;
+              if(next.length>=maxCombinations)break;
+            }
+            if(!added)break;
+          }
+          if(overflow||buckets.reduce((n,b)=>n+b.length,0)>maxCombinations||
+             buckets.some(b=>b.length<states.length)){
+            combinationBudgetExhausted=true;readCombinationBudgetExhausted=true;
+          }
+          states=next;
+        }
+        for(const state of states){
+          const allText=state.parts.every(p=>typeof p.text==="string");
+          const allSeparators=state.parts.every((p,i)=>i===0||typeof p.separatorBefore==="string");
+          const mapped=tokens.every((_,ti)=>assignments[ti].length>0);
+          const displayText=state.parts.map((p,i)=>(i&&typeof p.separatorBefore==="string"?p.separatorBefore:"")+
+            (typeof p.text==="string"?p.text:"�")).join("");
+          const textValue=allText&&allSeparators?state.parts.map((p,i)=>(i? p.separatorBefore:"")+p.text).join(""):null;
+          const hasBudgetWarning=visual?.diagnostics?.budgetExhausted===true;
+      const assemblyComplete=Boolean(textValue!==null&&mapped&&h.complete===true&&!hasBudgetWarning&&
+        events.every(e=>e.kind!=="unlocated-ink"&&e.kind!=="unanchored-ocr-token"));
+      visualCandidates.push({text:textValue,displayText,segments:state.parts,visualPathId:h.pathId??null,
+            source:"local-region-assembly",visualScore:h.visualScore??null,visualComplete:h.complete===true,ocrPsm:spatial.psm,
+            ocrCoverage:spatial.inkCoverage,ocrIgnoredInkPixels:spatial.ignoredInkPixels,
+            unanchoredOcrTokens:tokens.length-assignments.filter(x=>x.length).length,
+            complete:assemblyComplete,assemblyComplete,
+            uncertain:true,exactEncodingConfirmed:false,ranked:false});
+          generated++;if(visualCandidates.length>=maxCombinations){
+            combinationBudgetExhausted=true;readCombinationBudgetExhausted=true;break;
+          }
+        }
+        if(visualCandidates.length>=maxCombinations)break;
+      }
+      for(const candidate of visualCandidates){
+        candidate.alternativesTruncated=readCombinationBudgetExhausted;
+        candidate.searchExhaustive=!readCombinationBudgetExhausted;
+      }
+      const candidates=[...(standaloneRead?[standaloneRead]:[]),...visualCandidates];
+      perRead.push({psm:spatial.psm,coverage:spatial,candidates,localCandidates:visualCandidates,standaloneRead,
+        reason:visualCandidates.length?"local-regions-combined":hypotheses.length?"no-geometry-aligned-visual-path":"no-visual-hypothesis"});
+    }
+    return {text:null,uncertain:true,exactEncodingConfirmed:false,method:"local-ocr-visual-evidence-v1",
+      candidates:[...visualReadHypotheses,...perRead.flatMap(r=>r.candidates)],reads:perRead,
+      diagnostics:{hypothesisCount:hypotheses.length,standaloneVisualHypothesisCount:visualReadHypotheses.length,
+        ocrReadCount:ocrReads.length,generated,
+        maxVisualHypotheses,maxCombinations,maxGlyphChoices,combinationBudgetExhausted,
+        warnings:["experimental-local-reconstruction","scores-not-calibrated","source-provenance-preserved",
+          ...(!hypotheses.length?["no-visual-hypotheses"]:[]),...(combinationBudgetExhausted?["local-combination-budget-exhausted"]:[])]}};
   }
 
   // Compare hypotheses from DIFFERENT masks outside the same-foreground lattice.
@@ -1869,5 +2290,5 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
       diagnostics:{...result?.diagnostics,budgetExhausted:result?.profiles?.some(p=>p.result.diagnostics.budgetExhausted)??true}},options);
   }
 
-    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts, targetedNamePath, compareNameUnicode, arbitrateNameEvidence, arbitrateNameMaskResult };
+    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts, targetedNamePath, compareNameUnicode, arbitrateNameEvidence, arbitrateNameMaskResult, analyzeOcrSpatialCoverage, reconstructLocalNameEvidence };
 });
