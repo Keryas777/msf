@@ -62,6 +62,11 @@ assert.equal(ocrAssembled.segments[0].choice.source,"ocr-word");
 assert.equal(ocrAssembled.segments[0].choice.confidence,92);
 const assembled=psm11.candidates.find(c=>c.text==="SIGMA INFAMOUSLY STRANGE");
 assert.equal(assembled.segments[0].choice.source,"visual-glyph-run");
+assert.equal(assembled.segments[0].choice.glyphEvidence[0].source,"selected-visual-hypothesis");
+assert.equal(assembled.segments[0].choice.glyphEvidence[0].score,0.91,
+  "selected visual text retains the matching template score as evidence, without turning it into confidence");
+assert.equal(assembled.segments[0].choice.glyphEvidence[0].collection,"fixture");
+assert.equal(assembled.segments[0].choice.glyphEvidence[0].font,"fixture");
 assert.equal(assembled.segments[0].choice.glyphEvidence[0].color,"#f5f5fa");
 assert.equal(assembled.segments[1].choice.color,"#ff322d");
 assert.equal(assembled.segments[2].choice.color,"#2896f0");
