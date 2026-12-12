@@ -1828,7 +1828,12 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
         collection:typeof item==="object"&&typeof item.collection==="string"?item.collection:null,
         font:typeof item==="object"&&typeof item.font==="string"?item.font:null});
     }
-    if(typeof glyph?.text==="string")add(glyph.text,"selected-visual-hypothesis");
+    if(typeof glyph?.text==="string"){
+      const supporting=[glyph.candidate,...(glyph.collectionEvidence??[]).flatMap(collection=>
+        (collection?.result?.candidates??[]).map(candidate=>({...candidate,collection:collection.id})))];
+      const selected=supporting.find(candidate=>candidate?.text===glyph.text);
+      add(selected?{...selected,text:glyph.text}:glyph.text,"selected-visual-hypothesis");
+    }
     add(glyph?.candidate,"visual-glyph-candidate");
     for(const collection of glyph?.collectionEvidence??[])
       for(const candidate of collection?.result?.candidates??[])add({...candidate,collection:collection.id},"visual-glyph-candidate");
