@@ -1281,6 +1281,61 @@
         pathCount:paths.length,completedCount:completed.length,ocrWeight,warnings}};
   }
 
+
+  // An extra complete partition using the existing mark-attachment hypotheses.
+  // Source pixel ownership and RGB are reconstructed through the row offsets.
+  function attachmentNamePath(imageData,adapter,selected,options){
+    if(!options.anchors||!selected?.rowOffsets)return {path:null,reason:"anchors-or-shear-unavailable"};
+    const prepared=prepareIdentityMask(imageData,options);
+    const {width,height,mask}=prepared, w=selected.correctedWidth, offsets=selected.rowOffsets;
+    const corrected=new Uint8Array(w*height);
+    for(let p=0;p<mask.length;p++)if(mask[p]){
+      const y=Math.floor(p/width);corrected[y*w+p%width+offsets[y]]=1;
+    }
+    const marks=proposeMarkAttachments({width:w,height,mask:corrected},options.anchors);
+    if(!marks.complete)return {path:null,reason:marks.reason};
+    const preferred=marks.attachments.filter(a=>a.preferredBaseId!==null);
+    if(!preferred.length)return {path:null,reason:"no-preferred-mark-attachments",attachments:marks.attachments};
+    const budget=options.attachmentMatchCalls??32;
+    if(!Number.isInteger(budget)||budget<1||budget>96)throw new RangeError("Invalid attachment matching budget");
+    const groups=new Map(marks.components.map(c=>[c.id,c.pixels.slice()]));
+    for(const a of preferred){
+      if(!groups.has(a.markId)||!groups.has(a.preferredBaseId))throw new Error("Invalid mark ownership");
+      for(const p of groups.get(a.markId))groups.get(a.preferredBaseId).push(p);
+      groups.delete(a.markId);
+    }
+    if(groups.size>budget)return {path:null,reason:"attachment-match-budget",attachments:marks.attachments};
+    const glyphs=[];
+    for(const [id,pixels] of groups){
+      let x0=w,x1=0,y0=height,y1=0,sourceX0=width,sourceX1=0;
+      const bins=new Map();
+      for(const p of pixels){
+        const y=Math.floor(p/w),x=p%w,sx=x-offsets[y];
+        if(sx<0||sx>=width||!mask[y*width+sx])throw new Error("Invalid inverse mark mapping");
+        x0=Math.min(x0,x);x1=Math.max(x1,x+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1);
+        sourceX0=Math.min(sourceX0,sx);sourceX1=Math.max(sourceX1,sx+1);
+        const j=(y*width+sx)*4,rgb=[imageData.data[j],imageData.data[j+1],imageData.data[j+2]];
+        const key=rgb.map(v=>v>>4).join(","),bin=bins.get(key)||{sum:[0,0,0],n:0};
+        bin.n++;for(let k=0;k<3;k++)bin.sum[k]+=rgb[k];bins.set(key,bin);
+      }
+      const gw=x1-x0,gh=y1-y0,local=new Uint8Array(gw*gh);
+      if(gw*gh>65536)return {path:null,reason:"oversize-attachment-group",attachments:marks.attachments};
+      for(const p of pixels)local[(Math.floor(p/w)-y0)*gw+p%w-x0]=1;
+      const best=[...bins.values()].sort((a,b)=>b.n-a.n)[0];
+      let match=null;
+      try{match=adapter.match({width:gw,height:gh,mask:local},options);}
+      catch(error){if(!(error instanceof TypeError)||error.message!=="Glyph disappears during sampling")throw error;}
+      glyphs.push({bounds:{x0:sourceX0,x1:sourceX1,y0,y1},correctedBounds:{x0,x1,y0,y1},
+        foregroundPixels:pixels.length,color:hexColor(...best.sum.map(v=>v/best.n)),colorSupport:best.n/pixels.length,
+        match,warnings:preferred.some(a=>a.preferredBaseId===id)?["hypothetical-mark-attachment"]:[]});
+    }
+    glyphs.sort((a,b)=>a.correctedBounds.x0-b.correctedBounds.x0||a.correctedBounds.y0-b.correctedBounds.y0);
+    if(glyphs.reduce((n,g)=>n+g.foregroundPixels,0)!==prepared.diagnostics.foreground)throw new Error("Incomplete mark partition");
+    return {path:{id:"attached-marks",expectedPixels:prepared.diagnostics.foreground,complete:glyphs.every(g=>g.match?.candidates?.length),
+      penalty:(selected.slope?0.015:0)+0.01,stages:[[{method:"mark-attachments",glyphs}]]},
+      reason:"attachment-hypothesis",attachments:marks.attachments,matchCalls:glyphs.length};
+  }
+
   // Connect the existing segmentation methods to independent collections.
   // This is a lab-only API; the caller provides raw OCR reads for the same crop.
   function analyzeNameCandidates(imageData,collections,ocrReads=[],options={}){
@@ -1316,8 +1371,12 @@
       paths.push({id:"shear:"+a.slope+":"+(a.phase??0),expectedPixels:a.foregroundPixels,complete:a.complete,
         penalty:a.slope?0.015:0,stages:[[{method:"projection",glyphs:a.glyphs}]]});
     }
+    const selected=[...shear.alternatives,...(shear.phaseAlternatives??[])].find(a=>a.slope===shear.selectedSlope&&(a.phase??0)===(shear.selectedPhase??0));
+    const attachment=attachmentNamePath(imageData,adapter,selected,opts);
+    if(attachment.path)paths.push(attachment.path);
     const result=reconstructNameHypotheses(paths,ocrReads,options);
-    return {...result,segmentationDiagnostics:{partition:partition.diagnostics,shear:shear.diagnostics},
+    const {path:attachmentPath,...attachmentDiagnostics}=attachment;
+    return {...result,segmentationDiagnostics:{partition:partition.diagnostics,shear:shear.diagnostics,attachment:attachmentDiagnostics},
       collectionIds:[...ids]};
   }
 
