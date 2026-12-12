@@ -1100,7 +1100,18 @@
   function compareTraversingGlyph(reference, collections, anchors, options={}){
     const geometry=inspectTraversingStrokes(reference,anchors,options);
     const evidence=compareCompositeGlyph(reference,collections,options);
-    return {...evidence,geometry,reason:"traversing-glyph-evidence-only",overlayConfirmed:false};
+    const encodingEvidence=evidence.canonicalGroups.map(group=>({
+      canonicalKey:group.canonicalKey,
+      variants:group.observedEncodings.map(text=>{
+        const scalars=Array.from(text);
+        // Unicode U+0334..U+0338 are combining overlays; single-scalar
+        // alternatives are not thereby identified as an unmodified letter.
+        const overlayMarks=Array.from(text.normalize("NFD")).filter(c=>c.codePointAt(0)>=0x0334&&c.codePointAt(0)<=0x0338);
+        return {text,kind:overlayMarks.length?"combining-overlay":scalars.length===1?"single-scalar":"other-sequence",
+          overlayMarks:overlayMarks.map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"))};
+      })
+    }));
+    return {...evidence,geometry,encodingEvidence,reason:"traversing-glyph-evidence-only",overlayConfirmed:false};
   }
 
   return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph };
