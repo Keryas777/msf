@@ -1032,5 +1032,76 @@
     return {components,attachments,foregroundPixels:foreground,uncertain:true,complete:true,reason:"mark-attachment-hypotheses"};
   }
 
-  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments };
+
+  // Directional ink runs in an isolated/redressed region. A run can be a
+  // natural stroke, an overlay or a junction. Never erase or classify it.
+  function inspectTraversingStrokes(raster, anchors, options={}) {
+    const {width,height,mask}=raster||{}, {capHeight,baseline}=anchors||{};
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||
+       width*height>65536||!mask||mask.length!==width*height||
+       !Number.isFinite(capHeight)||capHeight<3||capHeight>height*2||!Number.isFinite(baseline))
+      throw new TypeError("Invalid traversing stroke raster or anchors");
+    const maxCandidates=options.maxCandidates??16;
+    if(!Number.isInteger(maxCandidates)||maxCandidates<1||maxCandidates>64)throw new RangeError("Invalid stroke candidate limit");
+    let foreground=0;
+    for(const v of mask){if(v!==0&&v!==1)throw new TypeError("Expected binary mask");foreground+=v;}
+    const slopes=[0,-0.5,0.5,-1,1,-2,2];
+    const radius=Math.max(2,Math.round(capHeight*0.16));
+    const candidates=[];
+    const at=(x,y)=>x>=0&&x<width&&y>=0&&y<height&&mask[y*width+x]===1;
+    // The projected rows are traversed without allocating a sheared image.
+    // Each slope visits each input pixel exactly once in the run scan.
+    for(const slope of slopes){
+      const offsets=Array.from({length:width},(_,x)=>Math.round(slope*x));
+      const low=Math.min(0,offsets[width-1]),high=Math.max(0,offsets[width-1]);
+      const minSpan=Math.max(4,Math.ceil(capHeight*(slope===0?0.48:0.36)/Math.sqrt(1+slope*slope)));
+      for(let b=-high;b<height-low;b++){
+        let start=-1;
+        for(let x=0;x<=width;x++){
+          if(x<width&&at(x,b+offsets[x])){if(start<0)start=x;continue;}
+          if(start<0)continue;
+          const end=x,span=end-start;const x0=start;start=-1;
+          if(span<minSpan)continue;
+          const midY=b+offsets[Math.floor((x0+end-1)/2)];
+          // Only middle-body strokes are considered; top/bottom bars and
+          // punctuation still need separate recognition.
+          if(midY<baseline-capHeight*0.85||midY>baseline-capHeight*0.15)continue;
+          let above=0,below=0,both=0,unsupported=0;
+          for(let j=x0;j<end;j++){
+            const y=b+offsets[j];let up=false,down=false;
+            for(let d=-1;d<=1;d++){
+              up=up||at(j+d,y-radius);
+              down=down||at(j+d,y+radius);
+            }
+            above+=Number(up);below+=Number(down);both+=Number(up&&down);unsupported+=Number(!up&&!down);
+          }
+          if(!above||!below||!unsupported)continue;
+          const evidenceScore=span*Math.sqrt(1+slope*slope)*(unsupported/span)*Math.min(1,(above+below)/span);
+          candidates.push({slope,x0,x1:end,y0:b+offsets[x0],y1:b+offsets[end-1],span,
+            aboveSupport:above,belowSupport:below,bothSupport:both,unsupported,evidenceScore});
+        }
+      }
+    }
+    candidates.sort((a,b)=>b.evidenceScore-a.evidenceScore||a.x0-b.x0||a.y0-b.y0);
+    // Adjacent parallel runs describe the same thick stroke, not extra marks.
+    const distinct=[];
+    for(const c of candidates){
+      if(distinct.some(d=>d.slope===c.slope&&Math.abs(d.y0-c.y0)<=radius&&
+        Math.max(0,Math.min(d.x1,c.x1)-Math.max(d.x0,c.x0))>=0.65*Math.min(d.span,c.span)))continue;
+      distinct.push(c);
+      if(distinct.length>=maxCandidates)break;
+    }
+    return {foregroundPixels:foreground,strokeCandidates:distinct,slopes,radius,uncertain:true,
+      overlayConfirmed:false,reason:"directional-stroke-evidence-only",candidateCount:candidates.length};
+  }
+
+  // Match the complete glyph, including any natural or added strokes.
+  // Geometry is additional evidence, not a way to rewrite the character.
+  function compareTraversingGlyph(reference, collections, anchors, options={}){
+    const geometry=inspectTraversingStrokes(reference,anchors,options);
+    const evidence=compareCompositeGlyph(reference,collections,options);
+    return {...evidence,geometry,reason:"traversing-glyph-evidence-only",overlayConfirmed:false};
+  }
+
+  return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph };
 });
