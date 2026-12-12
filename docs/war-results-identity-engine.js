@@ -506,8 +506,71 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     return distance;
   }
 
+  // Morphology on the existing normalized grid. These are raster-dependent
+  // measurements, not semantic character classes or a skeleton of the glyph.
+  function glyphMorphology(descriptor) {
+    if (descriptor.morphology) return descriptor.morphology;
+    const pixels=descriptor.pixels, size=24;
+    function regions(ink, diagonal, minimum) {
+      const seen=new Uint8Array(pixels.length);
+      let count=0, area=0;
+      for(let i=0;i<pixels.length;i++){
+        if(seen[i]||pixels[i]!==ink)continue;
+        const queue=[i];seen[i]=1;let border=false;
+        for(let k=0;k<queue.length;k++){
+          const p=queue[k],x=p%size,y=Math.floor(p/size);
+          if(x===0||y===0||x===size-1||y===size-1)border=true;
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+            if(!dx&&!dy||(!diagonal&&dx&&dy))continue;
+            const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=size||ny>=size)continue;
+            const n=ny*size+nx;if(!seen[n]&&pixels[n]===ink){seen[n]=1;queue.push(n);}
+          }
+        }
+        if(queue.length>=minimum&&(ink||!border)){count++;area+=queue.length;}
+      }
+      return {count,area};
+    }
+    const holes=regions(0,false,4),components=regions(1,true,3),runs=new Array(8).fill(0);
+    let interior=0;
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const i=y*size+x;if(!pixels[i])continue;
+      if(x===0||!pixels[i-1])runs[Math.floor(y/6)]+=1/6;
+      if(y===0||!pixels[i-size])runs[4+Math.floor(x/6)]+=1/6;
+      if(x>0&&x<size-1&&y>0&&y<size-1&&pixels[i-1]&&pixels[i+1]&&pixels[i-size]&&pixels[i+size])interior++;
+    }
+    return descriptor.morphology={aspect:descriptor.aspect,inkDensity:descriptor.count/576,
+      holeCount:holes.count,holeFraction:holes.area/576,componentCount:components.count,
+      interiorFraction:interior/descriptor.count,runProfile:runs};
+  }
+
+  function morphologySimilarity(query, reference) {
+    const q=glyphMorphology(query),r=glyphMorphology(reference);
+    return {density:Math.min(q.inkDensity,r.inkDensity)/Math.max(q.inkDensity,r.inkDensity),
+      holes:1-Math.min(1,Math.abs(q.holeCount-r.holeCount)/2),
+      holeArea:1-Math.min(1,Math.abs(q.holeFraction-r.holeFraction)*3),
+      components:1-Math.min(1,Math.abs(q.componentCount-r.componentCount)/3),
+      interior:1-Math.abs(q.interiorFraction-r.interiorFraction),
+      runs:1-Math.min(1,q.runProfile.reduce((n,v,i)=>n+Math.abs(v-r.runProfile[i]),0)/24)};
+  }
+
+  function describeGlyphMorphology(reference, options={}) {
+    const descriptor=glyphDescriptor(reference),features=glyphMorphology(descriptor);
+    return {...features,runProfile:features.runProfile.slice(),
+      method:"normalized-24x24-morphology-v1",uncertain:true};
+  }
+
+  // A full-height wide region may be several letters. A wide thin mark may
+  // be legitimate punctuation. Do not reject either automatically.
+  function inspectGlyphExtent(bounds,capHeight) {
+    if(!bounds||![bounds.x0,bounds.x1,bounds.y0,bounds.y1,capHeight].every(Number.isFinite)||
+      bounds.x1<=bounds.x0||bounds.y1<=bounds.y0||capHeight<=0)throw new TypeError("Invalid glyph extent");
+    const widthRatio=(bounds.x1-bounds.x0)/capHeight,heightRatio=(bounds.y1-bounds.y0)/capHeight;
+    return {widthRatio,heightRatio,suspectedGroup:widthRatio>=1.8&&heightRatio>=0.65,uncertain:true};
+  }
+
   function glyphShapeScores(query, reference, strategy) {
-    const tolerant = strategy === "tolerant-shape";
+    const morphological = strategy === "morphology-soft";
+    const tolerant = strategy === "tolerant-shape" || morphological;
     const qd = tolerant ? glyphInkDistance(query) : null;
     const rd = tolerant ? glyphInkDistance(reference) : null;
     let overlap = 0, qToR = 0, rToQ = 0;
@@ -522,6 +585,12 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     const inkSimilarity = tolerant ? 1 - (qToR / query.count + rToQ / reference.count) / 8 : null;
     const score = strategy === "soft-aspect" ? dice * Math.pow(aspectSimilarity, 0.25)
       : tolerant ? (0.25 * dice + 0.75 * inkSimilarity) * Math.pow(aspectSimilarity, 0.2) : baselineScore;
+    if(morphological){
+      const morphology=morphologySimilarity(query,reference);
+      const m=morphology;
+      const adjusted=score*Math.pow(aspectSimilarity,0.35)*(0.65+0.08*m.density+0.08*m.holes+0.05*m.holeArea+0.04*m.components+0.05*m.interior+0.05*m.runs);
+      return {score:adjusted,dice,aspectSimilarity,baselineScore,inkSimilarity,morphology,unadjustedScore:score};
+    }
     return { score, dice, aspectSimilarity, baselineScore, inkSimilarity };
   }
 
@@ -579,7 +648,7 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     function match(reference, options = {}) {
       const query = glyphDescriptor(reference);
       const strategy = options.strategy ?? "baseline";
-      if (!["baseline", "soft-aspect", "tolerant-shape", "shear-tolerant"].includes(strategy)) throw new RangeError("Unknown glyph strategy");
+      if (!["baseline", "soft-aspect", "tolerant-shape", "shear-tolerant", "morphology-soft"].includes(strategy)) throw new RangeError("Unknown glyph strategy");
       const minScore = options.minScore ?? 0.90, minMargin = options.minMargin ?? 0.04;
       if (![minScore, minMargin].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw new RangeError("Invalid experimental threshold");
       const shear = strategy === "shear-tolerant" ? glyphShearQueries(reference, query) : null;
@@ -597,6 +666,8 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
         }
         const { dice, aspectSimilarity } = scores;
         const candidate = { text: entry.text, font: entry.font, pack: entry.pack, sourceHash: entry.sourceHash, score, dice, aspectSimilarity };
+        if(strategy==="morphology-soft"||options.morphologyDiagnostics===true)
+          Object.assign(candidate,{morphology:scores.morphology??morphologySimilarity(query,d),unadjustedScore:scores.unadjustedScore??score});
         if (shear) Object.assign(candidate, { correctionSlope, uncorrectedScore: raw.score, correctedScore: scores.score });
         if (styleByText) {
           candidate.baselineScore = scores.baselineScore;
@@ -617,7 +688,11 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
       const margin = second && best ? best.score - second.score : null;
       const reason = !best ? "no-reference" : best.score < minScore ? "low-score" :
         second && (margin === 0 || margin < minMargin) ? "ambiguous-shape" : "proposal-only";
-      return { text: reason === "proposal-only" ? best.text : null, uncertain: true, reason, margin,
+      // Morphology-soft regressed on the supervised corpus. It is an
+      // experimental ranking only; never promote its score to a proposal.
+      return { text: reason === "proposal-only" && strategy!=="morphology-soft" ? best.text : null, uncertain: true,
+        reason:strategy==="morphology-soft"?"morphology-experimental-ranking":reason, margin,
+        ...(strategy==="morphology-soft"||options.morphologyDiagnostics===true?{morphology:describeGlyphMorphology(reference)}:{}),
         candidates: ranked.slice(0, 5),
         ...(styleByText ? { typography: {
           // Conditional on the leading character, not a confirmed font or italic classification.
@@ -1531,5 +1606,5 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     return {...ranked,profiles:profiles.map(p=>({id:p.id,maskDiagnostics:p.prepared.diagnostics,result:p.result}))};
   }
 
-    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses };
+    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent };
 });
