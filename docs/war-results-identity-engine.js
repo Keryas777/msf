@@ -951,7 +951,8 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
     if(!Number.isInteger(maxMatchCalls)||maxMatchCalls<1||maxMatchCalls>256||
        !Number.isInteger(maxRuns)||maxRuns<1||maxRuns>256)throw new RangeError("Invalid line shear budget");
     const strategy=options.strategy??"tolerant-shape";
-    const slopes=[0,-0.1,0.1,-0.2,0.2], penalty=0.015, minGain=0.025, minSeparation=0.01;
+    const extended=options.targetedExtraSlopes===true;
+    const slopes=extended?[0,-0.25,-0.3]:[0,-0.1,0.1,-0.2,0.2], penalty=0.015, minGain=0.025, minSeparation=0.01;
     const ink=[];
     for(let p=0;p<mask.length;p++)if(mask[p])ink.push(p);
     let matchCalls=0, incomplete=false;
@@ -1017,7 +1018,7 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
       const score=scored?glyphs.reduce((n,g)=>n+g.foregroundPixels*g.match.candidates[0].score,0)/total-(slope?penalty:0):null;
       return {slope,phase,correctedWidth,rowOffsets,glyphs,score,foregroundPixels:total,complete:scored};
     }
-    for(const slope of slopes)alternatives.push(evaluate(slope));
+    for(const slope of slopes)alternatives.push(evaluate(slope,extended?(slope===-0.25?0.25:slope===-0.3?0.5:0):0));
     const baseline=alternatives[0], ranked=alternatives.filter(a=>a.complete&&Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
     const best=ranked[0],runner=ranked[1];
     const complete=!incomplete&&alternatives.every(a=>a.complete);
@@ -1600,7 +1601,7 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
     diagnostic.skippedGroups=Math.max(0,suspicious.length-diagnostic.groups.length);
     if(!diagnostic.groups.some(g=>g.alternatives))return {path:null,...diagnostic,reason:"no-usable-cut"};
     return {path:{id:"targeted:"+selected.slope+":"+(selected.phase??0),expectedPixels:selected.foregroundPixels,
-      complete:!diagnostic.budgetExhausted&&!diagnostic.skippedGroups,penalty:selected.slope?0.015:0,stages},
+      complete:!diagnostic.budgetExhausted&&!diagnostic.skippedGroups&&!diagnostic.groups.some(g=>g.reason==="oversize-region"),penalty:selected.slope?0.015:0,stages},
       ...diagnostic,reason:"targeted-partition-hypotheses"};
   }
 
@@ -1628,7 +1629,7 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
     }};
     const opts={...options,strategy:options.strategy??"tolerant-shape"};
     const partition=compareGlyphSegmentations(imageData,adapter,{...opts,maxMatchCalls:options.partitionMatchCalls??48});
-    const shear=compareLineShears(imageData,adapter,{...opts,maxMatchCalls:options.shearMatchCalls??96,refinePhases:true});
+    const shear=compareLineShears(imageData,adapter,{...opts,targetedExtraSlopes:false,maxMatchCalls:options.shearMatchCalls??96,refinePhases:true});
     const paths=[];
     if(partition.runs.length&&partition.runs.every(r=>r.alternatives.length)){
       paths.push({id:"partition",expectedPixels:partition.diagnostics.foreground,
@@ -1643,22 +1644,48 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
     const selected=[...shear.alternatives,...(shear.phaseAlternatives??[])].find(a=>a.slope===shear.selectedSlope&&(a.phase??0)===(shear.selectedPhase??0));
     const attachment=attachmentNamePath(imageData,adapter,selected,opts);
     if(attachment.path)paths.push(attachment.path);
-    let result=reconstructNameHypotheses(paths,ocrReads,options);
-    let targetedDiagnostics=null;
+    const base=reconstructNameHypotheses(paths,ocrReads,options);
+    let result=base,targetedDiagnostics=null;
     if(options.targetedSegmentation===true){
-      const base=result, top=base.preferredHypothesis;
+      const top=base.preferredHypothesis;
       const shearPath=[...shear.alternatives,...(shear.phaseAlternatives??[])].find(a=>"shear:"+a.slope+":"+(a.phase??0)===top?.pathId);
       const {path:extra,...diagnostics}=targetedNamePath(imageData,adapter,shearPath,opts);
-      targetedDiagnostics=diagnostics;
-      if(extra){
-        const alternative=reconstructNameHypotheses([extra],ocrReads,options);
-        const improved=alternative.preferredHypothesis?.glyphs.some(g=>g.warnings.includes("targeted-cut-hypothesis"))&&
-          alternative.preferredHypothesis.complete&&!alternative.diagnostics.budgetExhausted&&
-          alternative.preferredHypothesis.score>(top?.score??-Infinity)+0.000001;
-        if(improved)result={...alternative,visualBest:[base.visualBest,alternative.visualBest].filter(Boolean).sort((a,b)=>b.visualScore-a.visualScore)[0]??null};
-        targetedDiagnostics={...diagnostics,preferred:!!improved,baseline:top,alternative:alternative.preferredHypothesis,
-          reconstructionDiagnostics:alternative.diagnostics};
+      const alternatives=[];
+      if(extra)alternatives.push({id:"targeted-cut",result:reconstructNameHypotheses([extra],ocrReads,options)});
+      let extendedDiagnostics=null;
+      // The second pass has its own budget and never replaces the V2 grid.
+      // Compare only complete paths on the same mask; skip non-shear baselines.
+      if(options.targetedExtendedShears===true&&shearPath?.complete){
+        const extended=compareLineShears(imageData,adapter,{...opts,targetedExtraSlopes:true,refinePhases:false,
+          maxMatchCalls:options.targetedShearMatchCalls??96});
+        extendedDiagnostics=extended.diagnostics;
+        for(const a of extended.alternatives){
+          if(!a.slope||!a.complete||!a.glyphs?.length)continue;
+          if(a.foregroundPixels!==shearPath.foregroundPixels)throw new Error("Extended shear foreground mismatch");
+          const path={id:"extended-shear:"+a.slope+":"+a.phase,expectedPixels:a.foregroundPixels,complete:true,
+            penalty:0.015,stages:[[{method:"extended-projection",glyphs:a.glyphs}]]};
+          alternatives.push({id:path.id,result:reconstructNameHypotheses([path],ocrReads,options)});
+        }
       }
+      const eligible=alternatives.filter(a=>a.result.preferredHypothesis?.complete&&!a.result.diagnostics.budgetExhausted&&
+        (a.id!=="targeted-cut"||a.result.preferredHypothesis.glyphs.some(g=>g.warnings.includes("targeted-cut-hypothesis"))));
+      eligible.sort((a,b)=>b.result.preferredHypothesis.score-a.result.preferredHypothesis.score);
+      const winner=eligible[0];
+      const improved=!base.diagnostics.budgetExhausted&&winner&&winner.result.preferredHypothesis.score>(top?.score??-Infinity)+0.000001;
+      if(improved){
+        const chosen=winner.result;
+        // The original result and each alternate search remain inspectable.
+        const hypotheses=[chosen.preferredHypothesis],seen=new Set([JSON.stringify([chosen.preferredHypothesis.pathId,chosen.preferredHypothesis.displayText])]);
+        for(const h of [...base.hypotheses,...alternatives.flatMap(a=>a.result.hypotheses)].sort((a,b)=>b.score-a.score)){
+          const key=JSON.stringify([h.pathId,h.displayText]);if(seen.has(key))continue;
+          seen.add(key);hypotheses.push(h);if(hypotheses.length>=chosen.diagnostics.beamWidth)break;
+        }
+        result={...chosen,hypotheses,visualBest:[base.visualBest,...alternatives.map(a=>a.result.visualBest)].filter(Boolean).sort((a,b)=>b.visualScore-a.visualScore)[0]??null};
+      }
+      targetedDiagnostics={...diagnostics,preferred:improved?winner.id:null,baseline:top,
+        baselineDiagnostics:base.diagnostics,baselineHypotheses:base.hypotheses,extendedShear:extendedDiagnostics,
+        alternatives:alternatives.map(a=>({id:a.id,hypothesis:a.result.preferredHypothesis,hypotheses:a.result.hypotheses,
+          diagnostics:a.result.diagnostics}))};
     }
     const {path:attachmentPath,...attachmentDiagnostics}=attachment;
     return {...result,segmentationDiagnostics:{partition:partition.diagnostics,shear:shear.diagnostics,attachment:attachmentDiagnostics,
@@ -1747,5 +1774,5 @@ function proposeTargetedCuts(raster, capHeight, options={}) {
     return {...ranked,profiles:profiles.map(p=>({id:p.id,maskDiagnostics:p.prepared.diagnostics,result:p.result}))};
   }
 
-    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts };
+    return { analyzeRegion, arbitrateReads, colorSegments, dominantColor, normalizeName, normalizeRect, graphemes, prepareIdentityMask, createGlyphLibrary, analyzeGlyphCandidates, compareGlyphSegmentations, compareLineShears, describeGlyphLayout, compareGlyphCollections, describeCompositeSequence, compareCompositeGlyph, proposeMarkAttachments, inspectTraversingStrokes, compareTraversingGlyph, reconstructNameHypotheses, analyzeNameCandidates, analyzeNameRegion, rankNameMaskEvidence, analyzeNameMaskHypotheses, describeGlyphMorphology, inspectGlyphExtent, proposeTargetedCuts, targetedNamePath };
 });
