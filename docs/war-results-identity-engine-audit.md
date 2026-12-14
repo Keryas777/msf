@@ -665,3 +665,85 @@ Une expérience supplémentaire teste une règle explicable, sans réglage de pa
 Le job navigateur a d’abord échoué avant lancement des tests, parce que `ubuntu-latest` résolvait vers Ubuntu 26.04, non pris en charge par Playwright 1.54.0. Le job seul est maintenant épinglé à Ubuntu 24.04 ; les autres workflows ne sont pas modifiés. Le workflow Identité #13, run `49042371215`, a réussi sur le commit `49f520f1993e21190a881ec7adc6f2e7e08b0d7a` : les six suites Node sous Node 22 et la qualification synthétique Chromium 139 / WebKit 26. Le parcours navigateur contrôle l’API expérimentale, les deux appels PSM, les boîtes redimensionnées, la provenance/couleur, l’abstention et la libération des canvases temporaires. Il ne valide ni Safari iOS sur appareil réel, ni une capture MSF réelle dans le navigateur. Les deux workflows historiques `rebuild-msf-capabilities` et `update-msf-capabilities` échouent encore ; ils sont hors périmètre et n’ont pas été modifiés.
 
 Cette règle d’accord ne résout pas la sélection entre les alternatives V5. La couverture top 1/top 5 reste donc non qualifiée ; l’ordre d’émission n’est pas un classement et l’oracle reste une borne a posteriori. Le moteur demeure en abstention. La PR #707 reste ouverte en brouillon, sans fusion, déploiement, remplacement du moteur existant ni modification des deux autres moteurs.
+
+
+## Correction du protocole de recadrage — 14 décembre 2026
+
+Cette section remplace toute comparaison antérieure qui traitait le recadrage V5 fixe comme une variation conservant la fenêtre historique. La PR #707 reste ouverte en brouillon. Aucun moteur de production ni autre chantier n’a été modifié.
+
+### Référence historique rétablie
+
+Les ressources privées ont été restaurées et leurs empreintes vérifiées avant exploitation. Les dix captures correspondent aux empreintes du manifeste; les JSON privés et la spécification passent SHA256SUMS. Les signatures du fichier Unity, du JavaScript et du WASM ont été vérifiées malgré les extensions .gz trompeuses. L’extraction du pack restitue 2 277 références et son empreinte correspond à l’archive historique. Aucun fichier privé, capture, police ou pack n’est ajouté au dépôt.
+
+Le manifeste privé identity-ranking-corpus-v1 fournit les 40 rectangles individuels de 430 × 42 pixels. Le rejeu utilise Tesseract 5.5.0, anglais, PSM 11 et 7, agrandissement Pillow bicubique 2× et sortie TSV. Le parseur conserve la colonne text brute, y compris les guillemets et tabulations. Sur le protocole manifeste, les deux lectures reproduisent exactement les 40/40 lignes OCR archivées.
+
+| Méthode sur les rectangles historiques | Erreurs / 609 | CER | Noms exacts |
+| --- | ---: | ---: | ---: |
+| OCR PSM 11 | 170 | 27,91 % | 17/40 |
+| OCR PSM 7 | 169 | 27,75 % | 17/40 |
+| V3 hybride archivée | 185 | 30,38 % | 10/40 |
+| V4 conservatrice, moteur historique | 145 | 23,81 % | 17/40 |
+| V4 contextuelle, moteur historique | 137 | 22,50 % | 17/40 |
+
+Le rejeu V4 a chargé le moteur privé dont le blob exact est 4ccb9493f70dfadf506aaf4ec3eff28f3bb59f5c et les preuves visuelles V3 du blob 49d548f42877cf19414d0ac1fa5bc7786d3a3968. Les transcriptions restent provisoires et ne certifient pas les identités Unicode.
+
+### Ablations de recadrage
+
+Les variantes contrôlées conservent le rectangle du manifeste puis ajoutent, séparément, 80 pixels à droite, 8 pixels en haut et en bas, ou les deux. L’agrandi 510 × 58 préserve intégralement les pixels historiques; son aire est 63,8 % plus grande.
+
+| Protocole | Taille | Fenêtre historique complète | PSM 11 : erreurs / exacts | PSM 7 : erreurs / exacts |
+| --- | ---: | ---: | ---: | ---: |
+| Manifeste historique | 430 × 42 | 40/40 | 170 / 17 | 169 / 17 |
+| V5 fixe avec y constant | 510 × 50 | 12/40; 28 coupent le haut | 217 / 11 | 216 / 10 |
+| Extension horizontale seule | 510 × 42 | 40/40 | 138 / 19 | 155 / 20 |
+| Extension verticale seule | 430 × 58 | 40/40 | 117 / 21 | 124 / 19 |
+| Extension horizontale et verticale | 510 × 58 | 40/40 | 96 / 22 | 99 / 21 |
+
+La géométrie fixe remplace les y individuels du manifeste par 264 + 96 × indice. Elle omet 91 160 pixels d’aire historique au total, tous en haut des 28 rectangles incomplets; aucun rectangle historique n’est coupé en bas. Le masque V5 local-background au seuil 24 détecte 4 565 pixels de premier plan historiques hors de la fenêtre fixe, sur 26 lignes. C’est une perte typographique observée, pas une hypothèse. L’extension verticale seule améliore davantage le CER OCR que l’extension horizontale seule; leur combinaison est la meilleure variante historique mesurée. Cette observation ne constitue pas encore une généralisation à de nouvelles captures.
+
+### Rejeu V4 contrôlé et vrai moteur V5
+
+Le tableau V4 ci-dessous remplace uniquement les lectures OCR dans les preuves visuelles V3 archivées et exécute le moteur V4 historique. Il isole l’effet OCR et ne prétend pas recalculer la segmentation visuelle des nouveaux rectangles.
+
+| Protocole | V4 conservatrice : erreurs / exacts | V4 contextuelle : erreurs / exacts |
+| --- | ---: | ---: |
+| Manifeste historique | 145 / 17 | 137 / 17 |
+| V5 fixe | 186 / 11 | 165 / 12 |
+| Extension horizontale | 120 / 20 | 113 / 20 |
+| Extension verticale | 117 / 21 | 113 / 21 |
+| Extension complète | 97 / 22 | 94 / 22 |
+
+Le véritable moteur JavaScript du HEAD 70baa8e45a07b3bb19ef702776390426d3ef748f a ensuite été exécuté sur les 40 noms pour chacun des cinq protocoles, avec le pack natif privé vérifié. Les sorties de l’arbitrage de chaque exécution ci-dessous utilisent des masques et preuves visuelles recalculés sur le rectangle correspondant; elles ne remplacent donc pas le rejeu V4 contrôlé.
+
+| Protocole | Arbitrage conservateur : erreurs | Arbitrage contextuel : erreurs | Oracle de tous les candidats V5 : erreurs / exacts | Oracle local seul : erreurs / exacts | Combinaisons locales au budget |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Manifeste historique | 145 | 148 | 128 / 17 | 493 / 2 | 37/40 |
+| V5 fixe | 206 | 227 | 182 / 12 | 510 / 1 | 37/40 |
+| Extension horizontale | 120 | 122 | 106 / 20 | 477 / 2 | 38/40 |
+| Extension verticale | 117 | 126 | 104 / 21 | 415 / 2 | 40/40 |
+| Extension complète | 97 | 103 | 89 / 22 | 471 / 2 | 40/40 |
+
+Les CER se calculent sur 609 scalaires provisoires. L’oracle choisit après coup le meilleur candidat à l’aide de la transcription; il ne représente aucune prédiction automatique. Les listes V5 ne sont pas classées : top 1, top 5 et top N restent indisponibles. L’oracle V5 historique retrouve les mêmes 17 noms exacts que les deux OCR, sans ajouter de nom exact; il réduit seulement le total d’erreurs de caractères. Le local seul est très mauvais. Sur l’extension complète, l’oracle atteint 89 erreurs et 22 noms exacts, mais reste non classé et n’ajoute aucun nom exact à PSM 11. Aucun gain de production n’est revendiqué.
+
+### Couverture spatiale, masques et segmentation
+
+Les boîtes OCR fournissent une géométrie mesurable pour 71/80 lectures historiques; 23 de ces lectures couvrent tous les pixels de premier plan du masque choisi. Sur l’extension complète, les 80 lectures ont une géométrie, mais aucune ne couvre tout le premier plan détecté. La couverture dépend du masque et des boîtes; elle ne prouve pas que le texte OCR est complet et ne constitue pas une probabilité.
+
+Les trois profils de masque sont réexécutés pour chaque protocole. Les rapports privés conservent les pixels détectés, les hypothèses segmentées, les glyphes avec support couleur, les séquences portant des marques combinatoires, les coûts de partition, les budgets épuisés, les boîtes OCR et les régions non couvertes. Ces compteurs décrivent les hypothèses émises; ils ne mesurent pas l’exactitude des couleurs, accents ou frontières de glyphes. Aucune référence Unicode certifiée par glyphe n’est disponible pour les 40 lignes.
+
+Chaque campagne V5 locale a duré environ 60 à 69 secondes sur Node 24.24.0, avec un RSS maximal d’environ 350 à 367 Mio. C’est une mesure hors ligne sur cet environnement, pas une qualification mobile. Les tests navigateur sur le runner GitHub, Safari iOS réel, Chrome Android, PWA et appareil Discord restent des validations distinctes.
+
+### Sources autorisées pour les identités
+
+Le manuel MSF transmis décrit /player/v1/alliance/card, qui renvoie la fiche de l’alliance du compte autorisé, et /player/v1/alliance/members. Il ne documente pas de classement mondial récupérable. /player/v1/alliance/{allianceId}/card nécessite un identifiant explicite et des droits; aucune restriction n’a été contournée.
+
+Le dépôt losp-roster-service sur le HEAD bfa9103214c060531612f167824528513a18f037 expose /api/public/guest-season-ranks à partir de captures AllianceCard déjà autorisées. Cette projection ne fait pas d’appel Scopely lors de sa lecture, ne contient que les alliances invitées approuvées et conserve une fenêtre glissante de 22 jours. C’est une source de vérification possible pour une partie du corpus, pas un référentiel global ni un lien temporel automatique vers chaque capture. Quelques correspondances officielles candidates ont été conservées dans le rapport privé; elles ne certifient pas les 40 identités ni la capture exacte. Les détails et niveaux de confiance ne sont pas publiés dans le dépôt.
+
+### Décisions et suite
+
+1. Le protocole par défaut des outils revient aux coordonnées exactes du manifeste. Les protocoles fixes et élargis restent disponibles sous des noms distincts pour reproduire les ablations.
+2. Le gain OCR de l’extension complète est conservé comme résultat du corpus historique, avec ses contrôles séparés; le recadrage fixe est rejeté.
+3. La divergence de V4 contextuel sur le rectangle historique est localisée : l’arbitrage conservateur produit les mêmes 40 sorties; le contexte modifie 5 sorties, dont 4 empirent et 1 s’améliore, pour +11 erreurs nettes. La différence vient de la preuve visuelle recalculée par le chemin multi-masque V5 au lieu des preuves V3 archivées. Quatre décisions « deux lectures OCR faibles » gardent leur motif, mais le nom visuel sous-jacent diffère; une décision de marque décorative n’est plus déclenchée.
+4. Le classement V5 demeure la faiblesse principale. Le plafond de candidats ne doit jamais être annoncé comme top 1. La reconstruction locale est maintenue comme piste expérimentale avec budgets et provenance explicites.
+5. Les 12 lignes réservées ont déjà été inspectées; elles ne constituent pas une qualification indépendante. Aucune fusion ni publication n’est autorisée par ce journal.
+

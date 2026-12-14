@@ -26,9 +26,40 @@ function summary(rows,field){
   }
   return {names:rows.length,errors,referenceScalars:scalars,cer:scalars?errors/scalars:null,exact,empty};
 }
+function summarizeVisualEvidence(visual){
+  return (visual.profiles??[]).map(profile=>{
+    const result=profile.result??{},hypotheses=result.hypotheses??[];
+    const selected=result.preferredHypothesis??result.visualBest??null;
+    const glyphs=selected?.glyphs??[],diagnostics=result.segmentationDiagnostics??{};
+    const partition=diagnostics.partition??{},shear=diagnostics.shear??{},targeted=diagnostics.targeted??{};
+    const methodCounts={};
+    for(const method of selected?.methods??[])methodCounts[method]=(methodCounts[method]??0)+1;
+    return {id:profile.id,foregroundPixels:profile.maskDiagnostics?.foreground??null,
+      maskMethod:profile.maskDiagnostics?.method??null,maskWarnings:profile.maskDiagnostics?.warnings??[],
+      hypothesisCount:hypotheses.length,completeHypothesisCount:hypotheses.filter(h=>h.complete===true).length,
+      selected:selected?{complete:selected.complete===true,unknownGlyphs:selected.unknownGlyphs??null,
+        glyphCount:glyphs.length,visualScore:selected.visualScore??null,pathId:selected.pathId??null,
+        multiScalarGlyphs:glyphs.filter(g=>typeof g.text==="string"&&Array.from(g.text).length>1).length,
+        combiningMarkGlyphs:glyphs.filter(g=>typeof g.text==="string"&&/\p{M}/u.test(g.text.normalize("NFD"))).length,
+        glyphsWithColor:glyphs.filter(g=>g.color!==null&&g.color!==undefined).length,
+        glyphsWithColorSupport:glyphs.filter(g=>g.colorSupport!==null&&g.colorSupport!==undefined).length,methodCounts}:null,
+      segmentation:{pathCount:result.diagnostics?.pathCount??null,beamPruned:result.diagnostics?.beamPruned??null,
+        searchBudgetExhausted:result.diagnostics?.budgetExhausted??null,
+        partitionRuns:partition.runCount??null,partitionMatchCalls:partition.matchCalls??null,
+        partitionBudgetExhausted:(partition.warnings??[]).includes("match-budget-exhausted"),
+        partitionWarnings:partition.warnings??[],
+        shearSlopesEvaluated:shear.slopes?.length??null,shearPhaseGridSize:shear.phaseGrid?.length??0,
+        shearMatchCalls:shear.matchCalls??null,shearComplete:shear.complete??null,
+        shearWarnings:shear.warnings??[],targetedGroups:targeted.groups?.length??null,
+        targetedBudgetExhausted:targeted.budgetExhausted??null,targetedSkippedGroups:targeted.skippedGroups??null,
+        targetedExtraShearSlopeRuns:targeted.extendedShear?.slopes?.length??0,
+        targetedWarnings:targeted.extendedShear?.warnings??[]}};
+  });
+}
 function summarizeSplit(rows){
-  const fields=["psm11","psm7","v4Fallback","v4Contextual"];
-  const baselines=Object.fromEntries(fields.map(f=>[f,summary(rows,f)]));
+  const baselines=Object.fromEntries(["psm11","psm7"].map(f=>[f,summary(rows,f)]));
+  const currentRunArbitration={fallback:summary(rows,"v4Fallback"),contextual:summary(rows,"v4Contextual"),
+    scope:"Current engine arbitration over visual evidence generated on these crops; this is not the archived historical V4 replay."};
   const referenceScalars=rows.reduce((n,r)=>n+Array.from(r.label).length,0);
   const candidateOracle=(key,errorKey,exactKey)=>{
     const errors=rows.reduce((n,r)=>n+r.metrics.v5[errorKey],0);
@@ -44,7 +75,8 @@ function summarizeSplit(rows){
   const coverage=rows.flatMap(r=>r.metrics.v5.readCoverage).filter(v=>v!==null);
   const times=rows.map(r=>r.metrics.v5.localDurationMs).sort((a,b)=>a-b);
   const percentile=(xs,p)=>xs.length?xs[Math.min(xs.length-1,Math.ceil(p*xs.length)-1)]:null;
-  return {baselines,v5CandidateSetOracle:candidateOracle("all","minimumCandidateErrors","exactCandidatePresent"),
+  return {baselines,currentRunArbitration,
+    v5CandidateSetOracle:candidateOracle("all","minimumCandidateErrors","exactCandidatePresent"),
     v5LocalReconstructionOracle:candidateOracle("local","minimumLocalCandidateErrors","localExactCandidatePresent"),
     v5:{rowsWithSpatialBoxes:rows.filter(r=>r.metrics.v5.readCoverage.length).length,
       readsWithUncoveredInk:rows.reduce((n,r)=>n+r.metrics.v5.readCoverage.filter(v=>v!==null&&v<1).length,0),
@@ -56,7 +88,40 @@ function summarizeSplit(rows){
       structurallyCompleteLocalCandidates:rows.reduce((n,r)=>n+r.metrics.v5.completeLocalCandidates,0),
       spatiallyCoveredOcrReads:rows.reduce((n,r)=>n+r.metrics.v5.spatiallyCoveredOcrReads,0),
       medianLocalDurationMs:percentile(times,0.5),p95LocalDurationMs:percentile(times,0.95),
+      rankedTop1:null,rankedTop5:null,rankedTopN:null,
+      rankingStatus:"unavailable-no-calibrated-ranking",
       topN:null,topNReason:"V5 preserves alternatives without a calibrated ranking."},
+    visualStructure:rows.reduce((summary,row)=>{
+      for(const profile of row.metrics.visual.profiles){
+        const out=summary[profile.id]??={rows:0,foregroundPixels:0,hypotheses:0,completeHypotheses:0,
+          selectedComplete:0,selectedUnknownGlyphs:0,selectedGlyphs:0,multiScalarGlyphs:0,
+          combiningMarkGlyphs:0,glyphsWithColor:0,glyphsWithColorSupport:0,
+          beamPrunedRows:0,searchBudgetExhaustedRows:0,partitionRuns:0,shearSlopesEvaluated:0,
+          partitionMatchCalls:0,partitionBudgetExhaustedRows:0,shearMatchCalls:0,
+          shearIncompleteRows:0,shearPhaseGridSize:0,
+          targetedGroups:0,targetedExtraShearSlopeRuns:0};
+        out.rows++;out.foregroundPixels+=profile.foregroundPixels??0;
+        out.hypotheses+=profile.hypothesisCount;out.completeHypotheses+=profile.completeHypothesisCount;
+        out.beamPrunedRows+=Number(profile.segmentation.beamPruned===true);
+        out.searchBudgetExhaustedRows+=Number(profile.segmentation.searchBudgetExhausted===true);
+        out.partitionRuns+=profile.segmentation.partitionRuns??0;
+        out.partitionMatchCalls+=profile.segmentation.partitionMatchCalls??0;
+        out.partitionBudgetExhaustedRows+=Number(profile.segmentation.partitionBudgetExhausted===true);
+        out.shearSlopesEvaluated+=profile.segmentation.shearSlopesEvaluated??0;
+        out.shearPhaseGridSize+=profile.segmentation.shearPhaseGridSize??0;
+        out.shearMatchCalls+=profile.segmentation.shearMatchCalls??0;
+        out.shearIncompleteRows+=Number(profile.segmentation.shearComplete===false);
+        out.targetedGroups+=profile.segmentation.targetedGroups??0;
+        out.targetedExtraShearSlopeRuns+=profile.segmentation.targetedExtraShearSlopeRuns??0;
+        if(profile.selected){out.selectedComplete+=Number(profile.selected.complete);
+          out.selectedUnknownGlyphs+=profile.selected.unknownGlyphs??0;out.selectedGlyphs+=profile.selected.glyphCount;
+          out.multiScalarGlyphs+=profile.selected.multiScalarGlyphs;
+          out.combiningMarkGlyphs+=profile.selected.combiningMarkGlyphs;
+          out.glyphsWithColor+=profile.selected.glyphsWithColor;
+          out.glyphsWithColorSupport+=profile.selected.glyphsWithColorSupport;}
+      }
+      return summary;
+    },{}),
     notes:["Labels are provisional visual transcriptions, not Unicode certificates.",
       "The recognition functions receive pixels, OCR reads and boxes only; labels are used after recognition for metrics.",
       "OCR boxes may be word or symbol boxes; coverage is mask-dependent geometric evidence, not a probability.",
@@ -127,8 +192,10 @@ function run(crops,annotations,config,load){
         completeLocalCandidates:localCandidates.filter(c=>c.assemblyComplete===true||c.complete).length,readCoverage,
         spatiallyCoveredOcrReads:local.reads.filter(r=>r.standaloneRead?.spatiallyCovered).length,
         localDurationMs,visualDurationMs,coverageStatus:local.reads.map(r=>r.coverage.coverageStatus),
-        budgetExhausted:local.diagnostics.combinationBudgetExhausted}};
-    rows.push({rank:row.rank,split:row.split??"unspecified",label:row.label,metrics,
+        budgetExhausted:local.diagnostics.combinationBudgetExhausted},
+      visual:{profiles:summarizeVisualEvidence(visual)}};
+    rows.push({rank:row.rank,split:row.split??"unspecified",label:row.label,
+      cropProtocol:crop.cropProtocol??"unspecified",cropRect:Array.isArray(crop.cropRect)?crop.cropRect.slice():null,metrics,
       v5:{method:local.method,uncertain:local.uncertain,exactEncodingConfirmed:local.exactEncodingConfirmed,
         candidates:compactCandidates,reads:local.reads.map(r=>({psm:r.psm,reason:r.reason,
           coverage:{inkCoverage:r.coverage.inkCoverage,totalInkPixels:r.coverage.totalInkPixels,
@@ -139,13 +206,13 @@ function run(crops,annotations,config,load){
   }
   if(seen.size!==cropMap.size)throw new Error("Every crop must have exactly one annotation");
   const splits=[...new Set(rows.map(r=>r.split))];
-  return {schemaVersion:1,kind:"identity-local-v5-private-replay",labelsUnicodeVerified:false,
+  return {schemaVersion:2,kind:"identity-local-v5-private-replay",labelsUnicodeVerified:false,
     execution:{nodeVersion:process.version,maxRSSKiB:process.resourceUsage().maxRSS,
       wallDurationMs:performance.now()-runStarted},
     sourceConfiguration:{multiMask:config.multiMask===true,options:config.options??{},boxScaleX:config.boxScaleX??1,
       boxScaleY:config.boxScaleY??1,localOptions:config.localOptions??{}},
     summary:Object.fromEntries(splits.map(split=>[split,summarizeSplit(rows.filter(r=>r.split===split))])),
-    rows,limitations:["V5 alternatives are intentionally not ranked or accepted.",
+    rows,limitations:["V5 alternatives are intentionally not ranked or accepted; array order is not a top-1/top-5 rank.",
       "The candidate-set oracle is an offline ceiling and uses visual labels only after recognition.",
       "Spatial completeness depends on the selected foreground mask and OCR box quality.",
       "Spatially covered means all detected mask pixels fall inside boxes; it does not certify that the OCR string includes every character. Structural assembly is not recognition correctness.",
