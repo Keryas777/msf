@@ -787,3 +787,63 @@ Les sorties V5 par texte ne sont pas classées. Un contrôle exploratoire regrou
 Une règle de décision fondée sur la stricte égalité des OCR directs PSM 11 et 7 accepte 21/28 lignes de développement, dont 10 restent incorrectes; sur les 12 lignes réservées déjà inspectées, elle en accepte 8 dont 2 incorrectes. Une règle de support ad hoc accepte 13/28 (6 exactes, 7 incorrectes) et 6/12 (3 exactes, 3 incorrectes). Ces sources sont corrélées, l’assemblage local réutilise les lectures OCR, et les 12 lignes ne sont pas indépendantes. Les deux règles sont rejetées : aucun top 1 n’est déclaré et les seuils ne sont pas calibrés.
 
 Les collections d’assemblages locaux seules atteignent 493 erreurs et seulement 2 noms exacts sur 609 scalaires provisoires. L’oracle global V5 reste un plafond a posteriori; le CER plus bas des candidats ne constitue pas une amélioration automatique. Top 1, top 5, top N, calibration, qualité Unicode certifiée et décision d’abstention restent ouverts.
+
+
+## Ablations de préparation OCR, marges et matching ciblé — 14 décembre 2026
+
+Les dix captures sources ont passé les contrôles SHA-256 du manifeste. Toutes les mesures OCR ont été exécutées avec Tesseract 5.5.0, modèle eng. Les noms du corpus restent des transcriptions visuelles provisoires, pas des identités Unicode certifiées. Les images, leurs sorties détaillées et le pack typographique privé ne sont pas publiés.
+
+### Préparation d’image OCR
+
+Un balayage de 22 préparations a produit 3 520 lectures sur 40 noms, deux recadrages et PSM 11/7. Les dimensions de départ sont restées strictement séparées : rectangles individuels du manifeste versus extension expérimentale de 80 px à droite et 8 px en haut et en bas. Aucun paramètre de préparation n’a été choisi selon le nom attendu.
+
+| Protocole | Méthode | Erreurs / 609 | Noms exacts |
+| --- | --- | ---: | ---: |
+| Manifeste | RGB brut PSM 11 / PSM 7 | 170 / 169 | 17 / 17 |
+| Manifeste | Masque local clair T8 PSM 11 / PSM 7 | 114 / 110 | 18 / 18 |
+| Extension complète | RGB brut PSM 11 / PSM 7 | 96 / 99 | 22 / 21 |
+| Extension complète | Masque local clair T8 PSM 11 / PSM 7 | 120 / 122 | 17 / 15 |
+
+Le masque local aide fortement sur les fenêtres historiques, mais régresse nettement sur 510×58. Le RGB brut reste la référence expérimentale sur l’extension. Le résultat confirme que la préparation dépend du recadrage; aucun prétraitement universel n’est retenu.
+
+### Ablation indépendante des marges
+
+Un second balayage a évalué 14 géométries, en PSM 11 et 7, soit 1 120 lectures. Chaque géométrie est définie par rapport au rectangle propre à la ligne dans le manifeste.
+
+| Marges ajoutées | PSM 11 : erreurs / exacts | PSM 7 : erreurs / exacts |
+| --- | ---: | ---: |
+| Aucune | 170 / 17 | 169 / 17 |
+| Droite 40, haut/bas 8 | 98 / 22 | 101 / 21 |
+| Droite 80, haut/bas 8 | 96 / 22 | 99 / 21 |
+| Droite 120, haut/bas 8 | 111 / 22 | 109 / 21 |
+| Droite 160, haut/bas 8 | 125 / 22 | 110 / 21 |
+| Droite 80, haut/bas 0 | 138 / 19 | 155 / 20 |
+| Droite 80, haut 4 / bas 12 | 99 / 22 | 96 / 23 |
+| Droite 80, haut 12 / bas 4 | 100 / 22 | 106 / 21 |
+| Gauche 16, droite 80, haut/bas 8 | 185 / 0 | 205 / 0 |
+
+Le PSM 7 avec haut 4 et bas 12 atteint 96 erreurs et 23 exacts. Il gagne trois erreurs et deux noms exacts sur les 28 lignes de développement par rapport au PSM 7 à marges 8/8, puis deux erreurs et deux noms exacts sur les 12 lignes réservées déjà inspectées. Ce sont les mêmes 40 noms provisoires; ce n’est pas une qualification indépendante ni un réglage accepté.
+
+Le proxy de contraste local relève beaucoup de pixels dans les extensions haute et droite, presque aucun dans la bande basse, et du signal dans l’extension gauche. Pourtant l’ajout à gauche dégrade fortement l’OCR; les grandes fenêtres droite 120/160 régressent aussi. La présence de contraste ne distingue pas le nom des composants voisins. La grille ne qualifie aucun recadrage adaptatif. Les coordonnées du manifeste restent immuables; une fenêtre automatique devra estimer les marges depuis la géométrie de l’encre et arrêter avant les lignes ou éléments voisins.
+
+### Arbitrage OCR multihypothèses
+
+Le classement des variantes corrélées donne, sur le manifeste, 100 erreurs / 21 exacts au meilleur CER top 1 étudié; une règle à support borné atteint 111 erreurs / 23 exacts. Sur l’extension, la meilleure politique top 1 testée atteint 123 erreurs / 23 exacts, donc moins bien que le RGB PSM 11 à 96 / 22. Le top 5 contient 24 noms exacts; son oracle fait 83 erreurs, et l’oracle après examen de tous les candidats 72 erreurs. Ces deux derniers chiffres sont des plafonds a posteriori, pas une reconnaissance automatique. Les confiances Tesseract ne sont pas calibrées et l’accord entre variantes n’est pas une preuve indépendante. Aucune politique de décision ou d’acceptation n’est retenue.
+
+### Rejeu JavaScript V5 et divergence V4
+
+Le véritable moteur JavaScript, le pack privé de 2 277 références et la configuration documentée ont été exécutés sur les mêmes 40 zones. Sur le manifeste, l’arbitrage conservateur/contextuel recalculé produit 145 / 148 erreurs, l’oracle de tous les candidats V5 128 erreurs / 17 exacts, et l’oracle des assemblages locaux seuls 493 / 2. Sur l’extension complète, les valeurs sont 97 / 103, puis 89 / 22 pour l’oracle V5, et 471 / 2 pour l’oracle local seul. Le top 1/5/N V5 reste indisponible sans classement calibré.
+
+Le rejeu V4 contextuel historique à preuves V3 archivées conserve 137 erreurs. Le recalcul V5 des preuves visuelles monte à 148 : cinq lignes changent, quatre se dégradent et une s’améliore, soit +11 erreurs nettes. La cause documentée reste la nouvelle preuve visuelle multi-masque recalculée; l’arbitrage conservateur est identique. Le nombre 148 n’est pas présenté comme une nouvelle référence V4.
+
+### Template Matching ciblé
+
+Le déclenchement sur les divergences de cinq familles OCR a sélectionné 98 positions sur le manifeste et 99 sur l’extension. Le matcher JavaScript réel a interrogé chaque boîte à partir des trois masques de ligne complets V5 (sensible, core, sélectif), avec la bibliothèque native. Sur l’extension, le meilleur glyphe top 1 n’est correct que dans 1/97 cas par profil; le caractère attendu apparaît au top 5 dans 5/97, 6/97 et 8/97 cas. Les seuils produisent surtout ambiguïtés et faibles scores; aucune substitution de texte n’a été appliquée.
+
+Sur les deux protocoles, 572 appels ont pris 4,49 s au total, médiane 5,2 ms et P95 8,2 ms par matcher, avec un pic RSS de 427 176 Kio. Le cache de 128 entrées a obtenu 0 hit et 572 misses. Ce prototype est plus court que la reconnaissance visuelle V5 intégrale (environ 53–57 s pour les deux jeux de 40 lignes, pic RSS 382–388 Mio), mais il traite seulement des positions déclenchées et ne reconstruit pas de nom; la comparaison de ressources n’est donc pas équivalente. Le surcoût mémoire et l’échec de précision écartent cette stratégie de production. L’essai précédent qui reconstruisait un masque indépendant dans les petits fragments OCR était également négatif.
+
+### Sauvegarde et suite
+
+Les scripts génériques de reproduction et leurs commandes sont ajoutés sous experiments/war-result-recognition/tools. Le journal ne contient que des mesures agrégées; un rapport privé exportable conserve les résultats détaillés. Aucun fichier de capture, police, ressource Unity ou bibliothèque propriétaire n’est ajouté. Le moteur de production n’a pas changé; les tests navigateur ne sont pas rejoués puisque seul l’outillage hors ligne et la documentation évoluent. Node local ne qualifie pas iOS Safari, Android Chrome ou le navigateur Discord.
+
+Prochaine étape : tester un sélecteur géométrique d’extension haut/droite utilisant les composantes et les bandes réellement détectées, avec abstention aux frontières ambiguës, puis évaluer séparément la récupération spatiale OCR et un matching local qui conserve la relation aux glyphes voisins. Ne pas utiliser les transcriptions pour choisir les fenêtres.
