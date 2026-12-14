@@ -767,3 +767,23 @@ Sur le protocole historique, avec le même Node 24.24.0, les mêmes 40 rectangle
 Le pic RSS Node observé sur le rejeu final est de 383 580 Kio avec cache contre 355 116 Kio sans cache, soit environ 27,8 Mio de plus. Ces mesures de haute eau varient selon l’exécution et proviennent d’un benchmark hors ligne de 40 zones; elles ne qualifient pas la mémoire d’une capture isolée sur iPhone ou Android. Le cache reste expérimental jusqu’à une mesure réelle mobile. L’oracle V5 et la disponibilité top 1/top 5/top N ne changent pas.
 
 Quatre nouveaux tests couvrent l’isolation des copies, les options de clé, la géométrie shear et l’éviction/vidage du cache. Le workflow de qualification a réussi sur `fd6455eb5a18ee8454c570c111fdd0fa8ba4a65c`, run `49338937834` : Node, Chromium et WebKit. Cette qualification synthétique ne constitue pas un essai mobile réel. Aucun fichier privé n’a été ajouté au dépôt.
+
+
+## Ablations de recherche et règles de classement — 14 décembre 2026
+
+Les paramètres de recadrage sont restés identiques. Les transcriptions provisoires n’ont servi qu’à mesurer les sorties produites, après génération.
+
+| Variante de reconstruction locale | Candidats total | Lignes avec budget épuisé | Oracle candidat : erreurs / 609, exacts | Oracle local seul : erreurs / 609, exacts | Temps Node |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6 hypothèses visuelles, 32 assemblages | 1 271 | 37/40 | 128 / 17 | 493 / 2 | 54,99 s |
+| 6 hypothèses, 64 assemblages | 2 211 | 35/40 | 128 / 17 | 493 / 2 | 55,73 s |
+| 12 hypothèses, 32 assemblages | 1 511 | 37/40 | 125 / 17 | 493 / 2 | 56,33 s |
+| 12 hypothèses, 64 assemblages | 2 471 | 37/40 | 125 / 17 | 493 / 2 | 57,25 s |
+
+L’augmentation du budget d’assemblage double presque le volume, ne retire que deux lignes de l’état tronqué, et ne change aucun résultat oracle; elle est rejetée. Doubler les hypothèses visuelles ajoute 240 candidats et réduit l’oracle global de trois erreurs de caractère, mais ne rend aucun nom complet supplémentaire exact et ne change pas l’oracle d’assemblage local. Ce gain de plafond après coup est trop marginal pour retenir le surcroît de candidats et de durée. La combinaison des deux limites n’apporte rien de plus. Le défaut 6/32 est conservé.
+
+Les sorties V5 par texte ne sont pas classées. Un contrôle exploratoire regroupant les textes identiques a montré 455 répétitions parmi 1 271 candidats, majoritairement entre assemblages PSM 11 et PSM 7. Les répétitions portent des chemins et provenances distincts; elles ne sont donc pas supprimées automatiquement. Un futur classement devra agréger leur soutien sans effacer ces preuves géométriques.
+
+Une règle de décision fondée sur la stricte égalité des OCR directs PSM 11 et 7 accepte 21/28 lignes de développement, dont 10 restent incorrectes; sur les 12 lignes réservées déjà inspectées, elle en accepte 8 dont 2 incorrectes. Une règle de support ad hoc accepte 13/28 (6 exactes, 7 incorrectes) et 6/12 (3 exactes, 3 incorrectes). Ces sources sont corrélées, l’assemblage local réutilise les lectures OCR, et les 12 lignes ne sont pas indépendantes. Les deux règles sont rejetées : aucun top 1 n’est déclaré et les seuils ne sont pas calibrés.
+
+Les collections d’assemblages locaux seules atteignent 493 erreurs et seulement 2 noms exacts sur 609 scalaires provisoires. L’oracle global V5 reste un plafond a posteriori; le CER plus bas des candidats ne constitue pas une amélioration automatique. Top 1, top 5, top N, calibration, qualité Unicode certifiée et décision d’abstention restent ouverts.
