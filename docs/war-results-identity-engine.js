@@ -646,12 +646,46 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
         entries.push({ text: ref.text, font: ref.font, sourceHash: ref.sourceHash, pack: pack.id, descriptor: glyphDescriptor(ref) });
       }
     }
+    const matchCache = new Map();
+    let matchCacheHits = 0, matchCacheMisses = 0;
+    function packedMaskKey(mask) {
+      const bytes = new Array(Math.ceil(mask.length / 8));
+      for (let i = 0; i < mask.length; i += 8) {
+        let value = 0;
+        for (let bit = 0; bit < 8 && i + bit < mask.length; bit++) value |= mask[i + bit] << bit;
+        bytes[i >> 3] = value;
+      }
+      return String.fromCharCode(...bytes);
+    }
+    function cloneMatchValue(value) {
+      if (Array.isArray(value)) return value.map(cloneMatchValue);
+      if (value && typeof value === "object") {
+        const copy = {};
+        for (const [key, nested] of Object.entries(value)) copy[key] = cloneMatchValue(nested);
+        return copy;
+      }
+      return value;
+    }
+    function matchCacheKey(query, reference, strategy, minScore, minMargin, options) {
+      const excluded = options.excludeSourceHash ? [typeof options.excludeSourceHash, String(options.excludeSourceHash)] : null;
+      const shearGeometry = strategy === "shear-tolerant" ? [reference.width, reference.height, packedMaskKey(reference.mask)] : null;
+      return JSON.stringify([strategy, minScore, minMargin, excluded, options.morphologyDiagnostics === true,
+        query.aspect, packedMaskKey(query.pixels), shearGeometry]);
+    }
     function match(reference, options = {}) {
       const query = glyphDescriptor(reference);
       const strategy = options.strategy ?? "baseline";
       if (!["baseline", "soft-aspect", "tolerant-shape", "shear-tolerant", "morphology-soft"].includes(strategy)) throw new RangeError("Unknown glyph strategy");
       const minScore = options.minScore ?? 0.90, minMargin = options.minMargin ?? 0.04;
       if (![minScore, minMargin].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) throw new RangeError("Invalid experimental threshold");
+      const cacheKey = matchCacheKey(query, reference, strategy, minScore, minMargin, options);
+      if (matchCache.has(cacheKey)) {
+        const cached = matchCache.get(cacheKey);
+        matchCache.delete(cacheKey); matchCache.set(cacheKey, cached);
+        matchCacheHits++;
+        return cloneMatchValue(cached);
+      }
+      matchCacheMisses++;
       const shear = strategy === "shear-tolerant" ? glyphShearQueries(reference, query) : null;
       const bestByText = new Map();
       const styleByText = strategy === "baseline" ? null : new Map();
@@ -691,7 +725,7 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
         second && (margin === 0 || margin < minMargin) ? "ambiguous-shape" : "proposal-only";
       // Morphology-soft regressed on the supervised corpus. It is an
       // experimental ranking only; never promote its score to a proposal.
-      return { text: reason === "proposal-only" && strategy!=="morphology-soft" ? best.text : null, uncertain: true,
+      const result = { text: reason === "proposal-only" && strategy!=="morphology-soft" ? best.text : null, uncertain: true,
         reason:strategy==="morphology-soft"?"morphology-experimental-ranking":reason, margin,
         ...(strategy==="morphology-soft"||options.morphologyDiagnostics===true?{morphology:describeGlyphMorphology(reference)}:{}),
         candidates: ranked.slice(0, 5),
@@ -711,8 +745,13 @@ function prepareAdaptiveCoreMask(imageData, options = {}) {
         diagnostics: { minScore, minMargin, candidateCount: ranked.length, experimental: true,
           ...(styleByText ? { strategy, thresholdsCalibrated: false } : {}),
           ...(shear ? { shearSlopes: shear.queries.map(q => q.slope), skippedShearSlopes: shear.skipped, shearPenalty: SHEAR_PENALTY } : {}) } };
+      if (matchCache.size >= 128) matchCache.delete(matchCache.keys().next().value);
+      matchCache.set(cacheKey, cloneMatchValue(result));
+      return result;
     }
-    return { packCount: ids.size, referenceCount: entries.length, match };
+    function matchCacheStats() { return { hits: matchCacheHits, misses: matchCacheMisses, entries: matchCache.size, limit: 128 }; }
+    function clearMatchCache() { matchCache.clear(); matchCacheHits = 0; matchCacheMisses = 0; }
+    return { packCount: ids.size, referenceCount: entries.length, match, matchCacheStats, clearMatchCache };
   }
 
   // Experimental projection segmentation. Disconnected marks on the same
