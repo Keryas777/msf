@@ -44,6 +44,14 @@
     const response=await fetch(API+path,{mode:"cors",cache:"no-store",
       headers:{"Authorization":"Bearer "+token}});
     if(!response.ok){
+      if(response.status===409){
+        const body=await response.json().catch(()=>null);
+        if(body?.status==="alliance-not-bound-or-not-approved"){
+          const error=Error("alliance non liée ou non approuvée");
+          error.code="guest-collection-pending";
+          throw error;
+        }
+      }
       const reason=response.status===401?"session Discord expirée":
         response.status===403?"accès refusé":
         response.status===409?"alliance non liée ou non approuvée":
@@ -83,6 +91,8 @@
           warnings.push(key+" : réponse Infos invalide.");
           continue;
         }
+        // A first collection has not happened yet: no ranking rows, no error.
+        if(group.state==="not-collected"&&!group.players.length)continue;
         if(group.state!=="complete"){
           warnings.push(key+" : aucune collecte Infos complète récente.");
           continue;
@@ -93,10 +103,18 @@
         }
         rows.push(...group.players);
       }
-      for(const key of permitted)
+      // "approved" intentionally omits guests that have not been approved.
+      if(!isAdmin)for(const key of permitted)
         if(!seen.has(key))warnings.push(key+" : aucune réponse Infos.");
       return rows;
     }catch(error){
+      if(error?.code==="guest-collection-pending"&&!isAdmin){
+        // A mixed guest scope may contain both approved and pending alliances.
+        // Retry individually so an unapproved guest never hides valid rows.
+        if(keys.length===1)return [];
+        const groups=await Promise.all(keys.map(key=>guestInfos(token,[key],false,warnings)));
+        return groups.flat();
+      }
       warnings.push("Infos invitées : "+String(error?.message||"indisponibles"));
       return [];
     }
@@ -187,8 +205,11 @@
       rosters:combinedRosters,warnings};
   }
   function showWarnings(warnings){
-    if(!warnings?.length)return;
     let node=document.getElementById("guestDataWarning");
+    if(!warnings?.length){
+      node?.remove();
+      return;
+    }
     if(!node){
       node=document.createElement("p");
       node.id="guestDataWarning";

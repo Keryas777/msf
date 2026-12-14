@@ -113,3 +113,44 @@ test("legacy LoSP shard without alliance can be used only for its own file",asyn
     Response.json([{player:"Untagged guest",chars:{blob:{power:123}}}])});
   await assert.rejects(guest.load.load("marines"),/incohérent/);
 });
+
+test("group loader silently skips only explicitly pending guest collections",async()=>{
+  for(const pending of [
+    ()=>Response.json({status:"alliance-not-bound-or-not-approved"},{status:409}),
+    ()=>Response.json({status:"ok",kind:"authorized-guest-rosters",alliance:"marines",state:"not-collected",rosters:[]})
+  ]){
+    let ready=false;
+    const x=setup({allowed:["marines","zeus"],read:async url=>{
+      if(url.includes("rosters_zeus.json"))return Response.json([roster("zeus",11)]);
+      if(url.includes("rosters_marines.json"))return new Response(null,{status:404});
+      return ready?Response.json({status:"ok",kind:"authorized-guest-rosters",
+        alliance:"marines",state:"complete",rosters:[roster("marines",22)]}):pending();
+    }});
+    const result=await x.load.loadMany(["zeus","marines"]);
+    assert.equal(result.rosters.length,1);
+    assert.equal(result.warnings.length,0);
+    assert.equal(result.byAlliance.has("marines"),false);
+    await assert.rejects(x.load.load("marines"),/non liée|non encore collecté/);
+    ready=true;
+    const next=await x.load.loadMany(["zeus","marines"]);
+    assert.equal(next.rosters.length,2,"pending reads are not cached");
+    assert.equal(next.warnings.length,0);
+  }
+});
+test("group loader keeps real guest roster failures visible",async()=>{
+  const failures=[
+    ()=>Response.json({status:"different-conflict"},{status:409}),
+    ()=>new Response(null,{status:503}),
+    ()=>new Response(null,{status:403}),
+    ()=>Response.json({status:"ok",kind:"authorized-guest-rosters",alliance:"marines",state:"no-valid-snapshot",rosters:[]}),
+    ()=>Response.json({status:"ok",kind:"authorized-guest-rosters",alliance:"zeus",state:"not-collected",rosters:[]}),
+    ()=>Response.json({status:"ok",kind:"authorized-guest-rosters",alliance:"marines",state:"not-collected",rosters:[roster("marines",22)]})
+  ];
+  for(const fail of failures){
+    const x=setup({read:async url=>url.includes("rosters_marines.json")?
+      new Response(null,{status:404}):fail()});
+    const result=await x.load.loadMany(["marines"]);
+    assert.equal(result.rosters.length,0);
+    assert.equal(result.warnings.length,1);
+  }
+});

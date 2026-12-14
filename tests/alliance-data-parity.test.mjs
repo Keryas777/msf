@@ -19,7 +19,7 @@ const info=(name,alliance)=>({name,alliance,tcp:500000000,
 const roster=(player,alliance,power)=>({player,alliance,
   chars:{blob:{power}},iso:{blob:{isoClass:"raider",isoColor:"purple"}}});
 function setup(role,keys,{token=signed,missing=false,publishedGuest=false,
-                         publishedDirectory=false,badInfoKeys=[]}={}){
+                         publishedDirectory=false,badInfoKeys=[],guestResponse=null}={}){
   const calls=[];
   const byKey=new Map(registry.map(x=>[x.key,x]));
   const window={LoSP_SESSION:{ok:true,role,allowedAlliances:keys},
@@ -59,6 +59,10 @@ function setup(role,keys,{token=signed,missing=false,publishedGuest=false,
       return Response.json(rosterData[key]||[]);
     }
     if(missing)return new Response(null,{status:503});
+    if(guestResponse&&url.includes("/api/secure/")){
+      const override=guestResponse(url);
+      if(override)return override;
+    }
     if(url.includes("/guest-infos"))
       return Response.json({status:"ok",kind:"authorized-guest-infos",
         alliances:keys.filter(x=>x!=="zeus").map(key=>({
@@ -196,4 +200,43 @@ test("one malformed guest Infos receipt does not hide other authorized alliances
   assert.equal(r.joueurs.some(p=>p.alliance==="marines"),false);
   assert.match(r.warnings.join(" "),/marines : données Infos invalides/);
   assert.equal(r.warnings.some(w=>w.includes("endgame-revolution-red")),false);
+});
+
+const infosReply=alliances=>Response.json({status:"ok",kind:"authorized-guest-infos",alliances});
+const pendingConflict=()=>Response.json({status:"alliance-not-bound-or-not-approved"},{status:409});
+test("admin rankings silently skip unapproved and not-yet-collected guests",async()=>{
+  const keys=["zeus","marines","endgame-revolution-red","endgame-revolution-orange"];
+  const x=setup("admin",keys,{guestResponse:url=>{
+    if(url.includes("/guest-infos"))return infosReply([
+      {alliance:"endgame-revolution-red",state:"not-collected",players:[]},
+      {alliance:"endgame-revolution-orange",state:"complete",
+        players:[info("Collected","endgame-revolution-orange")]}]);
+    if(url.endsWith("alliance=marines"))return pendingConflict();
+    if(url.endsWith("alliance=endgame-revolution-red"))return Response.json({
+      status:"ok",kind:"authorized-guest-rosters",alliance:"endgame-revolution-red",
+      state:"not-collected",rosters:[]});
+  }});
+  const result=await load(x,{joueurs:true,rosters:true});
+  assert.equal(result.warnings.length,0);
+  assert.deepEqual(Array.from(result.rosters,r=>r.alliance),["Zeus","endgame-revolution-orange"]);
+  assert.deepEqual(Array.from(result.infos,p=>p.alliance),["Zeus","endgame-revolution-orange"]);
+});
+test("guest mixed scope retains approved Infos despite one pending approval",async()=>{
+  const keys=["endgame-revolution-red","endgame-revolution-orange"];
+  const x=setup("guest",keys,{guestResponse:url=>{
+    const query=new URL(url).searchParams.get("alliances");
+    if(!query)return;
+    if(query.includes(",")||query===keys[0])return pendingConflict();
+    return infosReply([{alliance:keys[1],state:"complete",players:[info("Ready",keys[1])]}]);
+  }});
+  const result=await load(x,{infos:true});
+  assert.equal(result.warnings.length,0);
+  assert.deepEqual(Array.from(result.infos,p=>p.name),["Ready"]);
+});
+test("invalid collected Infos and explicit guest omissions remain warnings",async()=>{
+  const x=setup("admin",["marines"],{guestResponse:url=>url.includes("/guest-infos")?
+    infosReply([{alliance:"marines",state:"invalid-snapshot",players:[]}]):null});
+  assert.equal((await load(x,{infos:true})).warnings.length,1);
+  const y=setup("guest",["marines"],{guestResponse:url=>url.includes("/guest-infos")?infosReply([]):null});
+  assert.match((await load(y,{infos:true})).warnings.join(" "),/aucune réponse Infos/);
 });

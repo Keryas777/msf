@@ -78,5 +78,6 @@ test("player identity omits the placeholder dot for alliances without an emoji",
   assert.match(match[1],/getAllianceMeta\(value\)\?\.emoji \|\| ""/);
   assert.doesNotMatch(match[1],/["']•["']/);
   const html=await read("joueur.html");
-  assert.match(html,/<script src="\.\/joueur\.js\?v=7" defer><\/script>/);
+  const version=html.match(/<script src="\.\/joueur\.js\?v=(\d+)" defer><\/script>/);
+  assert.ok(version&&Number(version[1])>=7,"player script must retain the emoji fix cache version or newer");
 });
