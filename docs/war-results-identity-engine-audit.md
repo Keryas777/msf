@@ -847,3 +847,19 @@ Sur les deux protocoles, 572 appels ont pris 4,49 s au total, médiane 5,2 ms et
 Les scripts génériques de reproduction et leurs commandes sont ajoutés sous experiments/war-result-recognition/tools. Le journal ne contient que des mesures agrégées; un rapport privé exportable conserve les résultats détaillés. Aucun fichier de capture, police, ressource Unity ou bibliothèque propriétaire n’est ajouté. Le moteur de production n’a pas changé; les tests navigateur ne sont pas rejoués puisque seul l’outillage hors ligne et la documentation évoluent. Node local ne qualifie pas iOS Safari, Android Chrome ou le navigateur Discord.
 
 Prochaine étape : tester un sélecteur géométrique d’extension haut/droite utilisant les composantes et les bandes réellement détectées, avec abstention aux frontières ambiguës, puis évaluer séparément la récupération spatiale OCR et un matching local qui conserve la relation aux glyphes voisins. Ne pas utiliser les transcriptions pour choisir les fenêtres.
+
+
+## Probe de recadrage adaptatif par composantes — 14 décembre 2026
+
+Un prototype hors ligne a construit un masque de contraste local sur une zone de recherche limitée à 16 px vers le haut, 160 px à droite et 16 px vers le bas. Il a estimé la hauteur des glyphes, recherché le corps de ligne dans la fenêtre historique, relié les composantes horizontales et attaché les petites marques voisines. Aucun nom attendu n’est transmis à la sélection de fenêtre.
+
+Le signal ne sépare pas suffisamment les lettres des détails de l’interface : 26/40 zones ne forment aucun groupe de ligne exploitable; une autre n’a aucun composant central admissible; seulement 13/40 groupes sont retenus, dont 9 atteignent la limite droite de recherche. Les boîtes ne fournissent donc pas de frontière fiable avant l’élément voisin.
+
+| PSM | Erreurs / 609 | Noms exacts | OCR manifeste |
+| --- | ---: | ---: | ---: |
+| 11 | 183 | 14/40 | 170 / 17 |
+| 7 | 168 | 14/40 | 169 / 17 |
+
+Le PSM 7 retire un caractère d’erreur, mais perd trois noms exacts; il est aussi très inférieur à la fenêtre étendue testée (96 erreurs / 23 exacts dans la variante PSM 7 haut 4/bas 12). Le prototype est rejeté. Son code de reproduction est nommé explicitement comme expérience rejetée; il n’est pas intégré au moteur. Les mesures détaillées restent dans le rapport privé.
+
+La prochaine recherche de fenêtres adaptatives devra distinguer plus sûrement la ligne ciblée du contenu voisin. Une simple projection et un seuil de contraste local sont insuffisants sur ces captures. Les rectangles individuels du manifeste restent la référence; l’extension fixe demeure une comparaison de développement et ne devient pas un réglage universel.

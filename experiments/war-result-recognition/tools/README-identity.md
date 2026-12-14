@@ -35,6 +35,16 @@ python experiments/war-result-recognition/tools/identity-crop-window-sweep.py \
 
 Le diagnostic d’encre sur les bords est un proxy de contraste; il n’identifie pas la sémantique des éléments d’interface voisins et ne constitue pas un sélecteur adaptatif qualifié.
 
+Le premier prototype de sélection par composantes est conservé comme rejet expérimental. Il utilise un masque de contraste local, une estimation géométrique du corps et un regroupement horizontal; 26/40 lignes n’ont pas produit de groupe exploitable, et le PSM 7 reste à 168 erreurs / 14 exacts contre 99 / 21 sur le RGB brut étendu. Ce script sert uniquement à reproduire cet échec :
+
+```sh
+python experiments/war-result-recognition/tools/identity-adaptive-crop-probe-rejected.py \
+  --manifest /chemin/prive/identity-ranking-corpus-v1.json \
+  --screenshots /chemin/prive/captures \
+  --output /chemin/prive/adaptive-crop-probe.json
+```
+
+
 ## Boîtes de caractères et matching ciblé
 
 Les exports des variantes OCR et les boîtes de mots/alphabet peuvent être préparés à partir des entrées privées du banc V5. Aucun des fichiers générés ne doit être commité.
