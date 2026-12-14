@@ -747,3 +747,10 @@ Le dépôt losp-roster-service sur le HEAD bfa9103214c060531612f167824528513a18f
 4. Le classement V5 demeure la faiblesse principale. Le plafond de candidats ne doit jamais être annoncé comme top 1. La reconstruction locale est maintenue comme piste expérimentale avec budgets et provenance explicites.
 5. Les 12 lignes réservées ont déjà été inspectées; elles ne constituent pas une qualification indépendante. Aucune fusion ni publication n’est autorisée par ce journal.
 
+
+
+## Résultat final de la qualification de reprise — 14 décembre 2026
+
+Le workflow Identité run `49333904963` a terminé avec succès sur le commit de code `da4781b746b6e3c04c439380296a0ea5ff32ed0c`. Le job `identity-node` a exécuté les suites Node exactes du dépôt et a réussi; le job `identity-browser` a installé Playwright 1.54.0 avec Chromium et WebKit puis a réussi la qualification synthétique dans les deux moteurs. Cela valide le code et les parcours synthétiques CI. Cela ne remplace ni une validation Safari iOS sur appareil réel, ni Chrome Android, ni Discord/PWA sur appareil.
+
+La qualification a donc confirmé la reproductibilité du moteur et de ses nouvelles interfaces sur Node, Chromium et WebKit pour ce commit précis. Le commit documentaire qui consigne ce résultat n’altère aucun fichier exécuté par le workflow. Les deux workflows historiques de capacités MSF restent hors de ce périmètre et demeurent non modifiés.
