@@ -754,3 +754,16 @@ Le dépôt losp-roster-service sur le HEAD bfa9103214c060531612f167824528513a18f
 Le workflow Identité run `49333904963` a terminé avec succès sur le commit de code `da4781b746b6e3c04c439380296a0ea5ff32ed0c`. Le job `identity-node` a exécuté les suites Node exactes du dépôt et a réussi; le job `identity-browser` a installé Playwright 1.54.0 avec Chromium et WebKit puis a réussi la qualification synthétique dans les deux moteurs. Cela valide le code et les parcours synthétiques CI. Cela ne remplace ni une validation Safari iOS sur appareil réel, ni Chrome Android, ni Discord/PWA sur appareil.
 
 La qualification a donc confirmé la reproductibilité du moteur et de ses nouvelles interfaces sur Node, Chromium et WebKit pour ce commit précis. Le commit documentaire qui consigne ce résultat n’altère aucun fichier exécuté par le workflow. Les deux workflows historiques de capacités MSF restent hors de ce périmètre et demeurent non modifiés.
+
+
+## Réduction du coût de matching V5 — 14 décembre 2026
+
+Un profil CPU Node d’une zone réelle (2 264 échantillons, 2,43 s) attribue 1 293 échantillons cumulés, soit 57,1 %, à `glyphShapeScores` dans les frames V8 correspondantes. Le goulot mesuré se trouve donc dans la comparaison de descripteurs avec les références typographiques, pas dans l’assemblage OCR local.
+
+La bibliothèque ajoute un cache LRU borné à 128 résultats par collection. Sa clé inclut le masque normalisé, le ratio, la stratégie, les seuils, l’exclusion de provenance et les options morphologiques; pour la correction d’inclinaison, elle inclut aussi le masque et les dimensions sources. Les résultats stockés sont des instantanés isolés; les lectures répétées reçoivent une copie, et `clearMatchCache()` permet de libérer le cache. Les diagnostics exposent hits, misses et taille courante.
+
+Sur le protocole historique, avec le même Node 24.24.0, les mêmes 40 rectangles et la même configuration, un rejeu sans cache a duré 70,74 s, contre 54,99 s avec le cache (−22,3 % sur cette paire). Les médianes de traitement visuel par zone sont passées de 1,687 à 1,354 s; le P95 de 2,733 à 1,892 s. Une paire précédente mesurait 64,15 s contre 56,92 s : les exécutions isolées varient, mais les deux essais sont en faveur du cache. Sur le rejeu final, 1 956 appels ont été servis depuis 10 308 misses. La comparaison complète des sorties hors durées est identique : CER, exacts, candidats, provenance et abstentions ne changent pas.
+
+Le pic RSS Node observé sur le rejeu final est de 383 580 Kio avec cache contre 355 116 Kio sans cache, soit environ 27,8 Mio de plus. Ces mesures de haute eau varient selon l’exécution et proviennent d’un benchmark hors ligne de 40 zones; elles ne qualifient pas la mémoire d’une capture isolée sur iPhone ou Android. Le cache reste expérimental jusqu’à une mesure réelle mobile. L’oracle V5 et la disponibilité top 1/top 5/top N ne changent pas.
+
+Quatre nouveaux tests couvrent l’isolation des copies, les options de clé, la géométrie shear et l’éviction/vidage du cache. Le workflow de qualification a réussi sur `fd6455eb5a18ee8454c570c111fdd0fa8ba4a65c`, run `49338937834` : Node, Chromium et WebKit. Cette qualification synthétique ne constitue pas un essai mobile réel. Aucun fichier privé n’a été ajouté au dépôt.
