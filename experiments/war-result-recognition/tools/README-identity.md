@@ -147,3 +147,14 @@ Comparer les références empiriques en excluant toutes les captures sources et 
     node experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs docs/war-results-identity-engine.js /chemin/prive/queries-v1.json /chemin/prive/native-packs.json /chemin/prive/exact-glyph-query-masks.json /chemin/prive/targeted-glyph-profile-ablation-v2.json /chemin/prive/identity-targeted-queries.json /chemin/prive/identity-ranking-corpus-v1.json /chemin/prive/empirical-reference-study.json
 
 Les transformations de seuil, d’érosion/dilatation, de réduction et de cisaillement sont des contrôles numériques, pas des réglages Unity confirmés. Les rapports de comparaison contiennent des diagnostics et des identités visuelles; ils restent privés. Top 1/top 5 mesurent les rangs, et les sorties acceptées/abstentions restent des mesures distinctes.
+
+
+## Ablation des stratégies de comparaison des glyphes
+
+Ce rejeu compare uniquement les stratégies déjà implémentées dans le moteur. Il ne modifie aucun poids ni seuil et utilise les mêmes paramètres et références pour les comparaisons.
+
+    node experiments/war-result-recognition/tools/glyph-descriptor-ranking-study.cjs docs/war-results-identity-engine.js /chemin/prive/packs-sdf128-v1.json /chemin/prive/queries-v1.json /chemin/prive/descriptor-ranking-study.json
+
+Le script compare baseline, soft-aspect, tolerant-shape, shear-tolerant et morphology-soft sur les 82 masques supervisés, puis sur les scalaires d’identité connue de l’atlas avec un poids natif laissé de côté à chaque itération. Il exige le blob courant documenté dans le journal; revoir le protocole si le moteur change.
+
+Le JSON de sortie contient les rangs, hypothèses et identités par position. Il reste privé. Les requêtes d’atlas sont un contrôle synthétique de généralisation entre poids d’une même famille typographique, pas une validation sur captures.
