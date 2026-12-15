@@ -1107,3 +1107,14 @@ Décision : garder la présélection comme générateur explicable de suggestion
 Le laboratoire commun affiche désormais un volet d’aide pour les deux champs Alliance : texte proposé, source et score lorsqu’ils sont disponibles, lectures alternatives, couleurs connues ou inconnues, symboles, incertitudes, couverture spatiale si le diagnostic l’apporte, ainsi que la provenance. Les zones de capture restent visibles et modifiables dans l’interface existante. Les états « suggestion automatique », « correction humaine en attente » et « vérification visuelle humaine » sont distingués. Le volet indique explicitement qu’une vérification visuelle ne certifie pas l’encodage Unicode ni les homoglyphes indiscernables. Les moteurs Numérique et Résultat ne sont pas modifiés.
 
 Les détails par capture, les masques, les références et les libellés visuels restent privés. Les témoins OCR historiques (96 erreurs / 22 noms exacts pour l’extension symétrique; 96 erreurs / 23 noms exacts pour l’asymétrique) sont conservés sans changement.
+
+
+## Qualification du volet de revue et de la présélection — 2026-12-15
+
+- Qualification `49672192175` sur le commit de recherche : succès Node et navigateurs.
+- Le premier passage de la qualification de l’interface (`49672439859`) a détecté un défaut du test Node, pas de l’application : le dépôt déclare les fichiers JavaScript comme modules ES, alors que le test importait le modèle avec `require()`. Le job navigateur de ce run a réussi en Chromium et WebKit.
+- Le test a été corrigé pour charger le module ES et vérifier son global navigateur; le code de l’application n’a pas changé pour cette correction.
+- Qualification finale `49672823572`, commit `0b2ddcf85ffaaeecc7dceeaae1fdaadb6585dfcb` : succès complet, jobs `identity-node` et `identity-browser`. La suite Node 22, les contrôles de syntaxe et les essais Chromium/WebKit passent.
+- L’archive de qualification ne contient que les chemins de source explicitement sélectionnés; aucune capture, police ou bibliothèque propriétaire n’est ajoutée.
+- La PR #707 reste ouverte, en brouillon, non fusionnée. Aucun moteur de production ni déploiement n’a été modifié.
+- Les workflows historiques de capacités MSF ont également été déclenchés par les mises à jour de branche et restent en échec; leurs fichiers sont inchangés et leur cause n’a pas été examinée dans ce chantier Identité.
