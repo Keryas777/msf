@@ -4,7 +4,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const model = require("../../../docs/war-results-identity-assist-model.js");
+let model;
+
+test.before(async () => {
+  await import("../../../docs/war-results-identity-assist-model.js");
+  model = globalThis.WarResultsIdentityAssistModel;
+  assert.ok(model, "review model should publish its browser global under Node as well");
+});
 
 test("shared Vision lab loads the review model before the main app and keeps the three engines distinct", () => {
   const html = fs.readFileSync(path.resolve(__dirname, "../../../docs/war-results-vision.html"), "utf8");
