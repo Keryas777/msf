@@ -13,6 +13,9 @@ on:
       - experiments/war-result-recognition/tools/identity-*.py
       - experiments/war-result-recognition/tools/identity-*.cjs
       - experiments/war-result-recognition/tools/render_private_glyph_input_audit.py
+      - experiments/war-result-recognition/tools/supervised-glyph-replay.cjs
+      - experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs
+      - experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs
       - experiments/war-result-recognition/tools/README-identity.md
       - docs/war-results-identity-engine-audit.md
 permissions:
@@ -29,12 +32,17 @@ jobs:
       - name: Run exact experimental Node tests
         run: |
           node --test experiments/war-result-recognition/tests/war-results-identity*.test.cjs
+      - name: Syntax-check glyph reference research tools
+        run: |
+          node --check experiments/war-result-recognition/tools/supervised-glyph-replay.cjs
+          node --check experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs
+          node --check experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs
       - name: Package reproducible source only (no fonts or screenshots)
         if: always()
         run: |
           mkdir -p identity-qualification
           git rev-parse HEAD > identity-qualification/commit.txt
-          git archive HEAD package.json docs/war-results-identity-engine.js experiments/war-result-recognition/tests/war-results-identity-engine.test.cjs experiments/war-result-recognition/tests/war-results-identity-glyphs.test.cjs experiments/war-result-recognition/tests/war-results-identity-reconstruction.test.cjs experiments/war-result-recognition/tests/war-results-identity-words.test.cjs experiments/war-result-recognition/tests/war-results-identity-local-v5.test.cjs experiments/war-result-recognition/tests/war-results-identity-v5-consensus.test.cjs experiments/war-result-recognition/tests/war-results-identity-cache.test.cjs experiments/war-result-recognition/tools/benchmark_identity_words.cjs experiments/war-result-recognition/tools/benchmark_identity_pack.cjs experiments/war-result-recognition/tools/benchmark_identity_masks.cjs experiments/war-result-recognition/tools/benchmark_identity_library_sets.cjs experiments/war-result-recognition/tools/benchmark_identity_composites.cjs experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5_consensus.cjs experiments/war-result-recognition/tools/extract_identity_pack.py experiments/war-result-recognition/tools/prepare_identity_local_v5_inputs.py experiments/war-result-recognition/tools/qualify_identity_browser.mjs experiments/war-result-recognition/tools/identity-glyph-input-audit.py experiments/war-result-recognition/tools/identity-adaptive-ranking-row-ablation.py experiments/war-result-recognition/tools/identity-war-result-roi-probe.py experiments/war-result-recognition/tools/identity-manual-segmentation-benchmark.cjs experiments/war-result-recognition/tools/identity-shear-targeted-glyphs.cjs experiments/war-result-recognition/tools/render_private_glyph_input_audit.py > identity-qualification/source.tar
+          git archive HEAD package.json docs/war-results-identity-engine.js experiments/war-result-recognition/tests/war-results-identity-engine.test.cjs experiments/war-result-recognition/tests/war-results-identity-glyphs.test.cjs experiments/war-result-recognition/tests/war-results-identity-reconstruction.test.cjs experiments/war-result-recognition/tests/war-results-identity-words.test.cjs experiments/war-result-recognition/tests/war-results-identity-local-v5.test.cjs experiments/war-result-recognition/tests/war-results-identity-v5-consensus.test.cjs experiments/war-result-recognition/tests/war-results-identity-cache.test.cjs experiments/war-result-recognition/tools/benchmark_identity_words.cjs experiments/war-result-recognition/tools/benchmark_identity_pack.cjs experiments/war-result-recognition/tools/benchmark_identity_masks.cjs experiments/war-result-recognition/tools/benchmark_identity_library_sets.cjs experiments/war-result-recognition/tools/benchmark_identity_composites.cjs experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5_consensus.cjs experiments/war-result-recognition/tools/extract_identity_pack.py experiments/war-result-recognition/tools/prepare_identity_local_v5_inputs.py experiments/war-result-recognition/tools/qualify_identity_browser.mjs experiments/war-result-recognition/tools/identity-glyph-input-audit.py experiments/war-result-recognition/tools/identity-adaptive-ranking-row-ablation.py experiments/war-result-recognition/tools/identity-war-result-roi-probe.py experiments/war-result-recognition/tools/identity-manual-segmentation-benchmark.cjs experiments/war-result-recognition/tools/identity-shear-targeted-glyphs.cjs experiments/war-result-recognition/tools/render_private_glyph_input_audit.py experiments/war-result-recognition/tools/supervised-glyph-replay.cjs experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs > identity-qualification/source.tar
           sha256sum identity-qualification/source.tar > identity-qualification/sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
