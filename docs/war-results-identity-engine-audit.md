@@ -934,3 +934,85 @@ Les six outils ajoutés dans `experiments/war-result-recognition/tools/` relance
 Le deuxième corpus devra être séparé **par séance de capture et identité d’alliance** : aucune capture, alliance ou session/source corrélée ne peut se retrouver à la fois en développement et en qualification indépendante. Garder les familles classement et résultat distinctes et stratifier les styles difficiles (multicolore, sombre/lumineux, décoratif, composite/barré, multilingue, exposants, symboles). Archiver les originaux et leurs SHA-256, ainsi que l’identifiant de session et le type d’écran. Figer code, paramètres, seuils et métriques avant d’ouvrir l’ensemble indépendant.
 
 Chaque annotation distingue (a) transcription visuelle provisoire, (b) ambiguïté Unicode non résolue, (c) identité officiellement vérifiée par une source autorisée. Aucune retranscription Unicode manuelle n’est requise pour un homoglyphe visuellement indiscernable. Les scores CER sur transcriptions visuelles doivent être publiés séparément des résultats certifiés; la qualification rapportera aussi top 1/5/N, oracle séparé, acceptations erronées, abstentions, segmentation, espaces, couleurs, temps et mémoire. Les 40 captures historiques restent exclusivement développement/régression.
+
+
+## Qualification des références typographiques et du rendu Unity — 15 décembre 2026
+
+### Rejeu des 82 glyphes supervisés
+
+Le corpus diagnostique de 82 glyphes a été rejoué avec les références SDF privées à seuil alpha 128 et la stratégie historique tolerant-shape (score minimal 0,90, marge 0,04). Les transcriptions de ces glyphes sont visuelles et provisoires; l’isolation a été faite sous supervision.
+
+| Moteur JavaScript | Blob | Top 1 | Top 5 | Acceptés corrects | Acceptés erronés | Abstentions |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Moteur historique | b89a750e6447dd2cb6e07be3f1fa2d010a3fd352 | 49/82 | 76/82 | 2 | 0 | 80 |
+| Moteur actuel | 42ac744cbe1744bb13f7f288dc51cf66e00baee4 | 49/82 | 76/82 | 2 | 0 | 80 |
+
+Les listes de candidats et les sorties de chaque position sont identiques entre les deux blobs, pour le pack natif Ultimus seul et pour l’ensemble des 2 277 références. Aucune divergence de classement n’est reproduite sur ce protocole. Ce résultat qualifie le comportement du matcher sur des masques déjà isolés; il ne qualifie ni la segmentation automatique ni la reconnaissance d’un nom complet.
+
+Les boîtes serrées des 82 masques supervisés ont une hauteur de premier plan de 18 à 26 pixels, médiane 24, et une largeur médiane de 14 pixels dans les coordonnées des captures source. Cela situe la petite taille des silhouettes réellement comparées, sans établir à elle seule la taille Unity logique ou le facteur de rendu à l’écran.
+
+### Ablation du seuil d’extraction SDF
+
+Le même moteur actuel a comparé les mêmes 82 observations aux variantes extraites des atlas privés. Les seuils sont des coupures alpha simulées sur les données SDF; ils ne sont pas assimilés au seuil du shader Unity.
+
+| Seuil alpha simulé | Références Ultimus | Toutes références | Top 1 toutes | Top 5 toutes | Acceptés corrects / erronés | Abstentions |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 96 | 1 698 | 2 277 | 27/82 | 59/82 | 1 / 0 | 81 |
+| 128 | 1 698 | 2 277 | 49/82 | 76/82 | 2 / 0 | 80 |
+| 160 | 1 693 | 2 136 | 40/82 | 58/82 | 4 / 0 | 78 |
+| 192 | 1 070 | 1 077 | 1/82 | 9/82 | 0 / 0 | 82 |
+
+Avec Ultimus seul, le seuil 96 donne 28/82 top 1 et 56/82 top 5; 128 donne 49/82 et 76/82; 160 donne 40/82 et 59/82; 192 donne 1/82 et 9/82. Le seuil 128 reproduit exactement la référence supervisée historique. Le seuil 160 augmente ici le nombre de bonnes acceptations au prix de moins de candidats attendus dans le top 5; cela ne suffit pas à en faire une décision sûre. Aucun seuil simulé n’est promu au moteur.
+
+### Paramètres Unity confirmés et limites
+
+L’inspection des ressources sérialisées MSF confirme trois matériaux d’atlas Ultimus (Regular, Medium et Bold) utilisant le shader TextMeshPro Mobile Distance Field. Les matériaux sérialisés ont un atlas Alpha8 de 1 024 × 1 024 pixels, une mipmap, un contour et une ombre désactivés, un décalage/dilatation de face nul et une GradientScale de 6. La couleur sérialisée de face est blanche; les valeurs WeightBold diffèrent entre les trois styles. Ces éléments décrivent les ressources inspectées, pas nécessairement le matériau effectivement assigné à chaque nom d’alliance pendant l’exécution.
+
+La liaison runtime entre le composant de nom d’alliance et son matériau n’a pas pu être établie à partir des objets MonoBehaviour récupérables. Le facteur UV/écran, les dérivées du shader, le seuil effectif du contour, l’anticrénelage final et une éventuelle transformation appliquée par le layout restent donc non confirmés. Les matériaux de presets UI avec ombre/contour ne prouvent pas qu’ils sont utilisés pour les noms. Les seuils 96/128/160/192 et les dilatations, érosions, redimensionnements et cisaillements ci-dessous sont explicitement des simulations.
+
+### Transformations simulées sur identités connues
+
+Un contrôle croisé a retenu 37 caractères communs aux trois poids de police; à chaque essai, le poids interrogé est absent de la bibliothèque et les deux autres poids fournissent les références. Les 111 comparaisons sont synthétiques et dérivées du même asset MSF, pas des observations de captures.
+
+| Variante appliquée au glyphe connu | Top 1 / 111 | Top 5 / 111 | Acceptés corrects / erronés |
+| --- | ---: | ---: | ---: |
+| Alpha 128 | 54 | 89 | 7 / 1 |
+| Alpha 96 | 33 | 58 | 1 / 2 |
+| Alpha 160 | 65 | 97 | 8 / 0 |
+| Dilatation binaire 1 px | 39 | 71 | 3 / 1 |
+| Érosion binaire 1 px | 71 | 103 | 12 / 0 |
+| Réduction surfacique à 16 px | 54 | 84 | 5 / 1 |
+| Cisaillement +0,10 | 52 | 78 | 1 / 1 |
+| Cisaillement −0,10 | 46 | 74 | 1 / 0 |
+
+L’érosion aide Medium (14 à 30 top 1) et Bold (14 à 22), mais dégrade Regular (26 à 19). Une transformation uniforme est donc injustifiée. Le contrôle synthétique établit qu’une différence de graisse/rendu peut affecter le rang; il ne démontre ni que MSF applique cette transformation ni qu’elle améliore les captures.
+
+### Références empiriques, avec séparation capture et identité
+
+82 masques supervisés provenant de 5 captures et 7 identités visuelles de développement ont servi de références expérimentales. L’évaluation a exclu toutes ces captures et identités : 5 autres captures, 13 autres identités visuelles et 70 positions glyphiques uniques avec alignement visuel non ambigu. Treize positions ambiguës et une espace ont été exclues du classement. Ces captures appartiennent toujours au corpus historique déjà exploré; il s’agit d’une séparation diagnostique interne, pas d’une qualification indépendante.
+
+La comparaison à alphabet égal porte sur les 48 positions dont le caractère attendu figure dans les 37 caractères couverts par la bibliothèque empirique. Top 1 et top 5 ci-dessous sont calculés sur ces 48 positions; la couverture de référence avant filtrage est 48/70 pour ces trois familles.
+
+| Profil de masque | Références natives, alphabet commun | Empiriques seules | Natives + empiriques |
+| --- | ---: | ---: | ---: |
+| Sensible au fond local : top 1 / top 5 | 9/48 / 16/48 | 4/48 / 17/48 | 9/48 / 15/48 |
+| Cœur adaptatif : top 1 / top 5 | 12/48 / 21/48 | 8/48 / 19/48 | 10/48 / 20/48 |
+| Sélectif seuil 120 : top 1 / top 5 | 10/48 / 24/48 | 9/48 / 20/48 | 10/48 / 24/48 |
+
+Avec la bibliothèque native complète et le profil sélectif, le caractère attendu figure dans les références pour 68/70 positions, mais atteint le top 1 pour 1/70 et le top 5 pour 6/70. Restreindre les candidats à un petit alphabet améliore fortement les rangs sur le sous-ensemble admissible, ce qui confirme l’effet du vocabulaire et interdit de l’interpréter comme un gain de rendu. À alphabet égal, les références empiriques ne dépassent pas les natives; leur ajout ne gagne aucun top 1/top 5 dans le meilleur profil. Une variante sensible accepte aussi deux mauvais résultats avec les références empiriques seules, contre aucun avec le profil sélectif. Les références empiriques ne sont pas promues.
+
+Le matcher expose au plus cinq candidats dans cette étude; les rangs plus bas sont censurés. Les scores et marges ne sont pas des probabilités. Les annotations restent des transcriptions visuelles, jamais des identités Unicode certifiées.
+
+### Repères des résultats de guerre
+
+Les moteurs existants ont été exécutés en lecture seule sur les dix captures de résultats, sans changer leurs algorithmes ni leurs responsabilités. Le moteur Résultat a correctement classé le bandeau victoire/défaite sur les dix images, mais sa région de titre est une bande centrale supérieure configurée, pas un localisateur de nom. Le localisateur Numérique a trouvé quatre boîtes de chiffres de trophées de chaque côté sur les dix images; ces boîtes constituent des repères géométriques candidats. Les détections de scores sont trop souvent rattachées à une autre rangée et ne sont pas utilisables comme ancres de nom.
+
+Un ROI vertical ancré sur la rangée de trophées, avec les bandes horizontales du profil aspect-v2, a été essayé côté par côté. Une planche privée montre les noms entiers dans les 20 découpes, mais les lectures PSM 11 et 7 ne correspondent à la lecture aspect-v2 fixe que sur 3/20 côtés chacune, avec des gains et pertes de caractères mêlés. Une première découpe ancrée conserve visuellement le nom, mais Tesseract perd un mot. Sans annotations Unicode fiables, aucun CER n’est calculable; le repère trophée ne suffit donc pas à définir une fenêtre OCR. Cette variante reste rejetée pour l’automatisation. Les classements et les résultats de guerre gardent des localisateurs distincts.
+
+### Reproduction, protocole et décision
+
+Les outils Node de rejeu supervisé, d’ablation synthétique et de comparaison empirique sont enregistrés avec des instructions de reproduction dans le README des outils. Ils s’exécutent sur le vrai moteur JavaScript et gardent les sorties détaillées hors du dépôt. Le workflow d’identité les archive comme code source seulement et vérifie leur syntaxe; aucune capture, police, atlas, silhouette, annotation ou bibliothèque privée n’est publiée.
+
+Le protocole du prochain corpus reste séparé par séance de capture et identité d’alliance. Les paramètres et l’ensemble de qualification indépendante devront être figés avant toute inspection de cet ensemble. Les transcriptions visuelles provisoires, les ambiguïtés Unicode et les identités certifiées par source autorisée seront évaluées séparément.
+
+Décision : conserver les références natives seuil 128 comme témoin; ne pas adopter de seuil SDF simulé, d’érosion/dilatation uniforme, de référence empirique ni de ROI trophée. Les faiblesses dominantes restent la qualité de segmentation et la capacité discriminante du classement. Un parcours assisté pourra présenter la lecture OCR, les portions spatiales couvertes et les ambiguïtés à un humain; il devra conserver l’abstention automatique et ne pas convertir une équivalence visuelle en identité Unicode.
