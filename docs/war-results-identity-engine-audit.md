@@ -1061,3 +1061,22 @@ L’effet dépend du poids : pour Regular, tolerant-shape atteint 349/564 top 1 
 L’ablation confirme que le choix du descripteur influence fortement le classement synthétique, mais aucun changement disponible n’améliore simultanément le rang et la sécurité d’acceptation sur les deux populations. Les seuils de décision ne sont pas recalibrés et aucun profil alternatif n’est activé.
 
 Le moteur conserve tolerant-shape comme témoin. La recherche se réoriente vers la qualité de l’isolation et de l’alignement visuel, puis vers une présentation assistée des candidats et des incertitudes. Ne pas traiter une hausse top 1/top 5 isolée comme un gain de reconnaissance automatique tant que les erreurs acceptées et les abstentions ne s’améliorent pas aussi.
+
+
+## Recherche de références officielles d’identité — sources LoSP accessibles
+
+### Sources inspectées
+
+Le manuel MSF transmis décrit les routes joueur d’alliance suivantes : GET /player/v1/alliance/card, sous le scope m3p.f.ar.pro, retourne un AllianceCard; GET /player/v1/alliance/members retourne les membres actuels et leur indicateur rosterShare. La route explicite /player/v1/alliance/{allianceId}/card est documentée avec droits requis, mais n’est pas une source de découverte globale.
+
+Le code actuel de Keryas777/losp-roster-service confirme que l’AllianceCard lu sur des sessions de capitaine déjà autorisées fournit un id stable et un champ name. Le collecteur de rangs interroge au plus les sessions existantes et conserve les snapshots dans un espace R2 privé à rétention de sept jours. Les sessions manquantes ou indisponibles restent explicitement absentes. Aucune liste mondiale publique n’est prévue par ces sources. L’endpoint membres fournit des identifiants de membres et les consentements de partage; il ne fournit pas une archive générale de noms d’alliance historiques.
+
+La donnée publique actuelle docs/data/alliance-directory.json a 28 entrées; les 28 sont marquées provisional, proviennent de user-supplied-ranking-captures, et aucune ne porte d’identifiant officiel d’alliance. Un rapprochement Unicode normalisé trouve 14 noms distincts parmi les 40 lignes du corpus. Cette couverture partielle ne constitue pas une preuve indépendante : le référentiel a lui-même été transcrit à partir des captures de développement.
+
+### Accès et usage des noms
+
+Cette recherche a porté sur le manuel et le code des services existants. Aucun appel fournisseur, aucune session OAuth ni lecture de R2 privé n’a été effectué pendant cette campagne. Il n’y a donc aucune nouvelle identité certifiée à reporter.
+
+Un AllianceCard obtenu par le service LoSP à partir d’une session de capitaine autorisée pourrait corroborer le champ name pour l’alliance et la date de la lecture. Il ne fournirait pas à lui seul un historique exact du nom au moment de toutes les captures anciennes, ni une couverture des alliances sans session autorisée. Les références du référentiel public actuel restent visuelles et provisoires. Ne pas traiter la route explicite d’alliance comme un accès public, contourner les scopes, ou récupérer des données de comptes non autorisés.
+
+Pour le deuxième corpus, conserver séparément : identité officiellement obtenue d’une session autorisée, transcription visuelle issue de la capture, date/provenance de chaque observation, et ambiguïté Unicode non résolue. Les cas sans preuve indépendante restent évalués visuellement; aucune transcription manuelle certifiée n’est nécessaire pour un homoglyphe impossible à distinguer.
