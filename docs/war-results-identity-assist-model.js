@@ -1,0 +1,133 @@
+/* Local review copy for alliance-name suggestions in the shared Vision lab. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.WarResultsIdentityAssistModel = api;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+
+  const html = value => String(value ?? "").replace(/[&<>"']/gu, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  })[character]);
+
+  function identityData(record, key) {
+    return record?.analysis?.identity?.[key] || {};
+  }
+
+  function alternativesFor(meta, identity) {
+    const raw = [...(Array.isArray(meta?.alternatives) ? meta.alternatives : []),
+      ...(Array.isArray(identity?.alternatives) ? identity.alternatives : [])];
+    return [...new Set(raw.map(item => typeof item === "string" ? item :
+      typeof item?.text === "string" ? item.text : typeof item?.value === "string" ? item.value : "")
+      .filter(Boolean))];
+  }
+
+  function uncertaintyFor(meta, identity) {
+    const raw = [meta?.identityUncertainty, meta?.uncertainty,
+      identity?.identityUncertainty, identity?.uncertainty].flatMap(value => Array.isArray(value) ? value : []);
+    const seen = new Set();
+    return raw.filter(item => {
+      const key = typeof item === "string" ? item : JSON.stringify(item);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  function spatialCoverageFor(meta, identity) {
+    const diagnostics = [identity?.diagnostics, meta?.identityDiagnostics, meta?.diagnostics].filter(Boolean);
+    for (const diagnostic of diagnostics) {
+      const coverage = diagnostic.spatialCoverage || diagnostic.ocrSpatialCoverage || diagnostic.coverage ||
+        (diagnostic.kind === "ocr-spatial-coverage-v1" ? diagnostic : null);
+      const reads = Array.isArray(coverage?.reads) ? coverage.reads :
+        Array.isArray(diagnostic.reads) ? diagnostic.reads : [];
+      if (!reads.length) continue;
+      const normalized = reads.map(read => read.coverage || read);
+      const ignoredInkPixels = normalized.reduce((sum, read) => sum +
+        (Number.isFinite(read.ignoredInkPixels) ? read.ignoredInkPixels : 0), 0);
+      const ignoredRegions = normalized.reduce((sum, read) => sum +
+        (Array.isArray(read.ignoredRegions) ? read.ignoredRegions.length : 0), 0);
+      const known = normalized.some(read => Number.isFinite(read.ignoredInkPixels) || Array.isArray(read.ignoredRegions));
+      if (known) return { available: true, ignoredInkPixels, ignoredRegions };
+    }
+    return { available: false, ignoredInkPixels: null, ignoredRegions: null };
+  }
+
+  function stateFor(record, key, meta) {
+    if (record?.confirmed) return "human-visual-confirmation";
+    if (record?.corrected?.includes(key) || meta?.manuallyEdited) return "human-correction-pending";
+    return "automatic-suggestion-unreviewed";
+  }
+
+  function richNameFor(meta, identity) {
+    const richName = meta?.richName || identity?.richName;
+    return richName?.schemaVersion === 1 && Array.isArray(richName.segments) ? richName.segments : [];
+  }
+
+  function sourceFor(meta, identity) {
+    return meta?.source || identity?.source || identity?.diagnostics?.method || "OCR local";
+  }
+
+  function uncertaintyLabel(item) {
+    const reason = typeof item === "string" ? item : item?.reason || "incertitude non détaillée";
+    const labels = {
+      "ocr-read-disagreement": "Lectures OCR divergentes",
+      "conflicting-reads": "Lectures contradictoires",
+      "no-text-read": "Aucune lecture textuelle exploitable",
+      "low-text-confidence": "Confiance OCR faible",
+      "insufficient-color-pixels": "Couverture couleur insuffisante",
+      "low-symbol-confidence": "Symbole à confirmer",
+      "coverage-gap": "Zone d’encre non couverte par une boîte OCR",
+      "unlocated-ink": "Encre non associée à un caractère proposé",
+      "unanchored-ocr-token": "Lecture OCR non alignée sur une preuve visuelle"
+    };
+    const details = typeof item === "object" && item ? Object.entries(item)
+      .filter(([key]) => key !== "reason").map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`) : [];
+    return `${labels[reason] || reason}${details.length ? ` — ${details.join(", ")}` : ""}`;
+  }
+
+  function renderReviewHtml(record, key) {
+    const meta = record?.fields?.[key] || {};
+    const identity = identityData(record, key);
+    const value = record?.values?.[key] || meta.value || "";
+    const alternatives = alternativesFor(meta, identity);
+    const uncertainties = uncertaintyFor(meta, identity);
+    const colorSegments = richNameFor(meta, identity);
+    const coverage = spatialCoverageFor(meta, identity);
+    const state = stateFor(record, key, meta);
+    const statusText = state === "human-visual-confirmation" ?
+      "Fiche vérifiée visuellement par une personne" : state === "human-correction-pending" ?
+        "Correction humaine saisie — confirmation de la fiche en attente" :
+        "Suggestion automatique — lecture humaine en attente";
+    const source = sourceFor(meta, identity);
+    const colorsHtml = colorSegments.length ? `<div class="identity-assist-colors"><strong>Couleurs proposées${meta.colorUncertain || identity.colorUncertain ? " · incertaines" : ""} :</strong><div>${colorSegments.map(segment => {
+      const valid = /^#[0-9a-f]{6}$/iu.test(String(segment.color || ""));
+      return `<span class="${valid ? "" : "is-color-unknown"}"${valid ? ` style="color:${html(segment.color)}"` : ""}>${html(segment.text || "")}</span>`;
+    }).join("")}</div></div>` : `<p class="identity-assist-colors"><strong>Couleurs :</strong> non déterminées pour cette proposition.</p>`;
+    const uncertaintyHtml = uncertainties.length ? `<ul>${uncertainties.map(item => `<li>${html(uncertaintyLabel(item))}</li>`).join("")}</ul>` :
+      `<p>Aucune ambiguïté signalée par le moteur. Cela ne lève pas les homographes visuellement indiscernables.</p>`;
+    const alternativesHtml = alternatives.length ? `<details><summary>${alternatives.length} autre(s) lecture(s) disponible(s)</summary><ul>${alternatives.map(item => `<li>${html(item)}</li>`).join("")}</ul></details>` :
+      `<p>Aucune lecture alternative fournie.</p>`;
+    const coverageHtml = coverage.available ?
+      `<p class="identity-assist-coverage">Boîtes OCR : ${coverage.ignoredInkPixels} pixel(s) d’encre non couverts, ${coverage.ignoredRegions} région(s) ignorée(s). Cette mesure géométrique ne prouve pas l’exhaustivité OCR.</p>` :
+      `<p class="identity-assist-coverage">Couverture spatiale OCR : non disponible dans ces diagnostics.</p>`;
+    const symbols = Array.isArray(meta.symbols) ? meta.symbols : Array.isArray(identity.symbols) ? identity.symbols : [];
+    const symbolHtml = symbols.length ? `<p>Symboles repérés : ${symbols.map(item => html(typeof item === "string" ? item : item.text || "symbole incertain")).join(" · ")}</p>` :
+      `<p>Symboles : aucun signalement distinct.</p>`;
+    const evidence = { source, confidence: meta.confidence ?? identity.confidence ?? null,
+      colorUncertain: Boolean(meta.colorUncertain || identity.colorUncertain),
+      uncertaintyCount: uncertainties.length, alternativeCount: alternatives.length,
+      spatialCoverage: coverage.available ? coverage : "not-provided",
+      officialUnicodeCertification: "not-provided" };
+    return `<section class="identity-assist-review" aria-label="Aide à la vérification du nom d’alliance">
+      <p class="identity-assist-state"><strong>${statusText}</strong></p>
+      <p><strong>Lecture proposée :</strong> ${html(value || "aucune")}</p>
+      <p><strong>Source :</strong> ${html(source)}${Number.isFinite(meta.confidence ?? identity.confidence) ? ` · score OCR ${Math.round(meta.confidence ?? identity.confidence)} %` : ""}</p>
+      ${alternativesHtml}${colorsHtml}${symbolHtml}${uncertaintyHtml}${coverageHtml}
+      <p class="identity-assist-certification"><strong>Identité Unicode officielle :</strong> non certifiée. La correction ou validation visuelle confirme seulement le texte affiché; elle ne tranche pas les homoglyphes indiscernables.</p>
+      <details><summary>Provenance de la proposition</summary><pre>${html(JSON.stringify(evidence, null, 2))}</pre></details>
+    </section>`;
+  }
+
+  return { stateFor, uncertaintyLabel, spatialCoverageFor, renderReviewHtml };
+});

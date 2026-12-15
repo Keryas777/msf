@@ -6,6 +6,12 @@ import { chromium, webkit } from "playwright";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const engineSource = fs.readFileSync(path.resolve(here, "../../../docs/war-results-identity-engine.js"), "utf8");
+const assistSource = fs.readFileSync(path.resolve(here, "../../../docs/war-results-identity-assist-model.js"), "utf8");
+const labHtml = fs.readFileSync(path.resolve(here, "../../../docs/war-results-vision.html"), "utf8");
+const assistScriptIndex = labHtml.indexOf("war-results-identity-assist-model.js");
+const appScriptIndex = labHtml.indexOf("war-results-vision.js");
+assert.ok(assistScriptIndex >= 0 && appScriptIndex > assistScriptIndex,
+  "shared lab must load the identity review model before its app");
 
 async function qualify(browserType) {
   const browser = await browserType.launch({ headless: true });
@@ -13,9 +19,27 @@ async function qualify(browserType) {
     const page = await browser.newPage();
     await page.setContent("<!doctype html><meta charset=\"utf-8\"><canvas id=\"fixture\"></canvas>");
     await page.addScriptTag({ content: engineSource });
+    await page.addScriptTag({ content: assistSource });
     const result = await page.evaluate(async () => {
       const engine = window.WarResultsIdentityEngine;
       if (!engine) throw new Error("Identity engine global was not initialized");
+      const assist = window.WarResultsIdentityAssistModel;
+      if (!assist) throw new Error("Identity assist model global was not initialized");
+      const assistMarkup = assist.renderReviewHtml({
+        fields: { opponentAlliance: { value: "A<Α", source: "fixture OCR", confidence: 83,
+          alternatives: ["A<Α", "A<A"], richName: { schemaVersion: 1,
+            segments: [{ text: "A", color: "#ffcc44" }, { text: "<Α", color: null }] },
+          identityUncertainty: [{ reason: "ocr-read-disagreement" }] } },
+        values: { opponentAlliance: "A<Α" }, corrected: [], confirmed: false
+      }, "opponentAlliance");
+      const assistContainer = document.createElement("div");
+      assistContainer.innerHTML = assistMarkup;
+      const assistPanel = {
+        status: assistContainer.querySelector(".identity-assist-state")?.textContent?.trim(),
+        certification: assistContainer.querySelector(".identity-assist-certification")?.textContent?.trim(),
+        alternatives: assistContainer.querySelectorAll("details ul li").length,
+        unknownColorSegments: assistContainer.querySelectorAll(".is-color-unknown").length
+      };
       const canvas = document.querySelector("#fixture");
       canvas.width = 108;
       canvas.height = 32;
@@ -89,6 +113,8 @@ async function qualify(browserType) {
       }
       return {
         globalAvailable: true,
+        assistModelAvailable: true,
+        assistPanel,
         coverageStatus: coverage.reads[0].coverageStatus,
         inkCoverage: coverage.reads[0].inkCoverage,
         publicText: local.text,
@@ -111,6 +137,11 @@ async function qualify(browserType) {
       };
     });
     assert.equal(result.globalAvailable, true);
+    assert.equal(result.assistModelAvailable, true);
+    assert.match(result.assistPanel.status, /Suggestion automatique/u);
+    assert.match(result.assistPanel.certification, /non certifiée/u);
+    assert.equal(result.assistPanel.alternatives, 2);
+    assert.equal(result.assistPanel.unknownColorSegments, 1);
     assert.equal(result.coverageStatus, "uncovered-ink");
     assert.ok(result.inkCoverage > 0 && result.inkCoverage < 1);
     assert.equal(result.publicText, null);

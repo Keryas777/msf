@@ -1,0 +1,81 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const model = require("../../../docs/war-results-identity-assist-model.js");
+
+test("shared Vision lab loads the review model before the main app and keeps the three engines distinct", () => {
+  const html = fs.readFileSync(path.resolve(__dirname, "../../../docs/war-results-vision.html"), "utf8");
+  const assist = html.indexOf("war-results-identity-assist-model.js");
+  const app = html.indexOf("war-results-vision.js");
+  assert.ok(assist >= 0 && app > assist, "review model must be loaded before the lab app");
+  assert.ok(html.includes("war-results-identity-engine.js"));
+  assert.ok(html.includes("war-results-digit-reader.js"));
+  assert.ok(html.includes("war-results-result-engine.js"));
+});
+
+function reviewRecord(overrides = {}) {
+  return {
+    fields: { opponentAlliance: { value: "A<Α", confidence: 72, source: "Tesseract local PSM 11",
+      alternatives: ["A<Α", "A<A"], colorUncertain: true,
+      richName: { schemaVersion: 1, segments: [
+        { text: "A", color: "#ffcc44" }, { text: "<Α", color: null }
+      ] },
+      identityUncertainty: [{ reason: "ocr-read-disagreement" }] } },
+    values: { opponentAlliance: "A<Α" }, corrected: [], confirmed: false,
+    analysis: { identity: { opponentAlliance: { diagnostics: {
+      ocrSpatialCoverage: { kind: "ocr-spatial-coverage-v1", reads: [
+        { ignoredInkPixels: 7, ignoredRegions: [{ bounds: { x0: 1, x1: 2, y0: 0, y1: 1 } }] }
+      ] }
+    } } } },
+    ...overrides
+  };
+}
+
+test("review view distinguishes automatic suggestion, human correction and visual confirmation", () => {
+  const record = reviewRecord();
+  assert.equal(model.stateFor(record, "opponentAlliance", record.fields.opponentAlliance),
+    "automatic-suggestion-unreviewed");
+  record.corrected.push("opponentAlliance");
+  assert.equal(model.stateFor(record, "opponentAlliance", record.fields.opponentAlliance),
+    "human-correction-pending");
+  record.confirmed = true;
+  assert.equal(model.stateFor(record, "opponentAlliance", record.fields.opponentAlliance),
+    "human-visual-confirmation");
+});
+
+test("review view states that visual confirmation does not certify Unicode", () => {
+  const html = model.renderReviewHtml(reviewRecord({ confirmed: true }), "opponentAlliance");
+  assert.match(html, /Fiche vérifiée visuellement par une personne/u);
+  assert.match(html, /Identité Unicode officielle/u);
+  assert.match(html, /non certifiée/u);
+  assert.match(html, /homoglyphes indiscernables/u);
+});
+
+test("review view preserves OCR alternatives, uncertain colors and uncovered-ink diagnostics", () => {
+  const record = reviewRecord();
+  const html = model.renderReviewHtml(record, "opponentAlliance");
+  assert.match(html, /2 autre\(s\) lecture\(s\) disponible\(s\)/u);
+  assert.match(html, /Couleurs proposées · incertaines/u);
+  assert.match(html, /is-color-unknown/u);
+  assert.match(html, /7 pixel\(s\) d’encre non couverts, 1 région\(s\) ignorée\(s\)/u);
+  assert.match(html, /Lectures OCR divergentes/u);
+});
+
+test("review view escapes OCR text before putting it into HTML", () => {
+  const record = reviewRecord();
+  record.values.opponentAlliance = "<img src=x onerror=alert(1)>";
+  const html = model.renderReviewHtml(record, "opponentAlliance");
+  assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt;"));
+  assert.ok(!html.includes("<img src=x onerror=alert(1)>"));
+});
+
+test("missing spatial coverage is disclosed instead of inferred", () => {
+  const record = reviewRecord({ analysis: {} });
+  assert.deepEqual(model.spatialCoverageFor(record.fields.opponentAlliance, {}), {
+    available: false, ignoredInkPixels: null, ignoredRegions: null
+  });
+  assert.match(model.renderReviewHtml(record, "opponentAlliance"), /non disponible dans ces diagnostics/u);
+});
