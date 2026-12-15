@@ -1080,3 +1080,30 @@ Cette recherche a porté sur le manuel et le code des services existants. Aucun 
 Un AllianceCard obtenu par le service LoSP à partir d’une session de capitaine autorisée pourrait corroborer le champ name pour l’alliance et la date de la lecture. Il ne fournirait pas à lui seul un historique exact du nom au moment de toutes les captures anciennes, ni une couverture des alliances sans session autorisée. Les références du référentiel public actuel restent visuelles et provisoires. Ne pas traiter la route explicite d’alliance comme un accès public, contourner les scopes, ou récupérer des données de comptes non autorisés.
 
 Pour le deuxième corpus, conserver séparément : identité officiellement obtenue d’une session autorisée, transcription visuelle issue de la capture, date/provenance de chaque observation, et ambiguïté Unicode non résolue. Les cas sans preuve indépendante restent évalués visuellement; aucune transcription manuelle certifiée n’est nécessaire pour un homoglyphe impossible à distinguer.
+
+
+## Présélection des références par preuves OCR — étude appariée (2026-12-15)
+
+Le script `identity-reference-preselection-study.cjs` compare des groupes de références construits uniquement depuis les caractères observés, les lectures OCR concurrentes, leurs familles de préparation, les familles d’homoglyphes et les dimensions mesurées. Les étiquettes visuelles provisoires ne sont lues qu’après le gel des groupes, pour l’évaluation. Elles ne certifient pas l’identité Unicode.
+
+La comparaison a été rejouée sur les mêmes 70 positions et les mêmes 3 masques par position (210 requêtes). Le moteur de la branche reproduit exactement les 210 classements complets archivés. Le caractère de l’étiquette provisoire est présent dans la bibliothèque complète pour 68/70 positions, contre 64/70 pour les groupes semés par OCR. Les rangs ci-dessous sont des comptes sur les 70 positions; ils ne masquent donc pas la couverture manquante.
+
+| Groupe de références | Couverture | Sensible : top 1 / top 5 | Adaptatif : top 1 / top 5 | Sélectif : top 1 / top 5 |
+|---|---:|---:|---:|---:|
+| Bibliothèque complète | 68/70 | 1 / 4 | 1 / 3 | 1 / 6 |
+| OCR concurrent | 64/70 | 34 / 54 | 34 / 52 | 36 / 54 |
+| OCR soutenu par 2 familles de préparation | 64/70 | 40 / 60 | 40 / 55 | 41 / 59 |
+| OCR + homoglyphes | 64/70 | 29 / 49 | 30 / 48 | 31 / 52 |
+| OCR consensuel + homoglyphes | 64/70 | 35 / 54 | 36 / 50 | 36 / 57 |
+
+Les sous-ensembles OCR changent nettement les rangs sur leur couverture commune au témoin complet, mais ils omettent six caractères attendus selon les transcriptions provisoires. L’accord de variantes OCR n’est pas une preuve indépendante : elles partagent Tesseract et les mêmes captures. Dans le profil sensible, le groupe OCR consensuel a produit 9 acceptations correctes et 3 erronées; la variante homoglyphes consensuelle, 6 correctes et 0 erronée sur cet échantillon de développement. Ces décomptes ne qualifient aucun seuil automatique.
+
+Les contrôles négatifs confirment le risque de filtrage artificiel : l’intersection OCR/homoglyphes ne couvre que 16/70, 12/70 et 12/70 positions selon le profil, avec cinq acceptations erronées dans le profil sensible. Une présélection morphologique limitée aux 128 caractères les plus proches ne couvre que 17/70, 12/70 et 12/70. L’union OCR/homoglyphes + morphologie récupère de la couverture, mais obtient seulement 4/10, 2/6 et 3/12 top 1/top 5 dans les trois profils.
+
+La chaîne progressive exploratoire est rejetée pour l’activation : elle retombe sur la bibliothèque complète pour 199/210 masques, augmente les références examinées de 478 170 à 589 445 (+23,3 %) et a introduit trois acceptations erronées nettes sur les profils testés. Sur un seul poste Node 24 x64, son temps de préparation et de matching cumulé est supérieur au matching complet; cette mesure n’est pas une qualification mobile.
+
+Décision : garder la présélection comme générateur explicable de suggestions pour une revue humaine, sans changer l’identité Unicode ni remplacer la recherche complète en cas de doute. Aucun caractère rare ne doit être exclu de façon permanente et aucune stratégie de correction automatique n’est activée.
+
+Le laboratoire commun affiche désormais un volet d’aide pour les deux champs Alliance : texte proposé, source et score lorsqu’ils sont disponibles, lectures alternatives, couleurs connues ou inconnues, symboles, incertitudes, couverture spatiale si le diagnostic l’apporte, ainsi que la provenance. Les zones de capture restent visibles et modifiables dans l’interface existante. Les états « suggestion automatique », « correction humaine en attente » et « vérification visuelle humaine » sont distingués. Le volet indique explicitement qu’une vérification visuelle ne certifie pas l’encodage Unicode ni les homoglyphes indiscernables. Les moteurs Numérique et Résultat ne sont pas modifiés.
+
+Les détails par capture, les masques, les références et les libellés visuels restent privés. Les témoins OCR historiques (96 erreurs / 22 noms exacts pour l’extension symétrique; 96 erreurs / 23 noms exacts pour l’asymétrique) sont conservés sans changement.

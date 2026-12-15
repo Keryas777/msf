@@ -158,3 +158,24 @@ Ce rejeu compare uniquement les stratégies déjà implémentées dans le moteur
 Le script compare baseline, soft-aspect, tolerant-shape, shear-tolerant et morphology-soft sur les 82 masques supervisés, puis sur les scalaires d’identité connue de l’atlas avec un poids natif laissé de côté à chaque itération. Il exige le blob courant documenté dans le journal; revoir le protocole si le moteur change.
 
 Le JSON de sortie contient les rangs, hypothèses et identités par position. Il reste privé. Les requêtes d’atlas sont un contrôle synthétique de généralisation entre poids d’une même famille typographique, pas une validation sur captures.
+
+
+## Présélection des références typographiques
+
+Le script suivant compare des groupes OCR, des extensions homoglyphes, une shortlist morphologique et la recherche complète sur les mêmes positions :
+
+```sh
+node experiments/war-result-recognition/tools/identity-reference-preselection-study.cjs \
+  /chemin/prive/war-results-identity-engine.js \
+  /chemin/prive/supervised-queries.json \
+  /chemin/prive/native-packs.json \
+  /chemin/prive/exact-glyph-query-masks.json \
+  /chemin/prive/identity-targeted-queries.json \
+  /chemin/prive/identity-ranking-corpus-v1.json \
+  /chemin/prive/empirical-study.json \
+  /chemin/prive/identity-reference-preselection-study.json
+```
+
+Tous les manifests, captures, bibliothèques, masques, requêtes OCR et sorties détaillées sont privés, y compris les fichiers portant un suffixe « public » lorsqu’ils contiennent des noms ou des preuves dérivées des captures. Les groupes sont construits avant lecture des étiquettes, utilisées ensuite uniquement pour l’évaluation. Les mesures de rang sont des comptes sur toutes les positions; toujours publier à côté la couverture des caractères attendus. La concordance de plusieurs préparations OCR demeure une preuve corrélée et ne suffit pas à autoriser une acceptation automatique.
+
+Le volet d’aide à la revue du laboratoire commun est un module statique Vanilla chargé avant l’application Vision. Les tests de données simulées vérifient l’échappement HTML, les états de revue, les incertitudes, les couleurs inconnues et l’absence de certification Unicode. Il réutilise le parcours de capture et d’édition du laboratoire; il ne change pas les moteurs Numérique ou Résultat.
