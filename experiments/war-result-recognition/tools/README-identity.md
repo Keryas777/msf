@@ -73,3 +73,55 @@ node experiments/war-result-recognition/tools/identity-targeted-template-profile
 ```
 
 Le dernier outil charge le véritable moteur JavaScript et les références locales; il classe des silhouettes de boîtes OCR avec trois masques issus de V5. Les scores de similarité restent des scores, pas des probabilités. Ces mesures Node ne qualifient ni Safari iOS ni Chrome Android.
+
+
+## Audit de la chaîne glyphique et localisateurs par écran
+
+Les outils suivants reproduisent les audits du 15 décembre 2026. Le véritable moteur JS attendu est le blob 42ac744cbe1744bb13f7f288dc51cf66e00baee4 (HEAD 5245904225592593b18571400dd5047d6785c121). Si le moteur du dépôt a changé, les outils Node ciblés échouent volontairement sur l’empreinte : revoir leurs paramètres avant de les actualiser.
+
+```sh
+python experiments/war-result-recognition/tools/identity-glyph-input-audit.py \
+  --queries /chemin/prive/identity-targeted-queries.json \
+  --mask-audit /chemin/prive/targeted-glyph-match.json \
+  --matcher /chemin/prive/targeted-glyph-profile-ablation.json \
+  --shear /chemin/prive/expanded-targeted-glyph-shear-ablation.json \
+  --out /chemin/prive/glyph-input-chain-audit.json
+
+node experiments/war-result-recognition/tools/identity-shear-targeted-glyphs.cjs \
+  /chemin/prive/identity-targeted-queries.json \
+  /chemin/prive/v5-expanded-crops.json \
+  /chemin/prive/native-packs.json \
+  /chemin/prive/expanded-targeted-glyph-shear-ablation.json
+
+node experiments/war-result-recognition/tools/identity-manual-segmentation-benchmark.cjs \
+  /chemin/prive/manual-segmentation-annotations-v1.json \
+  /chemin/prive/identity-targeted-queries.json \
+  /chemin/prive/v5-expanded-crops.json \
+  /chemin/prive/native-packs.json \
+  /chemin/prive/targeted-glyph-match.json \
+  /chemin/prive/manual-segmentation-benchmark.json
+
+python experiments/war-result-recognition/tools/identity-adaptive-ranking-row-ablation.py \
+  --manifest /chemin/prive/identity-ranking-corpus-v1.json \
+  --screenshots /chemin/prive/captures \
+  --output /chemin/prive/adaptive-ranking-localizer.json
+
+python experiments/war-result-recognition/tools/identity-war-result-roi-probe.py \
+  --images /chemin/prive/captures-war-results \
+  --profiles broad-v1 aspect-v2 logical-height-v3 \
+  --out /chemin/prive/war-result-roi-ablation.json
+
+python experiments/war-result-recognition/tools/render_private_glyph_input_audit.py \
+  /chemin/prive/identity-ranking-corpus-v1.json \
+  /chemin/prive/identity-targeted-queries.json \
+  /chemin/prive/v5-expanded-crops.json \
+  /chemin/prive/targeted-glyph-match.json \
+  /chemin/prive/targeted-glyph-profile-ablation.json \
+  /chemin/prive/expanded-targeted-glyph-shear-ablation.json \
+  /chemin/prive/native-packs.json \
+  /chemin/prive/glyph-input-audit.pdf
+```
+
+Les entrées citées peuvent provenir des outils privés antérieurs ou des qualifications précédentes; aucun jeu de données ni sortie n’est ajouté au dépôt. Le script de localisation de classement exige une manifeste dont les dix captures ont les SHA-256 attendus. La sonde de résultat accepte des captures extraites du ZIP d’origine et conserve les empreintes des fichiers. Les chaînes OCR, transcriptions, annotations, rapports JSON et PDF peuvent révéler les noms/captures : **écrire toutes les sorties sous un chemin privé et ne pas les commiter**.
+
+Ces expériences n’activent aucune correction OCR ni profil adaptatif dans le moteur. Les localisateurs classement et résultat restent distincts. La fenêtre structurelle de classement détecte 5/5 séparateurs sur 10/10 captures, mais l’estimation serrée par encre a 102 erreurs / 22 exacts PSM 11 contre 96 / 22 pour l’extension RGB de référence; l’estimation horizontale est rejetée. Les profils ROI de résultats de guerre sont exploratoires, sans CER certifié. Aucun résultat de ces prototypes ne doit être interprété comme qualification mobile.

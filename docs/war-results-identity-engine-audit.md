@@ -863,3 +863,74 @@ Le signal ne sépare pas suffisamment les lettres des détails de l’interface 
 Le PSM 7 retire un caractère d’erreur, mais perd trois noms exacts; il est aussi très inférieur à la fenêtre étendue testée (96 erreurs / 23 exacts dans la variante PSM 7 haut 4/bas 12). Le prototype est rejeté. Son code de reproduction est nommé explicitement comme expérience rejetée; il n’est pas intégré au moteur. Les mesures détaillées restent dans le rapport privé.
 
 La prochaine recherche de fenêtres adaptatives devra distinguer plus sûrement la ligne ciblée du contenu voisin. Une simple projection et un seuil de contraste local sont insuffisants sur ces captures. Les rectangles individuels du manifeste restent la référence; l’extension fixe demeure une comparaison de développement et ne devient pas un réglage universel.
+
+
+## Audit individuel de la chaîne glyphique et localisation par famille d’écran — 15 décembre 2026
+
+### Hypothèse et protocole
+
+L’écart entre les glyphes isolés sous supervision et les positions OCR déclenchées suggérait que le matcher recevait souvent un fragment qui n’était pas un seul glyphe. Avant de modifier ses poids, l’audit a séparé boîtes OCR, fragments de masque, redressement et classement. Il a rejoué le véritable moteur JavaScript du dépôt, blob `42ac744cbe1744bb13f7f288dc51cf66e00baee4`, avec les 2 277 références locales (1 698 natives Ultimus et 579 spécialisées). Captures, polices, atlas, packs et sorties détaillées restent privés.
+
+Le lien entre une position OCR et la transcription visuelle n’est pas toujours unique. L’alignement a été recalculé sur **tous** les chemins Levenshtein également optimaux, et non sur un chemin arbitraire : parmi 99 positions ciblées, 79 ont une correspondance scalaire non ambiguë, 19 restent ambiguës et une est non mappée. La mesure historique sur un seul chemin (97 positions) n’est pas un dénominateur fiable pour certifier la reconnaissance. Les sorties de caractères restent des étiquettes visuelles provisoires, pas des identités Unicode.
+
+### Premier maillon défaillant observé : boîte OCR vers glyphe
+
+Les transformations de coordonnées sont restées dans les limites des images et le facteur d’agrandissement ×2 avec inversion verticale des boîtes Tesseract est cohérent. En revanche, les boîtes de caractères OCR ne décrivent pas la silhouette d’un glyphe :
+
+- 86/99 boîtes cibles recouvrent au moins une autre boîte OCR; 70/99 ont au moins 10 % de recouvrement par rapport à l’aire de la boîte cible.
+- Dans l’exemple visuel rang 9, la boîte lue « y » englobe physiquement le « d », le « y » et une partie du « i ». Le premier défaut est ici l’association boîte OCR–glyphe, avant la classification.
+- Selon le masque, les pixels de premier plan débordent de la boîte OCR dans 90 à 98 cas sur 99; un débordement d’au moins 10 % apparaît dans 58 à 81 cas. Recadrer ces masques par boîte ne donne donc pas une isolation indépendante garantie.
+- L’ambiguïté d’alignement, le chevauchement de boîtes et le débordement peuvent se cumuler. Ces constats identifient un maillon fragile, mais ne permettent pas d’attribuer avec certitude chacune des 99 erreurs à un seul maillon.
+
+Une planche privée permet de revoir pour les 99 cibles la capture, la boîte OCR, les trois masques concurrents, le fragment effectivement classé, son redressement et les cinq références classées. Elle reste hors du dépôt.
+
+### Segmentation supervisée : contrôle de potentiel, pas système évalué
+
+Un pilote manuel a tracé 10 glyphes diagnostiques sur des captures de développement : un groupe fusionné rang 9, six caractères décoratifs adjacents rang 35, et deux caractères témoins rang 36. Les coupes suivent la silhouette visuelle autant que possible, mais certaines lettres italiques se chevauchent; ces limites ne sont pas un oracle de vérité typographique. Les annotations n’entrent jamais dans la chaîne automatique évaluée.
+
+Seules huit positions ont un indice automatique comparable. Le nombre de bonnes réponses top 1/top 5 est :
+
+| Profil / stratégie | Automatique (8) | Frontière manuelle (8) |
+| --- | ---: | ---: |
+| Sensible local / forme tolérante | 0 / 0 | 0 / 0 |
+| Sensible local / cisaillement | 1 / 1 | 0 / 0 |
+| Adaptatif / forme tolérante | 0 / 3 | 1 / 2 |
+| Adaptatif / cisaillement | 2 / 4 | 2 / 3 |
+| Sélectif / forme tolérante | 0 / 1 | 0 / 1 |
+| Sélectif / cisaillement | 2 / 3 | 1 / 1 |
+
+Les frontières manuelles ne procurent donc pas de gain régulier. Plusieurs identifications visuellement exactes restent refusées par les seuils 0,90/0,04; un exemple reste ambigu. Le pack spécialisé seul place 0/8 bonnes réponses dans son top 5, alors que le pack natif large est nécessaire.
+
+Conclusion limitée : une segmentation correcte ne suffit pas à rendre le matcher fiable sur ces exemples, mais l’échantillon est trop petit et les annotations trop provisoires pour quantifier un plafond de reconnaissance. Ne pas optimiser les poids ni promouvoir le redressement oblique sur cette seule base.
+
+### Localisation des noms : deux familles d’écrans séparées
+
+#### Classements
+
+Un localisateur structurel a trouvé les cinq séparateurs cyan (en-tête et quatre rangées) sur 10/10 captures de classement, après vérification des empreintes SHA-256 du manifeste. Une fenêtre serrée autour de l’encre a d’abord échoué : les lignes horizontales cyan dominaient la projection verticale. Après suppression des rangées occupant au moins 55 % de la largeur projetée, trois seuils d’encre ont été balayés. À seuil 18, l’OCR obtient 102 erreurs / 22 noms exacts en PSM 11 et 106 / 21 en PSM 7; la référence RGB à extension historique complète donne 96 / 22 en PSM 11. Les lectures concordent sur 38/40 rangées : deux régressent, aucune ne s’améliore. Le localisateur est donc un diagnostic structurel utile, mais sa fenêtre encre n’est pas activée comme préparation OCR.
+
+L’estimation automatique des bords horizontaux a été rejetée : même avec 32–48 px de marge, elle tombe à 201 erreurs / zéro nom exact (PSM 11) et 197 / zéro (PSM 7). La phrase de faible contraste à droite est tronquée. Le rectangle étendu complet reste un témoin de développement, pas une dimension universelle.
+
+#### Résultats de guerre
+
+Les captures de résultats ont été analysées séparément : deux noms encadrent des emblèmes centraux, trophées et scores. Une première région large mord sur ces composants; une région affinée selon le rapport d’aspect donne plusieurs lectures OCR reconnaissables mais sans vérité certifiée pour calculer CER ou noms exacts. Un prototype fondé uniquement sur la hauteur logique échoue ou se dégrade sur deux captures de 1536×1009 et est rejeté. Les profils restent exploratoires et ne sont pas intégrés. Une qualification utile exigera davantage de captures de résultats annotées visuellement.
+
+### Bibliothèque, classement et abstention
+
+Sur les 79 positions à correspondance non ambiguë, le meilleur top 5 agrégé du matcher reste faible et très dépendant du couple masque/redressement : 6/79 pour le masque sélectif sans cisaillement, 6/79 pour l’adaptatif avec cisaillement, 4/79 pour le sensible local. Le top 1 ne dépasse pas 1/79 pour les profils sans cisaillement et 1/79 pour les variantes avec cisaillement (selon les profils, aucun gain global robuste). Un cisaillement améliore parfois le top 5 et en détériore parfois un autre; aucune variante n’est retenue par défaut. Au seuil historique, une hypothèse sensible erronée est acceptée sur le jeu réservé précédemment inspecté; les autres profils s’abstiennent sur ces cibles. Cette abstention ne rend pas les candidats correctement classés.
+
+Ces mesures ne sont pas comparables au sous-corpus supervisé : populations et indices différents. Elles ne démontrent pas non plus que le CER OCR est une identité certifiée. Les références OCR étendues demeurent les témoins : RGB PSM 11 symétrique, 96 erreurs / 22 exacts; RGB PSM 7 asymétrique, 96 / 23. Toute correction ciblée future devra démontrer séparément erreurs corrigées, erreurs introduites, refus, abstentions et noms exacts gagnés/perdus, sans dégrader la lecture de référence par défaut.
+
+### Coût et limites
+
+Le rejeu manuel a pris environ 3,1–3,5 s pour 10 glyphes sur ce poste, pic RSS 206–208 Mio. L’audit de cisaillement ciblé exact a traité 594 requêtes en 9,0 s, pic RSS environ 199 Mio, cache sans réutilisation. Ces coûts sont des mesures locales de recherche, pas une mesure mobile et pas une comparaison de traitements équivalents à une reconnaissance complète. Aucun appareil réel n’a été testé pendant cette campagne. Aucun moteur de production ni page Vision n’a été modifié.
+
+### Reproduction et confidentialité
+
+Les six outils ajoutés dans `experiments/war-result-recognition/tools/` relancent l’audit géométrique/top-k, le pilote supervisé, le balayage de localisation des classements, la sonde ROI des résultats de guerre, le test de cisaillement avec le vrai moteur et la génération PDF privée. Ils vérifient le blob moteur attendu lorsque le moteur est exécuté. Exécuter uniquement avec les ressources privées disponibles; les JSON et PDF de sortie contiennent noms, lectures OCR, références de glyphes ou captures. Ils doivent rester hors de GitHub. Les scripts ne redistribuent ni images, ni police, ni atlas, ni packs.
+
+### Protocole figé pour le deuxième corpus
+
+Le deuxième corpus devra être séparé **par séance de capture et identité d’alliance** : aucune capture, alliance ou session/source corrélée ne peut se retrouver à la fois en développement et en qualification indépendante. Garder les familles classement et résultat distinctes et stratifier les styles difficiles (multicolore, sombre/lumineux, décoratif, composite/barré, multilingue, exposants, symboles). Archiver les originaux et leurs SHA-256, ainsi que l’identifiant de session et le type d’écran. Figer code, paramètres, seuils et métriques avant d’ouvrir l’ensemble indépendant.
+
+Chaque annotation distingue (a) transcription visuelle provisoire, (b) ambiguïté Unicode non résolue, (c) identité officiellement vérifiée par une source autorisée. Aucune retranscription Unicode manuelle n’est requise pour un homoglyphe visuellement indiscernable. Les scores CER sur transcriptions visuelles doivent être publiés séparément des résultats certifiés; la qualification rapportera aussi top 1/5/N, oracle séparé, acceptations erronées, abstentions, segmentation, espaces, couleurs, temps et mémoire. Les 40 captures historiques restent exclusivement développement/régression.
