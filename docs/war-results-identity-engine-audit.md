@@ -1016,3 +1016,48 @@ Les outils Node de rejeu supervisé, d’ablation synthétique et de comparaison
 Le protocole du prochain corpus reste séparé par séance de capture et identité d’alliance. Les paramètres et l’ensemble de qualification indépendante devront être figés avant toute inspection de cet ensemble. Les transcriptions visuelles provisoires, les ambiguïtés Unicode et les identités certifiées par source autorisée seront évaluées séparément.
 
 Décision : conserver les références natives seuil 128 comme témoin; ne pas adopter de seuil SDF simulé, d’érosion/dilatation uniforme, de référence empirique ni de ROI trophée. Les faiblesses dominantes restent la qualité de segmentation et la capacité discriminante du classement. Un parcours assisté pourra présenter la lecture OCR, les portions spatiales couvertes et les ambiguïtés à un humain; il devra conserver l’abstention automatique et ne pas convertir une équivalence visuelle en identité Unicode.
+
+
+## Ablation des stratégies de comparaison — 15 décembre 2026
+
+### Hypothèse et protocole
+
+Après avoir confirmé que les références empiriques ne dépassaient pas les natives à alphabet égal, l’hypothèse suivante était que le descripteur fixe 24×24 ou la métrique de similarité ordonnait mal les silhouettes. Les cinq stratégies déjà présentes dans le vrai moteur JavaScript ont été comparées sans modification de pondération ni de seuil : baseline, soft-aspect, tolerant-shape, shear-tolerant et morphology-soft. Toutes utilisent le seuil minimal 0,90 et la marge 0,04.
+
+Deux ensembles ont été exécutés :
+- 82 masques supervisés issus des captures de développement, avec les 2 277 références.
+- Contrôle synthétique à identité connue sur 564 scalaires communs aux trois poids Ultimus. Pour chaque poids testé, les références de ce poids sont retirées; les deux autres poids composent la bibliothèque. Cela donne 1 692 requêtes atlas, toujours dans la même famille typographique.
+
+Les premiers labels restent des transcriptions visuelles provisoires. Les labels de l’atlas sont connus du pack, mais le second ensemble ne représente pas des glyphes observés en capture. Les mesures de rang, d’acceptation et d’abstention sont rapportées séparément.
+
+### Résultats sur les 82 masques de capture
+
+| Stratégie | Top 1 / 82 | Top 5 / 82 | Acceptés corrects / erronés | Abstentions | Temps local |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | 40 | 55 | 2 / 0 | 80 | 0,27 s |
+| soft-aspect | 50 | 77 | 1 / 0 | 81 | 0,28 s |
+| tolerant-shape | 49 | 76 | 2 / 0 | 80 | 0,49 s |
+| shear-tolerant | 51 | 77 | 2 / 0 | 80 | 2,05 s |
+| morphology-soft | 45 | 71 | 0 / 0 | 82 | 0,96 s |
+
+Le pack Ultimus seul donne 50/82 top 1 et 78/82 top 5 pour soft-aspect; les références spécialisées retirent une de ces bonnes positions top 5. Soft-aspect gagne un rang top 1 mais perd une acceptation correcte. Shear-tolerant gagne deux rangs top 1 face à tolerant-shape, sans gain d’acceptation correcte, et coûte environ 4,2 fois plus sur ce rejeu local. Morphology-soft régresse et s’abstient partout. Aucun profil ne remplace le témoin courant.
+
+### Généralisation synthétique entre poids
+
+| Stratégie | Top 1 / 1 692 | Top 5 / 1 692 | Acceptés corrects / erronés | Abstentions | Temps local |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | 495 | 1 076 | 13 / 67 | 1 612 | 2,27 s |
+| soft-aspect | 1 028 | 1 546 | 100 / 50 | 1 542 | 2,34 s |
+| tolerant-shape | 969 | 1 527 | 216 / 13 | 1 463 | 4,17 s |
+| shear-tolerant | 969 | 1 527 | 213 / 13 | 1 466 | 18,95 s |
+| morphology-soft | 686 | 1 318 | 0 / 0 | 1 692 | 4,68 s |
+
+Soft-aspect produit davantage de top 1/top 5 dans ce contrôle, mais accepte 50 mauvaises identités au seuil inchangé. Tolerant-shape a des rangs légèrement plus faibles, avec moins de mauvaises acceptations et davantage de bonnes acceptations. Shear-tolerant donne ici exactement les mêmes top 1/top 5 que tolerant-shape, quatre à cinq fois plus lent et sans meilleure précision d’acceptation. Morphology-soft est inférieur aux deux profils et s’abstient sur toutes les requêtes.
+
+L’effet dépend du poids : pour Regular, tolerant-shape atteint 349/564 top 1 contre 343 pour soft-aspect; pour Medium, 310 contre 340; pour Bold, 310 contre 345. Ce compromis confirme qu’un unique changement de métrique ne s’impose pas uniformément. Les temps proviennent d’un poste de recherche sous Node 24; le RSS rapporté dans le JSON privé est un pic de processus global et ne permet pas une attribution par stratégie. Aucun temps n’est une mesure mobile.
+
+### Décision
+
+L’ablation confirme que le choix du descripteur influence fortement le classement synthétique, mais aucun changement disponible n’améliore simultanément le rang et la sécurité d’acceptation sur les deux populations. Les seuils de décision ne sont pas recalibrés et aucun profil alternatif n’est activé.
+
+Le moteur conserve tolerant-shape comme témoin. La recherche se réoriente vers la qualité de l’isolation et de l’alignement visuel, puis vers une présentation assistée des candidats et des incertitudes. Ne pas traiter une hausse top 1/top 5 isolée comme un gain de reconnaissance automatique tant que les erreurs acceptées et les abstentions ne s’améliorent pas aussi.
