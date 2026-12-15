@@ -125,3 +125,25 @@ python experiments/war-result-recognition/tools/render_private_glyph_input_audit
 Les entrées citées peuvent provenir des outils privés antérieurs ou des qualifications précédentes; aucun jeu de données ni sortie n’est ajouté au dépôt. Le script de localisation de classement exige une manifeste dont les dix captures ont les SHA-256 attendus. La sonde de résultat accepte des captures extraites du ZIP d’origine et conserve les empreintes des fichiers. Les chaînes OCR, transcriptions, annotations, rapports JSON et PDF peuvent révéler les noms/captures : **écrire toutes les sorties sous un chemin privé et ne pas les commiter**.
 
 Ces expériences n’activent aucune correction OCR ni profil adaptatif dans le moteur. Les localisateurs classement et résultat restent distincts. La fenêtre structurelle de classement détecte 5/5 séparateurs sur 10/10 captures, mais l’estimation serrée par encre a 102 erreurs / 22 exacts PSM 11 contre 96 / 22 pour l’extension RGB de référence; l’estimation horizontale est rejetée. Les profils ROI de résultats de guerre sont exploratoires, sans CER certifié. Aucun résultat de ces prototypes ne doit être interprété comme qualification mobile.
+
+
+## Qualification des références typographiques et rendu SDF
+
+Le rejeu et les comparaisons ci-dessous consomment des entrées privées déjà produites par les outils d’extraction et d’audit. Les transcriptions restent provisoires. Ne pas publier les masques, packs, références, captures, rapports détaillés ou noms OCR.
+
+Rejouer les 82 masques supervisés avec le moteur historique puis le moteur actuel, en conservant les seuils de décision historiques :
+
+    node experiments/war-result-recognition/tools/supervised-glyph-replay.cjs /chemin/prive/engine-82-baseline.js /chemin/prive/queries-v1.json /chemin/prive/packs-sdf128-v1.json /chemin/prive/replay-historical.json
+    node experiments/war-result-recognition/tools/supervised-glyph-replay.cjs docs/war-results-identity-engine.js /chemin/prive/queries-v1.json /chemin/prive/packs-sdf128-v1.json /chemin/prive/replay-current.json
+
+Les quatre packs SDF privés (alpha 96, 128, 160, 192) peuvent être rejoués de la même façon pour isoler l’effet du seuil d’extraction.
+
+Comparer des transformations synthétiques sur les 37 caractères connus communs aux trois poids natifs; à chaque itération, le poids de la requête est exclu des références :
+
+    node experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs docs/war-results-identity-engine.js /chemin/prive/queries-v1.json /chemin/prive/packs-sdf96-v1.json /chemin/prive/packs-sdf128-v1.json /chemin/prive/packs-sdf160-v1.json /chemin/prive/synthetic-transform-study.json
+
+Comparer les références empiriques en excluant toutes les captures sources et identités d’alliance visuelles d’entraînement :
+
+    node experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs docs/war-results-identity-engine.js /chemin/prive/queries-v1.json /chemin/prive/native-packs.json /chemin/prive/exact-glyph-query-masks.json /chemin/prive/targeted-glyph-profile-ablation-v2.json /chemin/prive/identity-targeted-queries.json /chemin/prive/identity-ranking-corpus-v1.json /chemin/prive/empirical-reference-study.json
+
+Les transformations de seuil, d’érosion/dilatation, de réduction et de cisaillement sont des contrôles numériques, pas des réglages Unity confirmés. Les rapports de comparaison contiennent des diagnostics et des identités visuelles; ils restent privés. Top 1/top 5 mesurent les rangs, et les sorties acceptées/abstentions restent des mesures distinctes.
