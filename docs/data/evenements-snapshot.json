@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-14T21:05:14.299Z",
-  "revision": "b7f48d097c6138af15b3",
-  "total": 170,
-  "count": 170,
+  "updatedAt": "2026-12-15T01:20:58.383Z",
+  "revision": "85fc80dbf27aad792e94",
+  "total": 169,
+  "count": 169,
   "pages": 2,
   "events": [
     {
@@ -159,6 +159,12 @@
       }
     },
     {
+      "id": "6b2074f0a49acc825ca18131",
+      "type": "donation",
+      "startTime": 1797292800,
+      "endTime": 1797379200
+    },
+    {
       "id": "6b1dd1f0a49acc825ca17291",
       "type": "donation",
       "startTime": 1797120000,
@@ -169,12 +175,6 @@
       "type": "donation",
       "startTime": 1797206400,
       "endTime": 1797292800
-    },
-    {
-      "id": "6b1c8070a49acc825ca16d79",
-      "type": "donation",
-      "startTime": 1797033600,
-      "endTime": 1797120000
     },
     {
       "id": "6b15bec1637a74f7d5c804f2",
@@ -4178,16 +4178,6 @@
       }
     },
     {
-      "id": "6b1ef940a49acc825ca175d6",
-      "type": "blitz",
-      "startTime": 1797195600,
-      "endTime": 1797282000,
-      "name": "Avalanche d’orbes",
-      "subName": "Gagnez des fragments d’orbe !",
-      "details": "Affrontez d’autres joueurs pour gagner des fragments d’orbe et autres récompenses de phase !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_OrbAssault_Card_6288394120f847539e0b722b01ce967ad7cd.jpg"
-    },
-    {
       "id": "6b1ef940a49acc825ca175d5",
       "type": "blitz",
       "startTime": 1797195600,
@@ -4196,6 +4186,16 @@
       "subName": "Gagnez des orbes d'étoile rouge !",
       "details": "Affrontez des équipes d'autres joueurs pour gagner des orbes d'étoile rouge en récompenses de phase et de classement !",
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Generic_Card_RedStar2_6ab1b6bc701df087179b2220a4101030b465.jpg"
+    },
+    {
+      "id": "6b1ef940a49acc825ca175d6",
+      "type": "blitz",
+      "startTime": 1797195600,
+      "endTime": 1797282000,
+      "name": "Avalanche d’orbes",
+      "subName": "Gagnez des fragments d’orbe !",
+      "details": "Affrontez d’autres joueurs pour gagner des fragments d’orbe et autres récompenses de phase !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_OrbAssault_Card_6288394120f847539e0b722b01ce967ad7cd.jpg"
     },
     {
       "id": "6afcc2a8fb365c004bfbd4e4",
@@ -4853,36 +4853,19 @@
       }
     },
     {
-      "id": "6b2058d0a49acc825ca17f7e",
+      "id": "6b1db5d0a49acc825ca171bf",
       "type": "episodic",
-      "startTime": 1797368400,
-      "endTime": 1797454800,
+      "startTime": 1797195600,
+      "endTime": 1797282000,
       "name": "Compte à rebours de Groël",
-      "subName": "Avec Blade (Puissant)",
+      "subName": "Avec Vif-Argent (Symbiote)",
       "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
       "episodic": {
         "type": "eventCampaign",
         "typeName": "Personnage",
         "id": "",
         "ids": [
-          "ECM_ADVENT_BLADEMIGHTY"
-        ]
-      }
-    },
-    {
-      "id": "6b1f0750a49acc825ca17609",
-      "type": "episodic",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Toxin",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_TOXIN"
+          "ECM_ADVENT_SYMBIOTEQUICKSILVER"
         ]
       }
     },
@@ -4991,63 +4974,10 @@
       }
     },
     {
-      "id": "6b1db5d0a49acc825ca171bf",
-      "type": "episodic",
-      "startTime": 1797195600,
-      "endTime": 1797282000,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Vif-Argent (Symbiote)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_SYMBIOTEQUICKSILVER"
-        ]
-      }
-    },
-    {
-      "id": "6b1db24ca49acc825ca171a4",
-      "type": "milestone",
-      "startTime": 1797109200,
-      "endTime": 1797195600,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b186c4d637a74f7d5c8127b",
+      "id": "6b171acc637a74f7d5c80b6b",
       "type": "raid",
-      "startTime": 1797282000,
-      "endTime": 1797368100,
+      "startTime": 1797195600,
+      "endTime": 1797281700,
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
@@ -5075,6 +5005,49 @@
           }
         ]
       }
+    },
+    {
+      "id": "6b2058d0a49acc825ca17f7e",
+      "type": "episodic",
+      "startTime": 1797368400,
+      "endTime": 1797454800,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Blade (Puissant)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_BLADEMIGHTY"
+        ]
+      }
+    },
+    {
+      "id": "6b1f0750a49acc825ca17609",
+      "type": "episodic",
+      "startTime": 1797282000,
+      "endTime": 1797368400,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Toxin",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_TOXIN"
+        ]
+      }
+    },
+    {
+      "id": "6b186c4d637a74f7d5c8127b",
+      "type": "raid",
+      "startTime": 1797282000,
+      "endTime": 1797368100,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b20554da49acc825ca17f6d",
@@ -5198,15 +5171,6 @@
       "subName": "Gagnez des éclats d’Havok !",
       "details": "Affrontez des équipes d'autres joueurs pour gagner des récompenses de phase, avec une chance d'obtenir des éclats d’Havok !",
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_Havok_Card_6b04183a1cd27814c2978f723b1b1af71f25.jpg"
-    },
-    {
-      "id": "6b171acc637a74f7d5c80b6b",
-      "type": "raid",
-      "startTime": 1797195600,
-      "endTime": 1797281700,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b1f03cda49acc825ca175ff",
@@ -5718,7 +5682,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 758,
-  "localizedAt": "2026-12-14T21:05:14.299Z",
-  "lastChangedAt": "2026-12-14T21:05:14.299Z"
+  "localizedFields": 754,
+  "localizedAt": "2026-12-15T01:20:58.383Z",
+  "lastChangedAt": "2026-12-15T01:20:58.383Z"
 }
