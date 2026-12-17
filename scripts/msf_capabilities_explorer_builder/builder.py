@@ -842,6 +842,19 @@ def _project_operation(
     )
     metrics = _metric_projection(operation.get("metrics"))
     chance = next((item["value"] for item in metrics if item["key"] == "chancePct"), None)
+    assist = operation.get("assist")
+    if isinstance(assist, dict):
+        context_label = {"attack": "sur attaque", "nonattack": "hors attaque"}.get(assist.get("context"))
+        raw_metrics = operation.get("metrics", {})
+        for metric in metrics:
+            if metric["key"] == "delta":
+                metric["label"] = "Variation des chances d’appui" + (f" {context_label}" if context_label else "")
+                metric["unit"] = "%"
+        for key, label in (("chancePct", "Chance d’appel par niveau"), ("delta", "Variation par niveau")):
+            record = raw_metrics.get(key, {})
+            values = record.get("values") if isinstance(record, dict) else None
+            if isinstance(values, list) and len(values) > 1:
+                metrics.append({"key": key + "Progression", "label": label, "value": copy.deepcopy(values), "unit": "%"})
     turn_meter_control = operation.get("turnMeterControl")
     turn_meter = operation.get("turnMeter")
     control_action = (
@@ -859,7 +872,10 @@ def _project_operation(
         or TURN_METER_CONTROL_LABELS.get(control_action)
         or OPERATION_KINDS.get(kind, {}).get("label")
         or _split_source_name(str(kind or "opération")),
-        "evidence": "preserved_uninterpreted" if isinstance(health, dict) and not health["resolved"] else "normalized",
+        "evidence": "preserved_uninterpreted" if (
+            isinstance(health, dict) and not health["resolved"]
+            or isinstance(assist, dict) and assist.get("type") in {"eligibility", "modifier_control"}
+        ) else "normalized",
         "characterId": operation.get("characterId"),
         "abilityId": operation.get("abilityId"),
         "abilityType": operation.get("abilityType"),
@@ -879,6 +895,7 @@ def _project_operation(
         "turnMeterControl": copy.deepcopy(turn_meter_control),
         "turnMeter": copy.deepcopy(turn_meter),
         "statModifier": copy.deepcopy(operation.get("statModifier")),
+        "assist": copy.deepcopy(operation.get("assist")),
     }
 
 
@@ -962,9 +979,9 @@ def _build_mechanics(
             "description": presentation.get("description")
             or "Effet structuré présent dans le catalogue de combat.",
             "category": category,
-            "catalogSection": "primary"
-            if presentation and category in {"buff", "debuff"}
-            else "technical",
+            "catalogSection": presentation.get("catalogSection") or (
+                "primary" if presentation and category in {"buff", "debuff"} else "technical"
+            ),
             "catalogEffectId": effect.get("id"),
             "terms": _unique_strings(presentation.get("terms", [])),
             "occurrences": [],
@@ -1239,6 +1256,10 @@ def _operation_mechanic_ids(
         result.add("action-turn-meter")
     if raw.get("mechanicFamily") == "turn_meter":
         result.add("action-turn-meter")
+    if raw.get("mechanicFamily") == "assist":
+        result.add("action-assist")
+    if isinstance(effect, dict) and effect.get("sourceName") == "AssistNow" and kind == "effect_apply":
+        result.add("action-assist")
     stat_modifier = raw.get("statModifier")
     if isinstance(stat_modifier, dict) and stat_modifier.get("mechanicId"):
         result.add(str(stat_modifier["mechanicId"]))
@@ -1385,6 +1406,7 @@ def _compact_occurrence(item: Mapping[str, Any]) -> dict[str, Any]:
             "mechanicFamily",
             "turnMeterControl",
             "turnMeter",
+            "assist",
             "excerpt",
         )
         if item.get(key) not in (None, [], "")
@@ -1475,6 +1497,23 @@ def _technical_mechanic_result_group(
 
 
 def _mechanic_facet_spec(mechanic_id: str, occurrence: Mapping[str, Any]) -> dict[str, Any]:
+    if mechanic_id == "action-assist":
+        assist = occurrence.get("assist")
+        kind = occurrence.get("kind")
+        facet = assist.get("type") if isinstance(assist, dict) else None
+        labels = {
+            "call": ("assist_call", "Appelle en appui", "Appels en appui", 10),
+            "eligibility": ("assist_eligibility", "Éligibilité à l’appui hors attaque", "Interactions", 50),
+            "increase": ("assist_increase", "Augmente les chances d’appui", "Chances d’appui", 20),
+            "decrease": ("assist_decrease", "Réduit les chances d’appui", "Chances d’appui", 30),
+            "modifier_control": ("assist_modifier_control", "Contrôle des modificateurs d’appui", "Interactions", 60),
+        }
+        if kind == "effect_apply" and (occurrence.get("effect") or {}).get("sourceName") == "AssistNow":
+            facet = "ready"
+        labels["ready"] = ("assist_ready", "Donne Appui prêt", "Appuis", 40)
+        if facet in labels:
+            identifier, label, group, order = labels[facet]
+            return {"id": identifier, "label": label, "group": group, "order": order}
     health = occurrence.get("healthRedistribute")
     if mechanic_id == "action-health-redistribute" and isinstance(health, dict):
         return {"id": health["behavior"], "label": HEALTH_REDISTRIBUTE_LABELS[health["behavior"]]}

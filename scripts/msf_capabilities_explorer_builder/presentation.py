@@ -247,6 +247,13 @@ TRAIT_LABELS = {
 # Text terms are deliberately narrower: they enable literal mentions only and
 # never cause a structured relation.
 EFFECT_PRESENTATIONS: dict[str, dict[str, Any]] = {
+    "AssistNow": {
+        "label": "Appui prêt",
+        "aliases": ["assist now", "AssistNow"],
+        "terms": ["Appui prêt"],
+        "description": "Donne un appui au prochain personnage qui attaque à ce tour. Expire à la fin d’un tour.",
+        "catalogSection": "primary",
+    },
     "AbilityBlock": {
         "label": "Blocage de capacité",
         "aliases": ["ability block", "abilityblock", "capablock", "blocage capacité"],
@@ -472,6 +479,13 @@ HEALTH_REDISTRIBUTE_LABELS = {
 }
 
 GENERIC_MECHANICS = {
+    "action-assist": {
+        "label": "Appuis",
+        "sourceName": "assist",
+        "aliases": ["Appui", "Appuis", "assist", "assistance", "chances d’appui",
+                    "augmente les chances d’appui", "réduit les chances d’appui", "Appui prêt"],
+        "description": "Appels, chances et conditions d’appui. Les marqueurs d’éligibilité ne prouvent pas une exécution.",
+    },
     "action-health-redistribute": {
         "label": "Redistribution et retrait de vie", "sourceName": "health_redistribute",
         "aliases": ["redistribution", "égalisation", "vol de vie", "transfert de vie", "retrait de vie"],

@@ -23,6 +23,8 @@ KNOWN_OPERATION_KINDS = frozenset(
         "turn_meter_modify",
         "stat_modifier",
         "stat_immunity",
+        "assist_call",
+        "assist_eligibility",
         "health_redistribute",
         "heal_restore",
         "barrier_apply",

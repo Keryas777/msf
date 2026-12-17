@@ -314,6 +314,8 @@ def _build_operations_payload(
             record["healthRedistribute"] = copy.deepcopy(operation["healthRedistribute"])
         if "statModifier" in operation:
             record["statModifier"] = copy.deepcopy(operation["statModifier"])
+        if "assist" in operation:
+            record["assist"] = copy.deepcopy(operation["assist"])
         selector = record["selector"]
         for exclusion in selector.get("exclusions", []):
             if isinstance(exclusion, dict) and isinstance(
