@@ -71,6 +71,9 @@ try {
       await associated.waitFor();
       await associated.scrollIntoViewIfNeeded();
       assert.match(await page.locator(".codexMechanicalPanel").textContent(), /Aveuglement/);
+      const associatedValueWidth = await page.locator(".codexMechanicalPanel .codexDefinitionGrid dd").first()
+        .evaluate((element) => element.getBoundingClientRect().width);
+      assert.ok(associatedValueWidth >= 120, `Mobile definition value too narrow: ${associatedValueWidth}px`);
       if (evidence) await page.screenshot({ path: resolve(evidence, name + "-echo.png"), fullPage: false });
       await page.reload();
       await page.locator(".codexMechanicalPanel").waitFor();
@@ -80,7 +83,7 @@ try {
       await page.locator(".codexResultCard").first().waitFor();
       assert.deepEqual(errors, []);
       reports.push({ name, status: "passed", requests, contentLengthBytes: bytes,
-        checks: ["decrease facet", "unique Echo", "ability association", "reload", "effect link"] });
+        checks: ["decrease facet", "unique Echo", "ability association", "mobile layout", "reload", "effect link"] });
       await context.close();
     } finally { await browser.close(); }
   }

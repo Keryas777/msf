@@ -1883,7 +1883,7 @@ function abilityModel(shard, ability) {
     return `
       <div class="codexPhase">
         ${contexts ? `<p>${escapeHtml(contexts)}</p>` : ""}
-        ${occurrenceMarkup(operations[0], ability)}
+        <ul class="codexOccurrenceList">${occurrenceMarkup(operations[0], ability)}</ul>
         <p>Association au texte officiel, à confirmer en combat. ${links}</p>
       </div>
     `;

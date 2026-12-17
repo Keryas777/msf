@@ -7,6 +7,8 @@ on:
       - "scripts/*msf_assist*"
       - "tests/*assist*"
       - "docs/codex.js"
+      - "docs/codex.css"
+      - "docs/codex.html"
       - ".github/workflows/qualify-codex-assist.yml"
   workflow_dispatch:
 
