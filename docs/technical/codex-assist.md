@@ -85,6 +85,8 @@ Le répertoire de sortie doit être vide. La commande construit dans un réperto
 
 Le workflow `Qualify Codex assists` exécute les tests et conserve une archive temporaire de la génération et des preuves de navigation. Il utilise Chromium et WebKit en émulation mobile. Une validation Safari iPhone physique reste nécessaire avant publication. Aucun workflow de déploiement n’est déclenché par cette qualification.
 
+Le runner est fixé à Ubuntu 24.04 et Playwright 1.56.1. Un premier essai sur `ubuntu-latest` a échoué à l’installation des navigateurs, car Playwright 1.54 ne prenait pas en charge l’Ubuntu 26.04 fourni par le runner.
+
 La suite Python Codex locale a exécuté 149 tests avec trois omissions liées aux instantanés historiques ou artefacts absents. Les quatre tests dédiés aux appuis et les 31 tests Node Codex ont réussi. Une assertion ancienne du test de la tuile cosmique supposait la liste complète des tuiles de l’accueil inchangée. Elle vérifie désormais la position et le lien de la tuile concernée et la présence du lien Codex.
 
 Les tests de jauge et de redistribution distinguent les opérations de leur famille des nouvelles opérations d’appui partageant une action source. Les tests de vocabulaire statistique incluent les deux statistiques d’appui. Le contrôle mobile vérifie aussi la largeur des valeurs affichées.

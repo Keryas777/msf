@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   qualify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
         run: python -m scripts.qualify_msf_assist --output "${{ runner.temp }}/codex-assist" --verify
       - name: Install browser engines
         run: |
-          npm install --no-save --no-package-lock --ignore-scripts playwright@1.54.0
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps chromium webkit
       - name: Check mobile navigation
         env:
