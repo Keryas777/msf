@@ -55,6 +55,7 @@ class StatModifierNormalizationTests(unittest.TestCase):
                 "ability_damage_pct", "armor_pierce_pct", "true_damage_pct",
                 "damage_pct", "crit_chance_pct", "crit_damage_pct", "drain_pct",
                 "accuracy_pct", "dodge_chance_pct", "block_chance_pct", "counter_pct",
+                "assist_attack_pct", "assist_nonattack_pct",
             },
         )
         entries = [
@@ -62,11 +63,11 @@ class StatModifierNormalizationTests(unittest.TestCase):
             for stat in STAT_MODIFIER_SPECS
         ]
         operations = self.normalize_entries(entries)
-        self.assertEqual(len(operations), 11)
+        self.assertEqual(len(operations), 13)
         self.assertEqual(len({item["sourceActionId"] for item in operations}), 1)
         self.assertEqual(
             {item["source"]["valuePointer"] for item in operations},
-            {f"/Data/Apocalypse/basic/actions/1/stat_modifier/{i}" for i in range(11)},
+            {f"/Data/Apocalypse/basic/actions/1/stat_modifier/{i}" for i in range(13)},
         )
         true_damage = next(item for item in operations if item["statModifier"]["stat"] == "true_damage_pct")
         self.assertEqual(true_damage["statModifier"]["delta"], [-10, -20])
