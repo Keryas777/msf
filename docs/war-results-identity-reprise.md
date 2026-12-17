@@ -1,0 +1,31 @@
+# Reprise du moteur Identité
+
+- Dépôt Keryas777/msf, branche `work/identity-engine-unicode-color-audit`, PR #707 en brouillon. Ne pas fusionner ni déployer.
+- Synchronisation de main `97258c1a8efa924adc4a0d8d5667f8661a856318` dans le commit `9adca8fb917d8960a684750bf81d1530b63908ae`. Revue privée ajoutée dans `c1134692df15dda6dca0f2ef0cd41aaa2f422b45`. Qualification correspondante réussie dans le run 50050046015.
+- Les moteurs Numérique et Résultat sont conservés. Les expériences de rendu restent hors ligne. Le volet de revue est local, sans publication.
+- Le journal `docs/war-results-identity-engine-audit.md` décrit les résultats et les essais rejetés. Les rapports par position et les images restent privés.
+
+## Reproduction
+
+Depuis la racine du dépôt, remplacer les chemins entre chevrons par les fichiers privés appropriés.
+
+```bash
+node --test experiments/war-result-recognition/tests/war-results-identity*.test.cjs
+node experiments/war-result-recognition/tools/identity-equal-group-ranking.cjs <engine> <native> <masks> <study> <output>
+python3 experiments/war-result-recognition/tools/identity-render-sequence-study.py --crops <crops> --reads <reads> --native <native> --ocr-variants <variants> --limit 48 --elastic --output <output>
+python3 experiments/war-result-recognition/tools/identity-render-ranking-ablation.py --render <render-output> --ocr <variants> --output <output>
+python3 experiments/war-result-recognition/tools/identity-private-capture-inventory.py --candidates <private-images> --used <historical-images> --manifest <numeric-manifest> --output <output>
+```
+
+Le rendu nécessite NumPy, SciPy, Pillow et Node pour charger les familles d’homoglyphes. L’option `--visuals <private-directory>` produit des planches originales, rendues et différentielles. L’option `--shear` ajoute des inclinaisons simulées.
+
+## Qualification indépendante
+
+1. Vérifier les SHA-256 des fichiers originaux et signaler les réencodages possibles. Conserver les originaux hors dépôt.
+2. Séparer par séance et identité d’alliance. Toute chaîne de doublons ou de séances liées reste dans un seul ensemble. Mettre les cas non établis en quarantaine.
+3. Annoter visuellement le développement seulement. Conserver les ambiguïtés Unicode. Une identité certifiée exige une source autorisée indépendante.
+4. Figer SHA du code, paramètres, groupes, métriques et manifeste de séparation avant toute lecture des images de qualification. Garder les références et les sorties privées.
+5. Évaluer une seule fois les témoins et la méthode figée avec CER, exacts, top 1/5/N, erreurs acceptées, abstentions, couleurs, espaces, temps et mémoire. Si une correction suit, conserver le premier résultat et réserver un nouveau corpus indépendant.
+6. La validation sur appareil iOS et Android reste à réaliser après qualification navigateur. Ne pas activer de correction automatique sur le seul corpus historique.
+
+Prochaine action utile après la qualification CI de cette campagne, vérifier les sources des captures en quarantaine et obtenir leurs séances et identités sans examiner leurs noms. Les fichiers absents du manifeste numérique peuvent être fournis si une qualification indépendante est nécessaire.

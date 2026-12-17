@@ -6,6 +6,8 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
 
+  // Updated with the engine source. The corresponding test checks this Git blob.
+  const IDENTITY_ENGINE_GIT_BLOB = "42ac744cbe1744bb13f7f288dc51cf66e00baee4";
   const html = value => String(value ?? "").replace(/[&<>"']/gu, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
   })[character]);
@@ -105,6 +107,9 @@
     return {
       value: String(meta.value ?? ""),
       alternatives: alternativesFor(meta, identity),
+      alternativeEvidence: Array.isArray(identity.alternatives) ? identity.alternatives :
+        (Array.isArray(meta.alternatives) ? meta.alternatives : []),
+      ocrReads: Array.isArray(identity.ocrReads) ? identity.ocrReads : [],
       richName: richNameFor(meta, identity).map(segment => ({ ...segment })),
       uncertainty: uncertaintyFor(meta, identity),
       confidence: meta.confidence ?? identity.confidence ?? null,
@@ -112,8 +117,8 @@
       source: sourceFor(meta, identity),
       rect: result?.zones?.[key]?.rect ? { ...result.zones[key].rect } : null,
       diagnostics: identity.diagnostics || meta.identityDiagnostics || null,
-      engineVersion: result?.metrics?.engines?.identity?.[key]?.version ||
-        identity.diagnostics?.version || null
+      engineVersion: { identityGitBlob: IDENTITY_ENGINE_GIT_BLOB,
+        vision: result?.metrics?.engineVersion || null }
     };
   }
 
@@ -123,11 +128,13 @@
       const initial = record.identityReviewInitial?.[key] || null;
       const value = String(record.values?.[key] ?? "");
       const meta = record.fields?.[key] || {};
+      const segments = richNameFor(meta, record.analysis?.identity?.[key] || {});
+      const colorsMatch = segments.map(segment => segment.text || "").join("") === value;
       return {
         field: key, initial, currentRect: record.analysis?.zones?.[key]?.rect || initial?.rect || null,
         current: { value, codePoints: codePoints(value), corrected: Boolean(record.corrected?.includes(key)),
-          colors: richNameFor(meta, record.analysis?.identity?.[key] || {}),
-          colorUncertain: Boolean(meta.colorUncertain), state: stateFor(record, key, meta) },
+          colors: colorsMatch ? segments : [],
+          colorUncertain: Boolean(meta.colorUncertain || !colorsMatch), state: stateFor(record, key, meta) },
         initialCodePoints: codePoints(initial?.value || ""),
         officialUnicodeCertification: null
       };
@@ -162,7 +169,8 @@
         "Correction humaine saisie — confirmation de la fiche en attente" :
         "Suggestion automatique — lecture humaine en attente";
     const source = sourceFor(meta, identity);
-    const colorsHtml = colorSegments.length ? `<div class="identity-assist-colors"><strong>Couleurs proposées${meta.colorUncertain || identity.colorUncertain ? " · incertaines" : ""} :</strong><div>${colorSegments.map(segment => {
+    const colorTextMatches = colorSegments.map(segment => segment.text || "").join("") === value;
+    const colorsHtml = colorSegments.length ? `<div class="identity-assist-colors"><strong>Couleurs proposées${!colorTextMatches ? " · lecture initiale uniquement" : meta.colorUncertain || identity.colorUncertain ? " · incertaines" : ""} :</strong><div>${colorSegments.map(segment => {
       const valid = /^#[0-9a-f]{6}$/iu.test(String(segment.color || ""));
       return `<span class="${valid ? "" : "is-color-unknown"}"${valid ? ` style="color:${html(segment.color)}"` : ""}>${html(segment.text || "")}</span>`;
     }).join("")}</div></div>` : `<p class="identity-assist-colors"><strong>Couleurs :</strong> non déterminées pour cette proposition.</p>`;

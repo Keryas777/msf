@@ -1124,3 +1124,36 @@ Les détails par capture, les masques, les références et les libellés visuels
 La branche a été synchronisée avec main (base main `97258c1a8efa924adc4a0d8d5667f8661a856318`). Le conflit HTML du laboratoire a été résolu en conservant les scripts récents de main et le volet Identité. Les moteurs Numérique et Résultat restent identiques à main. La PR #707 demeure en brouillon. La qualification Identité du commit de synchronisation a réussi dans [le run 50048304963](https://github.com/Keryas777/msf/actions/runs/50048304963). Deux workflows historiques de capacités MSF ont échoué sur ce push, hors périmètre.
 
 Le volet de revue propose désormais une édition par point de code, en conservant les marques combinatoires et les caractères hors du plan multilingue de base. L’export privé local calcule le SHA-256 des octets originaux et conserve la proposition initiale, les alternatives, les coordonnées, les couleurs, les diagnostics disponibles, les corrections et les points de code. Une confirmation visuelle ne fournit aucune certification Unicode officielle. L’export nécessite encore le fichier original et un contexte sécurisé pour SHA-256. Aucun envoi distant n’est effectué.
+
+## Reconstruction des noms complets et revue privée — 2026-12-17
+
+### Comparaison à groupes identiques
+
+Le script `identity-equal-group-ranking.cjs` rejoue les 70 positions et trois masques de la campagne précédente. Les groupes sont construits depuis les lectures OCR archivées, avant l’évaluation des étiquettes. Le témoin uniforme donne une espérance de rang top 1 de 1/n pour une position couverte. Les égalités des classements affichés sont départagées par ordre Unicode et peuvent influencer les comptes.
+
+| Masque sensible, groupe | Taille moyenne / médiane | Couverture | Top 1 OCR / visuel / combiné | Top 1 uniforme attendu |
+|---|---:|---:|---:|---:|
+| OCR | 40,3 / 20,5 | 64/70 | 31 / 34 / 40 | 9,0 |
+| OCR consensuel | 18,7 / 10 | 64/70 | 42 / 40 / 52 | 15,6 |
+| OCR + homoglyphes | 45,7 / 34,5 | 64/70 | 31 / 29 / 41 | 8,2 |
+| Consensus + homoglyphes | 20,7 / 12 | 64/70 | 42 / 35 / 54 | 14,7 |
+
+Le classement combiné utilise deux rangs à poids égal et conserve les ex æquo dans le calcul des rangs. Les 6 positions absentes restent dans le dénominateur. Les résultats des autres masques sont conservés dans le rapport privé. Les groupes OCR et leurs variantes restent corrélés.
+
+### Rendu typographique expérimental
+
+Le prototype Python reconstruit les glyphes Ultimus à partir des masques SDF128 et de leurs métriques natives, avec avances et décalages de chasse. Le choix de police, l’échelle, la translation et l’inclinaison simulée sont estimés. Le crénage et le shader runtime ne sont pas extraits. Les boîtes OCR servent uniquement à limiter la fenêtre verticale, avec marge et sans couper les extrémités horizontales. Les masques de fond et les contours ne sont pas certifiés.
+
+Sur les 40 noms de développement, le témoin RGB PSM 11 étendu donne 96 erreurs/609 et 22 noms exacts. La génération limitée aux deux lectures OCR et aux substitutions propose seulement 22 noms exacts dans son ensemble de candidats. Le rendu intégral sans inclinaison donne 119 erreurs et 7 exacts. Avec inclinaisons simulées, 123 erreurs et 5 exacts. Ces deux classements sont rejetés pour une correction automatique.
+
+Avec les lectures déjà archivées des 12 préparations OCR, la couverture atteint 26/40. À 48 candidats au maximum, le rendu intégral seul donne 112 erreurs/5 exacts, le classement visuel des groupes de 1, 2, 3 et 6 caractères donne respectivement 168, 132, 130 et 131 erreurs. Les fenêtres sont évaluées sur le même alignement global, sans segmentation manuelle. L’alignement horizontal dynamique borné donne 126 erreurs/3 exacts. Il ne justifie pas une activation.
+
+Sur les mêmes candidats, le classement OCR par familles donne 123 erreurs/24 exacts, le combiné par rangs 88 erreurs/23 exacts, avec la perte d’un nom initialement exact. Une suggestion filtrée par gain visuel supérieur à 0,05 et deux familles OCR donne 91 erreurs/24 exacts, trois changements proposés, deux améliorations, aucune dégradation mesurée. Le témoin OCR filtré donne 123 erreurs/24 exacts. Le filtre combiné par rangs, gain visuel et deux familles OCR donne 91 erreurs/24 exacts, trois changements proposés, deux améliorations, aucune perte de nom exact sur ce corpus. Ces règles exploratoires sont évaluées sur les mêmes données qui ont motivé leur conception. Aucune acceptation automatique n’est activée.
+
+Le prototype multi-OCR sans alignement dynamique prend environ 35 s sur le poste de recherche et atteint environ 109 Mio de RSS. Avec alignement borné, environ 48 s et 113 Mio. Ces mesures Python hors ligne excluent le temps de préparation OCR déjà archivé et ne qualifient aucun appareil mobile.
+
+### Inventaire privé
+
+Le manifeste du rapport numérique retrouvé contient 52 entrées, distinctes de la référence historique annoncée de 23 captures. La recherche par nom et taille dans la bibliothèque a permis de matérialiser 12 fichiers distincts. Dix empreintes correspondent au manifeste numérique. Deux fichiers correspondent exactement aux sources déjà utilisées et six ressemblent à des réencodages selon une empreinte perceptuelle. Les autres restent en quarantaine. Une ressemblance ne certifie pas une identité, une séance ou une indépendance. Aucun nom de ces candidats n’a été inspecté pour calibrer le moteur.
+
+Les fichiers privés et les rapports détaillés restent hors GitHub. Les scripts acceptent des chemins privés explicites et ne contiennent aucune silhouette, capture ou transcription. Les essais de revue navigateur utilisent une image synthétique et une réponse OCR simulée.

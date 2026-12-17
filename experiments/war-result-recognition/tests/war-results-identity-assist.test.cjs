@@ -108,3 +108,20 @@ test("private review keeps initial evidence and exact code points after human ed
   assert.equal(model.replaceCodePoint("A😀", 1, ""), "A");
   assert.match(model.renderReviewHtml(record, "opponentAlliance"), /replace-identity-point/u);
 });
+
+test("private review records the exact identity engine source revision", () => {
+  const crypto = require("node:crypto");
+  const source = fs.readFileSync(path.resolve(__dirname, "../../../docs/war-results-identity-engine.js"));
+  const sha = crypto.createHash("sha1").update(`blob ${source.length}\0`).update(source).digest("hex");
+  const snapshot = model.snapshot({}, "localAlliance", { fields: {}, metrics: { engineVersion: "fixture" } });
+  assert.equal(snapshot.engineVersion.identityGitBlob, sha);
+  assert.equal(snapshot.engineVersion.vision, "fixture");
+});
+
+test("edited text does not inherit unverified color positions", () => {
+  const record = reviewRecord();
+  record.values.opponentAlliance = "different";
+  const field = model.reviewExport(record, "a".repeat(64)).fields[1];
+  assert.deepEqual(field.current.colors, []);
+  assert.equal(field.current.colorUncertain, true);
+});
