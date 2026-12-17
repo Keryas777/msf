@@ -975,7 +975,7 @@
       <p class="result-status">Clé de rapprochement de l’adversaire : <strong class="match-key-value">${escapeHtml(WarResultsVisionData.toMatchKey(r.values.opponentAlliance) || "—")}</strong> (aucun rapprochement automatique)</p>
       ${diag}
       <label class="result-review"><input type="checkbox" data-confirm="${r.id}" ${r.confirmed ? "checked" : ""}> J’ai comparé les huit champs, y compris la date, à mes informations de guerre.</label>
-      <div class="result-card-footer"><button class="primary-button" data-action="validate" data-id="${r.id}" ${r.state === "analyzing" ? "disabled" : ""}>Valider cette fiche localement</button><button class="secondary-button" data-action="export-one" data-id="${r.id}" ${r.state !== "validated" ? "disabled" : ""}>Télécharger cette fiche (.json)</button></div>
+      <div class="result-card-footer"><button class="primary-button" data-action="validate" data-id="${r.id}" ${r.state === "analyzing" ? "disabled" : ""}>Valider cette fiche localement</button><button class="secondary-button" data-action="export-one" data-id="${r.id}" ${r.state !== "validated" ? "disabled" : ""}>Télécharger cette fiche (.json)</button><button class="secondary-button" data-action="export-identity-review" data-id="${r.id}" ${!r.file || !r.identityReviewInitial ? "disabled" : ""}>Exporter la revue Identité privée</button></div>
     </article>`;
   }
 
@@ -1055,6 +1055,10 @@
           for (const key of record.corrected) if (previousFields[key]?.manuallyEdited) record.fields[key] = previousFields[key];
           record.confirmed = false;
           record.analysis = result;
+          if (window.WarResultsIdentityAssistModel) {
+            record.identityReviewInitial = Object.fromEntries(["localAlliance", "opponentAlliance"].map(key =>
+              [key, window.WarResultsIdentityAssistModel.snapshot(record, key, result)]));
+          }
           record.rawText = result.rawText;
           record.warnings = result.warnings;
           record.state = "review";
@@ -1235,6 +1239,20 @@
     const action = button.dataset.action;
     if (action === "remove") { if (record.url) URL.revokeObjectURL(record.url); records = records.filter((r) => r !== record); saveDrafts(); render(); return; }
     if (action === "analyze-one") { if (record.corrected.length && !confirm("Relancer l’OCR mettra à jour les propositions et conservera les valeurs corrigées manuellement. Continuer ?")) return; status.textContent = `Relance de l’analyse de ${record.fileName}…`; analyzePending(record.id).catch(showGlobalError); return; }
+    if (action === "replace-identity-point") {
+      const field = button.dataset.field;
+      if (!["localAlliance", "opponentAlliance"].includes(field) || !window.WarResultsIdentityAssistModel) return;
+      const replacement = button.closest(".identity-point-row")?.querySelector("input")?.value;
+      if (replacement == null) return;
+      const value = window.WarResultsIdentityAssistModel.replaceCodePoint(record.values[field], Number(button.dataset.index), replacement);
+      record.values[field] = value;
+      record.fields[field] = { ...record.fields[field], value, alternatives: [], uncertain: true, manuallyEdited: true };
+      if (!record.corrected.includes(field)) record.corrected.push(field);
+      record.state = "review"; record.confirmed = false; saveDrafts(); render(); return;
+    }
+    if (action === "export-identity-review") {
+      exportIdentityReview(record).catch(showGlobalError); return;
+    }
     if (action === "choose") {
       record.values[button.dataset.field] = button.dataset.value;
       record.fields[button.dataset.field] = { ...record.fields[button.dataset.field], value: button.dataset.value, alternatives: [], uncertain: true, manuallyEdited: true };
@@ -1352,6 +1370,16 @@
     record.state = "validated"; saveDrafts(); render(); status.textContent = "Fiche validée sur cet appareil seulement. Aucune publication n’a eu lieu.";
   }
 
+  async function exportIdentityReview(record) {
+    if (!record.file || !record.identityReviewInitial || !window.WarResultsIdentityAssistModel) return;
+    if (!globalThis.crypto?.subtle) throw new Error("Le calcul SHA-256 nécessite un contexte sécurisé.");
+    const digest = await crypto.subtle.digest("SHA-256", await record.file.arrayBuffer());
+    const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const payload = window.WarResultsIdentityAssistModel.reviewExport(record, sha256);
+    download(payload, `${safeName(record.fileName)}-identity-review-private.json`);
+    status.textContent = "Revue Identité exportée sur cet appareil. Aucune publication n’a eu lieu.";
+  }
+
   function exportValidated() {
     const payload = { schemaVersion: "1.0.0", status: "validated-locally-not-published", records: records.filter(r => r.state === "validated").map(r => r.output) };
     if (!payload.records.length) return;
@@ -1373,7 +1401,7 @@
   }
 
   function saveDrafts() {
-    try { sessionStorage.setItem(KEY, JSON.stringify(records.map(r => ({ fileName: r.fileName, state: r.state, output: r.output || null, values: r.values, fields: r.fields, date: r.date, corrected: r.corrected, zoneOverrides: r.zoneOverrides || {}, confirmed: false, analysis: r.analysis ? { metrics: r.analysis.metrics, warnings: r.analysis.warnings } : null, rawText: r.rawText, warnings: r.warnings })))); }
+    try { sessionStorage.setItem(KEY, JSON.stringify(records.map(r => ({ fileName: r.fileName, state: r.state, output: r.output || null, values: r.values, fields: r.fields, date: r.date, corrected: r.corrected, identityReviewInitial: r.identityReviewInitial || null, zoneOverrides: r.zoneOverrides || {}, confirmed: false, analysis: r.analysis ? { metrics: r.analysis.metrics, warnings: r.analysis.warnings } : null, rawText: r.rawText, warnings: r.warnings })))); }
     catch (_) { status.textContent = "Espace de brouillon temporaire saturé; les données restent dans cette page. N’efface pas la page avant export local."; }
   }
   function restoreDrafts() {

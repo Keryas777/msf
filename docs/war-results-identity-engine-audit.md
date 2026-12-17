@@ -1118,3 +1118,9 @@ Les détails par capture, les masques, les références et les libellés visuels
 - L’archive de qualification ne contient que les chemins de source explicitement sélectionnés; aucune capture, police ou bibliothèque propriétaire n’est ajoutée.
 - La PR #707 reste ouverte, en brouillon, non fusionnée. Aucun moteur de production ni déploiement n’a été modifié.
 - Les workflows historiques de capacités MSF ont également été déclenchés par les mises à jour de branche et restent en échec; leurs fichiers sont inchangés et leur cause n’a pas été examinée dans ce chantier Identité.
+
+## Synchronisation et export de revue privée — 2026-12-17
+
+La branche a été synchronisée avec main (base main `97258c1a8efa924adc4a0d8d5667f8661a856318`). Le conflit HTML du laboratoire a été résolu en conservant les scripts récents de main et le volet Identité. Les moteurs Numérique et Résultat restent identiques à main. La PR #707 demeure en brouillon. La qualification Identité du commit de synchronisation a réussi dans [le run 50048304963](https://github.com/Keryas777/msf/actions/runs/50048304963). Deux workflows historiques de capacités MSF ont échoué sur ce push, hors périmètre.
+
+Le volet de revue propose désormais une édition par point de code, en conservant les marques combinatoires et les caractères hors du plan multilingue de base. L’export privé local calcule le SHA-256 des octets originaux et conserve la proposition initiale, les alternatives, les coordonnées, les couleurs, les diagnostics disponibles, les corrections et les points de code. Une confirmation visuelle ne fournit aucune certification Unicode officielle. L’export nécessite encore le fichier original et un contexte sécurisé pour SHA-256. Aucun envoi distant n’est effectué.

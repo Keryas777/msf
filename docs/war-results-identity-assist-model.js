@@ -86,6 +86,68 @@
     return `${labels[reason] || reason}${details.length ? ` — ${details.join(", ")}` : ""}`;
   }
 
+  function codePoints(value) {
+    return Array.from(String(value ?? ""), character => ({
+      character, codePoint: "U+" + character.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")
+    }));
+  }
+
+  function replaceCodePoint(value, index, replacement) {
+    const points = Array.from(String(value ?? ""));
+    if (!Number.isInteger(index) || index < 0 || index >= points.length) return points.join("");
+    points.splice(index, 1, ...Array.from(String(replacement ?? "")));
+    return points.join("");
+  }
+
+  function snapshot(record, key, result) {
+    const meta = result?.fields?.[key] || {};
+    const identity = result?.identity?.[key] || {};
+    return {
+      value: String(meta.value ?? ""),
+      alternatives: alternativesFor(meta, identity),
+      richName: richNameFor(meta, identity).map(segment => ({ ...segment })),
+      uncertainty: uncertaintyFor(meta, identity),
+      confidence: meta.confidence ?? identity.confidence ?? null,
+      colorUncertain: Boolean(meta.colorUncertain || identity.colorUncertain),
+      source: sourceFor(meta, identity),
+      rect: result?.zones?.[key]?.rect ? { ...result.zones[key].rect } : null,
+      diagnostics: identity.diagnostics || meta.identityDiagnostics || null,
+      engineVersion: result?.metrics?.engines?.identity?.[key]?.version ||
+        identity.diagnostics?.version || null
+    };
+  }
+
+  function reviewExport(record, sha256) {
+    if (!/^[a-f0-9]{64}$/i.test(sha256 || "")) throw new Error("Empreinte SHA-256 originale indisponible.");
+    const fields = ["localAlliance", "opponentAlliance"].map(key => {
+      const initial = record.identityReviewInitial?.[key] || null;
+      const value = String(record.values?.[key] ?? "");
+      const meta = record.fields?.[key] || {};
+      return {
+        field: key, initial, currentRect: record.analysis?.zones?.[key]?.rect || initial?.rect || null,
+        current: { value, codePoints: codePoints(value), corrected: Boolean(record.corrected?.includes(key)),
+          colors: richNameFor(meta, record.analysis?.identity?.[key] || {}),
+          colorUncertain: Boolean(meta.colorUncertain), state: stateFor(record, key, meta) },
+        initialCodePoints: codePoints(initial?.value || ""),
+        officialUnicodeCertification: null
+      };
+    });
+    return { schemaVersion: 1, scope: "private-identity-human-review", captureSha256: sha256.toLowerCase(),
+      engine: "War Results Vision Identité", reviewModelVersion: "1.0.0",
+      humanVisualConfirmation: Boolean(record.confirmed && record.state === "validated"),
+      officialUnicodeCertification: null, fields };
+  }
+
+  function codePointEditor(value, key, id) {
+    const points = codePoints(value);
+    if (!points.length) return "";
+    return `<details class="identity-point-editor"><summary>Examiner ou corriger les caractères Unicode</summary>
+      <p>Chaque ligne représente un point de code, y compris les marques combinatoires.</p>
+      ${points.map((point, index) => `<div class="identity-point-row"><span>${index + 1} · ${html(point.codePoint)}</span>
+        <input aria-label="Remplacement du point de code ${index + 1}" value="${html(point.character)}">
+        <button type="button" data-action="replace-identity-point" data-id="${html(id)}" data-field="${html(key)}" data-index="${index}">Appliquer</button></div>`).join("")}</details>`;
+  }
+
   function renderReviewHtml(record, key) {
     const meta = record?.fields?.[key] || {};
     const identity = identityData(record, key);
@@ -124,10 +186,11 @@
       <p><strong>Lecture proposée :</strong> ${html(value || "aucune")}</p>
       <p><strong>Source :</strong> ${html(source)}${Number.isFinite(meta.confidence ?? identity.confidence) ? ` · score OCR ${Math.round(meta.confidence ?? identity.confidence)} %` : ""}</p>
       ${alternativesHtml}${colorsHtml}${symbolHtml}${uncertaintyHtml}${coverageHtml}
+      ${codePointEditor(value, key, record?.id || "")}
       <p class="identity-assist-certification"><strong>Identité Unicode officielle :</strong> non certifiée. La correction ou validation visuelle confirme seulement le texte affiché; elle ne tranche pas les homoglyphes indiscernables.</p>
       <details><summary>Provenance de la proposition</summary><pre>${html(JSON.stringify(evidence, null, 2))}</pre></details>
     </section>`;
   }
 
-  return { stateFor, uncertaintyLabel, spatialCoverageFor, renderReviewHtml };
+  return { stateFor, uncertaintyLabel, spatialCoverageFor, renderReviewHtml, codePoints, replaceCodePoint, snapshot, reviewExport };
 });

@@ -85,3 +85,26 @@ test("missing spatial coverage is disclosed instead of inferred", () => {
   });
   assert.match(model.renderReviewHtml(record, "opponentAlliance"), /non disponible dans ces diagnostics/u);
 });
+
+test("private review keeps initial evidence and exact code points after human edits", () => {
+  const record = reviewRecord({ id: "fixture", state: "validated", confirmed: true, corrected: ["opponentAlliance"] });
+  record.identityReviewInitial = {
+    opponentAlliance: model.snapshot(record, "opponentAlliance", {
+      fields: record.fields, analysis: {}, identity: record.analysis.identity,
+      zones: { opponentAlliance: { rect: { x: 1, y: 2, width: 3, height: 4 } } }
+    })
+  };
+  record.values.opponentAlliance = "AΑe\u0301😀";
+  const exported = model.reviewExport(record, "A".repeat(64));
+  const field = exported.fields[1];
+  assert.equal(field.initial.value, "A<Α");
+  assert.deepEqual(field.initial.rect, { x: 1, y: 2, width: 3, height: 4 });
+  assert.deepEqual(field.current.codePoints.map(point => point.codePoint), ["U+0041", "U+0391", "U+0065", "U+0301", "U+1F600"]);
+  assert.equal(field.officialUnicodeCertification, null);
+  assert.equal(exported.captureSha256, "a".repeat(64));
+  assert.equal(exported.humanVisualConfirmation, true);
+  assert.throws(() => model.reviewExport(record, "bad"));
+  assert.equal(model.replaceCodePoint("A😀e\u0301", 1, "Α"), "AΑe\u0301");
+  assert.equal(model.replaceCodePoint("A😀", 1, ""), "A");
+  assert.match(model.renderReviewHtml(record, "opponentAlliance"), /replace-identity-point/u);
+});

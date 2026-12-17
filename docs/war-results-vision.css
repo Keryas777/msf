@@ -304,3 +304,7 @@
 #runNumericReferenceProfileButton{width:100%;margin:8px 0}
 #numericEngineLab{border-color:#546b9b}
 #templateMatchingResults>.tm-field{margin:8px 0}
+
+.identity-point-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}
+.identity-point-row input{width:5rem;min-width:0}
+.identity-point-row button{min-height:36px}
