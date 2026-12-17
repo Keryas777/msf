@@ -22,11 +22,15 @@ const option = name => {
   return process.argv[at+1];
 };
 const capture = option("--capture"), output = option("--output"), tessdata = option("--tessdata");
+const fullReview = process.argv.includes("--full-review");
+const selectedBrowser = option("--browser");
 if (!tessdata) throw Error("Provide --tessdata with an English traineddata file.");
 if (capture && !output) throw Error("Use --output with --capture. Keep the report private.");
 if (capture && !/\.(?:png|jpe?g)$/iu.test(capture)) throw Error("The lab accepts PNG and JPEG.");
 const field = option("--field") || "opponentAlliance";
 if (!["opponentAlliance","localAlliance"].includes(field)) throw Error("Choose an Identity field.");
+const browsers = [chromium, webkit].filter(type => !selectedBrowser || type.name() === selectedBrowser);
+if (!browsers.length) throw Error("Choose chromium or webkit.");
 const rect = option("--rect")?.split(",").map(Number);
 if (rect && (rect.length !== 4 || rect.some(value => !Number.isInteger(value) || value < 0) ||
              rect[2] < 2 || rect[3] < 2)) throw Error("Use --rect x,y,width,height.");
@@ -82,8 +86,104 @@ async function synthetic(page) {
   return { name:"identity-test.png", mimeType:"image/png", buffer:Buffer.from(bytes,"base64") };
 }
 
+// Linux PSS includes the browser processes and JS/WASM workers, plus the Node
+// harness. Proportional accounting avoids counting shared pages at full size.
+function procFile(pid, name) {
+  try {
+    return fs.readFileSync(`/proc/${pid}/${name}`,"utf8");
+  } catch {
+    return "";
+  }
+}
+
+function processTreePss() {
+  if (process.platform !== "linux") return null;
+  const childrenByParent = new Map();
+  for (const pid of fs.readdirSync("/proc").filter(name => /^\d+$/u.test(name))) {
+    const parent = /^PPid:\s+(\d+)/mu.exec(procFile(pid,"status"))?.[1];
+    if (!parent) continue;
+    if (!childrenByParent.has(parent)) childrenByParent.set(parent,[]);
+    childrenByParent.get(parent).push(pid);
+  }
+  const descendants = [String(process.pid)];
+  for (const pid of descendants) descendants.push(...(childrenByParent.get(pid) || []));
+  const readings = descendants.map(pid => /^Pss:\s+(\d+)/mu.exec(procFile(pid,"smaps_rollup"))?.[1]);
+  // An inaccessible process would make this total misleading.
+  return descendants.length > 1 && readings.every(Boolean)
+    ? readings.reduce((total, value) => total + Number(value),0)
+    : null;
+}
+
+async function downloadJson(page, button) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"), button.click()
+  ]);
+  return JSON.parse(fs.readFileSync(await download.path(),"utf8"));
+}
+
+async function runIdentityLab(page) {
+  const laboratory = page.locator("#identityEngineLab");
+  await laboratory.locator("summary").first().click();
+  const start = performance.now();
+  await laboratory.locator("#runIdentityEngineLabButton").click();
+  const cards = laboratory.locator(".lab-result-card");
+  await cards.first().waitFor({ timeout:120000 });
+  const firstResultMs = Math.round(performance.now()-start);
+  await page.waitForFunction(() => document.querySelector("#labProgress").hidden &&
+    document.querySelectorAll("#labResults .lab-result-card").length === 2,null,{ timeout:120000 });
+  const readyMs = Math.round(performance.now()-start);
+  const payload = await downloadJson(page,laboratory.locator("#exportLabJsonButton"));
+  assert.deepEqual(payload.records.map(record => record.field).sort(),["localAlliance","opponentAlliance"]);
+  for (const record of payload.records) {
+    assert.equal(record.engine,"identity");
+    assert.ok(record.diagnostic.identityDiagnostics.calls.some(call => call.psm === 11));
+    assert.ok(record.diagnostic.locator.rect.width > 0);
+  }
+  return { firstResultMs, readyMs, payload };
+}
+
+async function downloadReview(page, card, sha) {
+  const payload = await downloadJson(page,card.locator('[data-action="export-identity-review"]'));
+  assert.equal(payload.captureSha256,sha);
+  assert.equal(payload.humanVisualConfirmation,false);
+  assert.equal(payload.officialUnicodeCertification,null);
+  return payload;
+}
+
+async function exerciseReview(page, card, sha, initial) {
+  const zooms = card.locator(".identity-uncertain-windows");
+  const zoomCount = await zooms.count();
+  for (const zoom of await zooms.all()) {
+    await zoom.locator("summary").click();
+    assert.match(await zoom.getByRole("img").first().evaluate(el => getComputedStyle(el).backgroundImage), /data:image\//u);
+  }
+  const candidates = [field, ...initial.fields.map(entry => entry.field).filter(key => key !== field)];
+  const editedField = candidates.find(key => initial.fields.some(entry => entry.field === key && entry.current.value));
+  if (!editedField) return { zoomCount, correction: "unavailable-empty-ocr" };
+  const wrap = card.locator(`[data-field-wrap="${editedField}"]`);
+  const input = wrap.locator(`input[data-field="${editedField}"]`);
+  const before = Array.from(await input.inputValue());
+  const replacement = "\u{1D400}\u0301";
+  await wrap.locator(".identity-point-editor summary").click();
+  const row = wrap.locator(".identity-point-row").first();
+  await row.locator("input").fill(replacement);
+  await row.locator("button").click();
+  const edited = replacement + before.slice(1).join("");
+  assert.equal(await input.inputValue(),edited);
+  const checked = await downloadReview(page,card,sha);
+  const entry = checked.fields.find(entry => entry.field === editedField);
+  assert.equal(entry.current.value,edited);
+  assert.equal(entry.current.corrected,true);
+  assert.deepEqual(entry.current.codePoints.slice(0,2).map(point => point.codePoint),["U+1D400","U+0301"]);
+  assert.equal(entry.current.state,"human-correction-pending");
+  assert.deepEqual(entry.initial,initial.fields.find(entry => entry.field === editedField).initial);
+  return { zoomCount, correction: "simulated-edit-round-trip", editedField, checked };
+}
+
 async function browserRun(type, origin) {
-  const browser = await type.launch();
+  const executablePath = type === chromium && process.env.IDENTITY_CHROMIUM_PATH;
+  const browser = await type.launch(executablePath ? { executablePath } : {});
+  let memoryTimer;
   try {
     const mobile = devices[type === webkit ? "iPhone 13" : "Pixel 7"];
     const context = await browser.newContext({ ...mobile, acceptDownloads:true, serviceWorkers:"block" });
@@ -93,11 +193,21 @@ async function browserRun(type, origin) {
         ? route.continue() : route.abort();
     });
     const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror",error => pageErrors.push(error.message));
     await page.goto(origin+"/war-results-vision.html");
     const file = capture
       ? { name:path.basename(capture), mimeType:/\.png$/iu.test(capture) ? "image/png" : "image/jpeg",
         buffer:fs.readFileSync(capture) }
       : await synthetic(page);
+    const baselineKiB = capture ? processTreePss() : null;
+    let sampledPeakKiB = baselineKiB;
+    const sampleMemory = () => {
+      const sample = processTreePss();
+      if (sample !== null) sampledPeakKiB = Math.max(sampledPeakKiB ?? 0,sample);
+    };
+    if (baselineKiB !== null) memoryTimer = setInterval(sampleMemory,250);
+    const importStart = performance.now();
     await page.locator("#captureInput").setInputFiles(file);
     const sha = crypto.createHash("sha256").update(file.buffer).digest("hex");
     const result = await page.evaluate(async ({ key, rect, synth }) => {
@@ -108,39 +218,59 @@ async function browserRun(type, origin) {
       const digest = await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
       const sha256 = Array.from(new Uint8Array(digest),n => n.toString(16).padStart(2,"0")).join("");
       const engine = window.WarResultsVisionEngine;
-      const safe = rect ? { x:rect[0],y:rect[1],width:rect[2],height:rect[3] }
-        : synth ? { x:0,y:0,width:700,height:130 } : (await engine.locateLaboratoryField(file,key)).rect;
+      const locationStart = performance.now();
+      const location = rect ? { method:"provided-rect",rect:{ x:rect[0],y:rect[1],width:rect[2],height:rect[3] } }
+        : synth ? { method:"synthetic",rect:{ x:0,y:0,width:700,height:130 } }
+          : await engine.locateLaboratoryField(file,key);
+      const locationMs = Math.round(performance.now()-locationStart);
       try {
         const started = performance.now();
-        const data = await engine.analyzeField(file,key,safe);
+        const data = await engine.analyzeField(file,key,location.rect);
         const { preview, sourcePreview, ...diagnostic } = data;
-        return { sha256, durationMs:Math.round(performance.now()-started), diagnostic };
+        return { sha256, location, locationMs, durationMs:Math.round(performance.now()-started), diagnostic };
       } finally { await engine.release(); }
     }, { key:field, rect, synth:!capture });
+    result.importToFirstReadingMs = Math.round(performance.now()-importStart);
     assert.equal(result.sha256,sha);
     assert.ok(result.diagnostic.identityDiagnostics.calls.some(call => call.psm === 11));
-    if (capture && process.argv.includes("--full-review")) {
+    if (capture && fullReview) {
+      if (!rect) result.identityLab = await runIdentityLab(page);
+      const reviewStart = performance.now();
       await page.locator("#analyzeButton").click();
       const card = page.locator(".result-card").first();
       await card.locator('[data-action="export-identity-review"]:enabled').waitFor({ timeout:120000 });
-      const exportButton = card.locator('[data-action="export-identity-review"]');
-      const [download] = await Promise.all([page.waitForEvent("download"),exportButton.click()]);
-      const payload = JSON.parse(fs.readFileSync(await download.path(),"utf8"));
-      assert.equal(payload.captureSha256,sha);
-      assert.equal(payload.humanVisualConfirmation,false);
-      result.privateReview = payload;
+      result.fullReviewReadyMs = Math.round(performance.now()-reviewStart);
+      result.privateReview = await downloadReview(page,card,sha);
+      result.reviewInteraction = await exerciseReview(page,card,sha,result.privateReview);
     }
     if (!capture) assert.match(result.diagnostic.value,/VISION\s+TEST/iu);
-    return { browser:type.name(),mobileEmulation:true,engine:"real-tesseract-js-5.0.0",...result };
-  } finally { await browser.close(); }
+    assert.deepEqual(pageErrors,[]);
+    if (baselineKiB !== null) {
+      sampleMemory();
+      result.memory = { metric:"linux-process-tree-pss", intervalMs:250, baselineKiB, sampledPeakKiB };
+    } else result.memory = null;
+    return { browser:type.name(),browserVersion:browser.version(),mobileEmulation:true,engine:"real-tesseract-js-5.0.0",...result };
+  } finally { clearInterval(memoryTimer); await browser.close(); }
 }
 
 server.listen(0,"127.0.0.1",async () => {
   const origin = "http://127.0.0.1:"+server.address().port;
   try {
     const results = [];
-    for (const browser of [chromium,webkit]) results.push(await browserRun(browser,origin));
-    if (output) fs.writeFileSync(output,JSON.stringify({ version:1,fixture:capture ? "private" : "synthetic",results },null,2));
+    for (const browser of browsers) {
+      try { results.push(await browserRun(browser,origin)); }
+      catch (error) {
+        if (!capture) throw error;
+        results.push({ browser:browser.name(), error:String(error.stack || error) });
+        process.exitCode = 1;
+      }
+    }
+    if (output) fs.writeFileSync(output,JSON.stringify({ version:2,fixture:capture ? "private" : "synthetic",
+      languageSha256:crypto.createHash("sha256").update(rawLanguage).digest("hex"), results },null,2),{ mode:0o600 });
+    if (process.exitCode) {
+      console.error("Private browser replay reported failures. See the private output.");
+      return;
+    }
     process.stdout.write(JSON.stringify({ replay:"passed", browsers:results.map(result => result.browser),
       fixture:capture ? "private" : "synthetic" })+"\n");
   } catch (error) {

@@ -179,3 +179,17 @@ node experiments/war-result-recognition/tools/identity-reference-preselection-st
 Tous les manifests, captures, bibliothèques, masques, requêtes OCR et sorties détaillées sont privés, y compris les fichiers portant un suffixe « public » lorsqu’ils contiennent des noms ou des preuves dérivées des captures. Les groupes sont construits avant lecture des étiquettes, utilisées ensuite uniquement pour l’évaluation. Les mesures de rang sont des comptes sur toutes les positions; toujours publier à côté la couverture des caractères attendus. La concordance de plusieurs préparations OCR demeure une preuve corrélée et ne suffit pas à autoriser une acceptation automatique.
 
 Le volet d’aide à la revue du laboratoire commun est un module statique Vanilla chargé avant l’application Vision. Les tests de données simulées vérifient l’échappement HTML, les états de revue, les incertitudes, les couleurs inconnues et l’absence de certification Unicode. Il réutilise le parcours de capture et d’édition du laboratoire; il ne change pas les moteurs Numérique ou Résultat.
+
+## Vérification des caractères absents des atlas
+
+Avec UnityPy et fontTools installés localement, comparer le diagnostic d’absence aux tables Unicode des ressources Font du même build Unity.
+
+```bash
+python3 experiments/war-result-recognition/tools/identity-font-coverage.py \
+  --unity-data /chemin/prive/msf-10.5.0.data.gz \
+  --native-packs /chemin/prive/native-packs.json \
+  --diagnosis /chemin/prive/hypothesis-diagnosis-private.json \
+  --output /chemin/prive/font-coverage-private.json
+```
+
+Le rapport décrit les correspondances dans les tables cmap et la provenance du build. La présence d’un caractère donne un point de départ pour le contrôle visuel. Le test doit ensuite vérifier la police utilisée à l’écran et les ambiguïtés entre glyphes. Pour le parcours navigateur, suivre `docs/war-results-identity-qualification-privee.md`.
