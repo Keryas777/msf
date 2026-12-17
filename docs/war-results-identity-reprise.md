@@ -5,6 +5,9 @@
 - Les moteurs Numérique et Résultat sont conservés. Les expériences de rendu restent hors ligne. Le volet de revue est local, sans publication.
 - Le journal `docs/war-results-identity-engine-audit.md` décrit les résultats et les essais rejetés. Les rapports par position et les images restent privés.
 
+- Dernier code qualifié `a703a9c92ce05d3ac133495360faa6acc598aa0d`, run 50054923308 réussi sur Node, Python, Chromium et WebKit, avec revue mobile émulée. Le commit suivant ne contient que le compte rendu de qualification.
+- Les rapports détaillés et planches visuelles sont conservés dans la bibliothèque privée sous `identity-visual-reconstruction-2026-12-17-private.zip`. Les sources de police et captures restent hors dépôt.
+
 ## Reproduction
 
 Depuis la racine du dépôt, remplacer les chemins entre chevrons par les fichiers privés appropriés.

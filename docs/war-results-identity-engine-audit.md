@@ -1165,3 +1165,11 @@ Le script `identity-render-color-space-ablation.py` mesure la fidélité des pix
 La qualification du commit `7a4abe8d4372217b083da9be0d218ab41ad2f781` a réussi dans le [run 50053566436](https://github.com/Keryas777/msf/actions/runs/50053566436). Chromium et WebKit ont exécuté le parcours réel de l’interface avec une image synthétique et une réponse OCR simulée, jusqu’au téléchargement et à la vérification du SHA-256. La nouvelle campagne ajoute des profils mobiles émulés. Aucun appareil physique n’a été testé. L’empreinte du fichier moteur est vérifiée par un test et inscrite dans l’export privé.
 
 La revue affiche aussi des agrandissements proportionnels des positions où les alternatives de même longueur divergent ou où un symbole est signalé incertain. Ces fenêtres sont des repères estimés et ne certifient pas les frontières des glyphes. La qualification `50054394051` a réussi pour Node, Python, Chromium et WebKit, y compris les profils mobiles émulés. Les tests de ces nouvelles fenêtres sont inclus dans la qualification suivante.
+
+### Qualification finale de la campagne
+
+Le commit `a703a9c92ce05d3ac133495360faa6acc598aa0d` a passé Node, les tests Python synthétiques, Chromium et WebKit dans le [run 50054923308](https://github.com/Keryas777/msf/actions/runs/50054923308). Les essais de revue ont réussi sur les profils bureau et les profils mobiles émulés Pixel et iPhone. Ils utilisent une réponse OCR simulée et ne qualifient ni la précision sur de nouvelles captures ni les appareils physiques.
+
+L’empreinte SHA-256 du paquet natif utilisé correspond à celle de la campagne de descripteurs archivée. Le `sourceHash` unique des références correspond aux octets du fichier Unity fourni. Les signatures des ressources ont été vérifiées avant usage. Les fichiers marqués `.gz` fournis portent ici les signatures du contenu déjà décompressé. Le paquet privé de résultats conserve les planches de comparaison et les rapports détaillés hors du dépôt.
+
+Aucune stratégie de correction automatique n’est activée. La prochaine qualification indépendante dépend de la vérification des séances et identités des captures en quarantaine. Le corpus historique reste réservé au développement.
