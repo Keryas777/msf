@@ -46,6 +46,7 @@
   let locatorComparisonSummary = [];
   let laboratorySummary = [];
   const liveLabDiagnostics = new Map();
+  let identityPackFile=null, identitySelectedPack=null, identityPackLoading=false, identityExperimentResults=[];
   let zoneDrag = null;
 
   restoreDrafts();
@@ -66,6 +67,40 @@
     labEngineSelect.value = "identity";
     renderLaboratoryFields("identity");
     runRecognitionLaboratory().catch(showGlobalError);
+  });
+  $("#identityPackInput")?.addEventListener("change", async event => {
+    const select=$("#identityPackSelect"), message=$("#identityExperimentStatus");
+    identityPackFile=null; identitySelectedPack=null; identityPackLoading=false;
+    select.replaceChildren(new Option("Aucune", "")); select.disabled=true;
+    const file=event.target.files?.[0]; if(!file)return;
+    try {
+      if(file.size>32*1024*1024)throw new Error("Fichier de références supérieur à 32 Mio.");
+      const packs=JSON.parse(await file.text());
+      if(!Array.isArray(packs)||packs.length>100||packs.some(p=>!p||typeof p.id!=="string"||
+        !Array.isArray(p.references)||p.references.length>10000))throw new Error("Format de références invalide.");
+      if(event.target.files?.[0]!==file)return;
+      identityPackFile=file;
+      packs.forEach((p,i)=>select.add(new Option(p.id,String(i))));
+      select.disabled=false; message.textContent="Références chargées localement. Choisis une police pour le classement visuel.";
+    } catch(error) { message.textContent=errorMessage(error); }
+  });
+  $("#identityPackSelect")?.addEventListener("change", async event=>{
+    const file=identityPackFile, index=event.target.value, message=$("#identityExperimentStatus");
+    identitySelectedPack=null;
+    if(index===""||!file){identityPackLoading=false;updateLaboratoryControls();return;}
+    identityPackLoading=true;updateLaboratoryControls();
+    try {
+      const pack=JSON.parse(await file.text())[Number(index)];
+      if(identityPackFile===file&&event.target.value===index){
+        identitySelectedPack=pack; message.textContent="Police sélectionnée en mémoire locale.";
+      }
+    } catch(error) { message.textContent=errorMessage(error); }
+    finally { identityPackLoading=false;updateLaboratoryControls(); }
+  });
+  $("#runIdentityExperiment")?.addEventListener("click", () => runIdentityExperiment().catch(showGlobalError));
+  $("#exportIdentityExperiment")?.addEventListener("click", () => {
+    if(identityExperimentResults.length)download({kind:"private-identity-experiment",version:1,
+      results:identityExperimentResults},"identity-experiment-private.json");
   });
   labFields.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-lab-select]"); if (!button) return;
@@ -292,6 +327,8 @@
     runLabButton.disabled = analyzing || !fields.length || !records.some((record) => record.file);
     const identityButton = $("#runIdentityEngineLabButton");
     if (identityButton) identityButton.disabled = analyzing || !records.some((record) => record.file);
+    const experimentButton=$("#runIdentityExperiment");
+    if(experimentButton)experimentButton.disabled=analyzing||identityPackLoading||!records.some(record=>record.file);
     numericLocalizationButton.disabled = analyzing || labEngineSelect.value !== "numeric" || !fields.length || !records.some((record) => record.file);
     const hasEngineDiagnostics = laboratorySummary.some((entry) => entry.engine === labEngineSelect.value);
     $("#copyLabJsonButton").disabled = !hasEngineDiagnostics;
@@ -704,6 +741,44 @@
     scoreColorMeasurements.splice(0);
     scoreLocatorResults.innerHTML = ""; scoreV020Results.innerHTML = "";
     $("#scoreLocatorStatus").textContent = "Diagnostics de localisation des scores effacés."; updateLaboratoryControls();
+  }
+
+  async function runIdentityExperiment() {
+    if(analyzing)return;
+    const pending=records.filter(record=>record.file);
+    if(!pending.length)return;
+    const packs=identitySelectedPack?[identitySelectedPack]:[];
+    const message=$("#identityExperimentStatus"), output=$("#identityExperimentResults");
+    identityExperimentResults=[]; output.textContent=""; analyzing=true; updateLaboratoryControls();
+    $("#exportIdentityExperiment").disabled=true;
+    const started=performance.now();
+    try {
+      for(const record of pending)for(const field of ["localAlliance","opponentAlliance"]){
+        message.textContent=record.fileName+" — "+LABELS[field]+"…";
+        try {
+          const locator=await WarResultsVisionEngine.locateIdentityExperiment(record.file,field);
+          const proposal=await WarResultsVisionEngine.analyzeField(record.file,field,locator.rect);
+          const item={file:record.fileName,field,locator,ocr:{value:proposal.value,confidence:proposal.confidence,
+            alternatives:proposal.alternatives,richName:proposal.richName,colorUncertain:proposal.colorUncertain,
+            diagnostics:proposal.identityDiagnostics}};
+          if(packs.length){
+            const t=performance.now();
+            item.visual=await WarResultsVisionEngine.rankIdentityExperiment(record.file,locator.rect,proposal,packs);
+            item.visualMs=Math.round(performance.now()-t);
+          }
+          identityExperimentResults.push(item);
+        } catch(error) { identityExperimentResults.push({file:record.fileName,field,error:errorMessage(error)}); }
+        output.textContent=JSON.stringify(identityExperimentResults.map(r=>({file:r.file,field:r.field,
+          rect:r.locator?.rect,baseline:r.locator?.baseline,ocr:r.ocr?.value,visual:r.visual?.ranked?.slice(0,3),
+          suggestion:r.visual?.suggestion,visualMs:r.visualMs,error:r.error})),null,2);
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      message.textContent="Essai terminé en "+Math.round(performance.now()-started)+" ms. Aucune correction automatique.";
+    } finally {
+      try { await WarResultsVisionEngine.release(); } catch(_) {}
+      analyzing=false; updateLaboratoryControls();
+      $("#exportIdentityExperiment").disabled=!identityExperimentResults.length;
+    }
   }
 
   async function runRecognitionLaboratory() {

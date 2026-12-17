@@ -1219,3 +1219,26 @@ L’audit hors ligne du build privé retrouve, dans les tables cmap des polices 
 | Pic PSS observé de l’arbre de processus Playwright | 656–671 Mio | 992–1 153 Mio |
 
 Le pic PSS est échantillonné toutes les 250 ms sous Linux, programme de rejeu inclus. La mesure sur Safari iPhone reste à réaliser. Le moteur navigateur fournit des lectures OCR et une estimation de couleur. Le classement visuel combiné reste un résultat hors ligne. Le dossier privé conserve les sorties par navigateur, la provenance des captures et les bornes du contrôle géométrique.
+# Campagne de localisation et de classement visuel expérimental
+
+La localisation de guerre propose plusieurs rectangles à partir de la structure colorée du bandeau et conserve le rectangle proportionnel de secours. La méthode reste expérimentale et s’active dans le laboratoire. Les moteurs Numérique et Résultat conservent leurs algorithmes.
+
+Sur quatre champs de deux captures de développement, le rejeu Tesseract CLI en PSM 7 donne 22 erreurs pour le témoin proportionnel, 15 pour la proposition adaptative et 3 pour les rectangles manuels. Les transcriptions sont provisoires. Les insertions et suppressions sont détaillées dans le rapport privé. Ce témoin proportionnel représente le chemin sans ancrages OCR. Le rejeu navigateur reste nécessaire pour d’autres dispositions.
+
+Le nouvel essai de projection des lignes de classement est rejeté. Sur 40 champs historiques, PSM 11 donne 418 erreurs et 4 noms exacts contre 101 erreurs et 21 exacts pour le témoin fixe. Les rectangles manuels donnent 170 erreurs et 17 exacts avec ces annotations. Le modèle CLI, les annotations et la préparation diffèrent du benchmark historique. Les lignes signalées en bordure restent incertaines. Aucun changement du localisateur de classement n’est activé.
+
+## Typographie
+
+L’inventaire de la ressource Unity trouve 30 objets TMP_FontAsset, 311 composants TextMeshProUGUI et un objet TMP_Settings. Les 311 composants possèdent au moins une référence résolue vers un TMP_FontAsset. Une liste sérialisée de 17 références est repérée dans les paramètres TMP. Le nom exact du champ et son ordre effectif de substitution à l’exécution restent à confirmer avec les schémas de types correspondants. Les pointeurs isolés dans les données brutes sont des candidats, avec risque de correspondances fortuites.
+
+La génération générale depuis les tables cmap produit des références privées sur des plages Unicode explicites, sans utiliser les réponses attendues. Trois polices donnent 1 714 scalaires distincts dont 1 146 absents de l’union des atlas étudiés. Pour la police présente sous le même nom dans les deux ensembles, 219 glyphes sont comparés avec un score médian de 0,866. Une égalité de nom ne prouve pas la sélection effective en jeu. Les références et polices restent hors dépôt.
+
+## Classement navigateur
+
+Le rendu bitmap et son alignement borné disposent d’une référence Python et d’un test de parité sur des données synthétiques. Le score utilise Dice et des pénalités de largeur et de glyphes manquants. Cette version ne reproduit pas toutes les distances ni le rendu du classement hors ligne historique. Les poids et seuils ne sont pas calibrés. Une police privée peut être chargée localement pour l’essai. La correction automatique reste désactivée.
+
+Le laboratoire a été exécuté avec le véritable OCR sur deux captures de développement dans Chromium et WebKit. Chaque champ a fourni une seule hypothèse dans ces essais. Le classement ne démontre donc aucun gain de reconnaissance. Les résultats détaillés, les temps et les mesures mémoire restent dans le rapport privé. Les mesures PSS concernent l’arbre de processus Playwright et ne mesurent pas la mémoire réelle d’un iPhone.
+
+La revue permet maintenant d’ouvrir l’image entière lorsque les alternatives ne donnent pas de position exploitable. Les divergences de longueur proposent un repère estimé. Aucun repère n’est présenté comme une frontière de glyphe certifiée.
+
+Sur trois exécutions successives dans le même contexte, le PSS de l’arbre Playwright à la fin de chaque essai est resté entre 394 et 419 Mio dans Chromium. Dans WebKit il est passé d’environ 847 à 936 Mio. Trois répétitions ne permettent pas de conclure à une fuite. Le pic échantillonné a atteint environ 625 et 1 124 Mio respectivement. Le laboratoire libère le worker et les canvas temporaires. La sélection conserve une seule police en mémoire. La mémoire d’un iPhone physique reste à mesurer.

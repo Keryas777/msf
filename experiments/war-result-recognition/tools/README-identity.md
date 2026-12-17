@@ -193,3 +193,19 @@ python3 experiments/war-result-recognition/tools/identity-font-coverage.py \
 ```
 
 Le rapport décrit les correspondances dans les tables cmap et la provenance du build. La présence d’un caractère donne un point de départ pour le contrôle visuel. Le test doit ensuite vérifier la police utilisée à l’écran et les ambiguïtés entre glyphes. Pour le parcours navigateur, suivre `docs/war-results-identity-qualification-privee.md`.
+# Localisation, typographie et classement navigateur
+
+Les captures et références sont fournies par des chemins privés. Ne jamais les ajouter au dépôt.
+
+```bash
+python3 experiments/war-result-recognition/tools/identity-unity-typography-audit.py --unity-data <unity-data> --output <audit-prive.json>
+python3 experiments/war-result-recognition/tools/identity-unity-font-references.py --unity-data <unity-data> --font <nom-police> --output <references-privees.json>
+python3 experiments/war-result-recognition/tools/identity-outline-qualification.py --native <packs-natifs.json> --outline <references-privees.json> --output <qualification-privee.json>
+python3 experiments/war-result-recognition/tools/identity-localization-study.py --manifest <manifest-prive.json> --images <dossier-prive> --output <etude-privee.json>
+```
+
+Le manifeste de localisation contient une entrée par champ avec `file`, `sha256`, `mode` (war ou ranking), `side`, `baseline`, `manual` et éventuellement `label`. Les rectangles utilisent x, y, width et height en pixels de l’original. Les labels sont des transcriptions provisoires à vérifier visuellement.
+
+Pour le rejeu navigateur, ajouter `--identity-experiment --experiment-pack <references-privees.json> --experiment-repeat 3` à la commande de qualification OCR réelle. Le premier élément du fichier JSON est sélectionné. Les mesures PSS concernent l’arbre de processus Playwright.
+
+L’expérience de projection des lignes de classement a été rejetée. Le localisateur de guerre conserve ses hypothèses de secours. Le classement bitmap reste une aide expérimentale sans correction automatique.

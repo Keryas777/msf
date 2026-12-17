@@ -23,6 +23,10 @@ const option = name => {
 };
 const capture = option("--capture"), output = option("--output"), tessdata = option("--tessdata");
 const fullReview = process.argv.includes("--full-review");
+const identityExperiment = process.argv.includes("--identity-experiment");
+const experimentPack = option("--experiment-pack");
+const experimentRepeat=Number(option("--experiment-repeat")||1);
+if(!Number.isInteger(experimentRepeat)||experimentRepeat<1||experimentRepeat>8)throw Error("Repeat must be 1–8.");
 const selectedBrowser = option("--browser");
 if (!tessdata) throw Error("Provide --tessdata with an English traineddata file.");
 if (capture && !output) throw Error("Use --output with --capture. Keep the report private.");
@@ -155,7 +159,8 @@ async function exerciseReview(page, card, sha, initial) {
   const zoomCount = await zooms.count();
   for (const zoom of await zooms.all()) {
     await zoom.locator("summary").click();
-    assert.match(await zoom.getByRole("img").first().evaluate(el => getComputedStyle(el).backgroundImage), /data:image\//u);
+    const preview=await zoom.getByRole("img").first().evaluate(el => el.tagName==="IMG"?el.src:getComputedStyle(el).backgroundImage);
+    assert.match(preview, /data:image\//u);
   }
   const candidates = [field, ...initial.fields.map(entry => entry.field).filter(key => key !== field)];
   const editedField = candidates.find(key => initial.fields.some(entry => entry.field === key && entry.current.value));
@@ -233,6 +238,29 @@ async function browserRun(type, origin) {
     result.importToFirstReadingMs = Math.round(performance.now()-importStart);
     assert.equal(result.sha256,sha);
     assert.ok(result.diagnostic.identityDiagnostics.calls.some(call => call.psm === 11));
+    if(identityExperiment){
+      const lab=page.locator("#identityEngineLab");
+      await lab.locator("summary").first().click();
+      await lab.locator("details summary").last().click();
+      if(experimentPack){
+        await page.locator("#identityPackInput").setInputFiles(experimentPack);
+        await page.waitForFunction(()=>!document.querySelector("#identityPackSelect").disabled);
+        await page.locator("#identityPackSelect").selectOption("0");
+      }
+      const started=performance.now(),runs=[];
+      let payload;
+      for(let i=0;i<experimentRepeat;i++){
+        const runStart=performance.now();
+        await page.locator("#runIdentityExperiment").click();
+        await page.locator("#exportIdentityExperiment:enabled").waitFor({timeout:180000});
+        payload=await downloadJson(page,page.locator("#exportIdentityExperiment"));
+        runs.push({durationMs:Math.round(performance.now()-runStart),processTreePssKiB:processTreePss()});
+      }
+      assert.equal(payload.results.length,2);
+      assert.ok(payload.results.every(r=>!r.error),JSON.stringify(payload.results.map(r=>r.error)));
+      if(experimentPack)assert.ok(payload.results.every(r=>r.visual?.automaticCorrection===false));
+      result.identityExperiment={durationMs:Math.round(performance.now()-started),runs,payload};
+    }
     if (capture && fullReview) {
       if (!rect) result.identityLab = await runIdentityLab(page);
       const reviewStart = performance.now();

@@ -126,13 +126,17 @@ test("edited text does not inherit unverified color positions", () => {
   assert.equal(field.current.colorUncertain, true);
 });
 
-test("uncertain windows only estimate positions for comparable alternatives", () => {
+test("uncertain windows preserve estimated length disagreements and allow manual review", () => {
   assert.deepEqual(model.uncertainWindows("AΑB", ["AAB"])[0], { index: 1, start: 0, width: 3, total: 3 });
-  assert.deepEqual(model.uncertainWindows("ABC", ["ABCD"]), []);
+  assert.equal(model.uncertainWindows("ABC", ["ABCD"])[0].reason, "length-disagreement");
   const record = reviewRecord();
   record.analysis.zones = { opponentAlliance: { rect: { width: 100, height: 20 },
     sourcePreview: "data:image/png;base64,AAAA" } };
   assert.match(model.renderReviewHtml(record, "opponentAlliance"), /Agrandir les positions ambiguës/u);
+  record.fields.opponentAlliance.alternatives = [];
+  record.values.opponentAlliance = "";
+  record.analysis.identity.opponentAlliance.alternatives = [];
+  assert.match(model.renderReviewHtml(record, "opponentAlliance"), /Examiner manuellement la zone du nom/u);
   record.analysis.zones.opponentAlliance.sourcePreview = "javascript:alert(1)";
   assert.doesNotMatch(model.renderReviewHtml(record, "opponentAlliance"), /background-image/u);
 });

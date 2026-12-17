@@ -158,10 +158,19 @@
   function uncertainWindows(value, alternatives, symbols = []) {
     const base = Array.from(value || alternatives[0] || "");
     const positions = new Set();
+    const reasons = new Map();
     for (const alternative of alternatives) {
       const other = Array.from(alternative);
-      // Length changes cannot be located safely by proportional indexing.
-      if (other.length === base.length) other.forEach((char, index) => {
+      // Only common ends identify a possible interval after a length change.
+      // These are text positions, never measured glyph boundaries.
+      if (other.length !== base.length) {
+        let first = 0, last = 0;
+        while (first < Math.min(base.length, other.length) && base[first] === other[first]) first++;
+        while (last < Math.min(base.length, other.length) - first &&
+          base[base.length - 1 - last] === other[other.length - 1 - last]) last++;
+        const index = Math.min(Math.max(0, base.length - 1), first);
+        if (base.length) { positions.add(index); reasons.set(index, "length-disagreement"); }
+      } else other.forEach((char, index) => {
         if (char !== base[index]) positions.add(index);
       });
     }
@@ -173,7 +182,8 @@
     }
     const width = Math.min(3, base.length);
     return [...positions].slice(0, 6).map(index => ({
-      index, start: Math.max(0, Math.min(base.length - width, index - 1)), width, total: base.length
+      index, start: Math.max(0, Math.min(base.length - width, index - 1)), width, total: base.length,
+      ...(reasons.has(index) ? { reason: reasons.get(index) } : {})
     }));
   }
 
@@ -184,9 +194,12 @@
     if (typeof image !== "string" || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/u.test(image) ||
         !Number.isFinite(rect?.width) || !Number.isFinite(rect?.height) || rect.width <= 0 || rect.height <= 0) return "";
     const windows = uncertainWindows(value, alternatives, symbols);
-    if (!windows.length) return "";
+    if (!windows.length) return `<details class="identity-uncertain-windows"><summary>Examiner manuellement la zone du nom</summary>
+      <p>La lecture ne fournit pas de position ambiguë exploitable. L’image complète permet une vérification libre.</p>
+      <img alt="Zone source du nom, sans frontières de caractères certifiées" src="${html(image)}" style="max-width:100%;height:auto"></details>`;
     return `<details class="identity-uncertain-windows"><summary>Agrandir les positions ambiguës</summary>
       <p>Repères horizontaux approximatifs issus du texte, sans segmentation certifiée.</p>
+      <img alt="Zone source complète du nom" src="${html(image)}" style="max-width:100%;height:auto">
       ${windows.map(window => {
         const ratio = window.total / window.width;
         const position = window.total === window.width ? 0 : 100 * window.start / (window.total - window.width);

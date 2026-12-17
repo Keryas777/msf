@@ -491,6 +491,57 @@
     } finally { source.close?.(); }
   }
 
+  // Explicit laboratory action. The proportional locator and production
+  // analysis remain unchanged. The sampled canvas is released immediately.
+  async function locateIdentityExperiment(file, field) {
+    if (!["localAlliance","opponentAlliance"].includes(field) || !window.WarResultsIdentityLocalization)
+      throw new Error("Localisateur expérimental Identité indisponible.");
+    const baseline = await locateLaboratoryField(file, field);
+    const source = await decode(file);
+    let canvas;
+    try {
+      const scale = Math.min(1, 800/source.width);
+      canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(source.width*scale));
+      canvas.height = Math.max(1, Math.round(source.height*scale));
+      const ctx = canvas.getContext("2d",{willReadFrequently:true});
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      const sx=canvas.width/source.width, sy=canvas.height/source.height;
+      const scaleRect=(r,x,y)=>({x:Math.round(r.x*x),y:Math.round(r.y*y),
+        width:Math.max(1,Math.round(r.width*x)),height:Math.max(1,Math.round(r.height*y))});
+      const geometry=window.WarResultsIdentityLocalization.war(ctx.getImageData(0,0,canvas.width,canvas.height),
+        field==="localAlliance"?"local":"opponent",scaleRect(baseline.rect,sx,sy));
+      return {...baseline, baseline:baseline.rect, rect:normalizeRect(scaleRect(geometry.selected,1/sx,1/sy),source.width,source.height),
+        hypotheses:geometry.hypotheses.map(r=>normalizeRect(scaleRect(r,1/sx,1/sy),source.width,source.height)),
+        experimentalGeometry:{method:geometry.method,uncertain:true,crest:geometry.crest}};
+    } finally { if(canvas)canvas.width=canvas.height=1; source.close?.(); }
+  }
+
+  async function rankIdentityExperiment(file, rect, proposal, packs) {
+    const ranker=window.WarResultsIdentityVisualRanking, generator=window.WarResultsIdentityHypotheses;
+    if(!ranker||!generator)throw new Error("Classement visuel expérimental indisponible.");
+    const source=await decode(file);
+    let image;
+    try {
+      const safe=normalizeRect(rect,source.width,source.height);
+      image=crop(source,safe,Math.min(1,512/safe.width,96/safe.height),false);
+      const data=image.getContext("2d",{willReadFrequently:true}).getImageData(0,0,image.width,image.height);
+      const prepared=ranker.foreground(data);
+      const reads=[proposal.value,...(proposal.alternatives||[])].map(x=>typeof x==="string"?x:x?.text)
+        .filter(x=>typeof x==="string"&&x.length>0&&Array.from(x).length<=48);
+      const candidates=[...new Set(reads)];
+      const base=Array.from(candidates[0]||""),edits=[];
+      for(const text of candidates.slice(1)){
+        const other=Array.from(text);
+        if(other.length===base.length)other.forEach((c,i)=>{
+          if(c!==base[i]&&edits.length<256)edits.push({start:i,end:i+1,replacement:c,priority:1});
+        });
+      }
+      if(base.length&&edits.length)candidates.push(...generator.propose(base.join(""),edits,12).candidates);
+      return ranker.rank(prepared,candidates,packs,reads);
+    } finally { if(image)image.width=image.height=1;source.close?.(); }
+  }
+
   // Localize selected numeric fields without creating or calling a Tesseract
   // worker. This composes the already validated score and trophy locators with
   // their fixed laboratory settings; it does not alter either algorithm.
@@ -936,7 +987,7 @@
     if (worker) { await worker.terminate(); worker = null; }
     workerPromise = null;
   }
-  window.WarResultsVisionEngine = { analyze, analyzeField, locateLaboratoryField, locateNumericFields, analyzeNumericFields, compareScoreLocators,
+  window.WarResultsVisionEngine = { analyze, analyzeField, locateLaboratoryField, locateIdentityExperiment, rankIdentityExperiment, locateNumericFields, analyzeNumericFields, compareScoreLocators,
     compareScoreLocatorsV020, measureScoreColorRegion, compareTrophyLocators, release, version: VERSION };
 })();
 

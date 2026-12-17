@@ -1,5 +1,21 @@
 # Reprise du moteur Identité
 
+## Reprise après localisation et rendu navigateur
+
+La branche de travail reste `work/identity-engine-unicode-color-audit`, PR #707 en brouillon. Ne pas fusionner ni déployer. Le journal décrit la campagne de localisation et les résultats rejetés.
+
+Le laboratoire Vision propose une section « Localisation et classement visuel expérimentaux ». Elle utilise le localisateur de guerre et un fichier JSON de références choisi localement. Une seule police est conservée en mémoire après sélection. Le bouton de lecture ordinaire fournit la première proposition sans lancer le classement visuel. Le classement expérimental ne modifie aucun champ validé.
+
+Les scripts de recherche et les commandes de génération figurent dans `experiments/war-result-recognition/tools/README-identity.md`. Les rapports privés de cette campagne sont archivés dans la Bibliothèque. Les captures, polices et références générées restent hors dépôt.
+
+### Étapes suivantes
+
+1. Vérifier la qualification GitHub du dernier commit et l’état de fusion de la PR.
+2. Conserver les 8 captures indépendantes attendues hors calibration, avec séance, appareil, type d’écran et identités d’alliance. Figer les paramètres et le manifeste avant ouverture.
+3. Étudier les champs TMP avec les schémas de types correspondants et confirmer l’ordre de substitution à l’exécution.
+4. Mesurer le classement sur plusieurs hypothèses réellement étayées. Les essais actuels n’ont fourni qu’une hypothèse par champ.
+5. Examiner l’augmentation du PSS WebKit sur trois répétitions. Une mesure sur iPhone reste nécessaire. La proposition Cloudflare figure dans `docs/war-results-identity-preview-cloudflare.md` et attend une autorisation explicite.
+
 - Dépôt Keryas777/msf, branche `work/identity-engine-unicode-color-audit`, PR #707 en brouillon. Ne pas fusionner ni déployer.
 - Synchronisation de main `97258c1a8efa924adc4a0d8d5667f8661a856318` dans le commit `9adca8fb917d8960a684750bf81d1530b63908ae`. Revue privée ajoutée dans `c1134692df15dda6dca0f2ef0cd41aaa2f422b45`. Qualification correspondante réussie dans le run 50050046015. La qualification Node, Python et navigateurs avec émulation mobile du commit `b3f1f01b3d3fc370191dd3f30155aab73ceb7699` a réussi dans le run 50054394051. La campagne de reconstruction est enregistrée dans `7a4abe8d4372217b083da9be0d218ab41ad2f781` et qualifiée dans le run 50053566436.
 - Les moteurs Numérique et Résultat sont conservés. Les expériences de rendu restent hors ligne. Le volet de revue est local, sans publication.
