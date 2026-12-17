@@ -50,6 +50,9 @@ async function run(browserType, base, mobile = false) {
     await page.locator("#captureInput").setInputFiles({ name: "fixture.png", mimeType: "image/png", buffer: png });
     await page.locator("#analyzeButton").click();
     const card = page.locator(".result-card").first();
+    const windows = card.locator('[data-field-wrap="opponentAlliance"] .identity-uncertain-windows');
+    await windows.locator("summary").click();
+    assert.match(await windows.locator('[role="img"]').first().evaluate(el => getComputedStyle(el).backgroundImage), /data:image\/png/);
     await card.locator('[data-field-wrap="opponentAlliance"] .field-proposals button').last().click();
     assert.equal(await card.locator('input[data-field="opponentAlliance"]').inputValue(), "AA");
     await card.locator('[data-field-wrap="opponentAlliance"] .identity-point-editor summary').click();

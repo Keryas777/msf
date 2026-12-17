@@ -308,3 +308,7 @@
 .identity-point-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}
 .identity-point-row input{width:5rem;min-width:0}
 .identity-point-row button{min-height:36px}
+
+.identity-uncertain-windows figure{margin:6px 0}
+.identity-uncertain-windows figure>div{width:min(100%,220px);background-repeat:no-repeat;border:1px solid #53627d;border-radius:4px}
+.identity-uncertain-windows figcaption{color:#b7c8e3;font-size:.75rem}

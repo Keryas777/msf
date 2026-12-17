@@ -1,7 +1,7 @@
 # Reprise du moteur Identité
 
 - Dépôt Keryas777/msf, branche `work/identity-engine-unicode-color-audit`, PR #707 en brouillon. Ne pas fusionner ni déployer.
-- Synchronisation de main `97258c1a8efa924adc4a0d8d5667f8661a856318` dans le commit `9adca8fb917d8960a684750bf81d1530b63908ae`. Revue privée ajoutée dans `c1134692df15dda6dca0f2ef0cd41aaa2f422b45`. Qualification correspondante réussie dans le run 50050046015. La campagne de reconstruction est enregistrée dans `7a4abe8d4372217b083da9be0d218ab41ad2f781` et qualifiée dans le run 50053566436.
+- Synchronisation de main `97258c1a8efa924adc4a0d8d5667f8661a856318` dans le commit `9adca8fb917d8960a684750bf81d1530b63908ae`. Revue privée ajoutée dans `c1134692df15dda6dca0f2ef0cd41aaa2f422b45`. Qualification correspondante réussie dans le run 50050046015. La qualification Node, Python et navigateurs avec émulation mobile du commit `b3f1f01b3d3fc370191dd3f30155aab73ceb7699` a réussi dans le run 50054394051. La campagne de reconstruction est enregistrée dans `7a4abe8d4372217b083da9be0d218ab41ad2f781` et qualifiée dans le run 50053566436.
 - Les moteurs Numérique et Résultat sont conservés. Les expériences de rendu restent hors ligne. Le volet de revue est local, sans publication.
 - Le journal `docs/war-results-identity-engine-audit.md` décrit les résultats et les essais rejetés. Les rapports par position et les images restent privés.
 

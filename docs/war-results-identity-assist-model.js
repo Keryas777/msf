@@ -155,6 +155,47 @@
         <button type="button" data-action="replace-identity-point" data-id="${html(id)}" data-field="${html(key)}" data-index="${index}">Appliquer</button></div>`).join("")}</details>`;
   }
 
+  function uncertainWindows(value, alternatives, symbols = []) {
+    const base = Array.from(value || alternatives[0] || "");
+    const positions = new Set();
+    for (const alternative of alternatives) {
+      const other = Array.from(alternative);
+      // Length changes cannot be located safely by proportional indexing.
+      if (other.length === base.length) other.forEach((char, index) => {
+        if (char !== base[index]) positions.add(index);
+      });
+    }
+    for (const symbol of symbols) {
+      if (Number.isFinite(symbol?.confidence) && symbol.confidence < 55 && Number.isInteger(symbol.index)) {
+        const index = Array.from(base.join("").slice(0, symbol.index)).length;
+        if (index < base.length) positions.add(index);
+      }
+    }
+    const width = Math.min(3, base.length);
+    return [...positions].slice(0, 6).map(index => ({
+      index, start: Math.max(0, Math.min(base.length - width, index - 1)), width, total: base.length
+    }));
+  }
+
+  function uncertainPreview(record, key, value, alternatives, symbols) {
+    const zone = record?.analysis?.zones?.[key];
+    const image = zone?.sourcePreview;
+    const rect = zone?.rect;
+    if (typeof image !== "string" || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/u.test(image) ||
+        !Number.isFinite(rect?.width) || !Number.isFinite(rect?.height) || rect.width <= 0 || rect.height <= 0) return "";
+    const windows = uncertainWindows(value, alternatives, symbols);
+    if (!windows.length) return "";
+    return `<details class="identity-uncertain-windows"><summary>Agrandir les positions ambiguës</summary>
+      <p>Repères horizontaux approximatifs issus du texte, sans segmentation certifiée.</p>
+      ${windows.map(window => {
+        const ratio = window.total / window.width;
+        const position = window.total === window.width ? 0 : 100 * window.start / (window.total - window.width);
+        return `<figure><div role="img" aria-label="Découpe approximative autour de la position ${window.index + 1}"
+          style="aspect-ratio:${rect.width / ratio}/${rect.height};background-image:url(${html(image)});background-size:${ratio * 100}% 100%;background-position:${position}% center"></div>
+          <figcaption>Position ${window.index + 1} · repère estimé</figcaption></figure>`;
+      }).join("")}</details>`;
+  }
+
   function renderReviewHtml(record, key) {
     const meta = record?.fields?.[key] || {};
     const identity = identityData(record, key);
@@ -194,11 +235,12 @@
       <p><strong>Lecture proposée :</strong> ${html(value || "aucune")}</p>
       <p><strong>Source :</strong> ${html(source)}${Number.isFinite(meta.confidence ?? identity.confidence) ? ` · score OCR ${Math.round(meta.confidence ?? identity.confidence)} %` : ""}</p>
       ${alternativesHtml}${colorsHtml}${symbolHtml}${uncertaintyHtml}${coverageHtml}
+      ${uncertainPreview(record, key, value, alternatives, symbols)}
       ${codePointEditor(value, key, record?.id || "")}
       <p class="identity-assist-certification"><strong>Identité Unicode officielle :</strong> non certifiée. La correction ou validation visuelle confirme seulement le texte affiché; elle ne tranche pas les homoglyphes indiscernables.</p>
       <details><summary>Provenance de la proposition</summary><pre>${html(JSON.stringify(evidence, null, 2))}</pre></details>
     </section>`;
   }
 
-  return { stateFor, uncertaintyLabel, spatialCoverageFor, renderReviewHtml, codePoints, replaceCodePoint, snapshot, reviewExport };
+  return { stateFor, uncertaintyLabel, spatialCoverageFor, renderReviewHtml, codePoints, replaceCodePoint, uncertainWindows, snapshot, reviewExport };
 });
