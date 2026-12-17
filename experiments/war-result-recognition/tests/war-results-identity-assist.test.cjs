@@ -136,7 +136,10 @@ test("uncertain windows preserve estimated length disagreements and allow manual
   record.fields.opponentAlliance.alternatives = [];
   record.values.opponentAlliance = "";
   record.analysis.identity.opponentAlliance.alternatives = [];
-  assert.match(model.renderReviewHtml(record, "opponentAlliance"), /Examiner manuellement la zone du nom/u);
+  const manual=model.renderReviewHtml(record, "opponentAlliance");
+  assert.match(manual, /Examiner manuellement la zone du nom/u);
+  assert.match(manual, /overflow:auto/u);
+  assert.match(manual, /width:200px/u);
   record.analysis.zones.opponentAlliance.sourcePreview = "javascript:alert(1)";
   assert.doesNotMatch(model.renderReviewHtml(record, "opponentAlliance"), /background-image/u);
 });

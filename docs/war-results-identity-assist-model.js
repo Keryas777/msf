@@ -196,7 +196,8 @@
     const windows = uncertainWindows(value, alternatives, symbols);
     if (!windows.length) return `<details class="identity-uncertain-windows"><summary>Examiner manuellement la zone du nom</summary>
       <p>La lecture ne fournit pas de position ambiguë exploitable. L’image complète permet une vérification libre.</p>
-      <img alt="Zone source du nom, sans frontières de caractères certifiées" src="${html(image)}" style="max-width:100%;height:auto"></details>`;
+      <div style="overflow:auto;max-height:22rem"><img alt="Zone source du nom, sans frontières de caractères certifiées"
+        src="${html(image)}" style="width:${Math.min(1600,Math.round(rect.width*2))}px;max-width:none;height:auto"></div></details>`;
     return `<details class="identity-uncertain-windows"><summary>Agrandir les positions ambiguës</summary>
       <p>Repères horizontaux approximatifs issus du texte, sans segmentation certifiée.</p>
       <img alt="Zone source complète du nom" src="${html(image)}" style="max-width:100%;height:auto">
