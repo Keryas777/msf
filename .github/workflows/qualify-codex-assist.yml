@@ -29,6 +29,9 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_msf_capabilities_*.py' -v
           python -m unittest discover -s tests -p 'test_msf_assist.py' -v
+          python -m unittest discover -s tests -p 'test_msf_turn_meter_*.py' -v
+          python -m unittest discover -s tests -p 'test_msf_stat_modifier_normalization.py' -v
+          python -m unittest discover -s tests -p 'test_msf_health_redistribute.py' -v
           node --test tests/codex-core.test.mjs tests/codex-static.test.mjs
       - name: Build and verify isolated candidate
         run: python -m scripts.qualify_msf_assist --output "${{ runner.temp }}/codex-assist" --verify

@@ -27,7 +27,7 @@ Les formes et répartitions complètes figurent dans [codex-assist-audit.json](c
 | `counter` | 1 388 | Valeurs booléennes et rares structures, à distinguer d’un appel en appui. |
 | `counter_empower` | 1 | Variante renforcée de contre-attaque, hors qualification des appuis. |
 
-Aucun champ `can_trigger_on_assist` ou `canTriggerOnAssist` n’a été trouvé dans cet instantané. Le parcours recherche également les références textuelles et les clés contenant « assist ». Leur présence seule ne constitue pas un déclencheur démontré.
+Le même parcours est appliqué aux définitions de `procs.json`. Il trouve un modificateur `assist_attack_pct` dans `AssistNow`. Aucun champ `can_trigger_on_assist` ou `canTriggerOnAssist` n’a été trouvé dans cet instantané. Le parcours recherche également les références textuelles et les clés contenant « assist ». Leur présence seule ne constitue pas un déclencheur démontré.
 
 ## Règles retenues
 
@@ -84,6 +84,8 @@ python -m scripts.qualify_msf_assist --output /tmp/codex-assist-candidate --veri
 Le répertoire de sortie doit être vide. La commande construit dans un répertoire temporaire, vérifie les octets de la seconde génération, réconcilie les opérations et contrôle les empreintes des payloads. Elle ne modifie pas les manifestes publics. Le fichier `structures.jsonl` contient l’inventaire détaillé. Les rapports JSON sont reproductibles avec les sources de la branche.
 
 Le workflow `Qualify Codex assists` exécute les tests et conserve une archive temporaire de la génération et des preuves de navigation. Il utilise Chromium et WebKit en émulation mobile. Une validation Safari iPhone physique reste nécessaire avant publication. Aucun workflow de déploiement n’est déclenché par cette qualification.
+
+La suite Python Codex locale a exécuté 149 tests avec trois omissions liées aux instantanés historiques ou artefacts absents. Les quatre tests dédiés aux appuis et les 31 tests Node Codex ont réussi. Une assertion ancienne du test de la tuile cosmique supposait la liste complète des tuiles de l’accueil inchangée. Elle vérifie désormais la position et le lien de la tuile concernée et la présence du lien Codex.
 
 ## Validation sur iPhone
 
