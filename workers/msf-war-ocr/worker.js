@@ -234,6 +234,28 @@ export const WORKERS_AI_ANALYSES_RESPONSE_FORMAT = {
   }
 };
 
+function buildWorkersAiAnalysesResponseFormat(playerCount) {
+  const format = WORKERS_AI_ANALYSES_RESPONSE_FORMAT;
+  const schema = format.json_schema.schema;
+  return {
+    ...format,
+    json_schema: {
+      ...format.json_schema,
+      schema: {
+        ...schema,
+        properties: {
+          ...schema.properties,
+          analyses: {
+            ...schema.properties.analyses,
+            minItems: playerCount,
+            maxItems: playerCount
+          }
+        }
+      }
+    }
+  };
+}
+
 function safeAnalysisError(requestId, error, includeStack = false) {
   const metadata = {
     request_id: requestId,
@@ -839,7 +861,7 @@ async function requestWorkersAiAnalyses(prompt, ai, trace) {
         messages: [{ role: "user", content: prompt }],
         temperature: 0.55,
         max_tokens: 10000,
-        response_format: WORKERS_AI_ANALYSES_RESPONSE_FORMAT
+        response_format: buildWorkersAiAnalysesResponseFormat(trace.playerCount)
       });
       const timeoutPromise = new Promise((_, reject) => {
         timeoutId = setTimeout(() => {
@@ -852,6 +874,9 @@ async function requestWorkersAiAnalyses(prompt, ai, trace) {
       const parsed = normalizeWorkersAiResponse(result);
       if (!isPlainObject(parsed) || !Array.isArray(parsed.analyses)) {
         throw new Error("Workers AI a renvoyé une structure d’analyses invalide.");
+      }
+      if (parsed.analyses.length === 0) {
+        throw new Error("Workers AI a renvoyé un tableau d’analyses vide.");
       }
       console.log("WAR_ANALYSIS_AI_SUCCESS", {
         request_id: trace.requestId,

@@ -158,6 +158,28 @@ export function resolveAlias(name,aliases){
   }
   return value;
 }
+// When a newer authoritative Infos composition exists, a roster snapshot is
+// publishable only for current alliance members who currently share their
+// roster. Personal capture remains available for the account owner, but it
+// cannot resurrect departed members or override a revoked sharing choice.
+export function reconcileRosterRecordsWithInfos(records,infoRows,aliases){
+  if(!Array.isArray(records)||!Array.isArray(infoRows))
+    throw Error('Invalid roster/Infos reconciliation inputs');
+  const current=new Map();
+  for(const row of infoRows){
+    if(!row||typeof row.name!=='string'||!keyOf(row.name))
+      throw Error('Invalid current Infos member');
+    const key=keyOf(resolveAlias(row.name,aliases));
+    if(current.has(key))throw Error('Ambiguous current Infos member');
+    current.set(key,row);
+  }
+  return records.filter(record=>{
+    if(!record||typeof record.name!=='string')return false;
+    const info=current.get(keyOf(resolveAlias(record.name,aliases)));
+    if(!info)return false;
+    return record.kind==='private-staged-personal-roster'||info.rosterShare===true;
+  });
+}
 // Scopely's statsFormat=csv ISO field is a trimmed CSV string:
 // [0..5] additional ISO fields, [6] active class, [7..11] the five
 // class levels (Striker, Fortifier, Healer, Skirmisher, Raider).

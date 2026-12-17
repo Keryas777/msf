@@ -4,9 +4,13 @@
   const CORE = window.WarResultRecognition;
   const TROPHY_LOCATOR = window.WarResultsTrophyLocatorExperiment;
   const DIGIT_READER = window.WarResultsDigitReader;
+  const OCR_EXPERIMENT = window.WarResultsOcrExperiment;
+  const NUMERIC_LOCATOR = window.WarResultsNumericLocatorExperiment;
+  const SCORE_LOCATOR = window.WarResultsScoreLocatorExperiment;
+  const SCORE_LOCATOR_V020 = window.WarResultsScoreLocatorV020Experiment;
   const IDENTITY_ENGINE = window.WarResultsIdentityEngine;
   const RESULT_ENGINE = window.WarResultsResultEngine;
-  const VERSION = "6.0-three-engines";
+  const VERSION = "6.3-score-localization-lab";
   let workerPromise = null;
   let worker = null;
   let activeProgress = () => {};
@@ -85,6 +89,7 @@
     canvas.width = Math.min(4096, Math.round(rect.width * scale));
     canvas.height = Math.min(1024, Math.round(rect.height * scale));
     const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: grayscale });
+    if (!ctx) { canvas.width = canvas.height = 1; throw new Error("Contexte canvas indisponible pour la découpe graphique."); }
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(source, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
@@ -337,10 +342,12 @@
       const sparse = await run("comparison-sparse-psm11", analysisCanvas, 11);
       const sparseWords = parse(sparse, prepared.scale);
       const localized = CORE.locateZones(sparseWords, source.width, source.height);
+      const requestedFields = Array.isArray(options.fields) ? options.fields : ["localTrophies", "opponentTrophies"];
       const fields = [
         { key: "localTrophies", side: "left", label: "Trophées LoSP" },
         { key: "opponentTrophies", side: "right", label: "Trophées adverses" }
-      ];
+      ].filter((field) => requestedFields.includes(field.key));
+      if (!fields.length) throw new Error("Sélectionne au moins un champ de trophées pour le comparateur A/B.");
       const results = [];
       for (const [index, field] of fields.entries()) {
         onProgress({ status: `Comparaison des découpes — ${field.label}…`, progress: .42 + index * .22 });
@@ -470,11 +477,466 @@
     }
   }
 
+  // Laboratory entry point: locate proportional field zones without a full-image
+  // OCR pass, then submit only the selected fields to their owning engine.
+  async function locateLaboratoryField(file, field) {
+    if (!CORE || !FIELD_SIDES[field]) throw new Error("Champ du laboratoire inconnu.");
+    const source = await decode(file);
+    try {
+      const localized = CORE.locateZones([], source.width, source.height);
+      const rect = normalizeRect(localized.zones[field === "result" ? "resultBand" : field], source.width, source.height);
+      if (!rect || rect.width < 2 || rect.height < 2) throw new Error("Zone proportionnelle indisponible pour ce champ.");
+      return { rect, dimensions: { width: source.width, height: source.height }, method: localized.method, layout: localized.layout,
+        geometryConfidence: localized.zones.geometryConfidence || "fallback", anchorsFound: localized.anchorsFound };
+    } finally { source.close?.(); }
+  }
+
+  // Localize selected numeric fields without creating or calling a Tesseract
+  // worker. This composes the already validated score and trophy locators with
+  // their fixed laboratory settings; it does not alter either algorithm.
+  async function locateNumericFields(file, fields, onProgress = () => {}, options = {}) {
+    const numericFields = new Set(["localScore", "opponentScore", "localTrophies", "opponentTrophies"]);
+    const selected = [...new Set(Array.isArray(fields) ? fields : [])].filter((field) => numericFields.has(field));
+    if (!selected.length) throw new Error("Sélectionne au moins un champ numérique.");
+    if (!CORE) throw new Error("Le module de localisation partagé n’est pas chargé.");
+    if (selected.some((field) => field.endsWith("Score")) && !SCORE_LOCATOR_V020)
+      throw new Error("Le localisateur V0.2.0 des scores n’est pas chargé.");
+    if (selected.some((field) => field.endsWith("Trophies")) && (!NUMERIC_LOCATOR || !TROPHY_LOCATOR || !DIGIT_READER))
+      throw new Error("Les localisateurs de trophées ne sont pas chargés.");
+
+    const started = performance.now(), source = await decode(file), fieldsResult = {};
+    let scoreCanvas = null, trophyCanvas = null;
+    const rects = {};
+    try {
+      const proportional = CORE.locateZones([], source.width, source.height);
+      for (const field of selected) rects[field] = normalizeRect(proportional.zones[field], source.width, source.height);
+
+      const scoreFields = selected.filter((field) => field.endsWith("Score"));
+      if (scoreFields.length) {
+        scoreCanvas = document.createElement("canvas");
+        scoreCanvas.width = source.width; scoreCanvas.height = source.height;
+        const context = scoreCanvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(source, 0, 0);
+        const pixels = context.getImageData(0, 0, scoreCanvas.width, scoreCanvas.height);
+        const proportionalRects = Object.fromEntries(["localScore", "opponentScore"].map((field) =>
+          [field, normalizeRect(proportional.zones[field], source.width, source.height)]));
+        const comparison = SCORE_LOCATOR_V020.compare(pixels, scoreFields, proportionalRects, ["anchored"]);
+        for (const field of scoreFields) {
+          const fieldStarted = performance.now();
+          const result = comparison.variants?.anchored?.fields?.[field] || {
+            field, localized: false, status: "no-localization", finalRect: null, warnings: ["score-localization-result-missing"]
+          };
+          const finalRect = result.localized ? normalizeRect(result.finalRect, source.width, source.height) : null;
+          const previewCanvas = finalRect ? crop(source, finalRect, 1, false) : null;
+          const preview = previewCanvas?.toDataURL("image/jpeg", .9) || "";
+          if (previewCanvas) previewCanvas.width = previewCanvas.height = 1;
+          fieldsResult[field] = {
+            field, method: "score-v0.2-anchored", status: finalRect ? "localized" : result.status === "uncertain-candidate" ? "uncertain" : "failed",
+            localized: Boolean(result.localized && finalRect), initialRect: rects[field], proportionalRect: rects[field],
+            finalRect, cropDimensions: finalRect ? { width: finalRect.width, height: finalRect.height } : null,
+            glyphs: result.glyphs || [], warnings: result.warnings || [], elapsedMs: Math.max(0, Math.round(performance.now() - fieldStarted)),
+            marginPercent: 14, diagnostics: result, preview
+          };
+        }
+        scoreCanvas.width = scoreCanvas.height = 1; scoreCanvas = null;
+      }
+
+      const trophyFields = selected.filter((field) => field.endsWith("Trophies"));
+      if (trophyFields.length) {
+        const prepared = makeCanvas(source, 2500000); trophyCanvas = prepared.canvas;
+        const context = trophyCanvas.getContext("2d", { willReadFrequently: true });
+        const trophyPixels = context.getImageData(0, 0, trophyCanvas.width, trophyCanvas.height);
+        const analysis = NUMERIC_LOCATOR.locate(trophyPixels, trophyFields);
+        const scaleX = source.width / trophyCanvas.width, scaleY = source.height / trophyCanvas.height;
+        const toSource = (rect) => rect && normalizeRect({ x: rect.x * scaleX, y: rect.y * scaleY,
+          width: rect.width * scaleX, height: rect.height * scaleY }, source.width, source.height);
+        const toAnalysis = (rect) => rect && normalizeRect({ x: rect.x / scaleX, y: rect.y / scaleY,
+          width: rect.width / scaleX, height: rect.height / scaleY }, trophyCanvas.width, trophyCanvas.height);
+        const requestedTrophyStrategy = options.trophyStrategy === "icon-anchored-total" ? "icon-anchored-total" : "current";
+        for (const field of trophyFields) {
+          const fieldStarted = performance.now();
+          onProgress({ status: `Localisation trophées — ${field}`, progress: .2 + .7 * (trophyFields.indexOf(field) + 1) / trophyFields.length });
+          const correctedRect = toSource(analysis.fields?.[field]);
+          const rawCandidates = analysis.candidates?.[field] || [];
+          const candidates = rawCandidates.map((candidate) => ({ ...candidate, rect: toSource(candidate.rect), iconAnchor: toSource(candidate.iconAnchor) }));
+          if (requestedTrophyStrategy === "icon-anchored-total") {
+            const side = field === "localTrophies" ? "left" : "right";
+            const selectedPixelCandidate = rawCandidates.find((candidate) => candidate.selected) || null;
+            const rowCandidate = selectedPixelCandidate || rawCandidates.find((candidate) => candidate.iconAnchor) || rawCandidates[0] || null;
+            const analysisRect = analysis.fields?.[field] || null;
+            const rowHint = analysisRect || rowCandidate?.rect || toAnalysis(rects[field]);
+            const locatedTotal = TROPHY_LOCATOR.locateTrophyTotalByIcon(trophyPixels, side, {
+              rowHint, coarseRect: analysisRect, iconAnchor: rowCandidate?.iconAnchor || null,
+              paddingByGlyphHeight: .18, minimumPaddingPixels: 2
+            });
+            const finalRect = toSource(locatedTotal.rect);
+            const candidateGroups = (locatedTotal.candidates || []).map((candidate) => ({ ...candidate,
+              rect: toSource(candidate.rect), components: (candidate.components || []).map(toSource) }));
+            const segmentedBounds = (locatedTotal.segmentation?.bounds || []).map(toSource);
+            const safeSegmentation = locatedTotal.segmentation ? { ...locatedTotal.segmentation, bounds: segmentedBounds } : null;
+            const previewCanvas = finalRect ? crop(source, finalRect, 1, false) : null;
+            const preview = previewCanvas?.toDataURL("image/jpeg", .9) || "";
+            if (previewCanvas) previewCanvas.width = previewCanvas.height = 1;
+            fieldsResult[field] = {
+              field, method: "icon-anchored-total-experimental",
+              status: finalRect ? "localized" : candidateGroups.length || locatedTotal.icon ? "uncertain" : "failed",
+              localized: Boolean(finalRect), requestedStrategy: requestedTrophyStrategy,
+              usedStrategy: finalRect ? "icon-anchored-total" : "abstained",
+              initialRect: rects[field], proportionalRect: rects[field], correctedRect,
+              searchBand: toSource(locatedTotal.searchBand), finalRect, selectedRect: finalRect,
+              cropDimensions: finalRect ? { width: finalRect.width, height: finalRect.height } : null,
+              glyphs: segmentedBounds, warnings: finalRect ? [] : [locatedTotal.reason || "trophy-total-not-confidently-located"],
+              elapsedMs: Math.max(0, Math.round(performance.now() - fieldStarted)), marginPercent: 18,
+              locatorDiagnostics: { ...locatedTotal, rect: finalRect, searchBand: toSource(locatedTotal.searchBand),
+                icon: toSource(locatedTotal.icon), candidates: candidateGroups,
+                segmentation: safeSegmentation, segmentationCoordinateSpace: "capture-image-pixels",
+                coordinateTransform: { from: "analysis-image-pixels", to: "capture-image-pixels", scaleX, scaleY },
+                coarseCandidate: correctedRect, selectedPixelCandidate: selectedPixelCandidate ? {
+                  rect: toSource(selectedPixelCandidate.rect), iconAnchor: toSource(selectedPixelCandidate.iconAnchor),
+                  score: selectedPixelCandidate.score, geometryScore: selectedPixelCandidate.geometryScore
+                } : null, rowHintCandidate: rowCandidate ? { rect: toSource(rowCandidate.rect), iconAnchor: toSource(rowCandidate.iconAnchor),
+                  score: rowCandidate.score, selected: Boolean(rowCandidate.selected), reason: rowCandidate.reason || null } : null },
+              preview
+            };
+            continue;
+          }
+          let located = { rect: null, reason: analysis.reasons?.[field] || analysis.reason || "no-pixel-group", recovery: null };
+          let searchBand = null;
+          if (correctedRect) {
+            const side = field === "localTrophies" ? "left" : "right";
+            const verticalRect = { x: 0, y: correctedRect.y, width: 0, height: correctedRect.height };
+            const locatorOptions = { paddingByGlyphHeight: .18, minimumPaddingPixels: 2,
+              edgeSafePaddingByGlyphHeight: .3, iconAware: true };
+            const readBandImageData = (bandRect) => {
+              let lastError = null, previousError = null, lastCanvasDimensions = null;
+              for (let attempt = 0; attempt < 2; attempt++) {
+                let bandCanvas = null;
+                try {
+                  bandCanvas = crop(source, bandRect, 1, false);
+                  if (!bandCanvas) return null;
+                  const width = bandCanvas.width, height = bandCanvas.height;
+                  lastCanvasDimensions = { width, height };
+                  const context = bandCanvas.getContext("2d", { willReadFrequently: true });
+                  if (!context || width < 1 || height < 1) throw new DOMException("Canvas ou contexte invalide.", "InvalidStateError");
+                  const pixels = context.getImageData(0, 0, width, height);
+                  if (attempt) recoveryDiagnostics.push({ step: "trophy-band-getImageData", attempt: attempt + 1, width, height, recovered: true });
+                  return pixels;
+                } catch (error) {
+                  lastError = error;
+                  if (attempt === 0) previousError = { name: error?.name || "Error", message: error?.message || String(error) };
+                  if (attempt === 1) break;
+                } finally {
+                  if (bandCanvas) bandCanvas.width = bandCanvas.height = 1;
+                }
+              }
+              lastError.resourceDiagnostics = { step: "trophy-band-getImageData", rect: bandRect,
+                canvasWidth: lastCanvasDimensions?.width ?? null, canvasHeight: lastCanvasDimensions?.height ?? null,
+                attempts: 2, captureWidth: source.width, captureHeight: source.height, previousError,
+                recoveries: recoveryDiagnostics.slice() };
+              throw lastError;
+            };
+            const recoveryDiagnostics = [];
+            searchBand = TROPHY_LOCATOR.proportionalBand(source.width, source.height, verticalRect, side, locatorOptions);
+            try {
+              located = TROPHY_LOCATOR.locateWithVerticalRecovery(readBandImageData, source.width, source.height,
+                verticalRect, side, DIGIT_READER, locatorOptions);
+              if (recoveryDiagnostics.length) located.recoveries = [...(located.recoveries || []), ...recoveryDiagnostics];
+            } catch (error) {
+              error.resourceDiagnostics ||= { step: "trophy-vertical-recovery", rect: searchBand,
+                captureWidth: source.width, captureHeight: source.height, recoveries: recoveryDiagnostics };
+              throw error;
+            }
+          }
+          const finalRect = located.rect && !located.reason ? normalizeRect(located.rect, source.width, source.height) : null;
+          const segmented = located.segmented || null;
+          const glyphs = segmented?.bounds && located.bandRect
+            ? TROPHY_LOCATOR.translateBoundsToSource(segmented.bounds, located.bandRect) : [];
+          const safeSegmentation = segmented ? { ...segmented,
+            glyphs: (segmented.glyphs || []).map(({ bitmap, ...glyph }) => glyph),
+            components: segmented.components || [], candidates: segmented.candidates || [] } : null;
+          const previewCanvas = finalRect ? crop(source, finalRect, 1, false) : null;
+          const preview = previewCanvas?.toDataURL("image/jpeg", .9) || "";
+          if (previewCanvas) previewCanvas.width = previewCanvas.height = 1;
+          const warnings = [...new Set([...(segmented?.warnings || []), ...(located.reason ? [located.reason] : [])])];
+          const hasDiagnosticCandidate = Boolean(candidates.length || segmented?.bounds?.length || segmented?.components?.length);
+          fieldsResult[field] = {
+            field, method: "pixel-content+vertical-recovery-combined", status: finalRect ? "localized" : hasDiagnosticCandidate ? "uncertain" : "failed",
+            localized: Boolean(finalRect), initialRect: rects[field], proportionalRect: rects[field], correctedRect, searchBand,
+            finalRect, cropDimensions: finalRect ? { width: finalRect.width, height: finalRect.height } : null,
+            glyphs, warnings, elapsedMs: Math.max(0, Math.round(performance.now() - fieldStarted)), marginPercent: located.appliedMarginPercent ?? 18,
+            diagnostics: { method: analysis.method, analysisDimensions: analysis.dimensions, coordinateTransform: { scaleX, scaleY },
+              anchors: (analysis.anchors?.[field] || []).map(toSource), candidates, selectedCandidate: candidates.find((candidate) => candidate.selected) || null,
+              reason: analysis.reasons?.[field] || located.reason || null, searchBand,
+              segmentationBandRect: located.bandRect || null,
+              recovery: located.recovery || null,
+              recoveries: located.recoveries || [], edgeSafePadding: located.edgeSafePadding || null, segmentation: safeSegmentation }, preview
+          };
+        }
+        trophyCanvas.width = trophyCanvas.height = 1; trophyCanvas = null;
+      }
+      onProgress({ progress: 1 });
+      return { dimensions: { width: source.width, height: source.height }, layout: proportional.layout,
+        totalMs: Math.max(0, Math.round(performance.now() - started)), fields: fieldsResult };
+    } finally {
+      if (scoreCanvas) scoreCanvas.width = scoreCanvas.height = 1;
+      if (trophyCanvas) trophyCanvas.width = trophyCanvas.height = 1;
+      source.close?.();
+    }
+  }
+
+  async function analyzeNumericFields(file, fields, onProgress = () => {}, options = {}) {
+    const expected = { localScore: 6, opponentScore: 6, localTrophies: 4, opponentTrophies: 4 };
+    const selected = [...new Set(Array.isArray(fields) ? fields : [])].filter((field) => Object.hasOwn(expected, field));
+    if (!selected.length) throw new Error("Sélectionne au moins un champ numérique.");
+    if (!CORE) throw new Error("Le module de reconnaissance partagé n’est pas chargé.");
+    activeProgress = onProgress;
+    const started = performance.now();
+    const source = await decode(file);
+    const calls = [], diagnostics = {};
+    try {
+      const localized = CORE.locateZones([], source.width, source.height);
+      const geometryMode = options.geometryMode === "pixel-content" ? "pixel-content" : "proportional";
+      let geometry = null;
+      let scoreGeometry = null;
+      if (options.scoreLocator === "experimental" && selected.some((field) => field === "localScore" || field === "opponentScore")) {
+        if (!SCORE_LOCATOR) throw new Error("Le localisateur expérimental des scores n’est pas chargé.");
+        const scoreFields = selected.filter((field) => field === "localScore" || field === "opponentScore");
+        const canvas = document.createElement("canvas"); canvas.width = source.width; canvas.height = source.height;
+        const context = canvas.getContext("2d", { willReadFrequently: true }); context.drawImage(source, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        scoreGeometry = SCORE_LOCATOR.compare(pixels, scoreFields, Object.fromEntries(scoreFields.map((field) => [field, normalizeRect(localized.zones[field], source.width, source.height)])));
+        canvas.width = canvas.height = 1;
+      }
+      if (geometryMode === "pixel-content") {
+        if (!NUMERIC_LOCATOR) throw new Error("Le localisateur expérimental des pixels n’est pas chargé.");
+        const prepared = makeCanvas(source, 2500000), context = prepared.canvas.getContext("2d", { willReadFrequently: true });
+        try {
+          const imageData = context.getImageData(0, 0, prepared.canvas.width, prepared.canvas.height);
+          geometry = NUMERIC_LOCATOR.locate(imageData, selected);
+          const scaleX = source.width / prepared.canvas.width, scaleY = source.height / prepared.canvas.height;
+          const toSource = (rect) => rect && normalizeRect({ x: rect.x * scaleX, y: rect.y * scaleY, width: rect.width * scaleX, height: rect.height * scaleY }, source.width, source.height);
+          geometry.fields = Object.fromEntries(Object.entries(geometry.fields).map(([field, rect]) => [field, toSource(rect)]));
+          geometry.anchors = Object.fromEntries(Object.entries(geometry.anchors).map(([field, anchors]) => [field, (anchors || []).map((anchor) => toSource(anchor))]));
+          geometry.candidates = Object.fromEntries(Object.entries(geometry.candidates || {}).map(([field, candidates]) => [field, (candidates || []).map((candidate) => ({
+            ...candidate, rect: toSource(candidate.rect), iconAnchor: toSource(candidate.iconAnchor)
+          }))]));
+          geometry.analysisDimensions = { width: prepared.canvas.width, height: prepared.canvas.height };
+        } finally { prepared.canvas.width = prepared.canvas.height = 1; }
+      }
+      const marginPercent = [0, 18, 30].includes(Number(options.marginPercent)) ? Number(options.marginPercent) : 18;
+      const variantId = String(options.variantId || "adaptive");
+      const locatorOptions = { paddingByGlyphHeight: marginPercent / 100, minimumPaddingPixels: marginPercent === 0 ? 0 : 2,
+        ...(variantId.includes("edge-safe") || variantId.includes("combined") ? { edgeSafePaddingByGlyphHeight: .3 } : {}),
+        iconAware: variantId.includes("icon-aware") || variantId.includes("combined") };
+      const readBandImageData = (bandRect) => {
+        const bandCanvas = crop(source, bandRect, 1, false);
+        if (!bandCanvas) return null;
+        try { return bandCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, bandCanvas.width, bandCanvas.height); }
+        finally { bandCanvas.width = bandCanvas.height = 1; }
+      };
+      for (const [index, field] of selected.entries()) {
+        const fieldStarted = performance.now();
+        onProgress({ status: `Moteur numérique — ${field} (${index + 1}/${selected.length})`, progress: .08 + index / selected.length * .85 });
+        const initialRect = normalizeRect(localized.zones[field], source.width, source.height);
+        const scoreExperiment = field === "localScore" || field === "opponentScore" ? scoreGeometry?.fields?.[field] : null;
+        const correctedRect = scoreExperiment ? (scoreExperiment.localized ? scoreExperiment.finalRect : null)
+          : geometryMode === "pixel-content" ? geometry?.fields?.[field] || null : initialRect;
+        let rect = correctedRect;
+        let locator = scoreExperiment ? { ...scoreExperiment, method: scoreExperiment.method, variantId: "score-pixel-content-experimental" }
+          : { method: geometryMode === "pixel-content" ? geometry?.method || "full-image-color-components" : localized.method,
+          variantId: geometryMode === "pixel-content" ? "pixel-content" : "proportional-layout-fallback", marginPercent: null,
+          initialRect, correctedRect, anchors: geometry?.anchors?.[field] || [], candidates: geometry?.candidates?.[field] || [],
+          selectedCandidate: (geometry?.candidates?.[field] || []).find((candidate) => candidate.selected) || null,
+          coordinateTransform: geometry?.analysisDimensions ? { from: "image-data-pixels", to: "source-image-pixels",
+            scaleX: source.width / geometry.analysisDimensions.width, scaleY: source.height / geometry.analysisDimensions.height } : null,
+          reason: geometryMode === "pixel-content" ? geometry?.reasons?.[field] || null : null };
+        if ((geometryMode === "pixel-content" || scoreExperiment) && !correctedRect) {
+          diagnostics[field] = { field, initialRect, correctedRect: null, rect: null, locator, raw: "", value: "", confidence: null,
+            ms: Math.round(performance.now() - fieldStarted), warning: `zone-not-located:${scoreExperiment?.reason || geometry?.reasons?.[field] || geometry?.reason || "no-reliable-pixel-run"}`,
+            uncertainty: "localisation", ocrSkipped: true };
+          continue;
+        }
+        if (field.endsWith("Trophies") && correctedRect && TROPHY_LOCATOR && DIGIT_READER) {
+          let refinementAccepted = false;
+          const side = field === "localTrophies" ? "left" : "right";
+          const verticalRect = { x: 0, y: correctedRect.y, width: 0, height: correctedRect.height };
+          const verticalRecovery = variantId !== "adaptive";
+          const band = TROPHY_LOCATOR.proportionalBand(source.width, source.height, verticalRect, side, locatorOptions);
+          const located = verticalRecovery
+            ? TROPHY_LOCATOR.locateWithVerticalRecovery(readBandImageData, source.width, source.height, verticalRect, side, DIGIT_READER, locatorOptions)
+            : band ? TROPHY_LOCATOR.locateBand(readBandImageData(band), band, source.width, source.height, DIGIT_READER, locatorOptions)
+              : { rect: null, reason: "invalid-search-band" };
+          if (!located.reason && located.rect) {
+            const refinedRect = normalizeRect(located.rect, source.width, source.height);
+            const centerDistanceX = refinedRect && Math.abs(refinedRect.x + refinedRect.width / 2 - (correctedRect.x + correctedRect.width / 2));
+            const centerDistanceY = refinedRect && Math.abs(refinedRect.y + refinedRect.height / 2 - (correctedRect.y + correctedRect.height / 2));
+            const staysWithCandidate = geometryMode !== "pixel-content" || (refinedRect &&
+              centerDistanceX <= Math.max(correctedRect.width * .75, correctedRect.height * 1.5) &&
+              centerDistanceY <= Math.max(correctedRect.height * 1.5, correctedRect.width * .35));
+            if (staysWithCandidate) rect = refinedRect;
+            else locator.reason = "refinement-rejected-outside-selected-candidate";
+            refinementAccepted = Boolean(staysWithCandidate);
+          }
+          locator = { ...locator, method: located.recovery?.method || (located.reason ? locator.method : "adaptive-components"), variantId,
+            marginPercent, initialRect, correctedRect, selectedRect: rect, reason: located.reason || locator.reason || located.segmented?.warnings?.join(",") || null,
+            recovery: located.recovery || null, segmentation: located.segmented || null,
+            refinementAccepted,
+            edgeSafePadding: located.edgeSafePadding || null,
+            iconRejection: located.iconRejection || located.segmented?.iconRejection || null };
+        }
+        if (!rect || rect.width < 2 || rect.height < 2) {
+          diagnostics[field] = { field, initialRect, correctedRect, rect: null, locator, raw: "", value: "", confidence: null, ms: Math.round(performance.now() - fieldStarted),
+            warning: `zone-not-located:${locator.reason || "invalid-rectangle"}`, uncertainty: "localisation", ocrSkipped: true };
+          continue;
+        }
+        const engine = await getWorker();
+        const original = crop(source, initialRect || rect, 1, false);
+        const originalPreview = original?.toDataURL("image/jpeg", .86) || "";
+        if (original) original.width = original.height = 1;
+        const corrected = correctedRect && (correctedRect.x !== initialRect?.x || correctedRect.y !== initialRect?.y || correctedRect.width !== initialRect?.width || correctedRect.height !== initialRect?.height)
+          ? crop(source, correctedRect, 1, false) : null;
+        const correctedPreview = corrected?.toDataURL("image/jpeg", .86) || "";
+        if (corrected) corrected.width = corrected.height = 1;
+        const sourceCrop = options.compareOcr ? crop(source, rect, 1, false) : null;
+        const preprocessed = crop(source, rect, 3, true);
+        if (!preprocessed) {
+          diagnostics[field] = { field, initialRect, rect, locator, raw: "", value: "", confidence: null, ms: Math.round(performance.now() - fieldStarted),
+            originalPreview, warning: "crop-unavailable", uncertainty: "decoupage" };
+          continue;
+        }
+        let ocrComparison = null;
+        const output = await (async () => {
+          if (options.compareOcr) {
+            if (!OCR_EXPERIMENT) throw new Error("Le comparateur OCR expérimental n’est pas chargé.");
+            try {
+              ocrComparison = await OCR_EXPERIMENT.compare(sourceCrop, preprocessed, engine, DIGIT_READER,
+                (step) => onProgress({ status: `Comparaison OCR — ${field} · ${step.strategy} (${step.index}/${step.total})`, progress: .08 + (index + step.index / step.total) / selected.length * .85 }), options.ocrStrategies);
+              for (const item of ocrComparison.strategies) calls.push({ field, strategy: item.strategy, ms: item.ms, confidence: item.confidence ?? null });
+              const reference = ocrComparison.strategies.find((item) => item.strategy === "reference");
+              return { result: { data: { text: reference?.raw || "", confidence: reference?.confidence ?? null } }, ms: reference?.ms || 0 };
+            } finally { if (sourceCrop) sourceCrop.width = sourceCrop.height = 1; }
+          }
+          await engine.setParameters({ tessedit_pageseg_mode: "7", preserve_interword_spaces: "1", tessedit_char_whitelist: "0123456789" });
+          const t0 = performance.now();
+          const result = await engine.recognize(preprocessed);
+          const ms = Math.round(performance.now() - t0);
+          calls.push({ field, ms, confidence: result.data?.confidence ?? null });
+          return { result, ms };
+        })();
+        const raw = String(output.result.data?.text || "").replace(/\s+/g, " ").trim();
+        const rawDigits = raw.replace(/\D/g, ""), candidate = numericRead(raw), valid = candidate.length === expected[field];
+        const warnings = [];
+        if (locator.reason) warnings.push(`locator-fallback:${locator.reason}`);
+        else if (locator.method === "proportional-layout-fallback") warnings.push("proportional-layout-fallback");
+        if (!valid) warnings.push(rawDigits ? "unexpected-digit-count" : "no-numeric-read");
+        if ((output.result.data?.confidence ?? 0) < 60) warnings.push("low-ocr-confidence");
+        const warning = warnings.join("; ") || null;
+        diagnostics[field] = { field, initialRect, correctedRect, rect, locator, originalPreview, correctedPreview,
+          preview: preprocessed.toDataURL("image/jpeg", .86), raw, candidate, value: valid ? candidate : "",
+          confidence: output.result.data?.confidence ?? null, ms: Math.round(performance.now() - fieldStarted), ocrMs: output.ms,
+          ...(ocrComparison ? { ocrComparison, ocrSourcePreview: ocrComparison.strategies.find((item) => item.strategy === "reference")?.preview || "", ocrRectFrozen: true } : {}),
+          preprocessing: { scale: 3, grayscale: true, contrast: 1.7, whitelist: "0123456789", psm: 7 },
+          warning, warnings, uncertainty: warnings.some((item) => item.startsWith("locator-") || item === "proportional-layout-fallback") ? "localisation"
+            : warnings.length ? (warnings.includes("no-numeric-read") || warnings.includes("unexpected-digit-count") ? "validation-numerique" : "lecture-ocr") : null };
+        preprocessed.width = preprocessed.height = 1;
+      }
+      return { engine: "numeric", fields: diagnostics, dimensions: { width: source.width, height: source.height },
+        metrics: { engine: "Tesseract.js v5 local numeric-only laboratory", totalMs: Math.round(performance.now() - started), calls,
+          selectedFields: selected, anchors: geometryMode === "pixel-content" ? "colored glyph component boxes" : "none", locator: geometryMode === "pixel-content" ? geometry?.method : localized.method,
+          geometryMode, analysisDimensions: geometry?.analysisDimensions || null, variantId, marginPercent } };
+    } finally { source.close?.(); }
+  }
+
+  async function compareScoreLocators(file, fields, onProgress = () => {}) {
+    const selected = [...new Set(Array.isArray(fields) ? fields : [])].filter((field) => field === "localScore" || field === "opponentScore");
+    if (!selected.length) throw new Error("Sélectionne au moins un score.");
+    if (!CORE || !SCORE_LOCATOR) throw new Error("Le localisateur expérimental des scores n’est pas chargé.");
+    const started = performance.now(), source = await decode(file), fieldsResult = {};
+    try {
+      const localized = CORE.locateZones([], source.width, source.height);
+      const canvas = document.createElement("canvas"); canvas.width = source.width; canvas.height = source.height;
+      const context = canvas.getContext("2d", { willReadFrequently: true }); context.drawImage(source, 0, 0);
+      const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+      for (const [index, field] of selected.entries()) {
+        onProgress({ status: `Localisation expérimentale — ${field} (${index + 1}/${selected.length})`, progress: (index + .4) / selected.length });
+        const initialRect = normalizeRect(localized.zones[field], source.width, source.height);
+        const result = SCORE_LOCATOR.locate(imageData, field, initialRect);
+        const makePreview = (rect) => {
+          if (!rect) return "";
+          const cropCanvas = document.createElement("canvas"); cropCanvas.width = Math.max(1, Math.round(rect.width)); cropCanvas.height = Math.max(1, Math.round(rect.height));
+          cropCanvas.getContext("2d").drawImage(source, rect.x, rect.y, rect.width, rect.height, 0, 0, cropCanvas.width, cropCanvas.height);
+          const preview = cropCanvas.toDataURL("image/jpeg", .9); cropCanvas.width = cropCanvas.height = 1; return preview;
+        };
+        fieldsResult[field] = { ...result, pipelineDiagnostics: SCORE_LOCATOR.diagnoseSearch(imageData, result.searchRegion), proportionalRect: initialRect, proportionalPreview: makePreview(initialRect),
+          experimentalPreview: makePreview(result.finalRect), layout: localized.layout, layoutMethod: localized.method,
+          anchorsFound: localized.anchorsFound };
+      }
+      canvas.width = canvas.height = 1;
+      onProgress({ progress: 1 });
+      return { dimensions: { width: source.width, height: source.height }, layout: localized.layout,
+        totalMs: Math.round(performance.now() - started), fields: fieldsResult };
+    } finally { source.close?.(); }
+  }
+
+  async function compareScoreLocatorsV020(file, fields, variants, onProgress = () => {}) {
+    const selected = [...new Set(Array.isArray(fields) ? fields : [])].filter((field) =>
+      field === "localScore" || field === "opponentScore");
+    const enabled = [...new Set(Array.isArray(variants) ? variants : [])].filter((variant) =>
+      ["geometry", "anchored", "joint"].includes(variant));
+    if (!selected.length) throw new Error("Sélectionne au moins un score.");
+    if (!enabled.length) throw new Error("Sélectionne au moins une variante V0.2.0.");
+    if (!CORE || !SCORE_LOCATOR_V020) throw new Error("Le localisateur expérimental V0.2.0 n’est pas chargé.");
+    const started = performance.now(), source = await decode(file);
+    try {
+      const localized = CORE.locateZones([], source.width, source.height);
+      const proportionalRects = Object.fromEntries(["localScore", "opponentScore"].map((field) =>
+        [field, normalizeRect(localized.zones[field], source.width, source.height)]));
+      const canvas = document.createElement("canvas"); canvas.width = source.width; canvas.height = source.height;
+      const context = canvas.getContext("2d", { willReadFrequently: true }); context.drawImage(source, 0, 0);
+      const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+      onProgress({ status: "V0.2.0 — regroupement, ancrage et comparaison conjointe", progress: .2 });
+      const comparison = SCORE_LOCATOR_V020.compare(imageData, selected, proportionalRects, enabled);
+      const preview = (rect) => {
+        if (!rect) return "";
+        const output = document.createElement("canvas");
+        output.width = Math.max(1, Math.round(rect.width)); output.height = Math.max(1, Math.round(rect.height));
+        output.getContext("2d").drawImage(source, rect.x, rect.y, rect.width, rect.height, 0, 0, output.width, output.height);
+        const url = output.toDataURL("image/jpeg", .9); output.width = output.height = 1; return url;
+      };
+      for (const variant of Object.keys(comparison.variants)) {
+        for (const [field, result] of Object.entries(comparison.variants[variant].fields)) {
+          const baseline = proportionalRects[field];
+          result.proportionalRect = baseline; result.proportionalPreview = preview(baseline);
+          result.experimentalPreview = result.localized ? preview(result.finalRect) : "";
+          result.candidatePreview = !result.localized && result.diagnosticCandidateRect ? preview(result.diagnosticCandidateRect) : "";
+          result.layout = localized.layout; result.layoutMethod = localized.method;
+        }
+      }
+      canvas.width = canvas.height = 1; onProgress({ progress: 1 });
+      return { ...comparison, dimensions: { width: source.width, height: source.height }, layout: localized.layout,
+        totalMs: Math.round(performance.now() - started) };
+    } finally { source.close?.(); }
+  }
+
+  async function measureScoreColorRegion(file, rect) {
+    if (!SCORE_LOCATOR?.analyzeColorRegion) throw new Error("Outil de mesure colorimétrique indisponible.");
+    const source = await decode(file);
+    try {
+      const canvas = document.createElement("canvas"); canvas.width = source.width; canvas.height = source.height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(source, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const analysis = SCORE_LOCATOR.analyzeColorRegion(imageData, rect);
+      canvas.width = canvas.height = 1;
+      return { ...analysis, maskPreview: SCORE_LOCATOR.renderDiagnosticMask(analysis), dimensions: { width: source.width, height: source.height } };
+    } finally { source.close?.(); }
+  }
+
   async function release() {
     activeProgress = () => {};
     if (worker) { await worker.terminate(); worker = null; }
     workerPromise = null;
   }
-  window.WarResultsVisionEngine = { analyze, analyzeField, compareTrophyLocators, release, version: VERSION };
+  window.WarResultsVisionEngine = { analyze, analyzeField, locateLaboratoryField, locateNumericFields, analyzeNumericFields, compareScoreLocators,
+    compareScoreLocatorsV020, measureScoreColorRegion, compareTrophyLocators, release, version: VERSION };
 })();
 

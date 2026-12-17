@@ -2,7 +2,8 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {rosterWindow,validManifestAndProgress,loadRosterCampaign,
-  convertAllianceRosters,convertCharacter,keyOf,resolveAlias} from '../scripts/lib/roster-r2-import.mjs';
+  convertAllianceRosters,convertCharacter,keyOf,resolveAlias,
+  reconcileRosterRecordsWithInfos} from '../scripts/lib/roster-r2-import.mjs';
 import {createPrivateR2Reader} from '../scripts/lib/private-r2-read.mjs';
 
 const fp='a'.repeat(64),digest='b'.repeat(64);
@@ -436,4 +437,21 @@ test('completed receipts retain strict scope, expiry and per-member integrity ch
  });
  assert.equal(await loadRosterCampaign({getJSON:async k=>map.get(k)??null},
    fp,window,now),null);
+});
+
+test('newer Infos composition removes departures and revoked shares but keeps current personal capture',()=>{
+ const records=[
+   {...row(0,'Old Nickname','volatile1'),kind:'private-staged-microbatch'},
+   {...row(1,'No Longer Member','volatile3'),kind:'private-staged-microbatch'},
+   {...row('self','Keryas I','volatile2')}
+ ];
+ const infoRows=[
+   {name:'Current Name',rosterShare:true},
+   {name:'Keryas I',rosterShare:false}
+ ];
+ const aliases={aliases:{'Old Nickname':'Current Name'}};
+ assert.deepEqual(reconcileRosterRecordsWithInfos(records,infoRows,aliases),
+   [records[0],records[2]]);
+ assert.deepEqual(reconcileRosterRecordsWithInfos(records,infoRows.slice(0,1),aliases),
+   [records[0]]);
 });

@@ -40,21 +40,27 @@ export async function newestGuestMembers(reader,fp,key,now=Date.now()){
   if(!FP.test(fp)||!KEY.test(key)||!Number.isFinite(now))
     throw Error("Invalid guest campaign identity");
   const today=Date.parse(new Date(now).toISOString().slice(0,10)+"T00:00:00Z");
+  const candidates=[];
   for(let offset=0;offset<=7;offset++){
     const day=new Date(today-offset*DAY).toISOString().slice(0,10);
-    for(const period of ["pm","am"]){
+    for(const period of ["reward","pm","am"]){
       const campaign=infoCampaign(day,period);
       const path="roster-batches/v1/"+fp+"/campaigns/"+campaign+"-infos.json";
       const snapshot=await reader.getJSON(path,200000);
       if(!snapshot)continue;
-      // Do not bypass a newer invalid receipt by falling back to an older one.
-      const rows=validateInfoSnapshot(snapshot,fp,campaign,key,now);
-      return {capturedAt:snapshot.capturedAt,players:rows.map(r=>({
-        player:r.name,alliance:key
-      }))};
+      try{
+        const rows=validateInfoSnapshot(snapshot,fp,campaign,key,now);
+        candidates.push({capturedAt:snapshot.capturedAt,players:rows.map(r=>({
+          player:r.name,alliance:key
+        }))});
+      }catch(error){
+        // A corrupt or expired receipt is not a source; other complete,
+        // authorized receipts are still eligible by their real capture time.
+        console.warn("Ignored invalid guest Info receipt for "+key+": "+error.message);
+      }
     }
   }
-  return null;
+  return candidates.sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]||null;
 }
 
 export function mergeGuestPlayers(current,registry,approval,received,

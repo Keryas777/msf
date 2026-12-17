@@ -32,24 +32,33 @@ test("only bound, registered and active guest alliances are eligible",()=>{
     {fingerprint:fp,allianceKey:"marines"},
     {fingerprint:fp,allianceKey:"endgame-revolution-red"}]}));
 });
-test("Infos receipt lists non-sharing members without publishing profile fields",async()=>{
+test("guest directory selects the latest AM, PM or reward receipt by capture time",async()=>{
   const files=[];
+  const reward={...receipt,kind:"alliance-infos-reward",
+    campaign:"2026-11-06-reward",capturedAt:"2026-11-06T16:05:00Z",
+    expiresAt:"2026-11-13T16:05:00Z"};
   const reader={getJSON:async key=>{
     files.push(key);
-    return key.endsWith("/2026-11-06-pm-infos.json")?receipt:null;
+    if(key.endsWith("/2026-11-06-reward-infos.json"))return reward;
+    if(key.endsWith("/2026-11-06-pm-infos.json"))return receipt;
+    return null;
   }};
   const received=await newestGuestMembers(reader,fp,"marines",now);
+  assert.equal(received.capturedAt,reward.capturedAt);
   assert.deepEqual(received.players,[
     {player:"Captain",alliance:"marines"},
     {player:"Shared",alliance:"marines"}]);
   assert.equal(received.players[0].rosterShare,undefined);
-  assert.equal(files.length,1);
+  assert.ok(files.includes("roster-batches/v1/"+fp+
+    "/campaigns/2026-11-06-reward-infos.json"));
 });
-test("newest invalid receipt is not bypassed",async()=>{
+test("an invalid reward receipt does not block the newest valid PM receipt",async()=>{
   const bad={...receipt,rows:[...receipt.rows,receipt.rows[0]]};
-  await assert.rejects(newestGuestMembers({
-    getJSON:async()=>bad
-  },fp,"marines",now));
+  const found=await newestGuestMembers({getJSON:async key=>
+    key.endsWith("/2026-11-06-reward-infos.json")?bad:
+      key.endsWith("/2026-11-06-pm-infos.json")?receipt:null
+  },fp,"marines",now);
+  assert.equal(found.capturedAt,receipt.capturedAt);
 });
 test("unavailable guest retains last published directory up to 30 days",()=>{
   const prior=[...original,{player:"Old Marine",alliance:"marines"}];

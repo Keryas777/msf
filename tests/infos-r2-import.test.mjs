@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {infoCampaign,validateInfoSnapshot,assertNoAmbiguousPlayers,publishedInfosAlliances}
+import {infoCampaign,newestInfoReceipt,validateInfoSnapshot,
+  assertNoAmbiguousPlayers,publishedInfosAlliances}
   from "../scripts/lib/infos-r2-import.mjs";
 
 const fp="a".repeat(64);
@@ -20,6 +21,7 @@ const receipt=()=>({version:1,kind:"alliance-infos-campaign",
 test("AM and PM campaigns reject invalid combinations",()=>{
   assert.equal(infoCampaign("2026-10-31","am"),campaign);
   assert.equal(infoCampaign("2026-10-31","pm"),"2026-10-31-pm");
+  assert.equal(infoCampaign("2026-10-31","reward"),"2026-10-31-reward");
   assert.throws(()=>infoCampaign("2026-10-32","am"));
 });
 test("full member card enrichment preserves the historical six-field contract",()=>{
@@ -52,13 +54,53 @@ test("rejects stale, mismatched or duplicate campaign members",()=>{
     /Invalid infos capturedAt/);
   assert.throws(()=>validateInfoSnapshot(receipt(),"b".repeat(64),campaign,"Dionysos",now));
 });
-test("fail closed on a transfer into one newly published alliance",()=>{
-  assert.throws(()=>assertNoAmbiguousPlayers(new Map([
+test("same pseudonym across alliances is not treated as a proven identity conflict",()=>{
+  assert.doesNotThrow(()=>assertNoAmbiguousPlayers(new Map([
     ["kronos",[{name:"Edge"}]],["dionysos",[{name:"Edge"}]]
-  ])),/multiple alliances/);
+  ])));
   assert.doesNotThrow(()=>assertNoAmbiguousPlayers(new Map([
     ["kronos",[{name:"Eki"}]],["dionysos",[{name:"Edge"}]]
   ])));
+});
+
+test("reward receipts use their own kind and post-reward capture window",()=>{
+  const c="2026-10-31-reward";
+  const r={version:1,kind:"alliance-infos-reward",campaign:c,
+    allianceFingerprint:fp,allianceName:"LoSP Dionysos",
+    capturedAt:"2026-10-31T16:05:00Z",expiresAt:"2026-11-07T16:05:00Z",
+    rows:[{...row}]};
+  const rewardNow=Date.parse("2026-10-31T17:00:00Z");
+  assert.equal(validateInfoSnapshot(r,fp,c,"Dionysos",rewardNow).length,1);
+  const outOfWindow={...r,capturedAt:"2026-10-31T16:31:00Z"};
+  assert.throws(()=>validateInfoSnapshot(outOfWindow,fp,c,"Dionysos",rewardNow),/Out-of-window/);
+  const wrongKind={...r,kind:"alliance-infos-campaign"};
+  assert.throws(()=>validateInfoSnapshot(wrongKind,fp,c,"Dionysos",rewardNow),/Invalid infos campaign receipt/);
+});
+test("LoSP importer selects the latest valid source by capturedAt across AM, PM and reward",async()=>{
+  const make=(period,capturedAt,kind=period==="reward"?
+    "alliance-infos-reward":"alliance-infos-campaign")=>({
+      version:1,kind,campaign:"2026-12-01-"+period,
+      allianceFingerprint:fp,allianceName:"LoSP Dionysos",capturedAt,
+      expiresAt:"2026-12-08T16:00:00Z",rows:[{...row}]
+    });
+  const receipts=new Map([
+    ["2026-12-01-reward",make("reward","2026-12-01T16:05:00Z")],
+    ["2026-12-01-pm",make("pm","2026-12-01T15:59:00Z")],
+    ["2026-12-01-am",make("am","2026-12-01T03:20:00Z")]
+  ]);
+  const selected=await newestInfoReceipt({getJSON:async key=>{
+    const campaign=key.split("/").at(-1).replace("-infos.json","");
+    return receipts.get(campaign)||null;
+  }},fp,"Dionysos","2026-12-01",null,Date.parse("2026-12-01T17:00:00Z"));
+  assert.equal(selected.campaign,"2026-12-01-reward");
+  assert.equal(selected.capturedAt,"2026-12-01T16:05:00Z");
+  receipts.set("2026-12-01-reward",make("reward","2026-12-01T16:05:00Z",
+    "alliance-infos-campaign"));
+  const fallback=await newestInfoReceipt({getJSON:async key=>{
+    const campaign=key.split("/").at(-1).replace("-infos.json","");
+    return receipts.get(campaign)||null;
+  }},fp,"Dionysos","2026-12-01",null,Date.parse("2026-12-01T17:00:00Z"));
+  assert.equal(fallback.campaign,"2026-12-01-pm");
 });
 
 test("CLI accepts --write and reaches private configuration validation",async()=>{

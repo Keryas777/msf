@@ -241,7 +241,7 @@ test("24 analyses valides utilisent un seul appel et conservent le contrat", asy
   assert.deepEqual(Object.keys(await response.clone().json()), ["analyses"]);
   assert.equal((await response.json()).analyses.length, 24);
   assert.equal(calls[0].model, WAR_ANALYSIS_MODEL);
-  assert.equal(calls[0].model, "@cf/meta/llama-4-scout-17b-16e-instruct");
+  assert.equal(calls[0].model, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.equal(calls[0].temperature, 0.55);
   assert.equal(calls[0].max_tokens, 10000);
   assertWorkersAiAnalysisResponseFormat(calls[0].response_format);
@@ -292,7 +292,10 @@ test("23 valides et 1 manquante complètent uniquement le rang absent", async ()
   assert.equal(calls[1].messages[0].content.includes('"name":"Joueur 1"'), false);
   assert.match(calls[1].messages[0].content, /requête de complétion, et aucun autre joueur/);
   assertWorkersAiAnalysisResponseFormat(calls[1].response_format);
-  assert.deepEqual(calls[1].response_format, calls[0].response_format);
+  assert.equal(calls[0].response_format.json_schema.schema.properties.analyses.minItems, 24);
+  assert.equal(calls[0].response_format.json_schema.schema.properties.analyses.maxItems, 24);
+  assert.equal(calls[1].response_format.json_schema.schema.properties.analyses.minItems, 1);
+  assert.equal(calls[1].response_format.json_schema.schema.properties.analyses.maxItems, 1);
 });
 
 test("le chemin Workers AI ne contient pas l’ancien JSON Object Mode", async () => {
@@ -735,4 +738,64 @@ test("une complétion encore trop forte liste précisément le rang", async () =
   ]);
   assert.equal(response.status, 500);
   assert.match((await response.json()).error, /rangs 1\.$/);
+});
+
+test("un tableau vide déclenche le modèle de secours", async () => {
+  const body = requestBody();
+  const { response, calls } = await callWorker(body, [
+    workersAiResult([]), workersAiResult(entriesFor(body))
+  ]);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { analyses: entriesFor(body) });
+  assert.deepEqual(calls.map(c => c.model), [
+    WAR_ANALYSIS_MODEL, "@cf/meta/llama-4-scout-17b-16e-instruct"
+  ]);
+});
+
+test("une complétion vide bascule sans perdre les analyses validées", async () => {
+  const body = requestBody(2);
+  const { response, calls } = await callWorker(body, [
+    workersAiResult(entriesFor(body, [1])),
+    workersAiResult([]),
+    workersAiResult(entriesFor(body, [2]))
+  ]);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { analyses: entriesFor(body) });
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].model, "@cf/meta/llama-4-scout-17b-16e-instruct");
+  assert.deepEqual(promptBody(calls[2]).report.players.map(p => p.rank), [2]);
+});
+
+test("deux tableaux vides restent une erreur sans faux succès", async () => {
+  const { response, calls } = await callWorker(requestBody(1), [
+    workersAiResult([]), workersAiResult([])
+  ]);
+  assert.equal(response.status, 500);
+  assert.equal(calls.length, 2);
+  assert.equal((await response.json()).code, "WORKERS_AI_ERROR");
+});
+
+test("le schéma impose exactement le nombre de joueurs à chaque appel, y compris en secours", async () => {
+  const body = requestBody(24);
+  const { response, calls } = await callWorker(body, [
+    workersAiResult(entriesFor(body, Array.from({ length: 23 }, (_, i) => i + 1))),
+    workersAiResult([]),
+    workersAiResult(entriesFor(body, [24]))
+  ]);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { analyses: entriesFor(body) });
+  assert.deepEqual(calls.map(c => {
+    const a = c.response_format.json_schema.schema.properties.analyses;
+    return [a.minItems, a.maxItems];
+  }), [[24, 24], [1, 1], [1, 1]]);
+  assert.equal(WORKERS_AI_ANALYSES_RESPONSE_FORMAT.json_schema.schema.properties.analyses.minItems, undefined);
+});
+
+test("une alliance de 23 joueurs reçoit un schéma de 23 analyses", async () => {
+  const body = requestBody(23);
+  const { response, calls } = await callWorker(body, [workersAiResult(entriesFor(body))]);
+  assert.equal(response.status, 200);
+  const a = calls[0].response_format.json_schema.schema.properties.analyses;
+  assert.equal(a.minItems, 23);
+  assert.equal(a.maxItems, 23);
 });

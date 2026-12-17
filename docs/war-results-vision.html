@@ -7,7 +7,8 @@
   <meta name="robots" content="noindex,nofollow">
   <title>MSF War Results Vision</title>
   <link rel="stylesheet" href="./war-counter-lab.css?v=r7-entry-5">
-  <link rel="stylesheet" href="./war-results-vision.css?v=5">
+  <link rel="stylesheet" href="./war-results-vision.css?v=6.9-three-engine-lab">
+  <link rel="stylesheet" href="./war-results-numeric-library.css?v=2.4.0-morphology-v1-5">
 </head>
 <body>
   <main class="app-shell">
@@ -22,7 +23,7 @@
         <div class="section-title"><span class="step">1</span><h2 id="importTitle">Captures de résultats</h2></div>
         <span id="batchBadge" class="status-chip">Aucune capture</span>
       </div>
-      <p class="muted">Sélectionne une ou plusieurs images PNG ou JPEG. L’OCR est chargé seulement au lancement de l’analyse.</p>
+      <p class="muted">Sélectionne une ou plusieurs images PNG ou JPEG. « Analyser les captures » lance le parcours normal. Pour ne produire que des découpes, utilise le bouton de localisation du laboratoire numérique ci-dessous.</p>
       <div class="import-actions">
         <label class="primary-button upload-button" for="captureInput">Choisir des captures</label>
         <input id="captureInput" type="file" accept="image/png,image/jpeg" multiple>
@@ -34,19 +35,210 @@
       <progress id="analysisProgress" max="100" value="0" hidden></progress>
     </section>
 
-    <section id="batchSummary" class="panel batch-summary" hidden aria-live="polite"><strong id="batchSummaryText"></strong></section>
-    <div id="captureResults" class="capture-results"></div>
-    <section id="validatedSummary" class="panel result-summary" hidden>
-      <div class="section-heading"><div class="section-title"><span class="step">2</span><h2>Fiches validées dans cette session</h2></div></div>
-      <div id="validatedList"></div>
-      <button id="exportAllButton" type="button" class="secondary-button">Télécharger le récapitulatif local (.json)</button>
-      <p class="muted">Ce fichier reste local. Il n’est pas publié et ne modifie aucune archive.</p>
-    </section>
-    <details class="panel diagnostic-panel">
-      <summary>Diagnostic des moteurs (mesures de ce navigateur)</summary>
+    <section class="panel recognition-lab" aria-labelledby="recognitionLabTitle">
+      <div class="section-heading"><div class="section-title"><span class="step">L</span><h2 id="recognitionLabTitle">Laboratoire des trois moteurs</h2></div><span class="status-chip">Traitement local</span></div>
+      <p class="muted">Les captures importées ci-dessus sont partagées entre les trois moteurs. Chaque moteur garde son état et ses diagnostics propres.</p>
+      <details class="engine-lab-section" id="resultEngineLab">
+        <summary>Moteur Résultat — victoire ou défaite</summary>
+        <p class="muted">Point d’entrée existant : <code>WarResultsResultEngine.analyze</code>. La décision est également appelée dans le parcours normal d’analyse. Le bouton ci-dessous lance uniquement ce moteur sur les captures déjà importées; il ne démarre pas le parcours normal ni l’enregistrement d’une guerre.</p>
+        <button id="runResultEngineLabButton" class="secondary-button" type="button" disabled>Tester le moteur Résultat</button>
+        <p id="resultEngineLabStatus" class="analysis-status" role="status" aria-live="polite">En attente de captures.</p>
+        <div id="resultEngineLabResults" class="lab-results"></div>
+      </details>
+      <details class="engine-lab-section" id="identityEngineLab">
+        <summary>Moteur Identité — alliances</summary>
+        <p class="muted">Le laboratoire réutilise le localisateur proportionnel et <code>WarResultsIdentityEngine.analyzeRegion</code> par le parcours existant de zones manuelles. Les deux noms sont testés seuls; l’analyse complète et l’enregistrement restent inactifs.</p>
+        <button id="runIdentityEngineLabButton" class="secondary-button" type="button" disabled>Tester les deux noms d’alliance</button>
+        <progress id="labProgress" max="100" value="0" hidden></progress>
+        <p id="labStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <div id="labResults" class="lab-results"></div>
+        <div class="lab-export-actions"><button id="copyLabJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics Identité JSON</button><button id="exportLabJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics Identité JSON</button></div>
+      </details>
+      <details class="engine-lab-section" id="numericEngineLab" open>
+        <summary>Moteur Numérique — scores et trophées</summary>
+        <p class="muted">Profil de validation recommandé V1.5.2. Il réutilise la chaîne expérimentale existante et reste hors du parcours normal de production.</p>
+        <button id="runNumericReferenceProfileButton" class="primary-button" type="button" disabled>Analyser les scores et trophées</button>
+        <div class="lab-export-actions"><button id="numericReferenceSummaryExportButton" class="secondary-button" type="button" disabled>Télécharger la synthèse numérique JSON</button><button id="numericReferenceIsolationExportButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics d’isolation JSON</button></div>
+        <p class="muted">Profil automatique : quatre champs · scores V0.2.0 ancrés · trophées Pictogramme + groupe du total avec segmentation native · masque adaptatif qualitatif V1.4 · natif isolé · corpus scores · morphologie V1.5 · exclusion de la capture source · seuils 0,010 / 0,005.</p>
+        <p id="templateMatchingStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <p id="templateMatchingSummary" class="numeric-localization-summary" aria-live="polite"></p>
+        <details class="numeric-lab-section"><summary>Détails numériques par capture et par champ</summary><div id="templateMatchingResults"></div></details>
+        <details class="numeric-lab-section"><summary>Comparateur dynamique des seuils et synthèses</summary><div id="templateMatchingConfigurationSummary"></div><div id="templateMatchingThresholdSummary"></div></details>
+      <input id="labEngineSelect" type="hidden" value="numeric">
+      <details class="numeric-lab-section">
+        <summary id="numericFieldsTitle">Réglage manuel des champs</summary>
+        <fieldset class="lab-fieldset"><legend>Scores et trophées</legend><div id="laboratoryFields" class="lab-field-options"></div></fieldset>
+      </details>
+      <details class="numeric-lab-section">
+        <summary id="numericLocalizationTitle">Localisation seule et diagnostics</summary>
+        <div class="numeric-localizer-config">
+          <p><strong>Scores :</strong> V0.2.0 — Regroupement + ancrage proportionnel <span>marge finale de 14 % de la hauteur médiane des glyphes (minimum 2 px)</span></p>
+          <p><strong>Trophées :</strong> Localisation par groupes de chiffres dans les pixels · « Reprise + corrections combinées (référence) » <span>marge de 18 %, reprise verticale et rejet conditionnel des pictogrammes</span></p>
+        </div>
+        <button id="localizeNumericFieldsButton" class="primary-button" type="button" disabled>Localiser et découper les champs sélectionnés</button>
+        <progress id="numericLocalizationProgress" max="100" value="0" hidden></progress>
+        <p id="numericLocalizationStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <p id="numericLocalizationSummary" class="numeric-localization-summary" aria-live="polite">Aucun champ localisé.</p>
+        <label class="numeric-capture-filter" for="numericCaptureFilter">Afficher les résultats</label>
+        <select id="numericCaptureFilter" class="trophy-margin-select"><option value="all">Toutes les captures</option></select>
+        <div id="numericLocalizationResults" class="numeric-localization-results"></div>
+        <div class="lab-export-actions numeric-localization-actions">
+          <button id="copyNumericLocalizationJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics JSON</button>
+          <button id="exportNumericLocalizationJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics JSON</button>
+        </div>
+      </details>
+      <details class="numeric-lab-section numeric-advanced-settings">
+        <summary id="numericRecognitionTitle">Réglages expérimentaux avancés — OCR et Template Matching</summary>
+        <p class="muted">Les commandes expérimentales ci-dessous restent indépendantes du profil automatique. Modifier leurs options ne change pas la définition versionnée du profil V1.5.2.</p>
+        <details class="numeric-recognition-controls">
+          <summary>Stratégies OCR à comparer</summary>
+          <p class="muted">Les deux stratégies conservées sont PSM 8 — référence sans correction et PSM 8 + alignement OCR/glyphes.</p>
+          <p id="ocrCombinationCount" class="muted" aria-live="polite"></p>
+          <div id="ocrCombinationOptions" class="ocr-strategy-options" role="group" aria-label="Stratégies OCR conservées"></div>
+        </details>
+        <button id="compareNumericOcrButton" class="secondary-button" type="button" disabled>Comparer l’OCR des trophées sélectionnés</button>
+        <button id="clearNumericOcrButton" class="secondary-button" type="button" disabled>Effacer les résultats OCR</button>
+        <button id="copyNumericOcrButton" class="secondary-button" type="button" disabled>Copier le rapport OCR JSON</button>
+        <button id="exportNumericOcrButton" class="secondary-button" type="button" disabled>Télécharger le rapport OCR JSON</button>
+        <p id="numericOcrStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <div id="numericOcrTable"></div><div id="numericOcrResults" class="numeric-ocr-results"></div>
+        <details id="templateMatchingPanel" class="template-matching-panel">
+          <summary>Template Matching V1 — expérimental, sans Tesseract</summary>
+          <p class="muted">Les champs cochés en A sont localisés et segmentés avec les moteurs partagés. Les valeurs réelles servent uniquement à mesurer le résultat après reconnaissance.</p>
+          <fieldset><legend>Représentations</legend>
+            <label><input type="checkbox" data-tm-representation="native"> Native isolée</label>
+            <label><input type="checkbox" data-tm-representation="normalized" checked> Normalisée</label>
+            <label><input type="checkbox" data-tm-representation="sheared"> Redressée</label>
+          </fieldset>
+          <fieldset><legend>Corpus de références</legend>
+            <label><input type="checkbox" data-tm-corpus="score"> Scores uniquement</label>
+            <label><input type="checkbox" data-tm-corpus="trophy"> Trophées uniquement</label>
+            <label><input type="checkbox" data-tm-corpus="mixed" checked> Mixte</label>
+          </fieldset>
+          <fieldset><legend>Masques des scores</legend>
+            <p class="muted">Le masque actuel reste la référence. Les variantes ne s’appliquent qu’aux scores jaunes.</p>
+            <label><input type="checkbox" data-tm-mask-strategy="current" checked> Masque actuel — référence</label>
+            <label><input type="checkbox" data-tm-mask-strategy="green-otsu"> Canal vert + Otsu</label>
+            <label><input type="checkbox" data-tm-mask-strategy="adaptive"> Masque adaptatif</label>
+            <label><input type="checkbox" data-tm-mask-strategy="adaptive-quality"> Masque adaptatif qualitatif — V1.4 expérimental</label>
+          </fieldset>
+          <fieldset><legend>Discrimination complémentaire</legend>
+            <label><input id="templateMatchingMorphologyV15" type="checkbox"> Template Matching + morphologie — V1.5 expérimentale</label>
+            <p class="muted">Calcul facultatif sur les glyphes déjà extraits. Les décisions visuelles restent la référence; la morphologie ne peut départager que les deux classes visuelles en tête. Le seuil visuel reste dynamique.</p>
+          </fieldset>
+          <label for="templateMatchingTrophyLocatorStrategy">Localisateur des trophées</label>
+          <select id="templateMatchingTrophyLocatorStrategy">
+            <option value="current" selected>Reprise + corrections combinées (référence)</option>
+            <option value="icon-anchored-total">Pictogramme + groupe du total (expérimental)</option>
+          </select>
+          <fieldset class="tm-threshold-controls"><legend>Seuil de séparation des classes</legend>
+            <label for="templateMatchingThresholdPreset">Seuil expérimental</label>
+            <select id="templateMatchingThresholdPreset">
+              <option value="0.025" selected>0,025 — référence V1</option>
+              <option value="0.020">0,020</option><option value="0.015">0,015</option>
+              <option value="0.010">0,010</option><option value="0.005">0,005</option>
+              <option value="0">0,000 — diagnostic uniquement</option>
+              <option value="custom">Personnalisé</option>
+            </select>
+            <label for="templateMatchingCustomThreshold">Valeur personnalisée (0 à 0,100)</label>
+            <input id="templateMatchingCustomThreshold" type="number" min="0" max="0.1" step="0.001" value="0.025" disabled>
+          </fieldset>
+          <label class="template-matching-exclusion"><input id="templateMatchingExcludeCapture" type="checkbox" checked> Exclure toutes les références de la capture analysée (évaluation principale)</label>
+          <label class="template-matching-exclusion"><input id="templateMatchingCompareFullCorpus" type="checkbox" checked> Comparer aussi à la bibliothèque complète (diagnostic, avec auto-références)</label>
+          <label class="template-matching-exclusion"><input id="templateMatchingOwnershipDiagnostics" type="checkbox" checked> Diagnostics approfondis d’attribution (masques et composantes)</label>
+          <button id="runTemplateMatchingButton" class="secondary-button" type="button" disabled>Comparer le Template Matching</button>
+          <button id="retryIncompleteTemplateMatchingButton" class="secondary-button" type="button" hidden>Relancer les champs en échec ou non traités</button>
+          <button id="copyTemplateMatchingJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics JSON</button>
+          <button id="exportTemplateMatchingJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics JSON</button>
+          <button id="exportTemplateMatchingSummaryJsonButton" class="secondary-button" type="button" disabled>Télécharger la synthèse numérique JSON</button>
+          <button id="exportTemplateMatchingIsolationJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics d’isolation JSON</button>
+        </details>
+      </details>
+      <!-- Historic locator/margin controls stay in source, hidden and inactive in the simplified numeric flow. -->
+      <div id="labNumericOptions" class="lab-options" hidden><h3>Localisation et découpe</h3>
+        <label for="labNumericLocatorSelect">Localisation initiale des quatre zones</label>
+        <select id="labNumericLocatorSelect" class="trophy-margin-select"><option value="proportional">Proportionnelle actuelle</option><option value="pixel-content">Expérimentale — groupes de chiffres dans les pixels</option></select>
+        <label for="labTrophyLocatorSelect">Localisateur des trophées</label>
+        <select id="labTrophyLocatorSelect" class="trophy-margin-select"><option value="adaptive">Adaptatif</option><option value="vertical-recovery">Reprise verticale</option><option value="vertical-recovery-edge-safe">Reprise + marge de bord</option><option value="vertical-recovery-icon-aware">Reprise + exclusion de pictogramme</option><option value="vertical-recovery-combined" selected>Reprise + corrections combinées (référence)</option></select>
+        <label for="labTrophyMarginSelect">Marge des glyphes</label>
+        <select id="labTrophyMarginSelect" class="trophy-margin-select"><option value="0">0 %</option><option value="18" selected>18 %</option><option value="30">30 %</option></select>
+        <p class="muted">Le comparateur A/B conserve ses cinq variantes, ses mesures, sa sauvegarde et ses exports dans le panneau de diagnostic plus bas.</p>
+      </div>
+      <!-- Historical score variants and color diagnostics remain available in code, not in the current interface. -->
+      <section id="scoreLocatorLab" class="score-locator-lab" aria-labelledby="scoreLocatorTitle" hidden>
+        <h3 id="scoreLocatorTitle">Comparateur des scores · sans OCR</h3>
+        <p class="muted">Compare la localisation proportionnelle avec les stratégies expérimentales par pixels jaunes. Évalue les découpes à l’œil; aucune valeur n’est déduite par OCR. La V0.1.0 reste inchangée. V0.2.0 réutilise son masque colorimétrique sans en modifier les seuils.</p>
+        <fieldset class="score-locator-variants"><legend>Stratégies à comparer</legend>
+          <label><input type="checkbox" data-score-locator-variant="v01" checked> V0.1.0 — référence inchangée</label>
+          <label><input type="checkbox" data-score-locator-variant="geometry" checked> V0.2.0 — regroupement géométrique corrigé</label>
+          <label><input type="checkbox" data-score-locator-variant="anchored" checked> V0.2.0 — regroupement + ancrage proportionnel</label>
+          <label><input type="checkbox" data-score-locator-variant="joint" checked> V0.2.0 — ancrage + localisation conjointe</label>
+        </fieldset>
+        <details><summary>Paramètres et règles V0.2.0</summary><ul>
+          <li>Masque, luminosité, chroma, couleur, composantes connexes et aire minimale (3 px) inchangés par rapport à V0.1.0.</li>
+          <li>Familles indépendantes : rapport de hauteur minimal 0,42; écarts verticaux du centre, du bord supérieur et du bord inférieur tolérés jusqu’à 0,34 / 0,42 hauteur.</li>
+          <li>Espacement horizontal maximal 1,9 hauteur. Les chevauchements des boîtes englobantes sont conservés; les largeurs restent variables et aucun nombre de chiffres n’est imposé.</li>
+          <li>La variante géométrique commence dans la même zone proportionnelle élargie que V0.1.0 (±7,5 % de la largeur et ±5,5 % de la hauteur de l’image), puis peut passer à la recherche large (±12 % / ±10 %). Les variantes ancrée et conjointe commencent par la zone proportionnelle élargie de 16 % de sa largeur et 24 % de sa hauteur, puis utilisent ces deux reprises si le groupe reste incomplet, incertain ou près d’un bord.</li>
+          <li>La note heuristique combine soutien collectif, cohérence des hauteurs, alignement vertical, espacement, densité et (selon la variante) proximité de la zone proportionnelle. Un candidat isolé est pénalisé et ne vaut jamais une probabilité de réussite.</li>
+          <li>Validation automatique : groupe d’au moins deux composantes, cohérence géométrique ≥ 0,62, note ≥ 0,66, largeur plausible et séparation ≥ 0,065 avec le candidat suivant. Une ambiguïté reste non localisée.</li>
+          <li>Marge finale : 14 % de la hauteur médiane des glyphes, minimum 2 px. La variante conjointe évalue les deux côtés même si un seul est affiché; elle exige des groupes cohérents et une paire compatible en hauteur, en alignement et en proximité des zones attendues.</li>
+        </ul></details>
+        <button id="compareScoreLocatorsButton" class="secondary-button" type="button" disabled>Comparer les scores sélectionnés</button>
+        <button id="copyScoreLocatorJsonButton" class="secondary-button" type="button" disabled>Copier les diagnostics JSON</button>
+        <button id="exportScoreLocatorJsonButton" class="secondary-button" type="button" disabled>Télécharger les diagnostics JSON</button>
+        <button id="clearScoreLocatorResultsButton" class="secondary-button" type="button" disabled>Effacer les diagnostics</button>
+        <p id="scoreLocatorStatus" class="analysis-status" role="status" aria-live="polite"></p>
+        <div id="scoreLocatorResults" class="score-locator-results"></div>
+        <div id="scoreV020Results" class="score-locator-results"></div>
+        <details id="scoreColorMeasure" class="score-color-measure" hidden>
+          <summary>Mesurer les couleurs des pixels source</summary>
+          <p class="muted">Outil de caractérisation uniquement : il lit les pixels originaux de la capture importée et ne modifie ni la V0.1.0 ni une localisation. Choisis une capture, puis trace au doigt ou à la souris une petite zone incluant des chiffres et leurs contours.</p>
+          <label for="scoreColorCapture">Capture originale</label><select id="scoreColorCapture"></select>
+          <label for="scoreColorField">Élément mesuré (annotation seulement)</label><select id="scoreColorField"><option value="localScore">Score LoSP</option><option value="opponentScore">Score adverse</option><option value="artifact">Élément graphique jaune ou doré (parasite)</option></select>
+          <canvas id="scoreColorSource" aria-label="Capture originale : tracer une zone de mesure"></canvas>
+          <p id="scoreColorSelection" class="muted">Aucune zone sélectionnée.</p>
+          <button id="measureScoreColorButton" class="secondary-button" type="button" disabled>Mesurer la zone sélectionnée</button>
+          <canvas id="scoreColorMask" aria-label="Masque V0.1 : cyan accepté, rouge rejeté"></canvas>
+          <p id="scoreColorStatus" class="analysis-status" role="status" aria-live="polite"></p>
+          <pre id="scoreColorSummary"></pre>
+        </details>
+      </section>
+      <button id="runRecognitionLabButton" class="primary-button" type="button" disabled hidden>Lancer le moteur sélectionné</button>
+      <details id="numericGlyphLibrary" class="numeric-library-section">
+        <summary>D. Bibliothèque numérique MSF</summary>
+        <p class="muted">Extrais, identifie et valide manuellement les chiffres des scores et des trophées. Les captures et références restent sur cet appareil; aucune écriture GitHub ni moteur Template Matching n’est activé.</p>
+        <div class="numeric-library-controls">
+          <label for="numericLibraryCapture">Capture importée</label><select id="numericLibraryCapture"></select>
+          <label for="numericLibraryField">Champ numérique</label><select id="numericLibraryField"><option value="localScore">Score LoSP</option><option value="opponentScore">Score adverse</option><option value="localTrophies">Trophées LoSP</option><option value="opponentTrophies">Trophées adverses</option></select>
+          <button id="numericLibraryPrepare" class="secondary-button" type="button">Localiser avec le laboratoire et extraire les glyphes</button>
+        </div>
+        <p id="numericLibraryProgress" class="muted" aria-live="polite">Aucune capture importée.</p>
+        <canvas id="numericLibrarySourceContext" class="numeric-library-context" width="1" height="1" aria-label="Contexte de la capture avec le champ localisé encadré"></canvas>
+        <canvas id="numericLibraryCrop" class="numeric-library-crop" width="1" height="1" aria-label="Découpe originale de la valeur"></canvas>
+        <button id="numericLibraryOcrButton" class="secondary-button" type="button" disabled>Proposer une lecture OCR (facultatif)</button>
+        <p id="numericLibraryOcr" class="muted">Aucun OCR ne pilote la localisation, le nombre ou les positions des glyphes.</p>
+        <label for="numericLibraryValue">Valeur réelle confirmée manuellement</label>
+        <input id="numericLibraryValue" class="numeric-library-value" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Saisir les chiffres réels" disabled>
+        <p id="numericLibraryLengthCheck" class="analysis-status" role="status" aria-live="polite">Prépare un champ pour afficher ses glyphes.</p>
+        <div id="numericLibraryGlyphs" class="numeric-library-glyphs"></div>
+        <label class="numeric-library-reviewed"><input id="numericLibraryReviewed" type="checkbox"> J’ai comparé la valeur réelle à la capture et vérifié visuellement chaque glyphe inclus.</label>
+        <button id="numericLibraryValidate" class="primary-button" type="button">Valider les glyphes inclus</button>
+        <div class="numeric-library-management"><h3>Références validées sur cet appareil</h3>
+          <p id="numericLibrarySummary" class="muted">Chargement de la bibliothèque locale…</p><p id="numericLibraryCoverage" class="muted"></p><strong id="numericLibraryTotal"></strong>
+          <div id="numericLibraryDigits" class="numeric-library-digits"></div>
+          <div class="numeric-library-actions"><button id="numericLibraryExport" class="secondary-button" type="button">Télécharger la bibliothèque JSON</button><button id="numericLibraryCopy" class="secondary-button" type="button">Copier le JSON complet</button><label class="secondary-button numeric-library-import" for="numericLibraryImport">Importer / fusionner JSON</label><input id="numericLibraryImport" type="file" accept="application/json,.json" multiple><button id="numericLibraryDeleteOne" class="secondary-button" type="button">Supprimer une référence par ID</button><button id="numericLibraryReset" class="secondary-button" type="button">Réinitialiser la bibliothèque locale</button></div>
+          <p class="muted">Le champ captureId est commun aux scores et trophées d’une image pour permettre plus tard une validation leave-one-capture-out. L’identité typographique scores/trophées reste à vérifier.</p>
+        </div>
+        <p id="numericLibraryStatus" class="analysis-status" role="status" aria-live="polite"></p>
+      </details>
+      <p class="muted">Pour relancer un champ après interruption, réimporte la capture : les résultats par moteur, champ, variante et marge sont restaurés depuis le stockage temporaire.</p>
+      <a class="lab-diagnostic-link" href="#diagnosticPanel" hidden>Ouvrir le comparateur A/B des trophées</a>
+    <!-- Historical trophy A/B controls remain retained for future work; they are not shown or run here. -->
+      <details id="diagnosticPanel" class="panel diagnostic-panel" hidden>
+      <summary>Résultats détaillés, diagnostics et exports</summary>
       <p id="diagnosticText" class="muted">Aucune analyse exécutée.</p>
       <pre id="diagnosticLog"></pre>
-      <div class="locator-ab-panel">
+      <div class="locator-ab-panel"><h3>Localisation et découpe des trophées</h3>
         <h2>Comparaison des découpes trophées (expérimental)</h2>
         <p class="muted">L’analyse normale utilise l’adaptatif avec reprise verticale et marge 18 %. Cette comparaison relit les captures avec les variantes choisies, sans modifier les champs déjà analysés.</p>
         <label for="trophyRecoverySelect">Variante adaptative à comparer</label><select id="trophyRecoverySelect" class="trophy-margin-select"><option value="adaptive">Sans reprise verticale</option><option value="vertical-recovery" selected>Avec reprise verticale</option><option value="vertical-recovery-edge-safe">Reprise + marge de sécurité si glyphe au bord</option><option value="vertical-recovery-icon-aware">Reprise + sélection des chiffres sans pictogramme</option><option value="vertical-recovery-combined">Adaptatif + reprise + corrections combinées</option></select>
@@ -59,18 +251,39 @@
         <div id="locatorComparisonResults" class="locator-comparison-results"></div>
       </div>
     </details>
+      </details>
+    </section>
+    <section id="batchSummary" class="panel batch-summary" hidden aria-live="polite"><strong id="batchSummaryText"></strong></section>
+    <div id="captureResults" class="capture-results"></div>
+    <section id="validatedSummary" class="panel result-summary" hidden>
+      <div class="section-heading"><div class="section-title"><span class="step">2</span><h2>Fiches validées dans cette session</h2></div></div>
+      <div id="validatedList"></div>
+      <button id="exportAllButton" type="button" class="secondary-button">Télécharger le récapitulatif local (.json)</button>
+      <p class="muted">Ce fichier reste local. Il n’est pas publié et ne modifie aucune archive.</p>
+    </section>
+    
     <p class="muted results-footnote">La date de guerre doit être saisie manuellement. Chaque fiche reste à vérifier avant sa validation locale. Aucun envoi, historique officiel ou export automatique.</p>
   </main>
   <script src="./war-result-recognition-core.js?v=6-three-engines" defer></script>
   <script src="./war-results-digit-reader.js?v=0.3.0-icon-aware" defer></script>
-  <script src="./war-results-trophy-locator-experiment.js?v=0.6.0-combined" defer></script>
-  <script src="./war-results-locator-comparison-store.js?v=1.2.0" defer></script>
+  <script src="./war-results-numeric-locator-experiment.js?v=0.1.0-experimental" defer></script>
+  <script src="./war-results-score-locator-experiment.js?v=0.1.1-v020-measurement-api" defer></script>
+  <script src="./war-results-score-locator-v020-experiment.js?v=0.2.0-geometry-grouping" defer></script>
+  <script src="./war-results-trophy-locator-experiment.js?v=0.8.0-native-glyph-segmentation" defer></script>
+  <script src="./war-results-ocr-experiment.js?v=0.5.0-glyph-alignment" defer></script>
+  <script src="./war-results-locator-comparison-store.js?v=1.3.0" defer></script>
   <script src="./war-results-identity-engine.js?v=1.0.0" defer></script>
   <script src="./war-results-result-engine.js?v=1.0.0" defer></script>
-  <script src="./war-results-vision-engine.js?v=6.0-three-engines" defer></script>
+  <script src="./war-results-vision-engine.js?v=6.8-campaign-resource-recovery" defer></script>
   <script src="./war-results-vision-data.js?v=2-rich-name" defer></script>
+  <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
+  <script src="./war-results-template-matching.js?v=1.0.3-deduplicated-previews" defer></script>
+  <script src="./war-results-template-matching-morphology.js?v=1.5.0-experimental" defer></script>
+  <script src="./war-results-template-matching-thresholds.js?v=1.2.0-field-thresholds" defer></script>
+  <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
+  <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
   <script src="./war-results-identity-assist-model.js?v=0.1.0-review-status" defer></script>
-  <script src="./war-results-vision.js?v=4.4-three-engines" defer></script>
+  <script src="./war-results-vision.js?v=5.7-independent-identity-lab" defer></script>
 </body>
 </html>
 

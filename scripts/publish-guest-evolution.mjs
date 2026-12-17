@@ -55,11 +55,18 @@ export function validateApprovals(record,alliances){
   return approved;
 }
 export function validateConsent(source,fp,now=Date.now()){
-  if(!object(source)||source.version!==1||source.kind!=='alliance-infos-campaign'||
+  const campaign=source?.campaign;
+  const match=typeof campaign==='string'&&/^(\d{4}-\d{2}-\d{2})-(am|pm|reward)$/.exec(campaign);
+  const kind=match?.[2]==='reward'?'alliance-infos-reward':'alliance-infos-campaign';
+  if(!object(source)||source.version!==1||source.kind!==kind||!match||
      source.allianceFingerprint!==fp||!Array.isArray(source.rows)||
      source.rows.length>100||!Number.isFinite(Date.parse(source.capturedAt))||
      Date.parse(source.capturedAt)>now||Date.parse(source.capturedAt)<now-7*86400000||
      !(Date.parse(source.expiresAt)>now))return null;
+  const start=Date.parse(match[1]+(match[2]==='am'?'T02:00:00Z':
+    match[2]==='pm'?'T14:00:00Z':'T16:01:00Z'));
+  const end=match[2]==='reward'?start+30*60000:start+2*3600000;
+  if(Date.parse(source.capturedAt)<start||Date.parse(source.capturedAt)>=end)return null;
   const sharers=new Set(),seen=new Set();
   for(const row of source.rows){
     const name=norm(row?.name);
@@ -153,9 +160,10 @@ function totalPower(snapshot){
 }
 async function latestConsent(r2,fp,now){
   const base=Date.parse(new Date(now).toISOString().slice(0,10)+'T00:00:00Z');
+  const valid=[];
   for(let delta=0;delta<=7;delta++){
     const day=new Date(base-delta*86400000).toISOString().slice(0,10);
-    for(const period of ['pm','am']){
+    for(const period of ['reward','pm','am']){
       const campaign=day+'-'+period;
       let source;
       try{source=await r2.getJSON(CAMPAIGNS+fp+'/campaigns/'+campaign+'-infos.json',MAX_INFOS);}
@@ -164,12 +172,13 @@ async function latestConsent(r2,fp,now){
         if(status>=500||error?.name==='AbortError'||error instanceof TypeError)throw error;
         return null;
       }
-      if(source===null)continue;
-      if(source.campaign!==campaign)return null;
-      return validateConsent(source,fp,now);
+      if(source===null||source.campaign!==campaign)continue;
+      const consent=validateConsent(source,fp,now);
+      if(consent)valid.push(consent);
     }
   }
-  return null;
+  return valid.sort((a,b)=>Date.parse(b.source.capturedAt)-
+    Date.parse(a.source.capturedAt))[0]||null;
 }
 async function readTree(r2,alliance,consent,now){
   const {fingerprint:fp,key}=alliance;

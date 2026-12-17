@@ -5,6 +5,8 @@ import fs from "node:fs/promises";
 import {createPrivateR2Reader} from "./lib/private-r2-read.mjs";
 import {GUEST_APPROVAL_KEY,approvedGuestSources,newestGuestMembers,
         mergeGuestPlayers} from "./lib/guest-player-directory.mjs";
+import {MEMBER_FRESHNESS_PATH,readMemberFreshness,
+  updateAllianceFreshness} from "./lib/member-data-freshness.mjs";
 
 const argv=process.argv.slice(2);
 if(argv.some(arg=>arg!=="--write"))throw Error("Only --write is supported");
@@ -35,6 +37,13 @@ for(const [key,fp] of approved){
   }
 }
 const result=mergeGuestPlayers(prior,registry,approval,received,state);
+let freshness=await readMemberFreshness();
+for(const [key] of approved){
+  const capturedAt=result.state.alliances[key]?.capturedAt;
+  if(capturedAt)freshness=updateAllianceFreshness(freshness,key,{
+    infosCapturedAt:capturedAt,compositionCapturedAt:capturedAt
+  });
+}
 const output=JSON.stringify(result.players,null,2)+"\n";
 const stateOutput=JSON.stringify(result.state,null,2)+"\n";
 console.log("Player directory: "+prior.length+" -> "+result.players.length+
@@ -45,4 +54,5 @@ if(!write){
   await fs.writeFile(file,output,"utf8");
   await fs.mkdir(".github",{recursive:true});
   await fs.writeFile(stateFile,stateOutput,"utf8");
+  await fs.writeFile(MEMBER_FRESHNESS_PATH,JSON.stringify(freshness,null,2)+"\n");
 }

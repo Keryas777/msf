@@ -19,9 +19,11 @@ const makeFieldData = () => {
 function makeApp(saved = []) {
   const handlers = {};
   const elements = new Map();
-  for (const selector of ['#captureInput','#captureResults','#analyzeButton','#analysisStatus','#analysisProgress','#batchBadge','#validatedSummary','#validatedList','#batchSummary','#batchSummaryText','#clearButton','#exportAllButton','#diagnosticText','#diagnosticLog','#compareTrophyLocatorsButton','#trophyMarginSelect','#trophyRecoverySelect','#locatorCompareStatus','#locatorComparisonResults','#exportLocatorComparisonButton','#copyLocatorComparisonButton','#clearLocatorComparisonButton']) {
+  for (const selector of ['#captureInput','#captureResults','#analyzeButton','#analysisStatus','#analysisProgress','#batchBadge','#validatedSummary','#validatedList','#batchSummary','#batchSummaryText','#clearButton','#exportAllButton','#diagnosticText','#diagnosticLog','#compareTrophyLocatorsButton','#trophyMarginSelect','#trophyRecoverySelect','#locatorCompareStatus','#locatorComparisonResults','#exportLocatorComparisonButton','#copyLocatorComparisonButton','#clearLocatorComparisonButton','#labEngineSelect','#laboratoryFields','#labResults','#labStatus','#labProgress','#runRecognitionLabButton','#runIdentityEngineLabButton','#copyLabJsonButton','#exportLabJsonButton','#labNumericOptions','#scoreLocatorLab','#compareScoreLocatorsButton','#scoreLocatorResults','#scoreV020Results','#copyScoreLocatorJsonButton','#exportScoreLocatorJsonButton','#clearScoreLocatorResultsButton','#scoreColorCapture','#scoreColorSource','#scoreColorMask','#measureScoreColorButton','#scoreColorField','#scoreColorSelection','#scoreColorStatus','#scoreColorSummary','#labTrophyMarginSelect','#labTrophyLocatorSelect','#labNumericLocatorSelect','#localizeNumericFieldsButton','#numericLocalizationProgress','#numericLocalizationStatus','#numericLocalizationSummary','#numericCaptureFilter','#numericLocalizationResults','#copyNumericLocalizationJsonButton','#exportNumericLocalizationJsonButton','#ocrCombinationOptions','#ocrCombinationCount','#compareNumericOcrButton','#clearNumericOcrButton','#copyNumericOcrButton','#exportNumericOcrButton','#numericOcrStatus','#numericOcrTable','#numericOcrResults']) {
     elements.set(selector, { addEventListener(type, fn) { handlers[`${selector}:${type}`] = fn; }, dataset:{}, disabled:false, value:'', innerHTML:'', childElementCount:0, classList:{add(){},remove(){}}, querySelector(){return {textContent:'',checked:false};} });
   }
+  elements.get('#labEngineSelect').value='numeric';
+  elements.get('#laboratoryFields').querySelectorAll=()=>[];
   const list = elements.get('#captureResults');
   let html = '';
   Object.defineProperty(list,'innerHTML',{get(){return html;},set(v){html=v;}});
@@ -31,6 +33,7 @@ function makeApp(saved = []) {
   const clicks=[];
   const doc = {
     querySelector(selector) { if(!elements.has(selector)) throw new Error(`unexpected selector ${selector}`); return elements.get(selector); },
+    querySelectorAll(selector) { if(selector.startsWith('#ocrCombinationOptions input'))return []; throw new Error(`unexpected querySelectorAll ${selector}`); },
     createElement(tag) { return {tag,click(){clicks.push(this);}}; }
   };
   const storage = {getItem(){return JSON.stringify(saved);},setItem(_k,v){this.value=v;},removeItem(){this.value='[]';}};
@@ -69,6 +72,21 @@ function click(app, action, id='capture-1') {
   await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(mainButton.engineCalls,['main-button.png'],'main button click event does not become a capture id');
   assert.match(mainButton.status.textContent,/Analyse terminée/,'main button shows a completed status');
+
+  const correctedResult=makeApp();
+  correctedResult.setFiles([{name:'result-correction.png',type:'image/png',size:10}]);
+  correctedResult.handlers['#captureInput:change']();
+  click(correctedResult,'analyze-one');
+  await new Promise(resolve=>setImmediate(resolve));
+  const correctionFieldState={textContent:''}, correctionConfirmControl={checked:true};
+  const correctionWrapper={classList:{add(){},remove(){}},querySelector(){return correctionFieldState;}};
+  const correctionCard={querySelector(){return correctionConfirmControl;}};
+  const resultSelect={dataset:{id:'capture-1',field:'result'},value:'loss',closest(selector){return selector==='.result-field'?correctionWrapper:correctionCard;}};
+  correctedResult.handlers['#captureResults:input']({target:resultSelect});
+  click(correctedResult,'analyze-one');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(correctedResult.engineCalls,['result-correction.png','result-correction.png'],'manual result survives a fresh engine proposal');
+  assert.match(correctedResult.list.innerHTML,/<option value="loss" selected>Défaite LoSP<\/option>/,'reanalysis preserves the manually selected result');
 
   const removable=makeApp();
   removable.setFiles([{name:'remove.png',type:'image/png',size:10}]);

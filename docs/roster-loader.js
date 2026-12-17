@@ -35,6 +35,13 @@
       return row.alliance ? row : {...row,alliance};
     });
   }
+  // Pending guest data is not an operational failure in group rankings.
+  // Single-roster callers still receive a rejection and can show an empty state.
+  function pendingGuest(message) {
+    const error = new Error(message);
+    error.code = "guest-collection-pending";
+    return error;
+  }
   async function guestFallback(meta) {
     let token = "";
     try { token = localStorage.getItem("losp_session") || ""; } catch {}
@@ -44,6 +51,11 @@
       mode:"cors",cache:"no-store",headers:{Authorization:"Bearer "+token}
     });
     if (!reply.ok) {
+      if (reply.status === 409) {
+        const body = await reply.json().catch(() => null);
+        if (body?.status === "alliance-not-bound-or-not-approved")
+          throw pendingGuest("Alliance invitée non liée ou non approuvée.");
+      }
       const reason = reply.status === 409
         ? "alliance non liée ou non approuvée dans le Roster Service (HTTP 409)"
         : "HTTP " + reply.status;
@@ -51,8 +63,11 @@
     }
     const json = await reply.json();
     if (json?.status !== "ok" || json.kind !== "authorized-guest-rosters" ||
-        json.alliance !== meta.slug || json.state !== "complete" ||
-        !Array.isArray(json.rosters))
+        json.alliance !== meta.slug || !Array.isArray(json.rosters))
+      throw new Error("Réponse roster invité invalide.");
+    if (json.state === "not-collected" && json.rosters.length === 0)
+      throw pendingGuest("Roster invité non encore collecté.");
+    if (json.state !== "complete")
       throw new Error("Aucune collecte invitée complète disponible.");
     return validate(json.rosters,meta);
   }
@@ -94,7 +109,7 @@
       if(result.status==="fulfilled") {
         rosters.push(...result.value);
         byAlliance.set(unique[i],result.value);
-      } else {
+      } else if (result.reason?.code !== "guest-collection-pending") {
         warnings.push(unique[i]+" : "+String(result.reason?.message||"roster indisponible"));
       }
     });
