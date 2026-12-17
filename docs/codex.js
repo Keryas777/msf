@@ -1873,6 +1873,21 @@ function abilityModel(shard, ability) {
   const shareTitle = `${displayAbilityName(ability.name, ability.typeLabel)} — ${character.name} | Codex MSF`;
 
   const mechanicsContent = presentationPhasesMarkup(presentation);
+  const associatedContent = (ability.associatedTechnicalOperations || []).map((group) => {
+    const operations = group.operations || [];
+    if (!operations.length) return "";
+    const contexts = (group.contextLabels || []).join(" et ");
+    const links = operations.map((operation) => `
+      <a class="codexInlineLink" href="${escapeHtml(buildCodexHref({ view: "operation", id: operation.id }))}" data-codex-link>Voir la source</a>
+    `).join(" · ");
+    return `
+      <div class="codexPhase">
+        ${contexts ? `<p>${escapeHtml(contexts)}</p>` : ""}
+        ${occurrenceMarkup(operations[0], ability)}
+        <p>Association au texte officiel, à confirmer en combat. ${links}</p>
+      </div>
+    `;
+  }).join("");
 
   const officialContent = ability.officialText
     ? `<p class="codexOfficialText">${linkifyOfficialText(ability.officialText, ability.mentions)}</p>`
@@ -1933,6 +1948,7 @@ function abilityModel(shard, ability) {
             <h2 id="mechanical-reading-title">Mécanique par phases</h2>
           </div>
           ${mechanicsContent}
+          ${associatedContent ? `<h3>Statistiques associées</h3>${associatedContent}` : ""}
         </section>
 
         <section class="codexOfficialPanel" aria-labelledby="official-text-title">
@@ -2220,6 +2236,11 @@ async function mechanicModel(route) {
           </div>
         </div>
         <p class="codexMechanicDescription">${escapeHtml(mechanic.description || "")}</p>
+        ${(mechanic.relatedMechanics || []).map((related) => `
+          <a class="codexInlineLink" href="${escapeHtml(buildCodexHref({
+            view: related.kind === "effect" ? "effect" : "mechanic", id: related.id
+          }))}" data-codex-link>${escapeHtml(related.label)}</a>
+        `).join(" · ")}
         <div class="codexMetricRow">
           <div class="codexMetric">
             <strong>${mechanic.counts?.abilities ?? 0}</strong>

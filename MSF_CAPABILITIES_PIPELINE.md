@@ -1550,3 +1550,7 @@ Ce chantier ne modifie ni le Service Worker, ni `manifest.webmanifest`, ni une
 page HTML ou un JavaScript existant, ni les workflows GitHub Actions. Il
 n’introduit aucun chargeur, moteur de recherche, traduction, logique gameplay
 ou interface. Ces responsabilités restent des chantiers séparés.
+
+## Qualification des appuis
+
+La famille Appuis, ses preuves et les commandes de génération isolée sont documentées dans [docs/technical/codex-assist.md](docs/technical/codex-assist.md). Le workflow de qualification ne publie pas les données.

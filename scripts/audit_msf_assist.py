@@ -70,6 +70,9 @@ def reconcile(path, name, value, by_pointer, assist_roots):
     relevant = [op for op in matches if op.get("mechanicFamily") == "assist"
                 or (op.get("kind") == "effect_apply" and
                     (op.get("effect") or {}).get("effectId") == "AssistNow")]
+    if name == "effect:AssistNow":
+        relevant = [op for op in relevant if op.get("kind") == "effect_apply"
+                    and op.get("source", {}).get("valuePointer") == path]
     if relevant and not name.startswith(("safety", "counter")):
         types = sorted({op.get("assist", {}).get("type", "ready") for op in relevant})
         return "operation:" + "+".join(types), sorted(op["id"] for op in relevant)
@@ -89,6 +92,7 @@ def main():
     parser.add_argument("--normalized", type=Path, default=ROOT / "normalized/capabilities.json")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--jsonl", type=Path)
+    parser.add_argument("--indexed-spawns", type=Path, default=ROOT / "indexed/spawns.json")
     args = parser.parse_args()
     raw_bytes = (ROOT / "raw/characters.json").read_bytes()
     raw = json.loads(raw_bytes)["Data"]
@@ -106,13 +110,22 @@ def main():
         Path("docs/data/msf-characters.json").read_bytes())}
     official = {item["id"] for item in json.loads(
         (ROOT / "raw/msf-character-abilities-fr.json").read_bytes())}
+    from scripts.msf_capabilities_explorer_builder.builder import _entity_status
+    spawn_records = (json.loads(args.indexed_spawns.read_bytes()).get("records", {})
+                     if args.indexed_spawns.exists() else {})
+    spawned = {item.get("spawnedCharacterId") for record in spawn_records.values()
+               for item in record.get("pool", [])
+               if item.get("characterJoin", {}).get("method") == "exact"}
     counts, entities, shapes, treatments = Counter(), defaultdict(set), defaultdict(Counter), Counter()
+    proc_inventory = {}
     corpus = defaultdict(list)
     output = args.jsonl.open("w", encoding="utf-8") if args.jsonl else None
     try:
         for entity in sorted(raw):
-            status = ("official" if entity in official and portraits.get(entity, {}).get("player_Character") is not False
-                      else "non_official_or_variant")
+            playable = portraits.get(entity, {}).get("player_Character")
+            if not isinstance(playable, bool):
+                playable = entity in official
+            status = _entity_status(entity, playable, spawned)["kind"]
             for entity, path, name, value in walk(raw[entity], pointer("/Data", entity), entity):
                 treatment, ids = reconcile(path, name, value, by_pointer, assist_roots)
                 shape = ("object:" + ",".join(sorted(value)) if isinstance(value, dict)
@@ -128,11 +141,26 @@ def main():
                     output.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
                 if entity in CORPUS and name not in {"safety", "counter", "counter_empower", "safety_empower"}:
                     corpus[entity].append({**row, "value": value})
+        proc_bytes = (ROOT / "raw/procs.json").read_bytes()
+        proc_counts = Counter()
+        proc_rows = []
+        for proc_id, proc in sorted(json.loads(proc_bytes)["Data"].items()):
+            for _, path, name, value in walk(proc, pointer("/Data", proc_id), proc_id):
+                proc_counts[name] += 1
+                row = {"effect": proc_id, "pointer": path, "structure": name,
+                       "value": value, "valueSha256": digest(value),
+                       "treatment": "effect_definition" if proc_id == "AssistNow"
+                       else "preserved_reference_or_control"}
+                proc_rows.append(row)
+                if output:
+                    output.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        proc_inventory = {"sourceSha256": hashlib.sha256(proc_bytes).hexdigest(),
+                          "counts": dict(sorted(proc_counts.items())), "entries": proc_rows}
     finally:
         if output:
             output.close()
     report = {"sourceSha256": hashlib.sha256(raw_bytes).hexdigest(),
-              "normalizedAvailable": bool(normalized),
+              "normalizedAvailable": bool(normalized), "effectDefinitions": proc_inventory,
               "structures": {key: {"occurrences": counts[key], "entities": len(entities[key]),
                                     "shapes": dict(sorted(shapes[key].items()))} for key in sorted(counts)},
               "treatments": dict(sorted(treatments.items())),

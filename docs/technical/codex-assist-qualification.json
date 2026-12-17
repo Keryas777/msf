@@ -1,0 +1,1784 @@
+{
+  "corpus": {
+    "Annihilus": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "owner": {
+              "procs": [
+                "CosmicControlRodPlayer"
+              ]
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_b7c82763188ad8b6",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Annihilus/dynamic_stats/4/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Annihilus/dynamic_stats/4",
+        "type": "decrease"
+      }
+    ],
+    "AntMan": [
+      {
+        "context": null,
+        "entry": {
+          "assist_call_pct": [
+            0,
+            0,
+            0,
+            30,
+            50,
+            100,
+            100
+          ],
+          "filter": {
+            "character": [
+              "Wasp"
+            ]
+          }
+        },
+        "id": "op_a940c62b0088f6fb",
+        "metrics": {
+          "chancePct": {
+            "maxLevelValue": 100,
+            "sourceField": "assist_call_pct",
+            "sourcePointer": "/Data/AntMan/special/actions/5/assist/active/0/assist_call_pct",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              0,
+              30,
+              50,
+              100,
+              100
+            ]
+          }
+        },
+        "source": "/Data/AntMan/special/actions/5/assist/active/0",
+        "type": "call"
+      },
+      {
+        "context": null,
+        "entry": {
+          "assist_call_pct": [
+            0,
+            0,
+            0,
+            30,
+            50,
+            70,
+            100
+          ],
+          "filter": {
+            "character": [
+              "Wasp"
+            ]
+          }
+        },
+        "id": "op_b3b94737767cb969",
+        "metrics": {
+          "chancePct": {
+            "maxLevelValue": 100,
+            "sourceField": "assist_call_pct",
+            "sourcePointer": "/Data/AntMan/ultimate/alternatives/0/actions/5/assist/active/0/assist_call_pct",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              0,
+              30,
+              50,
+              70,
+              100
+            ]
+          }
+        },
+        "source": "/Data/AntMan/ultimate/alternatives/0/actions/5/assist/active/0",
+        "type": "call"
+      }
+    ],
+    "BlackPantherShuri": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "mode": "GRAND_TOURNAMENT",
+            "owner": {
+              "procs": [
+                "Charged"
+              ]
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_7ab6868debe6c9ac",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/BlackPantherShuri/dynamic_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              -100
+            ]
+          }
+        },
+        "source": "/Data/BlackPantherShuri/dynamic_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "mode": "GRAND_TOURNAMENT",
+            "owner": {
+              "procs": [
+                "Charged"
+              ]
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            -100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_d565574ac683832a",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/BlackPantherShuri/dynamic_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              -100
+            ]
+          }
+        },
+        "source": "/Data/BlackPantherShuri/dynamic_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Bullseye": [
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "combat_side": "defense",
+            "mode": "AVA",
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "Mercenary"
+              ]
+            }
+          },
+          "delta": [
+            50,
+            50,
+            50,
+            100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_5ac6ddbfe9b3300f",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Bullseye/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              50,
+              50,
+              50,
+              100
+            ]
+          }
+        },
+        "source": "/Data/Bullseye/passive_stats/0",
+        "type": "increase"
+      }
+    ],
+    "Cable": [
+      {
+        "context": null,
+        "entry": {
+          "assist_call_pct": 100,
+          "filter": {
+            "character": [
+              "Deadpool"
+            ]
+          }
+        },
+        "id": "op_d6131d082f572b2f",
+        "metrics": {
+          "chancePct": {
+            "maxLevelValue": 100,
+            "sourceField": "assist_call_pct",
+            "sourcePointer": "/Data/Cable/ultimate/alternatives/0/actions/5/assist/active/0/assist_call_pct",
+            "sourceShape": "scalar",
+            "values": [
+              100
+            ]
+          }
+        },
+        "source": "/Data/Cable/ultimate/alternatives/0/actions/5/assist/active/0",
+        "type": "call"
+      }
+    ],
+    "CaptainAmericaWW2": [
+      {
+        "context": null,
+        "entry": {
+          "assist_call_pct": [
+            50,
+            50,
+            50,
+            75,
+            75,
+            75,
+            100
+          ],
+          "filter": {
+            "character": [
+              "BuckyBarnes"
+            ]
+          }
+        },
+        "id": "op_f618d8e4792bf449",
+        "metrics": {
+          "chancePct": {
+            "maxLevelValue": 100,
+            "sourceField": "assist_call_pct",
+            "sourcePointer": "/Data/CaptainAmericaWW2/basic/actions/1/assist/active/0/assist_call_pct",
+            "sourceShape": "array",
+            "values": [
+              50,
+              50,
+              50,
+              75,
+              75,
+              75,
+              100
+            ]
+          }
+        },
+        "source": "/Data/CaptainAmericaWW2/basic/actions/1/assist/active/0",
+        "type": "call"
+      },
+      {
+        "context": null,
+        "entry": {
+          "assist_call_pct": 100,
+          "filter": {
+            "not": {
+              "target": {
+                "procs": [
+                  "AssistNow"
+                ]
+              }
+            },
+            "owner_ok": false,
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "Invader"
+              ]
+            }
+          },
+          "limit": [
+            2
+          ]
+        },
+        "id": "op_9c6c923f78abee2e",
+        "metrics": {
+          "chancePct": {
+            "maxLevelValue": 100,
+            "sourceField": "assist_call_pct",
+            "sourcePointer": "/Data/CaptainAmericaWW2/special/actions/3/assist/assist_call_pct",
+            "sourceShape": "scalar",
+            "values": [
+              100
+            ]
+          }
+        },
+        "source": "/Data/CaptainAmericaWW2/special/actions/3/assist",
+        "type": "call"
+      }
+    ],
+    "DarkBeast": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            0,
+            25
+          ],
+          "for_each": {
+            "or": [
+              {
+                "traits": {
+                  "has_any": [
+                    "Deathseed"
+                  ]
+                }
+              }
+            ],
+            "relationship": "ally"
+          },
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_1df824285c0380a9",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/DarkBeast/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              25
+            ]
+          }
+        },
+        "source": "/Data/DarkBeast/passive_stats/0",
+        "type": "increase"
+      }
+    ],
+    "Darkstar": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 3
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "WinterGuard"
+                ]
+              }
+            },
+            "mode": "AVA",
+            "relationship": "enemy",
+            "traits": [
+              "Blaster",
+              "Controller"
+            ]
+          },
+          "delta": [
+            0,
+            0,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_fd7dfeaf01f4ce08",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Darkstar/dynamic_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Darkstar/dynamic_stats/0",
+        "type": "decrease"
+      }
+    ],
+    "Dormammu": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "relationship": "enemy",
+            "traits": {
+              "and": [
+                {
+                  "has_any": [
+                    "Cosmic"
+                  ]
+                },
+                {
+                  "has_any": [
+                    "Brawler"
+                  ]
+                }
+              ]
+            }
+          },
+          "delta": [
+            -100
+          ],
+          "stat": "assist_attack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_b3ee1bde81e119c2",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Dormammu/global_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Dormammu/global_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Echo": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "less",
+              "than": 1
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "target": {
+                "procs": [
+                  "AccuracyDown"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -50,
+            -50,
+            -100,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_ddd16d5fe956ba3b",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Echo/dynamic_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -50,
+              -50,
+              -100,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Echo/dynamic_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "less",
+              "than": 1
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "target": {
+                "procs": [
+                  "AccuracyDown"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -50,
+            -50,
+            -100,
+            -100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_d554005540f838c8",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Echo/dynamic_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -50,
+              -50,
+              -100,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Echo/dynamic_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Gorr": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "mode": "BATTLEGROUNDS",
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            0,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_c66cbc72303a662a",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Gorr/dynamic_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Gorr/dynamic_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "mode": "BATTLEGROUNDS",
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            0,
+            -100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_3212e163c3ace235",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Gorr/dynamic_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Gorr/dynamic_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Groot": [
+      {
+        "context": "nonattack",
+        "entry": "nonattack",
+        "id": "op_e39d85990f67de46",
+        "metrics": {},
+        "source": "/Data/Groot/ultimate/actions/7/assist/passive_assist",
+        "type": "eligibility"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 4
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Starjammer"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            0,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_7c75c216e038e0ae",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Groot/dynamic_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Groot/dynamic_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 4
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Starjammer"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            0,
+            0,
+            -100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_636b56d42b6f53d8",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Groot/dynamic_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/Groot/dynamic_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Knull": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            50
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_323501c28dcac289",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 50,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Knull/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              50
+            ]
+          }
+        },
+        "source": "/Data/Knull/passive_stats/0",
+        "type": "increase"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            0,
+            0,
+            15
+          ],
+          "for_each": {
+            "owner_ok": false,
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "Villain"
+              ]
+            }
+          },
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_4af9c59b7d40f01b",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 15,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Knull/passive_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              15
+            ]
+          }
+        },
+        "source": "/Data/Knull/passive_stats/1",
+        "type": "increase"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            0,
+            0,
+            15
+          ],
+          "for_each": {
+            "owner_ok": false,
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "Symbiote"
+              ]
+            }
+          },
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_979edb3c25cbc8f8",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 15,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Knull/passive_stats/2/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              15
+            ]
+          }
+        },
+        "source": "/Data/Knull/passive_stats/2",
+        "type": "increase"
+      }
+    ],
+    "MadelynePryor": [
+      {
+        "context": "nonattack",
+        "entry": {
+          "delta": [
+            0,
+            25,
+            25,
+            25,
+            50
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_13944cd0df89cf33",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 50,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/MadelynePryor/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              25,
+              25,
+              25,
+              50
+            ]
+          }
+        },
+        "source": "/Data/MadelynePryor/passive_stats/0",
+        "type": "increase"
+      }
+    ],
+    "MorganLeFay": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 1
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Darkhold"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -25
+          ],
+          "stat": "assist_attack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_15f8b1f405b80334",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/MorganLeFay/global_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/MorganLeFay/global_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 2
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Darkhold"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -25
+          ],
+          "stat": "assist_attack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_afc4b393c022b2a5",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/MorganLeFay/global_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/MorganLeFay/global_stats/1",
+        "type": "decrease"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 3
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Darkhold"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -25
+          ],
+          "stat": "assist_attack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_c3c1a376ad5909c1",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/MorganLeFay/global_stats/2/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/MorganLeFay/global_stats/2",
+        "type": "decrease"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 4
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Darkhold"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -25
+          ],
+          "stat": "assist_attack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_d72f5180b2aad91b",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/MorganLeFay/global_stats/3/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/MorganLeFay/global_stats/3",
+        "type": "decrease"
+      }
+    ],
+    "Mystique": [
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "combat_side": "Defense",
+            "count": {
+              "if": "greater_or_equal",
+              "than": 1
+            },
+            "count_filter": {
+              "character": [
+                "MrSinister"
+              ]
+            },
+            "mode": "AVA"
+          },
+          "delta": [
+            0,
+            25,
+            50,
+            50,
+            100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_cab1bde7b93be4ad",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Mystique/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              25,
+              50,
+              50,
+              100
+            ]
+          }
+        },
+        "source": "/Data/Mystique/passive_stats/0",
+        "type": "increase"
+      }
+    ],
+    "Nebula": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            5,
+            5,
+            10,
+            10,
+            20
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_b063f8cafd270a16",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 20,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Nebula/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              5,
+              5,
+              10,
+              10,
+              20
+            ]
+          }
+        },
+        "source": "/Data/Nebula/passive_stats/0",
+        "type": "increase"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            5,
+            10,
+            10,
+            10,
+            20
+          ],
+          "for_each": {
+            "owner_ok": false,
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "InfinityWatch"
+              ]
+            }
+          },
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_dd2d212aff994e74",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 20,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Nebula/passive_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              5,
+              10,
+              10,
+              10,
+              20
+            ]
+          }
+        },
+        "source": "/Data/Nebula/passive_stats/1",
+        "type": "increase"
+      }
+    ],
+    "OldManLogan": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            20,
+            20,
+            20,
+            20,
+            100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_99bee238ad6f4a86",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/OldManLogan/passive_stats/4/delta",
+            "sourceShape": "array",
+            "values": [
+              20,
+              20,
+              20,
+              20,
+              100
+            ]
+          }
+        },
+        "source": "/Data/OldManLogan/passive_stats/4",
+        "type": "increase"
+      }
+    ],
+    "PeterBParker": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            0,
+            0,
+            10
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_f36b3800c327edc4",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 10,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/PeterBParker/passive_stats/3/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              10
+            ]
+          }
+        },
+        "source": "/Data/PeterBParker/passive_stats/3",
+        "type": "increase"
+      },
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            0,
+            0,
+            10
+          ],
+          "for_each": {
+            "owner_ok": false,
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "SpiderSociety"
+              ]
+            }
+          },
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_8b0b84ca6021af7c",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 10,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/PeterBParker/passive_stats/4/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              10
+            ]
+          }
+        },
+        "source": "/Data/PeterBParker/passive_stats/4",
+        "type": "increase"
+      }
+    ],
+    "Sentry": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": [
+            0,
+            0,
+            0,
+            0,
+            100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_9bd1d7d8aa643af5",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Sentry/passive_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              100
+            ]
+          }
+        },
+        "source": "/Data/Sentry/passive_stats/0",
+        "type": "increase"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "delta": [
+            0,
+            0,
+            0,
+            0,
+            100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_5fc6f39a3d80ef36",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Sentry/passive_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              100
+            ]
+          }
+        },
+        "source": "/Data/Sentry/passive_stats/1",
+        "type": "increase"
+      }
+    ],
+    "SheHulk": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "combat_side": "defense",
+            "count": {
+              "if": "greater_or_equal",
+              "than": 4
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Retcon"
+                ]
+              }
+            },
+            "mode": "AVA",
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            0,
+            0,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_f7ce44a3ed801168",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/SheHulk/dynamic_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              0,
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/SheHulk/dynamic_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Taskmaster": [
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "mode": "AVA"
+          },
+          "delta": [
+            50,
+            50,
+            50,
+            100,
+            100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_50eb1c62f5d02bf4",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": 100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Taskmaster/passive_stats/4/delta",
+            "sourceShape": "array",
+            "values": [
+              50,
+              50,
+              50,
+              100,
+              100
+            ]
+          }
+        },
+        "source": "/Data/Taskmaster/passive_stats/4",
+        "type": "increase"
+      }
+    ],
+    "TheHood": [
+      {
+        "context": "attack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 3
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Accursed"
+                ]
+              }
+            },
+            "mode": "GRAND_TOURNAMENT",
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -100
+          ],
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_3af9ec85372d5624",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/TheHood/dynamic_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/TheHood/dynamic_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 3
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "Accursed"
+                ]
+              }
+            },
+            "mode": "GRAND_TOURNAMENT",
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -100
+          ],
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_729a6d4f9f48e233",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -100,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/TheHood/dynamic_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -100
+            ]
+          }
+        },
+        "source": "/Data/TheHood/dynamic_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Void": [
+      {
+        "context": "attack",
+        "entry": {
+          "delta": -1000,
+          "only_self": true,
+          "stat": "assist_attack_pct"
+        },
+        "id": "op_47d1968fea03af07",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -1000,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Void/global_stats/0/delta",
+            "sourceShape": "scalar",
+            "values": [
+              -1000
+            ]
+          }
+        },
+        "source": "/Data/Void/global_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "delta": -1000,
+          "only_self": true,
+          "stat": "assist_nonattack_pct"
+        },
+        "id": "op_e9d0ccc059cf8dce",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -1000,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Void/global_stats/1/delta",
+            "sourceShape": "scalar",
+            "values": [
+              -1000
+            ]
+          }
+        },
+        "source": "/Data/Void/global_stats/1",
+        "type": "decrease"
+      }
+    ],
+    "Yelena": [
+      {
+        "context": null,
+        "entry": {
+          "assist_call_pct": [
+            100
+          ],
+          "filter": {
+            "or": [
+              {
+                "traits": {
+                  "has_any": [
+                    "WinterGuard"
+                  ]
+                }
+              },
+              {
+                "character": [
+                  "BlackWidow"
+                ]
+              }
+            ]
+          }
+        },
+        "id": "op_8ae660cd40919e48",
+        "metrics": {
+          "chancePct": {
+            "maxLevelValue": 100,
+            "sourceField": "assist_call_pct",
+            "sourcePointer": "/Data/Yelena/basic/actions/2/assist/active/0/assist_call_pct",
+            "sourceShape": "array",
+            "values": [
+              100
+            ]
+          }
+        },
+        "source": "/Data/Yelena/basic/actions/2/assist/active/0",
+        "type": "call"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 1
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "WinterGuard"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -10,
+            -10,
+            -25,
+            -25
+          ],
+          "stat": "assist_nonattack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_9c478e7aa5a22ed3",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Yelena/global_stats/0/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -10,
+              -10,
+              -25,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/Yelena/global_stats/0",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 2
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "WinterGuard"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -10,
+            -10,
+            -25,
+            -25
+          ],
+          "stat": "assist_nonattack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_ea669c270cd5b2e5",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Yelena/global_stats/1/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -10,
+              -10,
+              -25,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/Yelena/global_stats/1",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 3
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "WinterGuard"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -10,
+            -10,
+            -25,
+            -25
+          ],
+          "stat": "assist_nonattack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_ac335130108ec52d",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Yelena/global_stats/2/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -10,
+              -10,
+              -25,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/Yelena/global_stats/2",
+        "type": "decrease"
+      },
+      {
+        "context": "nonattack",
+        "entry": {
+          "apply_if": {
+            "count": {
+              "if": "greater_or_equal",
+              "than": 4
+            },
+            "count_filter": {
+              "relationship": "ally",
+              "traits": {
+                "has_any": [
+                  "WinterGuard"
+                ]
+              }
+            },
+            "relationship": "enemy"
+          },
+          "delta": [
+            0,
+            -10,
+            -10,
+            -25,
+            -25
+          ],
+          "stat": "assist_nonattack_pct",
+          "wait_all_spawned": true
+        },
+        "id": "op_4825426be59e63fe",
+        "metrics": {
+          "delta": {
+            "maxLevelValue": -25,
+            "sourceField": "delta",
+            "sourcePointer": "/Data/Yelena/global_stats/3/delta",
+            "sourceShape": "array",
+            "values": [
+              0,
+              -10,
+              -10,
+              -25,
+              -25
+            ]
+          }
+        },
+        "source": "/Data/Yelena/global_stats/3",
+        "type": "decrease"
+      }
+    ]
+  },
+  "echo": {
+    "abilityId": "abl_07aa1b60d17a1565",
+    "name": "Mimétisme parfait",
+    "occurrences": 2
+  },
+  "facets": {
+    "assist_call": {
+      "abilities": 60,
+      "characters": 47,
+      "occurrences": 70
+    },
+    "assist_decrease": {
+      "abilities": 13,
+      "characters": 27,
+      "occurrences": 43
+    },
+    "assist_eligibility": {
+      "abilities": 106,
+      "characters": 89,
+      "occurrences": 106
+    },
+    "assist_increase": {
+      "abilities": 5,
+      "characters": 17,
+      "occurrences": 27
+    },
+    "assist_modifier_control": {
+      "abilities": 0,
+      "characters": 1,
+      "occurrences": 1
+    },
+    "assist_ready": {
+      "abilities": 48,
+      "characters": 48,
+      "occurrences": 54
+    }
+  },
+  "generation": "sha256:2e5f0fc9c2943d435206e7deda3dac22d0d796217b99031108423a486f7c48e1",
+  "occurrences": 301,
+  "operationKinds": {
+    "assist_call": 70,
+    "assist_eligibility": 106,
+    "stat_immunity": 1,
+    "stat_modifier": 70
+  },
+  "payloadFilesVerified": 1538,
+  "readyApplications": 54
+}

@@ -1973,7 +1973,7 @@ class OperationBuilder:
             if not values or any(type(v) not in (int, float) for v in values) or not any(v > 0 for v in values):
                 continue
             self._build_operation(
-                action, kind="assist_call", canonical_action_type="assist",
+                action, kind="assist_call", canonical_action_type=_canonical_action_type(action.get("rawType")),
                 source_field=None, effect_id=None, effect_pointer=entry_pointer,
                 entry_pointer=entry_pointer, entry=None, ordinal=ordinal,
                 scope={"kind": "assist_eligible_allies"}, metric_fields=(),
@@ -1992,7 +1992,7 @@ class OperationBuilder:
         if assist.get("passive_assist") == "nonattack":
             marker_pointer = _append_pointer(pointer, "passive_assist")
             self._build_operation(
-                action, kind="assist_eligibility", canonical_action_type="assist",
+                action, kind="assist_eligibility", canonical_action_type=_canonical_action_type(action.get("rawType")),
                 source_field=None, effect_id=None, effect_pointer=marker_pointer,
                 entry_pointer=marker_pointer, entry=None, ordinal=0,
                 scope={"kind": "action_eligibility"}, metric_fields=(),
