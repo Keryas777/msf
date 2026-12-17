@@ -1177,3 +1177,18 @@ Aucune stratégie de correction automatique n’est activée. La prochaine quali
 ## Couverture des hypothèses
 
 Le diagnostic hors ligne `identity-hypothesis-diagnosis.py` compare individuellement les 14 noms absents des 48 candidats aux sorties OCR archivées et aux candidats V5. Aucun des 14 noms n’est présent à l’identique dans ces deux témoins. Treize recherches ont atteint le plafond de candidats, mais ce constat ne localise pas à lui seul la cause. Une transcription contient un repère de symbole non transcrit. Trois autres transcriptions requièrent un caractère absent du paquet natif. Huit présentent une divergence de symbole ou de ponctuation, deux une divergence d’accent et cinq un remplacement de longueur différente compatible avec une erreur de segmentation. Ces catégories se recoupent et reposent sur un alignement textuel de diagnostic. Leur détail reste privé.
+
+### Recherche à deux passes sur le développement
+
+Deux passes ajoutent au plus 12 candidats chacune. Les sites proviennent des résidus entre rendu et pixels observés, de fragments OCR alignés par le contexte, de groupes d’encre non couverts et d’écarts entre boîtes. Chaque proposition conserve sa provenance. Le rendu est recalculé après une modification. La deuxième passe utilise au plus deux parents dont le score de rendu se maintient à 0,02 du parent précédent. Le prototype compare l’extension à 72 candidats et le remplacement d’une partie des candidats à budget de 48.
+
+| Classement | Erreurs/609 | Top 1 exact | Top 5 exact | Couverture exacte | Minimum d’erreurs parmi les candidats |
+|---|---:|---:|---:|---:|---:|
+| Combiné archivé | 88 | 23 | 24 | 26 | 74 |
+| Deux passes, plafond de 48 | 89 | 23 | 24 | 25 | 73 |
+| Deux passes, plafond de 72 | 89 | 23 | 24 | 26 | 72 |
+| Deux passes et OCR ciblé, plafond de 72 | 89 | 23 | 24 | 26 | 71 |
+
+L’OCR ciblé exécute 52 lectures Tesseract PSM 8 ou 13 sur les boîtes de mots incertains. Il produit 42 alternatives en 6,1 s. Les deux passes avec ces lectures proposent 561 variantes au total, avec 1,5 s de génération, 12,2 s de rendu et 16,4 s de traitement hors ligne après OCR. Le pic mémoire est de 126 Mio sur ce poste. Les mesures sont indicatives. Les deux passes sans OCR ciblé produisent 539 variantes en 23,5 s, dont 18,0 s de rendu. Le filtre de revue retrouve ses 91 erreurs et 24 noms exacts. Le classement enrichi perd encore un nom exact reconnu par l’OCR RGB. La couverture reste à 26/40, sous l’objectif indicatif de 30. La recherche itérative proposée est écartée pour intégration.
+
+Les médianes RGB des régions interrogées sont conservées comme indices régionaux. Les boîtes OCR et les avances du rendu restent des estimations. La couleur n’est pas propagée à une lettre corrigée et aucun gain d’attribution par glyphe n’est établi. Le transfert JavaScript porte sur la génération bornée à partir d’éditions déjà étayées. Les 142 entrées de la première comparaison et les 146 avec OCR ciblé ont une parité Python et JavaScript exacte pour les candidats, priorités et provenance. Le calcul du résidu visuel et le classement par rendu restent hors ligne.
