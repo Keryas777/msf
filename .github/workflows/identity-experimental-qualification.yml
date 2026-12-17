@@ -10,6 +10,7 @@ on:
       - docs/war-results-identity-assist-model.js
       - docs/war-results-identity-localization.js
       - docs/war-results-identity-visual-ranking.js
+      - docs/war-results-identity-historical-visual.js
       - docs/war-results-vision-engine.js
       - docs/war-results-vision.html
       - docs/war-results-vision.css
@@ -57,6 +58,8 @@ jobs:
           node --check docs/war-results-identity-hypotheses.js
           node --check docs/war-results-identity-localization.js
           node --check docs/war-results-identity-visual-ranking.js
+          node --check docs/war-results-identity-historical-visual.js
+          node --check experiments/war-result-recognition/tools/identity-functional-browser-replay.cjs
           node --check docs/war-results-vision-engine.js
           python3 -m py_compile experiments/war-result-recognition/tools/identity-{localization-study,outline-qualification,unity-font-references,unity-typography-audit,visual-ranking-reference}.py
           node --check experiments/war-result-recognition/tools/identity-real-ocr-browser.cjs

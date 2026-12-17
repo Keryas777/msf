@@ -20,7 +20,8 @@
     if (workerPromise) return workerPromise;
     workerPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/tesseract.min.js";
+      script.src = window.WarResultsOcrAssets?.scriptPath ||
+        "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/tesseract.min.js";
       script.onload = resolve;
       script.onerror = () => { workerPromise = null; reject(new Error("Chargement Tesseract impossible. Vérifie la connexion et réessaie.")); };
       document.head.appendChild(script);
@@ -45,12 +46,14 @@
     await loadScript();
     activeProgress({ status: "Démarrage du Worker; chargement WASM et du modèle OCR…", progress: .06 });
     try {
+      const localAssets = window.WarResultsOcrAssets;
       worker = await window.Tesseract.createWorker("eng", 1, {
         logger: (message) => activeProgress({ status: readableWorkerStatus(message.status), progress: message.progress }),
-        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js",
-        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
-        langPath: "https://tessdata.projectnaptha.com/4.0.0",
-        cacheMethod: "write", gzip: true
+        workerPath: localAssets?.workerPath || "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js",
+        corePath: localAssets?.corePath || "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
+        langPath: localAssets?.langPath || "https://tessdata.projectnaptha.com/4.0.0",
+        ...(localAssets ? {workerBlobURL:false} : {}),
+        cacheMethod: localAssets ? "none" : "write", gzip: true
       });
     } catch (error) {
       worker = null;
@@ -518,15 +521,16 @@
   }
 
   async function rankIdentityExperiment(file, rect, proposal, packs) {
-    const ranker=window.WarResultsIdentityVisualRanking, generator=window.WarResultsIdentityHypotheses;
-    if(!ranker||!generator)throw new Error("Classement visuel expérimental indisponible.");
+    const ranker=window.WarResultsIdentityVisualRanking, historical=window.WarResultsIdentityHistoricalVisual,
+      generator=window.WarResultsIdentityHypotheses;
+    if(!ranker||!historical||!generator)throw new Error("Classement visuel expérimental indisponible.");
     const source=await decode(file);
     let image;
     try {
       const safe=normalizeRect(rect,source.width,source.height);
       image=crop(source,safe,Math.min(1,512/safe.width,96/safe.height),false);
       const data=image.getContext("2d",{willReadFrequently:true}).getImageData(0,0,image.width,image.height);
-      const prepared=ranker.foreground(data);
+      const prepared=historical.foreground(data);
       const evidence=[{text:proposal.value,variant:"baseline_rgb_primary"}];
       const worker=await getWorker();
       for(const [psm,gray,variant] of [[7,false,"baseline_rgb_psm7"],[11,true,"gray_2x_bicubic"]]){
@@ -554,10 +558,15 @@
         });
       }
       if(base.length&&edits.length)candidates.push(...generator.propose(base.join(""),edits,12).candidates);
-      const ranked=ranker.rank(prepared,candidates,packs,reads);
-      const fusion=ranker.fuse(ranked.ranked.map(r=>({text:r.text,full:r.score})),evidence,proposal.value);
-      return {...ranked,evidence,fusion,suggestion:fusion.suggestions.combinedGate!==proposal.value?
-        fusion.suggestions.combinedGate:null,qualification:"approximate-bitmap-score"};
+      const texts=[...new Set(candidates.map(c=>typeof c==="string"?c:c.text).filter(Boolean))];
+      const truncated=texts.length>16;
+      const scores=await historical.rankAsync(prepared,texts.slice(0,16),packs.slice(0,1));
+      const fusion=ranker.fuse(scores,evidence,proposal.value);
+      const ranked=scores.slice().sort((a,b)=>b.full-a.full).map(r=>({...r,score:r.full}));
+      const suggestion=!truncated&&fusion.suggestions.combinedGate!==proposal.value?
+        fusion.suggestions.combinedGate:null;
+      return {ranked,evidence,fusion,suggestion,truncated,automaticCorrection:false,
+        qualification:"historical-comparator-bounded",candidateCount:texts.length};
     } finally { if(image)image.width=image.height=1;source.close?.(); }
   }
 
