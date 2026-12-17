@@ -1,0 +1,1862 @@
+{
+  "corpus": {
+    "Annihilus": [
+      {
+        "entity": "Annihilus",
+        "operationIds": [],
+        "pointer": "/Data/Annihilus/basic/actions/24/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Annihilus",
+        "operationIds": [
+          "op_b7c82763188ad8b6"
+        ],
+        "pointer": "/Data/Annihilus/dynamic_stats/4/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Annihilus",
+        "operationIds": [],
+        "pointer": "/Data/Annihilus/special/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Annihilus",
+        "operationIds": [],
+        "pointer": "/Data/Annihilus/ultimate/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "AntMan": [
+      {
+        "entity": "AntMan",
+        "operationIds": [],
+        "pointer": "/Data/AntMan/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [
+          "op_deaed2f63058b48a"
+        ],
+        "pointer": "/Data/AntMan/passive/1/actions/0/procs/0/proc",
+        "shape": "str",
+        "status": "official",
+        "structure": "effect:AssistNow",
+        "treatment": "operation:ready",
+        "value": "AssistNow",
+        "valueSha256": "10db4d18dca5bdd5b4e0f115b795f04a35069589b399acda8d73c61f5edb780c"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [
+          "op_26bd706326dabdd1"
+        ],
+        "pointer": "/Data/AntMan/passive/2/actions/0/procs/0/proc",
+        "shape": "str",
+        "status": "official",
+        "structure": "effect:AssistNow",
+        "treatment": "operation:ready",
+        "value": "AssistNow",
+        "valueSha256": "10db4d18dca5bdd5b4e0f115b795f04a35069589b399acda8d73c61f5edb780c"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [
+          "op_a940c62b0088f6fb"
+        ],
+        "pointer": "/Data/AntMan/special/actions/5/assist",
+        "shape": "object:active",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:call",
+        "value": {
+          "active": [
+            {
+              "assist_call_pct": [
+                0,
+                0,
+                0,
+                30,
+                50,
+                100,
+                100
+              ],
+              "filter": {
+                "character": [
+                  "Wasp"
+                ]
+              }
+            }
+          ]
+        },
+        "valueSha256": "8d8fe58992c5e6c00914da5187e66c448aabc814dea363807fcd9c71057b8d2d"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [
+          "op_a940c62b0088f6fb"
+        ],
+        "pointer": "/Data/AntMan/special/actions/5/assist/active/0/assist_call_pct",
+        "shape": "array",
+        "status": "official",
+        "structure": "assist_call_pct",
+        "treatment": "operation:call",
+        "value": [
+          0,
+          0,
+          0,
+          30,
+          50,
+          100,
+          100
+        ],
+        "valueSha256": "9863725c2542e6e1cf9cf4553ade90563c7a0fa1aaf6b5799af7dacf23c684fc"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [],
+        "pointer": "/Data/AntMan/ultimate/actions/5/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [
+          "op_b3b94737767cb969"
+        ],
+        "pointer": "/Data/AntMan/ultimate/alternatives/0/actions/5/assist",
+        "shape": "object:active",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:call",
+        "value": {
+          "active": [
+            {
+              "assist_call_pct": [
+                0,
+                0,
+                0,
+                30,
+                50,
+                70,
+                100
+              ],
+              "filter": {
+                "character": [
+                  "Wasp"
+                ]
+              }
+            }
+          ]
+        },
+        "valueSha256": "2c048804a42905acae510e825bc40e923ee519a863bcc91ee27bced94b029955"
+      },
+      {
+        "entity": "AntMan",
+        "operationIds": [
+          "op_b3b94737767cb969"
+        ],
+        "pointer": "/Data/AntMan/ultimate/alternatives/0/actions/5/assist/active/0/assist_call_pct",
+        "shape": "array",
+        "status": "official",
+        "structure": "assist_call_pct",
+        "treatment": "operation:call",
+        "value": [
+          0,
+          0,
+          0,
+          30,
+          50,
+          70,
+          100
+        ],
+        "valueSha256": "d9c32408280b9a9eb888c52e6c78abaed2e15693680890da9b7c45a800acb15a"
+      }
+    ],
+    "BlackPantherShuri": [
+      {
+        "entity": "BlackPantherShuri",
+        "operationIds": [],
+        "pointer": "/Data/BlackPantherShuri/basic/actions/5/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "BlackPantherShuri",
+        "operationIds": [
+          "op_7ab6868debe6c9ac"
+        ],
+        "pointer": "/Data/BlackPantherShuri/dynamic_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "BlackPantherShuri",
+        "operationIds": [
+          "op_d565574ac683832a"
+        ],
+        "pointer": "/Data/BlackPantherShuri/dynamic_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "BlackPantherShuri",
+        "operationIds": [],
+        "pointer": "/Data/BlackPantherShuri/special/actions/8/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "BlackPantherShuri",
+        "operationIds": [],
+        "pointer": "/Data/BlackPantherShuri/ultimate/actions/18/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Bullseye": [
+      {
+        "entity": "Bullseye",
+        "operationIds": [],
+        "pointer": "/Data/Bullseye/basic/actions/0/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Bullseye",
+        "operationIds": [
+          "op_5ac6ddbfe9b3300f"
+        ],
+        "pointer": "/Data/Bullseye/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Bullseye",
+        "operationIds": [],
+        "pointer": "/Data/Bullseye/special/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Bullseye",
+        "operationIds": [],
+        "pointer": "/Data/Bullseye/ultimate/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Cable": [
+      {
+        "entity": "Cable",
+        "operationIds": [],
+        "pointer": "/Data/Cable/basic/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Cable",
+        "operationIds": [],
+        "pointer": "/Data/Cable/special/actions/11/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Cable",
+        "operationIds": [],
+        "pointer": "/Data/Cable/ultimate/actions/5/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Cable",
+        "operationIds": [
+          "op_d6131d082f572b2f"
+        ],
+        "pointer": "/Data/Cable/ultimate/alternatives/0/actions/5/assist",
+        "shape": "object:active",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:call",
+        "value": {
+          "active": [
+            {
+              "assist_call_pct": 100,
+              "filter": {
+                "character": [
+                  "Deadpool"
+                ]
+              }
+            }
+          ]
+        },
+        "valueSha256": "23971872b550d292210b18bae65018bb3f0e9c9f16b83e42f836fa97139e43d6"
+      },
+      {
+        "entity": "Cable",
+        "operationIds": [
+          "op_d6131d082f572b2f"
+        ],
+        "pointer": "/Data/Cable/ultimate/alternatives/0/actions/5/assist/active/0/assist_call_pct",
+        "shape": "int",
+        "status": "official",
+        "structure": "assist_call_pct",
+        "treatment": "operation:call",
+        "value": 100,
+        "valueSha256": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306"
+      },
+      {
+        "entity": "Cable",
+        "operationIds": [],
+        "pointer": "/Data/Cable/ultimate/alternatives/0/stat_lock/1/on",
+        "shape": "str",
+        "status": "official",
+        "structure": "reference:on",
+        "treatment": "preserved_reference_or_control",
+        "value": "assistant",
+        "valueSha256": "43f3a43f5a7fef31effcd812e256c8f245da366db65c225fcde611385a4df753"
+      }
+    ],
+    "CaptainAmericaWW2": [
+      {
+        "entity": "CaptainAmericaWW2",
+        "operationIds": [
+          "op_f618d8e4792bf449"
+        ],
+        "pointer": "/Data/CaptainAmericaWW2/basic/actions/1/assist",
+        "shape": "object:active,limit",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:call",
+        "value": {
+          "active": [
+            {
+              "assist_call_pct": [
+                50,
+                50,
+                50,
+                75,
+                75,
+                75,
+                100
+              ],
+              "filter": {
+                "character": [
+                  "BuckyBarnes"
+                ]
+              }
+            }
+          ],
+          "limit": 1
+        },
+        "valueSha256": "78b9d0790c2c3a5680aec4929448560fab0de893c335cf850726e8f16b97a3bd"
+      },
+      {
+        "entity": "CaptainAmericaWW2",
+        "operationIds": [
+          "op_f618d8e4792bf449"
+        ],
+        "pointer": "/Data/CaptainAmericaWW2/basic/actions/1/assist/active/0/assist_call_pct",
+        "shape": "array",
+        "status": "official",
+        "structure": "assist_call_pct",
+        "treatment": "operation:call",
+        "value": [
+          50,
+          50,
+          50,
+          75,
+          75,
+          75,
+          100
+        ],
+        "valueSha256": "0739a8963ad5d28a27d0102da0193e81e0e67d830cfb15ca2e8e81471424c95b"
+      },
+      {
+        "entity": "CaptainAmericaWW2",
+        "operationIds": [
+          "op_9c6c923f78abee2e"
+        ],
+        "pointer": "/Data/CaptainAmericaWW2/special/actions/3/assist",
+        "shape": "object:assist_call_pct,filter,limit",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:call",
+        "value": {
+          "assist_call_pct": 100,
+          "filter": {
+            "not": {
+              "target": {
+                "procs": [
+                  "AssistNow"
+                ]
+              }
+            },
+            "owner_ok": false,
+            "relationship": "ally",
+            "traits": {
+              "has_any": [
+                "Invader"
+              ]
+            }
+          },
+          "limit": [
+            2
+          ]
+        },
+        "valueSha256": "b8ec6ff21ac89476bb63309028df964da9c1af67c426be30cda9e947b0ab8444"
+      },
+      {
+        "entity": "CaptainAmericaWW2",
+        "operationIds": [
+          "op_9c6c923f78abee2e"
+        ],
+        "pointer": "/Data/CaptainAmericaWW2/special/actions/3/assist/assist_call_pct",
+        "shape": "int",
+        "status": "official",
+        "structure": "assist_call_pct",
+        "treatment": "operation:call",
+        "value": 100,
+        "valueSha256": "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306"
+      },
+      {
+        "entity": "CaptainAmericaWW2",
+        "operationIds": [],
+        "pointer": "/Data/CaptainAmericaWW2/ultimate/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "DarkBeast": [
+      {
+        "entity": "DarkBeast",
+        "operationIds": [],
+        "pointer": "/Data/DarkBeast/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "DarkBeast",
+        "operationIds": [
+          "op_1df824285c0380a9"
+        ],
+        "pointer": "/Data/DarkBeast/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "DarkBeast",
+        "operationIds": [],
+        "pointer": "/Data/DarkBeast/special/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "DarkBeast",
+        "operationIds": [],
+        "pointer": "/Data/DarkBeast/ultimate/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Darkstar": [
+      {
+        "entity": "Darkstar",
+        "operationIds": [],
+        "pointer": "/Data/Darkstar/basic/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Darkstar",
+        "operationIds": [
+          "op_fd7dfeaf01f4ce08"
+        ],
+        "pointer": "/Data/Darkstar/dynamic_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Darkstar",
+        "operationIds": [],
+        "pointer": "/Data/Darkstar/special/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Darkstar",
+        "operationIds": [],
+        "pointer": "/Data/Darkstar/ultimate/actions/12/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Dormammu": [
+      {
+        "entity": "Dormammu",
+        "operationIds": [],
+        "pointer": "/Data/Dormammu/basic/actions/3/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Dormammu",
+        "operationIds": [
+          "op_b3ee1bde81e119c2"
+        ],
+        "pointer": "/Data/Dormammu/global_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Dormammu",
+        "operationIds": [],
+        "pointer": "/Data/Dormammu/special/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Dormammu",
+        "operationIds": [],
+        "pointer": "/Data/Dormammu/ultimate/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Echo": [
+      {
+        "entity": "Echo",
+        "operationIds": [],
+        "pointer": "/Data/Echo/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Echo",
+        "operationIds": [
+          "op_ddd16d5fe956ba3b"
+        ],
+        "pointer": "/Data/Echo/dynamic_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Echo",
+        "operationIds": [
+          "op_d554005540f838c8"
+        ],
+        "pointer": "/Data/Echo/dynamic_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Echo",
+        "operationIds": [],
+        "pointer": "/Data/Echo/special/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Echo",
+        "operationIds": [],
+        "pointer": "/Data/Echo/ultimate/actions/3/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Gorr": [
+      {
+        "entity": "Gorr",
+        "operationIds": [],
+        "pointer": "/Data/Gorr/basic/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Gorr",
+        "operationIds": [
+          "op_c66cbc72303a662a"
+        ],
+        "pointer": "/Data/Gorr/dynamic_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Gorr",
+        "operationIds": [
+          "op_3212e163c3ace235"
+        ],
+        "pointer": "/Data/Gorr/dynamic_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Gorr",
+        "operationIds": [],
+        "pointer": "/Data/Gorr/special/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Gorr",
+        "operationIds": [],
+        "pointer": "/Data/Gorr/ultimate/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Groot": [
+      {
+        "entity": "Groot",
+        "operationIds": [],
+        "pointer": "/Data/Groot/basic/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Groot",
+        "operationIds": [
+          "op_7c75c216e038e0ae"
+        ],
+        "pointer": "/Data/Groot/dynamic_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Groot",
+        "operationIds": [
+          "op_636b56d42b6f53d8"
+        ],
+        "pointer": "/Data/Groot/dynamic_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Groot",
+        "operationIds": [],
+        "pointer": "/Data/Groot/special/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Groot",
+        "operationIds": [
+          "op_e39d85990f67de46"
+        ],
+        "pointer": "/Data/Groot/ultimate/actions/7/assist",
+        "shape": "object:passive_assist",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:eligibility",
+        "value": {
+          "passive_assist": "nonattack"
+        },
+        "valueSha256": "f53904e78f2eb6d8aca8b7e4167b77cf80330ae0d3d37b591575106831061e10"
+      },
+      {
+        "entity": "Groot",
+        "operationIds": [
+          "op_e39d85990f67de46"
+        ],
+        "pointer": "/Data/Groot/ultimate/actions/7/assist/passive_assist",
+        "shape": "str",
+        "status": "official",
+        "structure": "passive_assist",
+        "treatment": "operation:eligibility",
+        "value": "nonattack",
+        "valueSha256": "951fa1f6fc80bb0f2b1b357f00d640c5d124d53eb93d915249e7027232448ce5"
+      }
+    ],
+    "Knull": [
+      {
+        "entity": "Knull",
+        "operationIds": [],
+        "pointer": "/Data/Knull/basic/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Knull",
+        "operationIds": [
+          "op_323501c28dcac289"
+        ],
+        "pointer": "/Data/Knull/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Knull",
+        "operationIds": [
+          "op_4af9c59b7d40f01b"
+        ],
+        "pointer": "/Data/Knull/passive_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Knull",
+        "operationIds": [
+          "op_979edb3c25cbc8f8"
+        ],
+        "pointer": "/Data/Knull/passive_stats/2/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Knull",
+        "operationIds": [],
+        "pointer": "/Data/Knull/special/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Knull",
+        "operationIds": [],
+        "pointer": "/Data/Knull/ultimate/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "MadelynePryor": [
+      {
+        "entity": "MadelynePryor",
+        "operationIds": [],
+        "pointer": "/Data/MadelynePryor/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "MadelynePryor",
+        "operationIds": [
+          "op_13944cd0df89cf33"
+        ],
+        "pointer": "/Data/MadelynePryor/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "MadelynePryor",
+        "operationIds": [],
+        "pointer": "/Data/MadelynePryor/special/actions/13/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "MadelynePryor",
+        "operationIds": [],
+        "pointer": "/Data/MadelynePryor/ultimate/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "MorganLeFay": [
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [],
+        "pointer": "/Data/MorganLeFay/basic/actions/3/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [
+          "op_15f8b1f405b80334"
+        ],
+        "pointer": "/Data/MorganLeFay/global_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [
+          "op_afc4b393c022b2a5"
+        ],
+        "pointer": "/Data/MorganLeFay/global_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [
+          "op_c3c1a376ad5909c1"
+        ],
+        "pointer": "/Data/MorganLeFay/global_stats/2/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [
+          "op_d72f5180b2aad91b"
+        ],
+        "pointer": "/Data/MorganLeFay/global_stats/3/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [],
+        "pointer": "/Data/MorganLeFay/special/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "MorganLeFay",
+        "operationIds": [],
+        "pointer": "/Data/MorganLeFay/ultimate/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Mystique": [
+      {
+        "entity": "Mystique",
+        "operationIds": [],
+        "pointer": "/Data/Mystique/basic/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Mystique",
+        "operationIds": [],
+        "pointer": "/Data/Mystique/basic/alternatives/0/actions/2/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Mystique",
+        "operationIds": [
+          "op_cab1bde7b93be4ad"
+        ],
+        "pointer": "/Data/Mystique/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Mystique",
+        "operationIds": [],
+        "pointer": "/Data/Mystique/special/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Mystique",
+        "operationIds": [],
+        "pointer": "/Data/Mystique/special/alternatives/0/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Mystique",
+        "operationIds": [],
+        "pointer": "/Data/Mystique/ultimate/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Nebula": [
+      {
+        "entity": "Nebula",
+        "operationIds": [],
+        "pointer": "/Data/Nebula/basic/actions/0/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Nebula",
+        "operationIds": [
+          "op_fe73d55c04f3a4dd"
+        ],
+        "pointer": "/Data/Nebula/passive/2/actions/0/procs/0/proc",
+        "shape": "str",
+        "status": "official",
+        "structure": "effect:AssistNow",
+        "treatment": "operation:ready",
+        "value": "AssistNow",
+        "valueSha256": "10db4d18dca5bdd5b4e0f115b795f04a35069589b399acda8d73c61f5edb780c"
+      },
+      {
+        "entity": "Nebula",
+        "operationIds": [
+          "op_b063f8cafd270a16"
+        ],
+        "pointer": "/Data/Nebula/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Nebula",
+        "operationIds": [
+          "op_dd2d212aff994e74"
+        ],
+        "pointer": "/Data/Nebula/passive_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Nebula",
+        "operationIds": [],
+        "pointer": "/Data/Nebula/special/actions/0/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Nebula",
+        "operationIds": [],
+        "pointer": "/Data/Nebula/ultimate/actions/6/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "OldManLogan": [
+      {
+        "entity": "OldManLogan",
+        "operationIds": [],
+        "pointer": "/Data/OldManLogan/basic/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "OldManLogan",
+        "operationIds": [
+          "op_99bee238ad6f4a86"
+        ],
+        "pointer": "/Data/OldManLogan/passive_stats/4/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "OldManLogan",
+        "operationIds": [],
+        "pointer": "/Data/OldManLogan/special/actions/14/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "OldManLogan",
+        "operationIds": [],
+        "pointer": "/Data/OldManLogan/ultimate/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "PeterBParker": [
+      {
+        "entity": "PeterBParker",
+        "operationIds": [],
+        "pointer": "/Data/PeterBParker/basic/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "PeterBParker",
+        "operationIds": [
+          "op_7277c557c2d71410"
+        ],
+        "pointer": "/Data/PeterBParker/passive/1/actions/1/procs/0/proc",
+        "shape": "str",
+        "status": "official",
+        "structure": "effect:AssistNow",
+        "treatment": "operation:ready",
+        "value": "AssistNow",
+        "valueSha256": "10db4d18dca5bdd5b4e0f115b795f04a35069589b399acda8d73c61f5edb780c"
+      },
+      {
+        "entity": "PeterBParker",
+        "operationIds": [
+          "op_f36b3800c327edc4"
+        ],
+        "pointer": "/Data/PeterBParker/passive_stats/3/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "PeterBParker",
+        "operationIds": [
+          "op_8b0b84ca6021af7c"
+        ],
+        "pointer": "/Data/PeterBParker/passive_stats/4/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "PeterBParker",
+        "operationIds": [],
+        "pointer": "/Data/PeterBParker/special/actions/8/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "PeterBParker",
+        "operationIds": [],
+        "pointer": "/Data/PeterBParker/ultimate/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Sentry": [
+      {
+        "entity": "Sentry",
+        "operationIds": [],
+        "pointer": "/Data/Sentry/basic/actions/3/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Sentry",
+        "operationIds": [
+          "op_9bd1d7d8aa643af5"
+        ],
+        "pointer": "/Data/Sentry/passive_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Sentry",
+        "operationIds": [
+          "op_5fc6f39a3d80ef36"
+        ],
+        "pointer": "/Data/Sentry/passive_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Sentry",
+        "operationIds": [],
+        "pointer": "/Data/Sentry/special/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Sentry",
+        "operationIds": [],
+        "pointer": "/Data/Sentry/ultimate/actions/8/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "SheHulk": [
+      {
+        "entity": "SheHulk",
+        "operationIds": [],
+        "pointer": "/Data/SheHulk/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "SheHulk",
+        "operationIds": [
+          "op_f7ce44a3ed801168"
+        ],
+        "pointer": "/Data/SheHulk/dynamic_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "SheHulk",
+        "operationIds": [],
+        "pointer": "/Data/SheHulk/special/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "SheHulk",
+        "operationIds": [],
+        "pointer": "/Data/SheHulk/ultimate/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Taskmaster": [
+      {
+        "entity": "Taskmaster",
+        "operationIds": [],
+        "pointer": "/Data/Taskmaster/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Taskmaster",
+        "operationIds": [
+          "op_117cee1f478b3e40"
+        ],
+        "pointer": "/Data/Taskmaster/passive/1/actions/0/procs/0/proc",
+        "shape": "str",
+        "status": "official",
+        "structure": "effect:AssistNow",
+        "treatment": "operation:ready",
+        "value": "AssistNow",
+        "valueSha256": "10db4d18dca5bdd5b4e0f115b795f04a35069589b399acda8d73c61f5edb780c"
+      },
+      {
+        "entity": "Taskmaster",
+        "operationIds": [
+          "op_50eb1c62f5d02bf4"
+        ],
+        "pointer": "/Data/Taskmaster/passive_stats/4/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:increase",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Taskmaster",
+        "operationIds": [],
+        "pointer": "/Data/Taskmaster/special/actions/3/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Taskmaster",
+        "operationIds": [],
+        "pointer": "/Data/Taskmaster/ultimate/actions/4/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "TheHood": [
+      {
+        "entity": "TheHood",
+        "operationIds": [],
+        "pointer": "/Data/TheHood/basic/actions/1/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "TheHood",
+        "operationIds": [
+          "op_3af9ec85372d5624"
+        ],
+        "pointer": "/Data/TheHood/dynamic_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "TheHood",
+        "operationIds": [
+          "op_729a6d4f9f48e233"
+        ],
+        "pointer": "/Data/TheHood/dynamic_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "TheHood",
+        "operationIds": [],
+        "pointer": "/Data/TheHood/special/actions/3/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "TheHood",
+        "operationIds": [],
+        "pointer": "/Data/TheHood/ultimate/actions/9/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ],
+    "Void": [
+      {
+        "entity": "Void",
+        "operationIds": [],
+        "pointer": "/Data/Void/basic/actions/7/assist",
+        "shape": "object:",
+        "status": "summon",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Void",
+        "operationIds": [
+          "op_47d1968fea03af07"
+        ],
+        "pointer": "/Data/Void/global_stats/0/stat",
+        "shape": "str",
+        "status": "summon",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      },
+      {
+        "entity": "Void",
+        "operationIds": [
+          "op_e9d0ccc059cf8dce"
+        ],
+        "pointer": "/Data/Void/global_stats/1/stat",
+        "shape": "str",
+        "status": "summon",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      }
+    ],
+    "Yelena": [
+      {
+        "entity": "Yelena",
+        "operationIds": [
+          "op_8ae660cd40919e48"
+        ],
+        "pointer": "/Data/Yelena/basic/actions/2/assist",
+        "shape": "object:active",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "operation:call",
+        "value": {
+          "active": [
+            {
+              "assist_call_pct": [
+                100
+              ],
+              "filter": {
+                "or": [
+                  {
+                    "traits": {
+                      "has_any": [
+                        "WinterGuard"
+                      ]
+                    }
+                  },
+                  {
+                    "character": [
+                      "BlackWidow"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "valueSha256": "87d04dad93fb457f289fb23bedc21915d4cc128a8d5efffdff6a8e2bec73a017"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [
+          "op_8ae660cd40919e48"
+        ],
+        "pointer": "/Data/Yelena/basic/actions/2/assist/active/0/assist_call_pct",
+        "shape": "array",
+        "status": "official",
+        "structure": "assist_call_pct",
+        "treatment": "operation:call",
+        "value": [
+          100
+        ],
+        "valueSha256": "40d9afd03b3d591c7ae198b6e1f985bd67bd98442def97adb1ad2f6756bfddac"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [
+          "op_9c478e7aa5a22ed3"
+        ],
+        "pointer": "/Data/Yelena/global_stats/0/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [
+          "op_ea669c270cd5b2e5"
+        ],
+        "pointer": "/Data/Yelena/global_stats/1/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [
+          "op_ac335130108ec52d"
+        ],
+        "pointer": "/Data/Yelena/global_stats/2/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [
+          "op_4825426be59e63fe"
+        ],
+        "pointer": "/Data/Yelena/global_stats/3/stat",
+        "shape": "str",
+        "status": "official",
+        "structure": "stat:assist_nonattack_pct",
+        "treatment": "operation:decrease",
+        "value": "assist_nonattack_pct",
+        "valueSha256": "393d1c97fa132ad4908cc7ffbe4ff7fe45249d0d0256685502e846592bb9e9c7"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [],
+        "pointer": "/Data/Yelena/special/actions/7/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      {
+        "entity": "Yelena",
+        "operationIds": [],
+        "pointer": "/Data/Yelena/ultimate/actions/5/assist",
+        "shape": "object:",
+        "status": "official",
+        "structure": "assist",
+        "treatment": "empty_structure",
+        "value": {},
+        "valueSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      }
+    ]
+  },
+  "effectDefinitions": {
+    "counts": {
+      "stat:assist_attack_pct": 1
+    },
+    "entries": [
+      {
+        "effect": "AssistNow",
+        "pointer": "/Data/AssistNow/stat_modifier/0/stat",
+        "structure": "stat:assist_attack_pct",
+        "treatment": "effect_definition",
+        "value": "assist_attack_pct",
+        "valueSha256": "1d8983794d264a41137cb55c20e641494adda68a653d1314eb4f628a23047c58"
+      }
+    ],
+    "sourceSha256": "88dbdaa401bae7af9193a9603e7b610522812069917f0026dcd49ca933f69b03"
+  },
+  "normalizedAvailable": true,
+  "sourceSha256": "b4075788afd8714baeb34a56eb67b0e1ad5b4cfa2cb8659102f90cadbc0ce298",
+  "structures": {
+    "assist": {
+      "entities": 504,
+      "occurrences": 1457,
+      "shapes": {
+        "object:": 1283,
+        "object:active": 15,
+        "object:active,limit": 34,
+        "object:active,passive_assist": 1,
+        "object:ally_stat,assist_call_pct,filter,limit": 5,
+        "object:assist_call_pct,filter": 4,
+        "object:assist_call_pct,filter,limit": 4,
+        "object:assist_call_pct,weights": 1,
+        "object:passive_assist": 110
+      }
+    },
+    "assist_call_pct": {
+      "entities": 47,
+      "occurrences": 70,
+      "shapes": {
+        "array": 60,
+        "int": 10
+      }
+    },
+    "counter": {
+      "entities": 504,
+      "occurrences": 1388,
+      "shapes": {
+        "bool": 1385,
+        "object:actions": 1,
+        "str": 2
+      }
+    },
+    "counter_empower": {
+      "entities": 1,
+      "occurrences": 1,
+      "shapes": {
+        "object:actions": 1
+      }
+    },
+    "effect:AssistNow": {
+      "entities": 48,
+      "occurrences": 54,
+      "shapes": {
+        "str": 54
+      }
+    },
+    "passive_assist": {
+      "entities": 92,
+      "occurrences": 111,
+      "shapes": {
+        "str": 111
+      }
+    },
+    "reference:character": {
+      "entities": 1,
+      "occurrences": 1,
+      "shapes": {
+        "str": 1
+      }
+    },
+    "reference:on": {
+      "entities": 2,
+      "occurrences": 4,
+      "shapes": {
+        "str": 4
+      }
+    },
+    "safety": {
+      "entities": 504,
+      "occurrences": 504,
+      "shapes": {
+        "object:actions": 475,
+        "object:actions,stat_lock": 29
+      }
+    },
+    "safety_empower": {
+      "entities": 6,
+      "occurrences": 6,
+      "shapes": {
+        "object:actions": 4,
+        "object:actions,stat_lock": 2
+      }
+    },
+    "stat:assist_attack_pct": {
+      "entities": 35,
+      "occurrences": 49,
+      "shapes": {
+        "str": 49
+      }
+    },
+    "stat:assist_nonattack_pct": {
+      "entities": 17,
+      "occurrences": 22,
+      "shapes": {
+        "str": 22
+      }
+    }
+  },
+  "treatments": {
+    "control_flag": 1387,
+    "empty_structure": 1283,
+    "operation:call": 133,
+    "operation:call+eligibility": 1,
+    "operation:decrease": 43,
+    "operation:eligibility": 211,
+    "operation:increase": 27,
+    "operation:modifier_control": 1,
+    "operation:ready": 54,
+    "preserved": 5,
+    "preserved_reference_or_control": 10,
+    "technical_variant": 512
+  }
+}

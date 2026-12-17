@@ -77,11 +77,15 @@ class HealthRedistributeTests(unittest.TestCase):
         self.assertEqual(sum(o["healthRedistribute"]["engineFormula"] == "unresolved"
                              for o in self.operations), 230)
         mappings = {m["sourceActionId"]: m for m in self.capabilities["actionMappings"]}
+        assist_ids = {o["id"] for o in self.capabilities["operations"]
+                      if o.get("mechanicFamily") == "assist"}
         for op in self.indexed:
             with self.subTest(source=op["sourceActionId"]):
                 action = self.actions[op["sourceActionId"]]
                 self.assertEqual(op["healthRedistribute"]["rawAction"], action["raw"])
-                self.assertEqual(mappings[action["id"]]["operationIds"], [op["operationId"]])
+                operation_ids = mappings[action["id"]]["operationIds"]
+                self.assertEqual([identifier for identifier in operation_ids
+                                  if identifier not in assist_ids], [op["operationId"]])
                 self.assertEqual(mappings[action["id"]]["conditions"], op["conditions"])
                 self.assertEqual(mappings[action["id"]]["control"], op["control"])
                 projected = _project_operation(op, {}, {})
@@ -118,7 +122,7 @@ class HealthRedistributeTests(unittest.TestCase):
             self.assertIn("health_transfer_allies", [o["healthRedistribute"]["behavior"]
                                                     for o in self.operations if o["characterId"] == char])
         void_transfer = next(o for o in self.operations if o["source"]["actionPointer"] == "/Data/Void/passive/3/actions/0")
-        self.assertEqual(void_transfer["healthRedistribute"]["behavior"], "detected")
+        self.assertEqual(void_transfer["healthRedistribute"]["behavior"], "health_transfer_allies")
         phoenix = next(o for o in self.operations if o["characterId"] == "Phoenix")
         self.assertEqual(phoenix["healthRedistribute"]["numeric"]["extra_heal"]["values"],
                          [250, 500, 750, 1500, 10000, 10000, 10000])
@@ -461,10 +465,17 @@ class HealthRedistributeTests(unittest.TestCase):
             if action["id"] in self.actions:
                 action["rawType"] = "health_redistribute_unhandled_for_regression_test"
         baseline = normalize_mechanics(mechanics)
-        self.assertEqual([o for o in self.capabilities["operations"] if o["kind"] != "health_redistribute"], baseline["operations"])
-        expected_stat_modifier_operations = {"10_5_0": 4198, "10_6_3": 4415}
+        def unrelated_operations(operations):
+            return [o for o in operations if o["kind"] != "health_redistribute"
+                    and not (o.get("mechanicFamily") == "assist" and o["sourceActionId"] in self.actions)]
+
+        self.assertEqual(unrelated_operations(self.capabilities["operations"]),
+                         unrelated_operations(baseline["operations"]))
+        # The current source and unmodified main normalizer yield 4,455.
+        expected_stat_modifier_operations = {"10_5_0": 4198, "10_6_3": 4455}
         self.assertEqual(
-            sum(o["kind"] == "stat_modifier" for o in baseline["operations"]),
+            sum(o["kind"] == "stat_modifier" and o.get("mechanicFamily") != "assist"
+                for o in baseline["operations"]),
             expected_stat_modifier_operations[self.game_version],
         )
 

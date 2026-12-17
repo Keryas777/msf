@@ -675,6 +675,8 @@ function renderSearchHint(message = "Saisis au moins 2 caractères.") {
 }
 
 function closeSearchPanel() {
+  window.clearTimeout(state.searchTimer);
+  state.searchSequence++;
   dom.searchPanel.hidden = true;
   dom.searchInput.setAttribute("aria-expanded", "false");
   dom.searchInput.removeAttribute("aria-activedescendant");
@@ -1873,6 +1875,21 @@ function abilityModel(shard, ability) {
   const shareTitle = `${displayAbilityName(ability.name, ability.typeLabel)} — ${character.name} | Codex MSF`;
 
   const mechanicsContent = presentationPhasesMarkup(presentation);
+  const associatedContent = (ability.associatedTechnicalOperations || []).map((group) => {
+    const operations = group.operations || [];
+    if (!operations.length) return "";
+    const contexts = (group.contextLabels || []).join(" et ");
+    const links = operations.map((operation) => `
+      <a class="codexInlineLink" href="${escapeHtml(buildCodexHref({ view: "operation", id: operation.id }))}" data-codex-link>Voir la source</a>
+    `).join(" · ");
+    return `
+      <div class="codexPhase">
+        ${contexts ? `<p>${escapeHtml(contexts)}</p>` : ""}
+        <ul class="codexOccurrenceList">${occurrenceMarkup(operations[0], ability)}</ul>
+        <p>Association au texte officiel, à confirmer en combat. ${links}</p>
+      </div>
+    `;
+  }).join("");
 
   const officialContent = ability.officialText
     ? `<p class="codexOfficialText">${linkifyOfficialText(ability.officialText, ability.mentions)}</p>`
@@ -1933,6 +1950,7 @@ function abilityModel(shard, ability) {
             <h2 id="mechanical-reading-title">Mécanique par phases</h2>
           </div>
           ${mechanicsContent}
+          ${associatedContent ? `<h3>Statistiques associées</h3>${associatedContent}` : ""}
         </section>
 
         <section class="codexOfficialPanel" aria-labelledby="official-text-title">
@@ -2077,10 +2095,12 @@ function mechanicResultCardMarkup(record) {
           })}
         </div>
         <div class="codexResultBody">
-          <p class="codexResultCharacter">${escapeHtml(record.characterName)}</p>
-          <h3>${escapeHtml(isTechnical ? "Contexte technique" : displayAbilityName(record.abilityName, record.abilityTypeLabel))}</h3>
+          <p class="codexResultCharacter"><a class="codexInlineLink" data-codex-link href="${escapeHtml(buildCodexHref({
+            view: record.status?.kind === "official" ? "character" : "entity", id: record.characterId
+          }))}">${escapeHtml(record.characterName)}</a></p>
+          <h3>${escapeHtml(isTechnical ? "Statistiques et contexte" : displayAbilityName(record.abilityName, record.abilityTypeLabel))}</h3>
           <span class="codexTypeBadge${record.isEmpowered ? " codexTypeBadge--empowered" : ""}">
-            ${escapeHtml(isTechnical ? "Variante et contexte technique" : displayAbilityTypeLabel(record.abilityTypeLabel))}
+            ${escapeHtml(isTechnical ? record.status?.label || "Contexte sans capacité associée" : displayAbilityTypeLabel(record.abilityTypeLabel))}
           </span>
           <p class="codexResultSummary">${escapeHtml(record.summary || "")}</p>
           ${record.occurrences?.[0]?.excerpt
@@ -2088,6 +2108,11 @@ function mechanicResultCardMarkup(record) {
             : ""}
           ${resultDetailMarkup(record)}
           ${conditionsMarkup(record.conditions)}
+          ${(record.occurrences || []).some((item) => item.assist) ? `
+            <details class="codexTechnicalDetails">
+              <summary>Détails des occurrences</summary>
+              <ul class="codexOccurrenceList">${record.occurrences.map((item) => occurrenceMarkup(item)).join("")}</ul>
+            </details>` : ""}
         </div>
       </div>
       <div class="codexResultFooter">
@@ -2220,6 +2245,11 @@ async function mechanicModel(route) {
           </div>
         </div>
         <p class="codexMechanicDescription">${escapeHtml(mechanic.description || "")}</p>
+        ${(mechanic.relatedMechanics || []).map((related) => `
+          <a class="codexInlineLink" href="${escapeHtml(buildCodexHref({
+            view: related.kind === "effect" ? "effect" : "mechanic", id: related.id
+          }))}" data-codex-link>${escapeHtml(related.label)}</a>
+        `).join(" · ")}
         <div class="codexMetricRow">
           <div class="codexMetric">
             <strong>${mechanic.counts?.abilities ?? 0}</strong>
@@ -2350,6 +2380,7 @@ function operationModel(context) {
           ${occurrenceMarkup(occurrence, ability)}
         </ul>
         ${occurrence.healthRedistribute ? `<details><summary>Données source et limites d’interprétation</summary>${technicalJson(occurrence.healthRedistribute)}</details>` : ""}
+        ${occurrence.assist ? `<details class="codexTechnicalDetails"><summary>Paramètres d’appui et preuve source</summary>${technicalJson(occurrence.assist)}</details>` : ""}
       </section>
     `,
   };

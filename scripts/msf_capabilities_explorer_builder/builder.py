@@ -842,6 +842,34 @@ def _project_operation(
     )
     metrics = _metric_projection(operation.get("metrics"))
     chance = next((item["value"] for item in metrics if item["key"] == "chancePct"), None)
+    assist = operation.get("assist")
+    if isinstance(assist, dict):
+        context_label = {"attack": "sur attaque", "nonattack": "hors attaque"}.get(assist.get("context"))
+        raw_metrics = operation.get("metrics", {})
+        for metric in metrics:
+            if metric["key"] == "delta":
+                metric["label"] = "Variation des chances d’appui" + (f" {context_label}" if context_label else "")
+                metric["unit"] = "%"
+        for key, label in (("chancePct", "Chance d’appel par niveau"), ("delta", "Variation par niveau")):
+            record = raw_metrics.get(key, {})
+            values = record.get("values") if isinstance(record, dict) else None
+            if isinstance(values, list) and len(values) > 1:
+                metrics.append({"key": key + "Progression", "label": label, "value": copy.deepcopy(values), "unit": "%"})
+        entry = assist.get("sourceEntry")
+        if isinstance(entry, dict):
+            if assist.get("type") in {"increase", "decrease"}:
+                target_summary = _target_summary(entry.get("apply_if")) or target_summary
+            eligible = entry.get("filter") or entry.get("for_each")
+            if isinstance(eligible, dict):
+                summary = _target_summary(eligible)
+                if summary:
+                    condition_summaries.append("Sélection : " + summary)
+                for trait in _flatten_scalars(_collect_values(eligible, "has_any")):
+                    if isinstance(trait, str):
+                        condition_summaries.append("Trait : " + _trait_label(trait))
+            for proc in _flatten_scalars(_collect_values(entry, "procs")):
+                if proc == "AccuracyDown":
+                    condition_summaries.append("Condition liée à Aveuglement (AccuracyDown)")
     turn_meter_control = operation.get("turnMeterControl")
     turn_meter = operation.get("turnMeter")
     control_action = (
@@ -855,11 +883,19 @@ def _project_operation(
             "sourceActionId": operation.get("sourceActionId")} if health is not None else {}),
         "id": operation_id,
         "kind": kind,
-        "kindLabel": (HEALTH_REDISTRIBUTE_LABELS.get(health.get("behavior")) if isinstance(health, dict) else None)
+        "kindLabel": ({
+            "call": "Appelle en appui", "increase": "Augmente les chances d’appui",
+            "decrease": "Réduit les chances d’appui", "eligibility": "Éligibilité à l’appui hors attaque",
+            "modifier_control": "Contrôle des modificateurs d’appui",
+        }.get(assist.get("type")) if isinstance(assist, dict) else None)
+        or (HEALTH_REDISTRIBUTE_LABELS.get(health.get("behavior")) if isinstance(health, dict) else None)
         or TURN_METER_CONTROL_LABELS.get(control_action)
         or OPERATION_KINDS.get(kind, {}).get("label")
         or _split_source_name(str(kind or "opération")),
-        "evidence": "preserved_uninterpreted" if isinstance(health, dict) and not health["resolved"] else "normalized",
+        "evidence": "preserved_uninterpreted" if (
+            isinstance(health, dict) and not health["resolved"]
+            or isinstance(assist, dict) and assist.get("type") in {"eligibility", "modifier_control"}
+        ) else "normalized",
         "characterId": operation.get("characterId"),
         "abilityId": operation.get("abilityId"),
         "abilityType": operation.get("abilityType"),
@@ -879,6 +915,8 @@ def _project_operation(
         "turnMeterControl": copy.deepcopy(turn_meter_control),
         "turnMeter": copy.deepcopy(turn_meter),
         "statModifier": copy.deepcopy(operation.get("statModifier")),
+        **({"assist": copy.deepcopy(assist), "source": copy.deepcopy(operation.get("source"))}
+           if isinstance(assist, dict) else {}),
     }
 
 
@@ -962,9 +1000,9 @@ def _build_mechanics(
             "description": presentation.get("description")
             or "Effet structuré présent dans le catalogue de combat.",
             "category": category,
-            "catalogSection": "primary"
-            if presentation and category in {"buff", "debuff"}
-            else "technical",
+            "catalogSection": presentation.get("catalogSection") or (
+                "primary" if presentation and category in {"buff", "debuff"} else "technical"
+            ),
             "catalogEffectId": effect.get("id"),
             "terms": _unique_strings(presentation.get("terms", [])),
             "occurrences": [],
@@ -1239,6 +1277,10 @@ def _operation_mechanic_ids(
         result.add("action-turn-meter")
     if raw.get("mechanicFamily") == "turn_meter":
         result.add("action-turn-meter")
+    if raw.get("mechanicFamily") == "assist":
+        result.add("action-assist")
+    if isinstance(effect, dict) and effect.get("sourceName") == "AssistNow" and kind == "effect_apply":
+        result.add("action-assist")
     stat_modifier = raw.get("statModifier")
     if isinstance(stat_modifier, dict) and stat_modifier.get("mechanicId"):
         result.add(str(stat_modifier["mechanicId"]))
@@ -1267,6 +1309,66 @@ def _operation_mechanic_ids(
     if "Guerre" in projected.get("modes", []) and "Défense" in projected.get("sides", []):
         result.add("war-defense")
     return sorted(result)
+
+
+def _assist_text_alignment(raw, abilities):
+    """Associate a character-level stat only with a unique, explicit text match.
+
+    The source action stays in its technical context. Text never creates an
+    operation and the association is deliberately weaker than mechanical proof.
+    """
+    assist = raw.get("assist")
+    if not isinstance(assist, dict) or assist.get("type") not in {"increase", "decrease"}:
+        return None
+    if raw.get("abilityId") is not None:
+        return None
+    pointer = raw.get("source", {}).get("actionPointer", "")
+    if not any(f"/{field}/" in pointer for field in ("dynamic_stats", "global_stats", "passive_stats")):
+        return None
+    direction = assist["type"]
+    matches = []
+    for ability in abilities:
+        for line in (ability.get("officialText") or "").splitlines():
+            text = line.lower().replace("’", "'")
+            if "chances d'appui" not in text:
+                continue
+            pattern = (r"\b(réduit|réduits|réduire|réduites|réduites de)\b" if direction == "decrease"
+                       else r"\b(donne|gagne|obtient|augmente)\b|\+\s*\d")
+            if re.search(pattern, text):
+                matches.append((ability, line))
+                break
+    if len(matches) != 1:
+        return None
+    ability, line = matches[0]
+    return {"abilityId": ability["id"], "level": "aligned_medium", "text": line,
+            "source": copy.deepcopy(ability.get("officialTextSource"))}
+
+
+def _group_associated_assist_operations(operations):
+    """Group only a matching attack/nonattack pair; keep both source operations."""
+    groups = []
+    candidates = defaultdict(list)
+    for operation in operations:
+        assist = operation.get("assist") or {}
+        entry = assist.get("sourceEntry")
+        source = operation.get("source") or {}
+        if not isinstance(entry, dict):
+            groups.append({"operations": [operation]})
+            continue
+        signature = json.dumps([
+            str(source.get("actionPointer", "")).rsplit("/", 1)[0],
+            {key: value for key, value in entry.items() if key != "stat"},
+            assist.get("type"), (operation.get("abilityAssociation") or {}).get("text"),
+        ], sort_keys=True, ensure_ascii=False)
+        candidates[signature].append(operation)
+    for items in candidates.values():
+        contexts = {(item.get("assist") or {}).get("context") for item in items}
+        if len(items) == 2 and contexts == {"attack", "nonattack"}:
+            groups.append({"operations": sorted(items, key=lambda item: item["id"]),
+                           "contextLabels": ["sur attaque", "hors attaque"]})
+        else:
+            groups.extend({"operations": [item]} for item in items)
+    return sorted(groups, key=lambda group: group["operations"][0]["id"])
 
 
 def _contains_term(text: str, term: str) -> bool:
@@ -1385,6 +1487,8 @@ def _compact_occurrence(item: Mapping[str, Any]) -> dict[str, Any]:
             "mechanicFamily",
             "turnMeterControl",
             "turnMeter",
+            "assist",
+            "abilityAssociation",
             "excerpt",
         )
         if item.get(key) not in (None, [], "")
@@ -1475,6 +1579,23 @@ def _technical_mechanic_result_group(
 
 
 def _mechanic_facet_spec(mechanic_id: str, occurrence: Mapping[str, Any]) -> dict[str, Any]:
+    if mechanic_id == "action-assist":
+        assist = occurrence.get("assist")
+        kind = occurrence.get("kind")
+        facet = assist.get("type") if isinstance(assist, dict) else None
+        labels = {
+            "call": ("assist_call", "Appelle en appui", "Appels en appui", 10),
+            "eligibility": ("assist_eligibility", "Éligibilité à l’appui hors attaque", "Interactions", 50),
+            "increase": ("assist_increase", "Augmente les chances d’appui", "Chances d’appui", 20),
+            "decrease": ("assist_decrease", "Réduit les chances d’appui", "Chances d’appui", 30),
+            "modifier_control": ("assist_modifier_control", "Contrôle des modificateurs d’appui", "Interactions", 60),
+        }
+        if kind == "effect_apply" and (occurrence.get("effect") or {}).get("sourceName") == "AssistNow":
+            facet = "ready"
+        labels["ready"] = ("assist_ready", "Donne Appui prêt", "Appuis", 40)
+        if facet in labels:
+            identifier, label, group, order = labels[facet]
+            return {"id": identifier, "label": label, "group": group, "order": order}
     health = occurrence.get("healthRedistribute")
     if mechanic_id == "action-health-redistribute" and isinstance(health, dict):
         return {"id": health["behavior"], "label": HEALTH_REDISTRIBUTE_LABELS[health["behavior"]]}
@@ -1770,7 +1891,16 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
             )
             group["operations"].append(projected)
         for mechanic_id in mechanic_ids:
-            _add_mechanic_occurrence(mechanics, mechanic_id, projected)
+            occurrence = projected
+            association = _assist_text_alignment(
+                raw, [ability_nodes[aid] for aid in abilities_by_character.get(character_id, [])]
+            ) if mechanic_id == "action-assist" else None
+            if association and association["abilityId"] in ability_nodes:
+                linked_id = association["abilityId"]
+                occurrence = dict(projected, abilityId=linked_id, abilityAssociation=association)
+                ability_mechanics[linked_id].add(mechanic_id)
+                ability_nodes[linked_id].setdefault("associatedTechnicalOperations", []).append(occurrence)
+            _add_mechanic_occurrence(mechanics, mechanic_id, occurrence)
             character_mechanics[character_id].add(mechanic_id)
             if ability_id in ability_nodes:
                 ability_mechanics[ability_id].add(mechanic_id)
@@ -1975,6 +2105,20 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
             shard, mechanics[mechanic_id]["catalogSection"]
         )
 
+    # The effect retains its original identity and category. Link only when
+    # the same application operation establishes both relations.
+    if "action-assist" in mechanic_shards and "assist-now" in mechanic_shards:
+        shared = any(
+            "assist-now" in item.get("mechanicIds", [])
+            for item in mechanics["action-assist"]["occurrences"]
+        )
+        if shared:
+            for left, right in (("action-assist", "assist-now"), ("assist-now", "action-assist")):
+                target = mechanic_shards[right]
+                mechanic_shards[left]["relatedMechanics"] = [
+                    {"id": right, "label": target["label"], "kind": target["kind"]}
+                ]
+
     mechanic_output_shards: dict[str, dict[str, Any]] = {}
     mechanic_result_pages: dict[str, dict[str, Any]] = {}
     mechanic_page_size = 80
@@ -2051,6 +2195,10 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
             group["actions"].sort(key=_occurrence_sort_key)
         shard_abilities = [copy.deepcopy(ability_nodes[ability_id]) for ability_id in ability_ids]
         for ability in shard_abilities:
+            if "associatedTechnicalOperations" in ability:
+                ability["associatedTechnicalOperations"] = _group_associated_assist_operations(
+                    ability["associatedTechnicalOperations"]
+                )
             ability["relatedMechanics"] = [
                 {
                     "id": mechanic_id,

@@ -349,6 +349,8 @@ def _heal_operation_label(record: Mapping[str, Any]) -> str:
 
 def _operation_projection(record: Mapping[str, Any]) -> dict[str, Any]:
     kind = str(record.get("kind") or "")
+    assist = record.get("assist")
+    assist_type = assist.get("type") if isinstance(assist, dict) else None
     if kind == "ability_energy_generate":
         label = _ability_energy_operation_label(record)
     elif kind == "turn_meter_modify":
@@ -359,13 +361,31 @@ def _operation_projection(record: Mapping[str, Any]) -> dict[str, Any]:
         label = _heal_operation_label(record)
     else:
         label = OPERATION_KINDS.get(kind, {}).get("label") or _split_source_name(kind)
+    if assist_type in {"call", "increase", "decrease", "eligibility", "modifier_control"}:
+        label = {
+            "call": "Appelle en appui",
+            "increase": "Augmente les chances d’appui",
+            "decrease": "Réduit les chances d’appui",
+            "eligibility": "Éligibilité à l’appui hors attaque",
+            "modifier_control": "Contrôle des modificateurs d’appui",
+        }[assist_type]
+        context = assist.get("context")
+        if context in {"attack", "nonattack"} and assist_type in {"increase", "decrease"}:
+            label += " sur attaque" if context == "attack" else " hors attaque"
+        metric = record.get("metrics", {}).get("chancePct" if assist_type == "call" else "delta", {})
+        value = metric.get("maxLevelValue") if isinstance(metric, dict) else None
+        if assist_type in {"call", "increase", "decrease"} and type(value) in (int, float):
+            label += f" · {value:g} % au niveau maximal"
     return {
         "id": record.get("operationId"),
         "kind": kind,
         "label": label,
         "effect": _operation_effect(record),
         "turnMeter": copy.deepcopy(record.get("turnMeter")),
-        "evidence": "mechanically_preserved" if record.get("healthRedistribute", {}).get("resolved") is False else "mechanically_verified",
+        "evidence": "mechanically_preserved" if (
+            record.get("healthRedistribute", {}).get("resolved") is False
+            or assist_type in {"eligibility", "modifier_control"}
+        ) else "mechanically_verified",
     }
 
 
@@ -1505,6 +1525,8 @@ def _operation_player_items(
         operation_id = operation.get("id")
         kind = operation.get("kind")
         if kind == "empty_result":
+            continue
+        if operation.get("evidence") == "mechanically_preserved" and kind in {"assist_eligibility", "stat_immunity"}:
             continue
         if kind == "spawn":
             spawn = spawn_by_operation.get(operation_id, {})

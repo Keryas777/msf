@@ -26,7 +26,11 @@ class TurnMeterNormalizationTests(unittest.TestCase):
 
     def test_every_turn_meter_action_is_normalized_once(self):
         source_ids = {a["id"] for a in self.mechanics["actions"] if str(a.get("rawType") or "").lower() == "turn_meter"}
-        operations = [o for o in self.capabilities["operations"] if o.get("sourceActionType") == "turn_meter"]
+        source_operations = [o for o in self.capabilities["operations"] if o.get("sourceActionType") == "turn_meter"]
+        operations = [o for o in source_operations if o.get("kind") == "turn_meter_modify"]
+        # A source action can also carry independently normalized assist metadata.
+        self.assertTrue(all(o.get("mechanicFamily") == "assist" for o in source_operations
+                            if o.get("kind") != "turn_meter_modify"))
         self.assertGreater(len(source_ids), 0)
         self.assertEqual(len(operations), len(source_ids))
         self.assertEqual(len({o["id"] for o in operations}), len(source_ids))

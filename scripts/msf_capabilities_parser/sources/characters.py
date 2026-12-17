@@ -55,16 +55,17 @@ TURN_METER_CONTROL_STATS = frozenset(
         "turnmeter_immune_pct",
     }
 )
+ASSIST_STATS = frozenset({"assist_attack_pct", "assist_nonattack_pct"})
 
 
-def _parse_turn_meter_controls(
+def _parse_combat_stat_controls(
     *,
     character_id: str,
     node: dict[str, Any],
     character_pointer: str,
     engine: ContainerEngine,
 ) -> tuple[list[str], set[str], int]:
-    """Expose only the validated technical turn-meter controls as actions."""
+    """Expose selected combat statistics without altering their source entries."""
 
     container_ids: list[str] = []
     extracted_keys: set[str] = set()
@@ -77,7 +78,7 @@ def _parse_turn_meter_controls(
             (index, entry)
             for index, entry in enumerate(entries)
             if isinstance(entry, dict)
-            and entry.get("stat") in TURN_METER_CONTROL_STATS
+            and entry.get("stat") in TURN_METER_CONTROL_STATS | ASSIST_STATS
         ]
         if not selected:
             continue
@@ -385,7 +386,7 @@ def parse_characters(
             action_arrays=action_arrays,
             engine=engine,
         )
-        control_ids, control_keys, control_count = _parse_turn_meter_controls(
+        control_ids, control_keys, control_count = _parse_combat_stat_controls(
             character_id=character_id,
             node=node,
             character_pointer=character_pointer,

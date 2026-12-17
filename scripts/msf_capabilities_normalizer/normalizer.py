@@ -97,7 +97,21 @@ STAT_MODIFIER_SPECS = {
     "dodge_chance_pct": ("attack-response-control", "attack_prevent_dodge", "Attaque non esquivable"),
     "block_chance_pct": ("attack-response-control", "attack_prevent_block", "Attaque non bloquable"),
     "counter_pct": ("attack-response-control", "attack_prevent_counter", "Attaque non contrable"),
+    "assist_attack_pct": ("action-assist", "assist_chance", "Chances d’appui"),
+    "assist_nonattack_pct": ("action-assist", "assist_chance", "Chances d’appui"),
 }
+
+ASSIST_STATS = frozenset({"assist_attack_pct", "assist_nonattack_pct"})
+
+
+def _assist_stat_direction(delta: Any) -> str:
+    """Classify a progression only when every nonzero value agrees."""
+    values = delta if isinstance(delta, list) else [delta]
+    if not values or any(type(value) not in (int, float) for value in values):
+        return "unresolved"
+    signs = {1 if value > 0 else -1 for value in values if value != 0}
+    return {frozenset({1}): "increase", frozenset({-1}): "decrease",
+            frozenset(): "zero"}.get(frozenset(signs), "unresolved")
 
 
 def _terminal_numeric_value(value: Any) -> int | float | None:
@@ -1849,6 +1863,8 @@ class OperationBuilder:
             if not isinstance(entry, dict) or not isinstance(entry.get("stat"), str):
                 raise NormalizerError("INVALID_STAT_MODIFIER", f"Entrée stat_modifier invalide: {action_pointer}/{ordinal}")
             stat = entry["stat"]
+            if stat in ASSIST_STATS and _assist_stat_direction(entry.get("delta")) not in {"increase", "decrease"}:
+                continue
             if stat not in STAT_MODIFIER_SPECS:
                 raise NormalizerError("UNKNOWN_STAT_MODIFIER", f"Statistique stat_modifier inconnue: {stat}")
             parent, facet, label = STAT_MODIFIER_SPECS[stat]
@@ -1881,9 +1897,111 @@ class OperationBuilder:
                 "applyIf": copy.deepcopy(entry.get("apply_if")),
                 "quantityResolution": "contextual" if "delta_from" in entry else "explicit",
             }
+            if stat in ASSIST_STATS:
+                self._annotate_assist_stat(self.operations[-1], entry)
         source_action_id = action.get("id")
         if entries and isinstance(source_action_id, str):
             self.supported_action_ids.add(source_action_id)
+
+    @staticmethod
+    def _annotate_assist_stat(operation: dict[str, Any], entry: dict[str, Any]) -> None:
+        direction = _assist_stat_direction(entry.get("delta"))
+        operation["statModifier"].update({
+            "mechanicId": "action-assist",
+            "facet": f"assist_{direction}",
+            "label": {"increase": "Augmente les chances d’appui",
+                      "decrease": "Réduit les chances d’appui"}[direction],
+        })
+        operation["mechanicFamily"] = "assist"
+        operation["assist"] = {
+            "type": direction,
+            "context": "attack" if entry["stat"] == "assist_attack_pct" else "nonattack",
+            "sourceEntry": copy.deepcopy(entry),
+        }
+
+    def _build_assist_stat_action(self, action: dict[str, Any], action_type: str) -> None:
+        entry = action.get("parameters", {})
+        if not isinstance(entry, dict) or entry.get("stat") not in ASSIST_STATS:
+            return
+        direction = _assist_stat_direction(entry.get("delta"))
+        if action_type != "stat_immunity" and direction not in {"increase", "decrease"}:
+            return
+        pointer = str(action.get("source", {}).get("pointer", ""))
+        metrics = {}
+        if "delta" in entry:
+            metrics["delta"] = normalize_progression(
+                entry["delta"], source_field="delta", source_pointer=_append_pointer(pointer, "delta"))
+        self._build_operation(
+            action, kind=action_type, canonical_action_type=action_type,
+            source_field=None, effect_id=None, effect_pointer=pointer,
+            entry_pointer=pointer, entry=None, ordinal=0,
+            scope={"kind": "affected_actor"}, metric_fields=(), implicit_metrics=metrics,
+        )
+        operation = self.operations[-1]
+        if action_type == "stat_immunity":
+            operation["mechanicFamily"] = "assist"
+            operation["assist"] = {"type": "modifier_control", "sourceEntry": copy.deepcopy(entry),
+                                   "context": "attack" if entry["stat"] == "assist_attack_pct" else "nonattack"}
+        else:
+            operation["statModifier"] = {"stat": entry["stat"], "delta": copy.deepcopy(entry.get("delta")),
+                                         "deltaFrom": copy.deepcopy(entry.get("delta_from")),
+                                         "on": copy.deepcopy(entry.get("on")),
+                                         "applyIf": copy.deepcopy(entry.get("apply_if")),
+                                         "quantityResolution": "contextual" if "delta_from" in entry else "explicit"}
+            self._annotate_assist_stat(operation, entry)
+        operation["assist"]["sourceEntry"] = copy.deepcopy(action.get("raw", entry))
+        self.supported_action_ids.add(action["id"])
+
+    def _build_assist_links(self, action: dict[str, Any]) -> None:
+        """Project explicit calls and eligibility markers without inferring execution."""
+        parameters = action.get("parameters")
+        assist = parameters.get("assist") if isinstance(parameters, dict) else None
+        if not isinstance(assist, dict) or not assist:
+            return
+        pointer = _append_pointer(str(action.get("source", {}).get("pointer", "")), "assist")
+        entries = []
+        if isinstance(assist.get("active"), list):
+            entries.extend((_append_pointer(pointer, "active", i), item)
+                           for i, item in enumerate(assist["active"]) if isinstance(item, dict))
+        if "assist_call_pct" in assist:
+            entries.append((pointer, assist))
+        for ordinal, (entry_pointer, entry) in enumerate(entries):
+            if "assist_call_pct" not in entry:
+                continue
+            chance = entry["assist_call_pct"]
+            values = chance if isinstance(chance, list) else [chance]
+            if not values or any(type(v) not in (int, float) for v in values) or not any(v > 0 for v in values):
+                continue
+            self._build_operation(
+                action, kind="assist_call", canonical_action_type=_canonical_action_type(action.get("rawType")),
+                source_field=None, effect_id=None, effect_pointer=entry_pointer,
+                entry_pointer=entry_pointer, entry=None, ordinal=ordinal,
+                scope={"kind": "assist_eligible_allies"}, metric_fields=(),
+                implicit_metrics={"chancePct": normalize_progression(
+                    chance, source_field="assist_call_pct",
+                    source_pointer=_append_pointer(entry_pointer, "assist_call_pct"))},
+            )
+            operation = self.operations[-1]
+            operation["target"] = {"present": False, "value": None}
+            operation["recipient"] = {"present": False, "value": None}
+            operation["mechanicFamily"] = "assist"
+            operation["assist"] = {"type": "call", "sourceEntry": copy.deepcopy(entry),
+                                   "callLimit": copy.deepcopy(assist.get("limit")),
+                                   "eligibilityFilter": copy.deepcopy(entry.get("filter")),
+                                   "weights": copy.deepcopy(entry.get("weights"))}
+        if assist.get("passive_assist") == "nonattack":
+            marker_pointer = _append_pointer(pointer, "passive_assist")
+            self._build_operation(
+                action, kind="assist_eligibility", canonical_action_type=_canonical_action_type(action.get("rawType")),
+                source_field=None, effect_id=None, effect_pointer=marker_pointer,
+                entry_pointer=marker_pointer, entry=None, ordinal=0,
+                scope={"kind": "action_eligibility"}, metric_fields=(),
+            )
+            self.operations[-1]["mechanicFamily"] = "assist"
+            self.operations[-1]["assist"] = {"type": "eligibility", "context": "nonattack",
+                                               "sourceEntry": "nonattack"}
+        if entries or assist.get("passive_assist") == "nonattack":
+            self.supported_action_ids.add(action["id"])
 
     def _build_battlefield_action(
         self,
@@ -2060,6 +2178,7 @@ class OperationBuilder:
             if not isinstance(raw_type, str):
                 continue
             canonical_action_type = raw_type.lower()
+            self._build_assist_links(action)
             if canonical_action_type in EFFECT_ACTION_SPECS:
                 self._build_effect_action(action, canonical_action_type)
             elif canonical_action_type == "ability_energy":
@@ -2068,7 +2187,9 @@ class OperationBuilder:
                 self._build_turn_meter_action(action)
             elif canonical_action_type in {"stat_modifier", "stat_immunity"}:
                 parameters = action.get("parameters")
-                if isinstance(parameters, dict) and parameters.get("stat") in TURN_METER_CONTROL_STATS:
+                if isinstance(parameters, dict) and parameters.get("stat") in ASSIST_STATS:
+                    self._build_assist_stat_action(action, canonical_action_type)
+                elif isinstance(parameters, dict) and parameters.get("stat") in TURN_METER_CONTROL_STATS:
                     self._build_turn_meter_control_action(action, canonical_action_type)
                 elif canonical_action_type == "stat_modifier" and isinstance(
                     parameters, dict
