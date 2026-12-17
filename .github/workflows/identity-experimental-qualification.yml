@@ -90,20 +90,18 @@ jobs:
   identity-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    container: mcr.microsoft.com/playwright:v1.54.0-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install the pinned existing Playwright dependency
-        run: npm install --no-save --package-lock=false playwright@1.54.0 tesseract.js@5.0.0 tesseract.js-core@5.0.0
-      - name: Install Chromium and WebKit
-        run: npx playwright install --with-deps chromium webkit
+      - name: Install pinned browser test dependencies
+        run: npm install --no-save --package-lock=false playwright@1.54.0 tesseract.js@5.0.0 tesseract.js-core@5.0.0 @tesseract.js-data/eng@1.0.0
       - name: Run synthetic engine qualification in Chromium and WebKit
         run: |
           node experiments/war-result-recognition/tools/qualify_identity_browser.mjs
           node experiments/war-result-recognition/tools/qualify_identity_review_browser.cjs
       - name: Run real OCR of a synthetic image in both browsers
         run: |
-          sudo apt-get install -y tesseract-ocr-eng
-          node experiments/war-result-recognition/tools/identity-real-ocr-browser.cjs --tessdata /usr/share/tesseract-ocr/5/tessdata/eng.traineddata
+          node experiments/war-result-recognition/tools/identity-real-ocr-browser.cjs --tessdata node_modules/@tesseract.js-data/eng/4.0.0/eng.traineddata.gz
