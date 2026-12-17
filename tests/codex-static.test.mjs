@@ -93,7 +93,7 @@ test("le changement de facette conserve les filtres et pousse une route partagea
 });
 
 test("les facettes techniques conservent leur rendu sans capacité artificielle", () => {
-  assert.match(app, /Variante et contexte technique/);
+  assert.match(app, /Statistiques et contexte/);
   assert.match(app, /const isTechnical = !record\.abilityId/);
 });
 
@@ -138,8 +138,12 @@ test("le CSS couvre les seuils mobile, tablette, desktop et le mouvement réduit
 test("Épreuve cosmique occupe la deuxième tuile et ouvre son hub", () => {
   const links = [...homeHtml.matchAll(/<a href="([^"]+)" class="homeTile[^\"]*">/g)]
     .map((match) => match[1]);
-  assert.deepEqual(links.slice(0, 2), ["./war-choose.html", "./cosmic.html"]);
-  assert.ok(links.includes("./codex.html"));
+  assert.deepEqual(links, [
+    "./war-choose.html", "./cosmic.html", "./battleworld.html", "./joueurs.html",
+    "./recommandations.html", "./alliance-history.html", "./codex.html",
+    "./historique-personnages.html", "./evenements.html",
+  ]);
+  assert.equal(new Set(links).size, links.length);
   // La deuxième case renvoie au hub Épreuve cosmique et garde les autres liens.
   assert.match(
     homeHtml,

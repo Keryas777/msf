@@ -47,6 +47,11 @@ jobs:
           CODEX_ASSIST_EVIDENCE: ${{ runner.temp }}/codex-assist/evidence
           CODEX_ASSIST_REQUIRE_BROWSERS: "1"
         run: node tests/codex-assist-browser.mjs
+      - name: Audit all assist results and French search
+        env:
+          CODEX_ASSIST_CANDIDATE: ${{ runner.temp }}/codex-assist/explorer
+          CODEX_ASSIST_EVIDENCE: ${{ runner.temp }}/codex-assist/evidence
+        run: node tests/codex-assist-results.mjs
       - name: Save candidate and qualification evidence
         if: always()
         uses: actions/upload-artifact@v4

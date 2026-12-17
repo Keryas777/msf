@@ -675,6 +675,8 @@ function renderSearchHint(message = "Saisis au moins 2 caractères.") {
 }
 
 function closeSearchPanel() {
+  window.clearTimeout(state.searchTimer);
+  state.searchSequence++;
   dom.searchPanel.hidden = true;
   dom.searchInput.setAttribute("aria-expanded", "false");
   dom.searchInput.removeAttribute("aria-activedescendant");
@@ -2093,10 +2095,12 @@ function mechanicResultCardMarkup(record) {
           })}
         </div>
         <div class="codexResultBody">
-          <p class="codexResultCharacter">${escapeHtml(record.characterName)}</p>
-          <h3>${escapeHtml(isTechnical ? "Contexte technique" : displayAbilityName(record.abilityName, record.abilityTypeLabel))}</h3>
+          <p class="codexResultCharacter"><a class="codexInlineLink" data-codex-link href="${escapeHtml(buildCodexHref({
+            view: record.status?.kind === "official" ? "character" : "entity", id: record.characterId
+          }))}">${escapeHtml(record.characterName)}</a></p>
+          <h3>${escapeHtml(isTechnical ? "Statistiques et contexte" : displayAbilityName(record.abilityName, record.abilityTypeLabel))}</h3>
           <span class="codexTypeBadge${record.isEmpowered ? " codexTypeBadge--empowered" : ""}">
-            ${escapeHtml(isTechnical ? "Variante et contexte technique" : displayAbilityTypeLabel(record.abilityTypeLabel))}
+            ${escapeHtml(isTechnical ? record.status?.label || "Contexte sans capacité associée" : displayAbilityTypeLabel(record.abilityTypeLabel))}
           </span>
           <p class="codexResultSummary">${escapeHtml(record.summary || "")}</p>
           ${record.occurrences?.[0]?.excerpt
@@ -2104,6 +2108,11 @@ function mechanicResultCardMarkup(record) {
             : ""}
           ${resultDetailMarkup(record)}
           ${conditionsMarkup(record.conditions)}
+          ${(record.occurrences || []).some((item) => item.assist) ? `
+            <details class="codexTechnicalDetails">
+              <summary>Détails des occurrences</summary>
+              <ul class="codexOccurrenceList">${record.occurrences.map((item) => occurrenceMarkup(item)).join("")}</ul>
+            </details>` : ""}
         </div>
       </div>
       <div class="codexResultFooter">
@@ -2371,6 +2380,7 @@ function operationModel(context) {
           ${occurrenceMarkup(occurrence, ability)}
         </ul>
         ${occurrence.healthRedistribute ? `<details><summary>Données source et limites d’interprétation</summary>${technicalJson(occurrence.healthRedistribute)}</details>` : ""}
+        ${occurrence.assist ? `<details class="codexTechnicalDetails"><summary>Paramètres d’appui et preuve source</summary>${technicalJson(occurrence.assist)}</details>` : ""}
       </section>
     `,
   };

@@ -60,8 +60,18 @@ try {
         const length = Number((await response.allHeaders())["content-length"] || 0);
         bytes += length;
       });
-      await page.goto(`${base}/codex.html?view=mechanic&id=action-assist&operation=assist_decrease`,
-        { waitUntil: "domcontentloaded" });
+      await page.goto(`${base}/codex.html`, { waitUntil: "domcontentloaded" });
+      const search = page.locator("#codexSearchInput");
+      for (const query of ["Appui", "Appuis", "Appui prêt"]) {
+        await search.fill(query);
+        await search.press("Enter");
+        await page.getByRole("heading", { name: `Résultats pour “${query}”` }).waitFor();
+        await search.press("Escape");
+        if (evidence) await page.screenshot({ path: resolve(evidence, `${name}-recherche-${query.replace(/[^a-zA-Z]/g, "")}.png`) });
+      }
+      await search.fill("Appuis");
+      await page.locator('#codexSearchResults a[href*="id=action-assist"]').first().click();
+      await page.locator("#codexFacetSelect").selectOption("assist_decrease");
       await page.locator(".codexResultCard").first().waitFor();
       const echo = page.locator(".codexResultCard").filter({ hasText: /Écho|Echo/i });
       assert.equal(await echo.count(), 1);
@@ -84,9 +94,35 @@ try {
       await page.locator("h1", { hasText: "Appui prêt" }).waitFor();
       await page.getByText("Appuis", { exact: true }).first().click();
       await page.locator(".codexResultCard").first().waitFor();
+      for (const facet of ["assist_call", "assist_increase", "assist_decrease", "assist_ready",
+        "assist_eligibility", "assist_modifier_control"]) {
+        await page.locator("#codexFacetSelect").selectOption(facet);
+        await page.waitForURL(url => url.searchParams.get("operation") === facet);
+        await page.locator(".codexResultCard").first().waitFor();
+        if (evidence) await page.screenshot({ path: resolve(evidence, `${name}-${facet}.png`) });
+      }
+      await page.locator("#codexFacetSelect").selectOption("assist_call");
+      const cardFor = id => page.locator(".codexResultCard").filter({ has: page.locator(`a[href*="id=${id}"]`) }).first();
+      const multiple = cardFor("Kingpin");
+      await multiple.locator("summary").click();
+      assert.equal(await multiple.locator(".codexOccurrence").count(), 2);
+      if (evidence) await multiple.screenshot({ path: resolve(evidence, `${name}-appels-multiples.png`) });
+      await cardFor("AntMan").locator("summary").click();
+      await page.locator("#codexFacetSelect").selectOption("assist_increase");
+      const global = cardFor("OldManLogan");
+      await global.waitFor();
+      await global.locator("summary").click();
+      assert.ok(await global.locator(".codexDefinitionGrid dd").count());
+      if (evidence) await global.screenshot({ path: resolve(evidence, `${name}-statistique-globale.png`) });
+      await global.locator(".codexResultCharacter a").click();
+      await page.locator("h1").first().waitFor();
+      await page.goBack({ waitUntil: "domcontentloaded" });
+      await page.locator("#codexFacetSelect").waitFor();
+      assert.equal(await page.locator("#codexFacetSelect").inputValue(), "assist_increase");
       assert.deepEqual(errors, []);
       reports.push({ name, status: "passed", requests, contentLengthBytes: bytes,
-        checks: ["decrease facet", "unique Echo", "ability association", "mobile layout", "reload", "effect link"] });
+        checks: ["home search", "six facets", "targeted and multiple calls", "global statistics",
+          "character and ability links", "decrease facet", "unique Echo", "mobile layout", "reload", "effect link", "back"] });
       await context.close();
     } finally { await browser.close(); }
   }

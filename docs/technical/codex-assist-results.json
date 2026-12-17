@@ -1,0 +1,373 @@
+{
+  "Appui": [
+    {
+      "id": "action-assist",
+      "operation": null
+    },
+    {
+      "id": "assist-now",
+      "operation": null
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_call"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_increase"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_modifier_control"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_ready"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_eligibility"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_decrease"
+    },
+    {
+      "id": "assist-now",
+      "operation": "effect_apply"
+    },
+    {
+      "id": "assist-now",
+      "operation": "mention"
+    }
+  ],
+  "Appuis": [
+    {
+      "id": "action-assist",
+      "operation": null
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_call"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_increase"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_modifier_control"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_ready"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_eligibility"
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_decrease"
+    }
+  ],
+  "Appui prêt": [
+    {
+      "id": "assist-now",
+      "operation": null
+    },
+    {
+      "id": "action-assist",
+      "operation": null
+    },
+    {
+      "id": "action-assist",
+      "operation": "assist_ready"
+    },
+    {
+      "id": "assist-now",
+      "operation": "effect_apply"
+    },
+    {
+      "id": "assist-now",
+      "operation": "mention"
+    }
+  ],
+  "assist_call": {
+    "entities": 47,
+    "records": 60,
+    "playableRecords": 54,
+    "unassociatedRecords": 0,
+    "characterIds": [
+      "AntMan",
+      "Cable",
+      "CaptainAmericaWW2",
+      "Cloak",
+      "CorvusGlaive",
+      "Domino",
+      "Gilgamesh",
+      "HankPym",
+      "Heimdall",
+      "Hela",
+      "Hulkbuster",
+      "HumanTorch",
+      "Ikaris",
+      "InvisibleWoman",
+      "IronMan",
+      "Ironheart",
+      "Jubilee",
+      "Kingpin",
+      "Korath",
+      "MariaHill",
+      "Moondragon",
+      "MrSinister",
+      "Mysterio",
+      "Nobu",
+      "PVE_Boss_Knull",
+      "PVE_CorvusGlaive_Gauntlet",
+      "PVE_Hela_DestroyerBoss",
+      "PVE_Hulkbuster_Incursion",
+      "PVE_IronMan_SentryBoss",
+      "PVE_ProximaMidnight_Gauntlet",
+      "ProximaMidnight",
+      "RedGuardian",
+      "RedSkull",
+      "RocketRaccoon",
+      "SamWilson",
+      "ScarletWitch",
+      "Sersi",
+      "TheLeader",
+      "Thena",
+      "Thunderstrike",
+      "Ultron",
+      "VictoriaHand",
+      "Vision",
+      "VivVision",
+      "WaspJanet",
+      "Yelena",
+      "YoYo"
+    ]
+  },
+  "assist_increase": {
+    "entities": 17,
+    "records": 17,
+    "playableRecords": 13,
+    "unassociatedRecords": 12,
+    "characterIds": [
+      "Bullseye",
+      "DarkBeast",
+      "HydraDmg_Buff",
+      "Knull",
+      "MadelynePryor",
+      "Mystique",
+      "Nebula",
+      "OldManLogan",
+      "PVE_Bullseye_SentryBoss",
+      "PVE_ChaosRaid_MadelynePryor",
+      "PeterBParker",
+      "Punisher_Iso8NUE",
+      "RavagerDmg_AoE",
+      "S_RavagerDmg_AoE",
+      "Sabretooth",
+      "Sentry",
+      "Taskmaster"
+    ]
+  },
+  "assist_decrease": {
+    "entities": 27,
+    "records": 27,
+    "playableRecords": 21,
+    "unassociatedRecords": 14,
+    "characterIds": [
+      "Annihilus",
+      "BlackPantherShuri",
+      "Darkstar",
+      "Dormammu",
+      "EbonyMaw",
+      "Echo",
+      "Gorr",
+      "Groot",
+      "Kahhori",
+      "MorganLeFay",
+      "PVE_Annihilus_Tower",
+      "PVE_Boss_Destroyer",
+      "PVE_Boss_Knull",
+      "PVE_Boss_Sentry",
+      "PVE_SagaBoss_Xavier",
+      "Sauron",
+      "SheHulk",
+      "Speedball",
+      "TheHood",
+      "Thena",
+      "Toxin",
+      "Valkyrie",
+      "Void",
+      "Wolfsbane",
+      "Wolverine",
+      "Xavier",
+      "Yelena"
+    ]
+  },
+  "assist_ready": {
+    "entities": 48,
+    "records": 48,
+    "playableRecords": 40,
+    "unassociatedRecords": 0,
+    "characterIds": [
+      "AntMan",
+      "BlackWidow",
+      "Blade",
+      "CaptainCarter",
+      "Cloak",
+      "ColleenWing",
+      "Dagger",
+      "DaimonHellstrom",
+      "DarkPhoenix",
+      "Destroyer",
+      "GhostSpider",
+      "Guardian",
+      "Hawkeye",
+      "Hellcat",
+      "HumanTorch",
+      "HydraTank_Taunt",
+      "IronPatriot",
+      "Jubilee",
+      "Kingpin",
+      "KreeControl_Assist",
+      "Lilandra",
+      "LukeCage",
+      "Moondragon",
+      "MrFantastic",
+      "MsMarvel",
+      "Nebula",
+      "NickFury",
+      "Odin",
+      "Okoye",
+      "OmegaRedPhoenix",
+      "PVE_BlackWidow_SentryBoss",
+      "PVE_Hawkeye_SentryBoss",
+      "PVE_IronPatriot_SentryBoss",
+      "PVE_MrFantastic_Incursion",
+      "PVE_Odin_DestroyerBoss",
+      "PandaPool",
+      "PeterBParker",
+      "Phoenix",
+      "S_KreeControl_Assist",
+      "Shocker",
+      "SpiderWomanJulia",
+      "SteelSerpent",
+      "Storm",
+      "Taskmaster",
+      "Toad",
+      "Toxin",
+      "VampireSupport",
+      "Zemo"
+    ]
+  },
+  "assist_eligibility": {
+    "entities": 89,
+    "records": 106,
+    "playableRecords": 73,
+    "unassociatedRecords": 0,
+    "characterIds": [
+      "AimControl_Infect",
+      "AimTank_Taunt",
+      "BaronMordo",
+      "Beast",
+      "BlackWidow",
+      "CaptainAmerica",
+      "Colossus",
+      "Cosmo",
+      "Crossbones",
+      "CullObsidian",
+      "DarkPhoenix",
+      "DoctorOctopus",
+      "DoctorStrange",
+      "DoctorVoodoo",
+      "Doom",
+      "Drax",
+      "EbonyMaw",
+      "EmmaFrost",
+      "Falcon",
+      "GT_HandSupport_Heal",
+      "GT_HandTank_Stealth",
+      "Groot",
+      "HandSupport_Heal",
+      "HandTank_Stealth",
+      "HydraDmg_Single",
+      "HydraSupport_Heal",
+      "HydraTank_Taunt",
+      "IronFist",
+      "JessicaJones",
+      "Juggernaut",
+      "Kingpin",
+      "KreeSupport_HoT",
+      "KreeTank_Counter",
+      "Loki",
+      "LokiNPC",
+      "LukeCage",
+      "MBaku",
+      "Mantis",
+      "MercSupport_Buffs",
+      "MercTank_Debuff",
+      "MercTank_Taunt",
+      "Minerva",
+      "MrSinister",
+      "MsMarvel",
+      "MultipleMan",
+      "MysterioMinion",
+      "NUEHandSupport_Heal",
+      "NickFury",
+      "NightNurse",
+      "Nobu",
+      "Odin",
+      "PVE_BlackWidow_SentryBoss",
+      "PVE_CaptainAmerica_SentryBoss",
+      "PVE_ChaosRaid_EmmaFrost",
+      "PVE_CullObsidian_Gauntlet",
+      "PVE_EbonyMaw_Gauntlet",
+      "PVE_Odin_DestroyerBoss",
+      "PVE_VIP_Zombie",
+      "PvE_DDDoctorDoom",
+      "PvE_DDInvisibleWoman",
+      "PvE_DDMrFantastic",
+      "RedGuardian",
+      "RedSkull",
+      "Rescue",
+      "Ronan",
+      "S_HydraDmg_Single",
+      "S_HydraSupport_Heal",
+      "S_RavagerSupport_Heal",
+      "S_ShieldSupport_Heal",
+      "S_ShieldSupport_Stealth",
+      "ScarletWitch",
+      "ScientistSupreme",
+      "ShieldSupport_Heal",
+      "ShieldSupport_Stealth",
+      "Shocker",
+      "Shuri",
+      "SquirrelGirl",
+      "StarLord",
+      "Stryfe",
+      "Sunfire",
+      "UltronDmg_Defense",
+      "UltronDmg_Offense",
+      "UltronDmg_Speed",
+      "UltronSupport_Heal",
+      "UltronTank_Taunt",
+      "War_ShieldSupport_Heal",
+      "War_ShieldSupport_Stealth",
+      "YoYo",
+      "Yondu"
+    ]
+  },
+  "assist_modifier_control": {
+    "entities": 1,
+    "records": 1,
+    "playableRecords": 1,
+    "unassociatedRecords": 1,
+    "characterIds": [
+      "Stryfe"
+    ]
+  }
+}
