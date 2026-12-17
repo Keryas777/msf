@@ -18,7 +18,7 @@ Rapport privé `identite-localisation-typographie-navigateur-2026-12-17-prive.zi
 4. Mesurer le classement sur plusieurs hypothèses réellement étayées. Les essais actuels n’ont fourni qu’une hypothèse par champ.
 5. Examiner l’augmentation du PSS WebKit sur trois répétitions. Une mesure sur iPhone reste nécessaire. La proposition Cloudflare figure dans `docs/war-results-identity-preview-cloudflare.md` et attend une autorisation explicite.
 
-La qualification navigateur GitHub a été ajustée après l’annulation d’une installation système trop lente. Le job utilise désormais l’image Playwright versionnée et le modèle OCR anglais épinglé par npm. Vérifier le résultat du nouveau run avant toute décision d’intégration.
+La qualification navigateur GitHub a été ajustée après l’annulation d’une installation système trop lente. Le job utilise désormais l’image Playwright versionnée et le modèle OCR anglais épinglé par npm. Le commit `fb961c944ab4918fff02c5d8ffcb5ec2398414b7` a réussi les trois jobs dans le run 50121960376.
 
 - Dépôt Keryas777/msf, branche `work/identity-engine-unicode-color-audit`, PR #707 en brouillon. Ne pas fusionner ni déployer.
 - Synchronisation de main `97258c1a8efa924adc4a0d8d5667f8661a856318` dans le commit `9adca8fb917d8960a684750bf81d1530b63908ae`. Revue privée ajoutée dans `c1134692df15dda6dca0f2ef0cd41aaa2f422b45`. Qualification correspondante réussie dans le run 50050046015. La qualification Node, Python et navigateurs avec émulation mobile du commit `b3f1f01b3d3fc370191dd3f30155aab73ceb7699` a réussi dans le run 50054394051. La campagne de reconstruction est enregistrée dans `7a4abe8d4372217b083da9be0d218ab41ad2f781` et qualifiée dans le run 50053566436.

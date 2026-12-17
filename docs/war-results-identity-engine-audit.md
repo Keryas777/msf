@@ -1242,3 +1242,5 @@ Le laboratoire a été exécuté avec le véritable OCR sur deux captures de dé
 La revue permet maintenant d’ouvrir l’image entière lorsque les alternatives ne donnent pas de position exploitable. Les divergences de longueur proposent un repère estimé. Aucun repère n’est présenté comme une frontière de glyphe certifiée.
 
 Sur trois exécutions successives dans le même contexte, le PSS de l’arbre Playwright à la fin de chaque essai est resté entre 394 et 419 Mio dans Chromium. Dans WebKit il est passé d’environ 847 à 936 Mio. Trois répétitions ne permettent pas de conclure à une fuite. Le pic échantillonné a atteint environ 625 et 1 124 Mio respectivement. Le laboratoire libère le worker et les canvas temporaires. La sélection conserve une seule police en mémoire. La mémoire d’un iPhone physique reste à mesurer.
+
+Le parcours réel de revue, la correction Unicode simulée et l’export privé ont réussi dans Chromium et WebKit sur une capture de développement. Le run GitHub 50121960376 a également réussi les jobs Node, Python et navigateurs. La qualification indépendante reste à réaliser après réception du lot réservé.
