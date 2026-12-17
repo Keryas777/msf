@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-15T21:05:16.022Z",
-  "revision": "02d7158eac308a79778f",
-  "total": 153,
-  "count": 153,
+  "updatedAt": "2026-12-16T21:05:12.126Z",
+  "revision": null,
+  "total": 159,
+  "count": 159,
   "pages": 2,
   "events": [
     {
@@ -159,22 +159,22 @@
       }
     },
     {
-      "id": "6b1f2370a49acc825ca176ee",
-      "type": "donation",
-      "startTime": 1797206400,
-      "endTime": 1797292800
-    },
-    {
       "id": "6b2074f0a49acc825ca18131",
       "type": "donation",
       "startTime": 1797292800,
       "endTime": 1797379200
     },
     {
-      "id": "6b1dd1f0a49acc825ca17291",
+      "id": "6b21c670a49acc825ca195f1",
       "type": "donation",
-      "startTime": 1797120000,
-      "endTime": 1797206400
+      "startTime": 1797379200,
+      "endTime": 1797465600
+    },
+    {
+      "id": "6b1f2370a49acc825ca176ee",
+      "type": "donation",
+      "startTime": 1797206400,
+      "endTime": 1797292800
     },
     {
       "id": "6b15bec1637a74f7d5c804f2",
@@ -222,6 +222,210 @@
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/Trials_Root_Card_6a0784a9de8b7d2159fe6106ac578d265c7b.jpg"
     },
     {
+      "id": "6b22f84da49acc825ca19f51",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Butin de la victoire",
+      "subName": "Combattre en guerre d’alliances !",
+      "details": "Phase Butin de la victoireProgressez dans cet événement en combattant en guerre d’alliances et en dépensant des noyaux d'énergie. Gagnez des récompenses fantastiques, y compris des orbes d’équipement et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Card_6a3d90f8b10737d5512ca587f774a47867ae.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Banner_6a3d90eab10737d5512ca586feedc6b73db8.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en guerre",
+          "methods": [
+            {
+              "description": "Jouer 1 combat de guerre",
+              "points": 200
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f52",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Butin de la victoire",
+      "subName": "Combattre en guerre d’alliances !",
+      "details": "Phase Butin de la victoireProgressez dans cet événement en combattant en guerre d’alliances et en dépensant des noyaux d'énergie. Gagnez des récompenses fantastiques, y compris des orbes d’équipement et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Card_6a3d90f8b10737d5512ca587f774a47867ae.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Banner_6a3d90eab10737d5512ca586feedc6b73db8.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en guerre",
+          "methods": [
+            {
+              "description": "Jouer 1 combat de guerre",
+              "points": 200
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f4f",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Butin de la victoire",
+      "subName": "Combattre en guerre d’alliances !",
+      "details": "Phase Butin de la victoireProgressez dans cet événement en combattant en guerre d’alliances et en dépensant des noyaux d'énergie. Gagnez des récompenses fantastiques, y compris des orbes d’équipement et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Card_6a3d90f8b10737d5512ca587f774a47867ae.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Banner_6a3d90eab10737d5512ca586feedc6b73db8.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en guerre",
+          "methods": [
+            {
+              "description": "Jouer 1 combat de guerre",
+              "points": 200
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f4e",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Butin de la victoire",
+      "subName": "Combattre en guerre d’alliances !",
+      "details": "Phase Butin de la victoireProgressez dans cet événement en combattant en guerre d’alliances et en dépensant des noyaux d'énergie. Gagnez des récompenses fantastiques, y compris des orbes d’équipement et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Card_6a3d90f8b10737d5512ca587f774a47867ae.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Banner_6a3d90eab10737d5512ca586feedc6b73db8.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en guerre",
+          "methods": [
+            {
+              "description": "Jouer 1 combat de guerre",
+              "points": 200
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f50",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Butin de la victoire",
+      "subName": "Combattre en guerre d’alliances !",
+      "details": "Phase Butin de la victoireProgressez dans cet événement en combattant en guerre d’alliances et en dépensant des noyaux d'énergie. Gagnez des récompenses fantastiques, y compris des orbes d’équipement et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Card_6a3d90f8b10737d5512ca587f774a47867ae.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Banner_6a3d90eab10737d5512ca586feedc6b73db8.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en guerre",
+          "methods": [
+            {
+              "description": "Jouer 1 combat de guerre",
+              "points": 200
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f4d",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Butin de la victoire",
+      "subName": "Combattre en guerre d’alliances !",
+      "details": "Phase Butin de la victoireProgressez dans cet événement en combattant en guerre d’alliances et en dépensant des noyaux d'énergie. Gagnez des récompenses fantastiques, y compris des orbes d’équipement et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Card_6a3d90f8b10737d5512ca587f774a47867ae.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_HelicarrierAssault_Banner_6a3d90eab10737d5512ca586feedc6b73db8.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en guerre",
+          "methods": [
+            {
+              "description": "Jouer 1 combat de guerre",
+              "points": 200
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "649c9e24264b9f219bb75f67",
       "type": "episodic",
       "startTime": 1687986000,
@@ -252,27 +456,245 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f73",
+      "id": "6b22f84da49acc825ca19f48",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797454800,
-      "name": "Cache d'essence",
-      "subName": "Obtenir de l'essence commune et rare",
-      "details": "Phase Cache d'essenceProgressez dans cet événement en obtenant de l’essence commune et rare. Gagnez des récompenses fantastiques, y compris de l’énergie de campagne et de l’or.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeeirc_Card_6a3d9026b10737d5512ca57d6741562dbb92.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeneric_Banner_6a3d9014b10737d5512ca57b88f9bc6be117.jpg",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Afflux hebdomadaire",
+      "subName": "Terminer les tâches quotidiennes !",
+      "details": "Phase Afflux hebdomadaireProgressez dans cet événement en dépensant de l’or, en combattant dans l’arène, en participant aux raids et en faisant des dons d’alliance. Gagnez des récompenses fantastiques, y compris des modules d'entraînement, des composants de capacité et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Card_6a42c3d68b5fb96e49c565b9dbaa8ceb7714.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Banner_6a3d8fbfb10737d5512ca577e5a32196f22c.jpg",
       "milestone": {
         "type": "solo",
         "typeName": "Solo",
         "scoring": {
-          "description": "Obtenir de l'essence commune et rare",
+          "description": "Terminer les tâches quotidiennes",
           "methods": [
             {
-              "description": "Obtenir 1 essence commune",
+              "description": "Dépensez de l’or",
               "points": 1
             },
             {
-              "description": "Obtenir 1 essence rare",
+              "description": "Combattre en arène",
+              "points": 220000
+            },
+            {
+              "description": "Combattre dans les raids",
+              "points": 220000
+            },
+            {
+              "description": "Effectuer des dons d’alliance",
+              "points": 7400
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f45",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Afflux hebdomadaire",
+      "subName": "Terminer les tâches quotidiennes !",
+      "details": "Phase Afflux hebdomadaireProgressez dans cet événement en dépensant de l’or, en combattant dans l’arène, en participant aux raids et en faisant des dons d’alliance. Gagnez des récompenses fantastiques, y compris des modules d'entraînement, des composants de capacité et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Card_6a42c3d68b5fb96e49c565b9dbaa8ceb7714.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Banner_6a3d8fbfb10737d5512ca577e5a32196f22c.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Terminer les tâches quotidiennes",
+          "methods": [
+            {
+              "description": "Dépensez de l’or",
+              "points": 1
+            },
+            {
+              "description": "Combattre en arène",
+              "points": 47500
+            },
+            {
+              "description": "Combattre dans les raids",
+              "points": 47500
+            },
+            {
+              "description": "Effectuer des dons d’alliance",
+              "points": 1600
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f47",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Afflux hebdomadaire",
+      "subName": "Terminer les tâches quotidiennes !",
+      "details": "Phase Afflux hebdomadaireProgressez dans cet événement en dépensant de l’or, en combattant dans l’arène, en participant aux raids et en faisant des dons d’alliance. Gagnez des récompenses fantastiques, y compris des modules d'entraînement, des composants de capacité et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Card_6a42c3d68b5fb96e49c565b9dbaa8ceb7714.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Banner_6a3d8fbfb10737d5512ca577e5a32196f22c.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Terminer les tâches quotidiennes",
+          "methods": [
+            {
+              "description": "Dépensez de l’or",
+              "points": 1
+            },
+            {
+              "description": "Combattre en arène",
+              "points": 190000
+            },
+            {
+              "description": "Combattre dans les raids",
+              "points": 190000
+            },
+            {
+              "description": "Effectuer des dons d’alliance",
+              "points": 6400
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f46",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Afflux hebdomadaire",
+      "subName": "Terminer les tâches quotidiennes !",
+      "details": "Phase Afflux hebdomadaireProgressez dans cet événement en dépensant de l’or, en combattant dans l’arène, en participant aux raids et en faisant des dons d’alliance. Gagnez des récompenses fantastiques, y compris des modules d'entraînement, des composants de capacité et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Card_6a42c3d68b5fb96e49c565b9dbaa8ceb7714.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Banner_6a3d8fbfb10737d5512ca577e5a32196f22c.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Terminer les tâches quotidiennes",
+          "methods": [
+            {
+              "description": "Dépensez de l’or",
+              "points": 1
+            },
+            {
+              "description": "Combattre en arène",
+              "points": 140000
+            },
+            {
+              "description": "Combattre dans les raids",
+              "points": 140000
+            },
+            {
+              "description": "Effectuer des dons d’alliance",
+              "points": 4700
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f44",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1798059600,
+      "name": "Afflux hebdomadaire",
+      "subName": "Terminer les tâches quotidiennes !",
+      "details": "Phase Afflux hebdomadaireProgressez dans cet événement en dépensant de l’or, en combattant dans l’arène, en participant aux raids et en faisant des dons d’alliance. Gagnez des récompenses fantastiques, y compris des modules d'entraînement, des composants de capacité et de l’or.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Card_6a42c3d68b5fb96e49c565b9dbaa8ceb7714.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDeal_T4AbilityMatsGeneric_Banner_6a3d8fbfb10737d5512ca577e5a32196f22c.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Terminer les tâches quotidiennes",
+          "methods": [
+            {
+              "description": "Dépensez de l’or",
+              "points": 1
+            },
+            {
+              "description": "Combattre en arène",
+              "points": 12500
+            },
+            {
+              "description": "Combattre dans les raids",
+              "points": 12500
+            },
+            {
+              "description": "Effectuer des dons d’alliance",
+              "points": 420
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84da49acc825ca19f4c",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797627600,
+      "name": "Protocole de renforcement",
+      "subName": "Augmentez le niveau de votre effectif !",
+      "details": "Phase Protocole de renforcementProgressez dans cet événement en utilisant des modules d'entraînement. Gagnez des récompenses fantastiques, y compris de l'énergie de campagne.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Card_6a3d8e61b10737d5512ca575eb928c68dabd.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Banner_6a3d8e52b10737d5512ca5749e3781e4efa5.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des modules d'entraînement",
+          "methods": [
+            {
+              "description": "Dépenser 1 module d'entraînement N4",
+              "points": 16
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N3",
+              "points": 8
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N2",
+              "points": 4
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N1",
               "points": 1
             }
           ],
@@ -286,27 +708,35 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f72",
+      "id": "6b22f84da49acc825ca19f4b",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797454800,
-      "name": "Cache d'essence",
-      "subName": "Obtenir de l'essence commune et rare",
-      "details": "Phase Cache d'essenceProgressez dans cet événement en obtenant de l’essence commune et rare. Gagnez des récompenses fantastiques, y compris de l’énergie de campagne et de l’or.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeeirc_Card_6a3d9026b10737d5512ca57d6741562dbb92.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeneric_Banner_6a3d9014b10737d5512ca57b88f9bc6be117.jpg",
+      "startTime": 1797454800,
+      "endTime": 1797627600,
+      "name": "Protocole de renforcement",
+      "subName": "Augmentez le niveau de votre effectif !",
+      "details": "Phase Protocole de renforcementProgressez dans cet événement en utilisant des modules d'entraînement. Gagnez des récompenses fantastiques, y compris de l'énergie de campagne.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Card_6a3d8e61b10737d5512ca575eb928c68dabd.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Banner_6a3d8e52b10737d5512ca5749e3781e4efa5.jpg",
       "milestone": {
         "type": "solo",
         "typeName": "Solo",
         "scoring": {
-          "description": "Obtenir de l'essence commune et rare",
+          "description": "Dépensez des modules d'entraînement",
           "methods": [
             {
-              "description": "Obtenir 1 essence commune",
-              "points": 1
+              "description": "Dépenser 1 module d'entraînement N4",
+              "points": 16
             },
             {
-              "description": "Obtenir 1 essence rare",
+              "description": "Dépenser 1 module d'entraînement N3",
+              "points": 8
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N2",
+              "points": 4
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N1",
               "points": 1
             }
           ],
@@ -320,27 +750,35 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f70",
+      "id": "6b22f84da49acc825ca19f4a",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797454800,
-      "name": "Cache d'essence",
-      "subName": "Obtenir de l'essence commune et rare",
-      "details": "Phase Cache d'essenceProgressez dans cet événement en obtenant de l’essence commune et rare. Gagnez des récompenses fantastiques, y compris de l’énergie de campagne et de l’or.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeeirc_Card_6a3d9026b10737d5512ca57d6741562dbb92.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeneric_Banner_6a3d9014b10737d5512ca57b88f9bc6be117.jpg",
+      "startTime": 1797454800,
+      "endTime": 1797627600,
+      "name": "Protocole de renforcement",
+      "subName": "Augmentez le niveau de votre effectif !",
+      "details": "Phase Protocole de renforcementProgressez dans cet événement en utilisant des modules d'entraînement. Gagnez des récompenses fantastiques, y compris de l'énergie de campagne.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Card_6a3d8e61b10737d5512ca575eb928c68dabd.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Banner_6a3d8e52b10737d5512ca5749e3781e4efa5.jpg",
       "milestone": {
         "type": "solo",
         "typeName": "Solo",
         "scoring": {
-          "description": "Obtenir de l'essence commune et rare",
+          "description": "Dépensez des modules d'entraînement",
           "methods": [
             {
-              "description": "Obtenir 1 essence commune",
-              "points": 1
+              "description": "Dépenser 1 module d'entraînement N4",
+              "points": 16
             },
             {
-              "description": "Obtenir 1 essence rare",
+              "description": "Dépenser 1 module d'entraînement N3",
+              "points": 8
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N2",
+              "points": 4
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N1",
               "points": 1
             }
           ],
@@ -354,27 +792,35 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f71",
+      "id": "6b22f84da49acc825ca19f49",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797454800,
-      "name": "Cache d'essence",
-      "subName": "Obtenir de l'essence commune et rare",
-      "details": "Phase Cache d'essenceProgressez dans cet événement en obtenant de l’essence commune et rare. Gagnez des récompenses fantastiques, y compris de l’énergie de campagne et de l’or.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeeirc_Card_6a3d9026b10737d5512ca57d6741562dbb92.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/SuperDealGeneric_Banner_6a3d9014b10737d5512ca57b88f9bc6be117.jpg",
+      "startTime": 1797454800,
+      "endTime": 1797627600,
+      "name": "Protocole de renforcement",
+      "subName": "Augmentez le niveau de votre effectif !",
+      "details": "Phase Protocole de renforcementProgressez dans cet événement en utilisant des modules d'entraînement. Gagnez des récompenses fantastiques, y compris de l'énergie de campagne.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Card_6a3d8e61b10737d5512ca575eb928c68dabd.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_ShiningStarGeneric_Banner_6a3d8e52b10737d5512ca5749e3781e4efa5.jpg",
       "milestone": {
         "type": "solo",
         "typeName": "Solo",
         "scoring": {
-          "description": "Obtenir de l'essence commune et rare",
+          "description": "Dépensez des modules d'entraînement",
           "methods": [
             {
-              "description": "Obtenir 1 essence commune",
-              "points": 1
+              "description": "Dépenser 1 module d'entraînement N4",
+              "points": 16
             },
             {
-              "description": "Obtenir 1 essence rare",
+              "description": "Dépenser 1 module d'entraînement N3",
+              "points": 8
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N2",
+              "points": 4
+            },
+            {
+              "description": "Dépenser 1 module d'entraînement N1",
               "points": 1
             }
           ],
@@ -558,10 +1004,10 @@
       }
     },
     {
-      "id": "6b20554ca49acc825ca17f60",
+      "id": "6b22f84ca49acc825ca19f39",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
+      "startTime": 1797454800,
+      "endTime": 1797541200,
       "name": "Sauvez le monde !",
       "subName": "Dépensez de l’énergie de campagne",
       "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
@@ -583,78 +1029,6 @@
         "brackets": [
           {
             "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b15ccd0637a74f7d5c80526",
-      "type": "milestone",
-      "startTime": 1796677200,
-      "endTime": 1797282000,
-      "name": "Zone de guerre du raid",
-      "subName": "Gagnez des marques d’effroi et plus encore !",
-      "details": "Phase <color=#fff568>Zone de guerre de raid</color>Progressez dans cet événement en obtenant des jetons de guerre, en faisant des dons à votre alliance, en combattant en raid et en guerre, et en gagnant des fragments d’orbe de ravitaillement allié XIII et des cadeaux quotidiens du web. Gagnez des récompenses fantastiques, notamment des <color=#fff568>marques d’effroi, des fragments d’orbe d’armurerie 21 et des fragments d’orbe d’armurerie 20</color>.Orbe de ravitaillement allié XIIIContient des ions P4 niveau 1, de l’or et des modules d’entraînement N4.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_Warzone_Card_02_6ae3ea9f86493a380c8df0b602bf20e02623.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_Warzone_Banner_02_6ae3eab686493a380c8df0b7f4dafc938555.jpg",
-      "milestone": {
-        "type": "alliance",
-        "typeName": "Alliance",
-        "scoring": {
-          "description": "Gagnez des marques d’effroi et plus encore !",
-          "methods": [
-            {
-              "description": "Obtenir 1 fragment d'orbe de ravitaillement allié XIII",
-              "points": 1
-            },
-            {
-              "description": "Terminer les phases supérieures en achetant des points dans une sélection d'offres",
-              "points": 1
-            }
-          ],
-          "cappedScorings": [
-            {
-              "cap": 384000,
-              "methods": [
-                {
-                  "description": "Combattre en guerre",
-                  "points": 800
-                }
-              ]
-            },
-            {
-              "cap": 144000,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 125
-                }
-              ]
-            },
-            {
-              "cap": 63000,
-              "methods": [
-                {
-                  "description": "Obtenez de l’EXP d’alliance en faisant des dons à votre alliance",
-                  "points": 1
-                }
-              ]
-            },
-            {
-              "cap": 340000,
-              "methods": [
-                {
-                  "description": "Obtenir 1 jeton de guerre",
-                  "points": 10
-                }
-              ]
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default",
-            "firstPremiumMilestone": 16
           }
         ]
       }
@@ -843,115 +1217,10 @@
       }
     },
     {
-      "id": "6b147b50637a74f7d5c80268",
+      "id": "6b22f84ca49acc825ca19f38",
       "type": "pickYourPoison",
-      "startTime": 1796677200,
-      "endTime": 1797282000,
-      "name": "BOUFFON VERT (CLASSIQUE)",
-      "subName": "Éclats du Bouffon vert (Classique)",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Green_Goblin_Scourge_Card_65458088cfce81c6c0484001135997a3c57a.jpg",
-      "pickYourPoison": {
-        "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "victor"
-          },
-          {
-            "id": "6star"
-          },
-          {
-            "id": "5star"
-          },
-          {
-            "id": "4star"
-          },
-          {
-            "id": "3star"
-          },
-          {
-            "id": "2star"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b147b50637a74f7d5c80269",
-      "type": "pickYourPoison",
-      "startTime": 1796677200,
-      "endTime": 1797282000,
-      "name": "CHATTE NOIRE",
-      "subName": "Éclats de la Chatte noire",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Black_Cat_Scourge_Card_64df9d98de0cbf3f9cd9c81b879ab471012b.jpg",
-      "pickYourPoison": {
-        "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "victor"
-          },
-          {
-            "id": "6star"
-          },
-          {
-            "id": "5star"
-          },
-          {
-            "id": "4star"
-          },
-          {
-            "id": "3star"
-          },
-          {
-            "id": "2star"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b147b50637a74f7d5c80267",
-      "type": "pickYourPoison",
-      "startTime": 1796677200,
-      "endTime": 1797282000,
-      "name": "NOVA",
-      "subName": "Gagnez des éclats de Nova",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Mephisto_Scourge_Nova_Card_645d8e28529e515b2145a1e2173588b41454.jpg",
-      "pickYourPoison": {
-        "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "victor"
-          },
-          {
-            "id": "6star"
-          },
-          {
-            "id": "5star"
-          },
-          {
-            "id": "4star"
-          },
-          {
-            "id": "3star"
-          },
-          {
-            "id": "2star"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b10834dec4478b1650d48ac",
-      "type": "pickYourPoison",
-      "startTime": 1796245200,
-      "endTime": 1797454800,
+      "startTime": 1797454800,
+      "endTime": 1798664400,
       "name": "OLD MAN LOGAN",
       "subName": "Gagnez des éclats d'Old Man Logan",
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/OldManLogan_Scourge_Card_6644f655bebf84d2f982ee73c9c8092919fa.jpg",
@@ -1508,10 +1777,10 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f6f",
+      "id": "6b21a6cda49acc825ca19403",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
+      "startTime": 1797368400,
+      "endTime": 1797454800,
       "name": "Plan de bataille de l’Assaut de Fatalis",
       "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
       "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
@@ -1545,10 +1814,10 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f6e",
+      "id": "6b21a6cda49acc825ca19402",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
+      "startTime": 1797368400,
+      "endTime": 1797454800,
       "name": "Plan de bataille de l’Assaut de Fatalis",
       "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
       "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
@@ -1592,157 +1861,6 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f6c",
-      "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie d'iso",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b20554da49acc825ca17f63",
-      "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b20554da49acc825ca17f62",
-      "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Vision",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Crossbones",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Force Phénix",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6b21a6cda49acc825ca19400",
       "type": "milestone",
       "startTime": 1797368400,
@@ -1769,73 +1887,6 @@
                 }
               ],
               "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b21a6cda49acc825ca193ff",
-      "type": "milestone",
-      "startTime": 1797368400,
-      "endTime": 1797454800,
-      "name": "Battle Pass du chapitre : Objectifs quotidiens",
-      "subName": "Obtenez le palier d'équipement 21 avec le supérieur !",
-      "details": "Obtenez le palier d'équipement 21 avec le supérieur !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 20000,
-              "methods": [
-                {
-                  "description": "Récupérer des marques d’effroi",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 200,
-              "methods": [
-                {
-                  "description": "Dépenser de l’énergie (campagne, iso ou incursion)",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouez des combats de raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer dans l’arène, en guerre, en arène en temps réel ou dans l’Épreuve",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
             }
           ]
         },
@@ -2018,10 +2069,114 @@
       }
     },
     {
-      "id": "6b20554da49acc825ca17f65",
+      "id": "6b22f84ca49acc825ca19f40",
       "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Dépenser de l'énergie d'iso",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f3f",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Battle Pass du chapitre : Objectifs quotidiens",
+      "subName": "Obtenez le palier d'équipement 21 avec le supérieur !",
+      "details": "Obtenez le palier d'équipement 21 avec le supérieur !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 20000,
+              "methods": [
+                {
+                  "description": "Récupérer des marques d’effroi",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 200,
+              "methods": [
+                {
+                  "description": "Dépenser de l’énergie (campagne, iso ou incursion)",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouez des combats de raid",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer dans l’arène, en guerre, en arène en temps réel ou dans l’Épreuve",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 5
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f3e",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
       "name": "Briseur de volontés - Plan de bataille du mois 2",
       "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
       "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
@@ -2075,10 +2230,124 @@
       }
     },
     {
-      "id": "6b21a6cda49acc825ca19403",
+      "id": "6b22f84ca49acc825ca19f3d",
       "type": "milestone",
-      "startTime": 1797368400,
-      "endTime": 1797454800,
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f3c",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Ulysses Klaue",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Jocaste",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages Terre Sauvage",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f43",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
       "name": "Plan de bataille de l’Assaut de Fatalis",
       "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
       "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
@@ -2112,10 +2381,10 @@
       }
     },
     {
-      "id": "6b21a6cda49acc825ca19402",
+      "id": "6b22f84ca49acc825ca19f42",
       "type": "milestone",
-      "startTime": 1797368400,
-      "endTime": 1797454800,
+      "startTime": 1797454800,
+      "endTime": 1797541200,
       "name": "Plan de bataille de l’Assaut de Fatalis",
       "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
       "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
@@ -2148,6 +2417,64 @@
                 }
               ],
               "rewardTier": 3
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6ae67d7c80ca01738646722d",
+      "type": "milestone",
+      "startTime": 1793491200,
+      "endTime": 1797379200,
+      "name": "S.T.R.I.K.E. : premier assaut",
+      "subName": "Participez aux campagnes, combattez en raid et dans l'arène",
+      "details": "Dépensez de l’énergie de campagne, utilisez des noyaux d’énergie et combattez en raid (à partir du niveau de joueur 25) et en arène (niveau 30).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_Card_65c673d80339d98fca9097daf2d1019baf06.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_EventBanner_65c677040339d98fca9097e1abdbdea223e5.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Participez aux campagnes, combattez en raid et dans l'arène",
+          "methods": [
+            {
+              "description": "Utiliser 1 noyau d’énergie",
+              "points": 5
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 35000,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne",
+                  "points": 2
+                }
+              ]
+            },
+            {
+              "cap": 31500,
+              "methods": [
+                {
+                  "description": "Combattre en raid (niveau de joueur 25)",
+                  "points": 250
+                }
+              ]
+            },
+            {
+              "cap": 21000,
+              "methods": [
+                {
+                  "description": "Combattre en arène (niveau de joueur 30)",
+                  "points": 500
+                }
+              ]
             }
           ]
         },
@@ -2600,64 +2927,6 @@
               "rewardTier": 8,
               "isPremium": true,
               "eventPoints": 1
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6ae67d7c80ca01738646722d",
-      "type": "milestone",
-      "startTime": 1793491200,
-      "endTime": 1797379200,
-      "name": "S.T.R.I.K.E. : premier assaut",
-      "subName": "Participez aux campagnes, combattez en raid et dans l'arène",
-      "details": "Dépensez de l’énergie de campagne, utilisez des noyaux d’énergie et combattez en raid (à partir du niveau de joueur 25) et en arène (niveau 30).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_Card_65c673d80339d98fca9097daf2d1019baf06.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_EventBanner_65c677040339d98fca9097e1abdbdea223e5.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Participez aux campagnes, combattez en raid et dans l'arène",
-          "methods": [
-            {
-              "description": "Utiliser 1 noyau d’énergie",
-              "points": 5
-            }
-          ],
-          "cappedScorings": [
-            {
-              "cap": 35000,
-              "methods": [
-                {
-                  "description": "Dépenser 1 point d'énergie de campagne",
-                  "points": 2
-                }
-              ]
-            },
-            {
-              "cap": 31500,
-              "methods": [
-                {
-                  "description": "Combattre en raid (niveau de joueur 25)",
-                  "points": 250
-                }
-              ]
-            },
-            {
-              "cap": 21000,
-              "methods": [
-                {
-                  "description": "Combattre en arène (niveau de joueur 30)",
-                  "points": 500
-                }
-              ]
             }
           ]
         },
@@ -3343,26 +3612,6 @@
       }
     },
     {
-      "id": "6b1ef940a49acc825ca175d5",
-      "type": "blitz",
-      "startTime": 1797195600,
-      "endTime": 1797282000,
-      "name": "Explosion d'étoiles rouges",
-      "subName": "Gagnez des orbes d'étoile rouge !",
-      "details": "Affrontez des équipes d'autres joueurs pour gagner des orbes d'étoile rouge en récompenses de phase et de classement !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Generic_Card_RedStar2_6ab1b6bc701df087179b2220a4101030b465.jpg"
-    },
-    {
-      "id": "6b1ef940a49acc825ca175d6",
-      "type": "blitz",
-      "startTime": 1797195600,
-      "endTime": 1797282000,
-      "name": "Avalanche d’orbes",
-      "subName": "Gagnez des fragments d’orbe !",
-      "details": "Affrontez d’autres joueurs pour gagner des fragments d’orbe et autres récompenses de phase !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blitz_OrbAssault_Card_6288394120f847539e0b722b01ce967ad7cd.jpg"
-    },
-    {
       "id": "6afcc2a8fb365c004bfbd4e4",
       "type": "episodic",
       "startTime": 1796245800,
@@ -4018,213 +4267,21 @@
       }
     },
     {
-      "id": "6b1f03cca49acc825ca175f3",
-      "type": "milestone",
-      "startTime": 1797195600,
-      "endTime": 1797282000,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b21aa50a49acc825ca1940a",
+      "id": "6b22fbd0a49acc825ca19f58",
       "type": "episodic",
-      "startTime": 1797454800,
-      "endTime": 1797541200,
+      "startTime": 1797541200,
+      "endTime": 1797627600,
       "name": "Compte à rebours de Groël",
-      "subName": "Avec Rachel Cole-Alves",
+      "subName": "Avec Spider-Woman (Julia)",
       "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
       "episodic": {
         "type": "eventCampaign",
         "typeName": "Personnage",
         "id": "",
         "ids": [
-          "ECM_ADVENT_RACHELCOLEALVES"
+          "ECM_ADVENT_SPIDERWOMANJULIA"
         ]
       }
-    },
-    {
-      "id": "6b19bdcc9272de128ff6d95a",
-      "type": "raid",
-      "startTime": 1797368400,
-      "endTime": 1797454500,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b2058d0a49acc825ca17f7e",
-      "type": "episodic",
-      "startTime": 1797368400,
-      "endTime": 1797454800,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Blade (Puissant)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_BLADEMIGHTY"
-        ]
-      }
-    },
-    {
-      "id": "6b20554ca49acc825ca17f61",
-      "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Phases quotidiennes exclusives du web",
-      "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Banner_6863ae980459d9fd89c3f2b77fc64851b9e6_6aecb738ef88d351ed5dfef467e049f14186.jpg",
-      "locationHints": [
-        "web_exclusive"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Récoltez une offre gratuite.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Effectuez un achat dans la boutique du web.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Effectuez un achat sur la boutique du Strike",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Dépensez des noyaux d’énergie",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b20554ca49acc825ca17f5f",
-      "type": "milestone",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b1f0750a49acc825ca17609",
-      "type": "episodic",
-      "startTime": 1797282000,
-      "endTime": 1797368400,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Toxin",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_TOXIN"
-        ]
-      }
-    },
-    {
-      "id": "6b21a6cda49acc825ca19401",
-      "type": "raid",
-      "startTime": 1797886800,
-      "endTime": 1797972900,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b21a6cca49acc825ca193fb",
@@ -4331,10 +4388,234 @@
       }
     },
     {
-      "id": "6b186c4d637a74f7d5c8127b",
-      "type": "raid",
+      "id": "6b2058d0a49acc825ca17f7e",
+      "type": "episodic",
+      "startTime": 1797368400,
+      "endTime": 1797454800,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Blade (Puissant)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_BLADEMIGHTY"
+        ]
+      }
+    },
+    {
+      "id": "6b20554ca49acc825ca17f5f",
+      "type": "milestone",
       "startTime": 1797282000,
-      "endTime": 1797368100,
+      "endTime": 1797368400,
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b19bdcc9272de128ff6d95a",
+      "type": "raid",
+      "startTime": 1797368400,
+      "endTime": 1797454500,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f41",
+      "type": "raid",
+      "startTime": 1797973200,
+      "endTime": 1798059300,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f3b",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Phases quotidiennes exclusives du web",
+      "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Banner_6863ae980459d9fd89c3f2b77fc64851b9e6_6aecb738ef88d351ed5dfef467e049f14186.jpg",
+      "locationHints": [
+        "web_exclusive"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Récoltez une offre gratuite.",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Effectuez un achat dans la boutique du web.",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 6
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Effectuez un achat sur la boutique du Strike",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Dépensez des noyaux d’énergie",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 5
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f3a",
+      "type": "pickYourPoison",
+      "startTime": 1797454800,
+      "endTime": 1798664400,
+      "name": "ROI D’OMBRE",
+      "subName": "Gagnez des éclats du Roi d’ombre",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Scourge_ShadowKing_Card_67351f980799684e03d4b97b192d159a35a6.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f37",
+      "type": "milestone",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b21aa50a49acc825ca1940a",
+      "type": "episodic",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Rachel Cole-Alves",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_RACHELCOLEALVES"
+        ]
+      }
+    },
+    {
+      "id": "6b1b0f4d9272de128ff6e291",
+      "type": "raid",
+      "startTime": 1797454800,
+      "endTime": 1797540900,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b22d1a0a49acc825ca19d11",
+      "type": "dimensionalArenaSeason",
+      "startTime": 1797444005,
+      "endTime": 1801418400
+    },
+    {
+      "id": "6b21a6cda49acc825ca19401",
+      "type": "raid",
+      "startTime": 1797886800,
+      "endTime": 1797972900,
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
@@ -4489,15 +4770,6 @@
       }
     },
     {
-      "id": "6b1b0f4d9272de128ff6e291",
-      "type": "raid",
-      "startTime": 1797454800,
-      "endTime": 1797540900,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
       "id": "6b1845a0637a74f7d5c8118f",
       "type": "milestone",
       "startTime": 1796755500,
@@ -4563,23 +4835,6 @@
       "name": "SALLE DES DANGERS",
       "subName": "La salle des dangers est ouverte.",
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_November_DangerRoom_TopCard_6b00753c63190c637623b58edd9e1613541f.jpg",
-      "pickYourPoison": {
-        "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b10834dec4478b1650d48ae",
-      "type": "pickYourPoison",
-      "startTime": 1796245200,
-      "endTime": 1797454800,
-      "name": "ROI D’OMBRE",
-      "subName": "Gagnez des éclats du Roi d’ombre",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Scourge_ShadowKing_Card_67351f980799684e03d4b97b192d159a35a6.jpg",
       "pickYourPoison": {
         "typeName": "Fléau",
         "brackets": [
@@ -4859,7 +5114,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 627,
-  "localizedAt": "2026-12-15T21:05:16.022Z",
-  "lastChangedAt": "2026-12-15T21:05:16.022Z"
+  "localizedFields": 690,
+  "localizedAt": "2026-12-16T21:05:12.126Z",
+  "lastChangedAt": "2026-12-16T21:05:12.126Z"
 }
