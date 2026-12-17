@@ -87,15 +87,36 @@ def run(report, ocr, packs, v5, families):
             "literalReferences": sum(m["literalReference"] for m in missing), "rows": missing}
 
 
+def cap_control(baseline,ocr,families,report):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("render",Path(__file__).with_name("identity-render-sequence-study.py"))
+    render = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(render)
+    variants = collections.defaultdict(list)
+    for row in ocr["rows"]:
+        if row["protocol"] == "expanded-history":
+            variants[row["rank"]].append({"text":row["text"]})
+    output = {}
+    for limit in (48,72,96):
+        candidates = {row["rank"]:render.hypotheses(row["reads"]+variants[row["rank"]],families,limit)
+                      for row in baseline}
+        output[str(limit)] = {"coverage":sum(row["expected"] in candidates[row["rank"]] for row in report["details"]),
+                             "candidates":sum(map(len,candidates.values()))}
+    return output
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("report", "ocr", "native", "v5", "families", "output"):
         parser.add_argument("--"+key, required=True)
+    parser.add_argument("--reads",help="Optional baseline OCR JSON for the candidate cap control")
     args = parser.parse_args()
     read = lambda key: json.loads(Path(getattr(args, key)).read_text(encoding="utf-8"))
-    families = collections.defaultdict(set)
+    families = collections.defaultdict(list)
     for group in read("families"):
         for char in group:
-            families[char].update(group)
+            families[char].extend(group)
     result = run(read("report"), read("ocr"), read("native"), read("v5"), families)
+    if args.reads:
+        result["legacyCapControl"] = cap_control(read("reads"),read("ocr"),families,read("report"))
     Path(args.output).write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")

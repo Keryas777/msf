@@ -119,6 +119,17 @@ async function browserRun(type, origin) {
     }, { key:field, rect, synth:!capture });
     assert.equal(result.sha256,sha);
     assert.ok(result.diagnostic.identityDiagnostics.calls.some(call => call.psm === 11));
+    if (capture && process.argv.includes("--full-review")) {
+      await page.locator("#analyzeButton").click();
+      const card = page.locator(".result-card").first();
+      await card.locator('[data-action="export-identity-review"]:enabled').waitFor({ timeout:120000 });
+      const exportButton = card.locator('[data-action="export-identity-review"]');
+      const [download] = await Promise.all([page.waitForEvent("download"),exportButton.click()]);
+      const payload = JSON.parse(fs.readFileSync(await download.path(),"utf8"));
+      assert.equal(payload.captureSha256,sha);
+      assert.equal(payload.humanVisualConfirmation,false);
+      result.privateReview = payload;
+    }
     if (!capture) assert.match(result.diagnostic.value,/VISION\s+TEST/iu);
     return { browser:type.name(),mobileEmulation:true,engine:"real-tesseract-js-5.0.0",...result };
   } finally { await browser.close(); }

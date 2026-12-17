@@ -33,3 +33,11 @@ Le rendu nécessite NumPy, SciPy, Pillow et Node pour charger les familles d’h
 6. La validation sur appareil iOS et Android reste à réaliser après qualification navigateur. Ne pas activer de correction automatique sur le seul corpus historique.
 
 Prochaine action utile après la qualification CI de cette campagne, vérifier les sources des captures en quarantaine et obtenir leurs séances et identités sans examiner leurs noms. Les fichiers absents du manifeste numérique peuvent être fournis si une qualification indépendante est nécessaire.
+
+## Campagne d’enrichissement des hypothèses
+
+Le diagnostic privé relie les 14 absences aux sorties archivées. L’augmentation de budget et les deux passes avec fragments OCR, géométrie, rendu et relecture ciblée maintiennent la couverture à 26/40. Le témoin filtré à 91 erreurs et 24 exacts reste la référence proposée pour revue. Les scripts, les métriques et les conclusions sont dans le journal. Le run 50058040612 qualifie le véritable OCR navigateur sur image synthétique, ainsi que la revue simulée en profils bureau et mobiles.
+
+Utiliser `docs/war-results-identity-qualification-privee.md` pour figer un corpus indépendant et préparer l’essai Safari. Les 23 SHA du corpus numérique historique sont identifiés, trois originaux correspondants sont disponibles parmi les fichiers retrouvés. Les captures potentiellement indépendantes restent hors des campagnes de développement.
+
+Les résultats privés sont archivés sous `identity-hypothesis-enrichment-2026-12-17-private.zip`. Pour retrouver la variante exacte, exécuter `identity-focused-ocr.py` sur les lectures RGB et les rectangles symétriques du développement, puis `identity-iterative-hypotheses.py` avec les 48 candidats archivés, les boîtes OCR, les packs natifs et les lectures multivariantes. L’option `--focus` ajoute les relectures de mots. L’option `--parity` produit le fichier pour `identity-proposal-parity.cjs`. Les programmes exposent leurs paramètres avec `--help`. Les rapports individuels sont privés.

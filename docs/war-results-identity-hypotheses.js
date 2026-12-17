@@ -11,12 +11,13 @@
     if (chars.length > 96) return { candidates: [], considered: 0, truncated: false };
     const byText = new Map();
     edits.forEach((edit, order) => {
+      if (!edit || typeof edit !== "object") return;
       const { start, end, replacement, priority } = edit;
       if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 ||
           end < start || end > chars.length || typeof replacement !== "string" ||
           Array.from(replacement).length > 96 || !Number.isSafeInteger(priority)) return;
       const proposed = chars.slice(0, start).join("") + replacement + chars.slice(end).join("");
-      if (!proposed.trim() || proposed === text || Array.from(proposed).length > 96) return;
+      if (/^\p{White_Space}*$/u.test(proposed) || proposed === text || Array.from(proposed).length > 96) return;
       const prior = byText.get(proposed);
       if (!prior || priority > prior.score) {
         byText.set(proposed, { text: proposed, score: priority, order, edit, unicodeIdentity: "unconfirmed" });

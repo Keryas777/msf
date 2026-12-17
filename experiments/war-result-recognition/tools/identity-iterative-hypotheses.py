@@ -33,7 +33,8 @@ def propose(text, edits, budget):
     for order, edit in enumerate(edits):
         start, end = edit["start"], edit["end"]
         result = text[:start] + edit["replacement"] + text[end:]
-        if not result.strip() or result == text or len(result) > MAX_NAME:
+        blank = all(c.isspace() and c not in "\x1c\x1d\x1e\x1f" for c in result)
+        if blank or result == text or len(result) > MAX_NAME:
             continue
         if result not in seen or edit["priority"] > seen[result][0]["score"]:
             seen[result] = ({"text": result, "score": edit["priority"], "edit": edit,
