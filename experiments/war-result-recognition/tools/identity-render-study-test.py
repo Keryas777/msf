@@ -10,6 +10,11 @@ render = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(render)
 
 
+color_spec = importlib.util.spec_from_file_location("color", Path(__file__).with_name("identity-render-color-space-ablation.py"))
+color = importlib.util.module_from_spec(color_spec)
+color_spec.loader.exec_module(color)
+
+
 class RenderStudyTests(unittest.TestCase):
     def test_candidates_preserve_unicode_and_bound_search(self):
         candidates = render.hypotheses([{"text": "AΑ"}, {"text": "AA"}], {"A": ["Α"]}, 4)
@@ -31,6 +36,13 @@ class RenderStudyTests(unittest.TestCase):
         self.assertLess(render.elastic_alignment(mask, ~mask), 0)
         self.assertEqual(render.distance("AΑ", "AA"), 1)
         self.assertEqual(len(render.error_positions("AΑ", "AA")), 1)
+
+    def test_space_alignment_and_source_palette(self):
+        self.assertEqual(color.space_counts("AB CD", "AB CD"), (1, 0, 0))
+        self.assertEqual(color.space_counts("ABCD", "AB CD"), (0, 0, 1))
+        pixels = np.array([[255, 0, 0], [0, 0, 255]], dtype=np.uint8)
+        self.assertEqual(color.palette_error(pixels, 2), 0)
+        self.assertGreater(color.palette_error(pixels, 1), 0)
 
     def test_shear_does_not_modify_source(self):
         mask = np.array([[1, 0], [1, 1]], dtype=bool)

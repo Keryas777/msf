@@ -7,7 +7,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { chromium, webkit } = require("playwright");
+const { chromium, webkit, devices } = require("playwright");
 const root = path.resolve(__dirname, "../../../docs");
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
@@ -21,11 +21,12 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
-async function run(browserType, base) {
+async function run(browserType, base, mobile = false) {
   const executablePath = browserType === chromium && process.env.IDENTITY_CHROMIUM_PATH;
   const browser = await browserType.launch(executablePath ? { executablePath, args: ["--no-sandbox"] } : {});
   try {
-    const page = await browser.newPage({ acceptDownloads: true });
+    const profile = mobile ? devices[browserType === webkit ? "iPhone 13" : "Pixel 7"] : {};
+    const page = await browser.newPage({ ...profile, acceptDownloads: true });
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await page.route("**/*", route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
@@ -70,7 +71,7 @@ async function run(browserType, base) {
     assert.deepEqual(exported.fields[1].current.codePoints.map(p => p.codePoint), ["U+0041", "U+0391"]);
     assert.equal(exported.fields[1].officialUnicodeCertification, null);
     assert.deepEqual(errors, []);
-    return { browser: browserType.name(), review: "passed", ocr: "synthetic stub" };
+    return { browser: browserType.name(), mobileEmulation: mobile, review: "passed", ocr: "synthetic stub" };
   } finally { await browser.close(); }
 }
 
@@ -78,7 +79,8 @@ server.listen(0, "127.0.0.1", async () => {
   const base = "http://127.0.0.1:" + server.address().port;
   try {
     for (const browser of process.argv.includes("--chromium-only") ? [chromium] : [chromium, webkit])
-      process.stdout.write(JSON.stringify(await run(browser, base)) + "\n");
+      for (const mobile of [false, true])
+        process.stdout.write(JSON.stringify(await run(browser, base, mobile)) + "\n");
   } catch (error) { console.error(error); process.exitCode = 1; }
   finally { server.close(); }
 });
