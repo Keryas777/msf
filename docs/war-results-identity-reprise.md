@@ -79,3 +79,17 @@ Le laboratoire propose les lectures complémentaires progressives et la fusion h
 Reproduire avec `python3 experiments/war-result-recognition/tools/identity-fusion-parity.py --render <rapport-rendu-prive> --ocr <lectures-privees> --output <rapport-prive>`. Les captures et références restent privées. Tester les masques, la reconstruction complète et les recadrages supplémentaires avant intégration. Le lot indépendant de huit captures reste attendu.
 
 Le commit `9a820bc5d4703bf9895fbbc457e3c29c73239232` a réussi les trois jobs du run 50157853405. La fusion des rangs est qualifiée sur scores figés. La convergence des masques, du rendu complet et de la sélection géométrique reste ouverte.
+
+## Reprise après convergence fonctionnelle
+
+La campagne est décrite dans `docs/war-results-identity-functional-qualification.md`. Le comparateur historique est disponible dans le laboratoire facultatif. Sur les 40 recadrages élargis et candidats archivés, les premiers choix visuels concordent avec Python. Les scores ne sont pas tous identiques. Les lectures réelles Chromium et WebKit ont été exécutées sur les 40 noms. Le filtre ne gagne aucun nom exact sur ce rejeu.
+
+Le verrou `docs/war-results-identity-qualification-lock.json` fixe les fichiers et paramètres avant l’exploitation des huit captures indépendantes. Les résultats détaillés sont sauvegardés dans la Bibliothèque privée. Le chargement des références reste local. La procédure Cloudflare et le générateur de dossier local sont dans `docs/war-results-identity-preview-cloudflare.md`.
+
+Prochaines étapes utiles
+
+1. Vérifier la qualification CI de la branche et le maintien de la PR en brouillon.
+2. Confirmer les permissions de facturation et obtenir une autorisation explicite avant toute création Cloudflare.
+3. Vérifier le verrou, le découpage par séance et identité, puis qualifier une seule fois les huit originaux réservés.
+4. Mesurer sur iPhone physique la réactivité, la mémoire et le parcours de revue. Les mesures Playwright ne remplacent pas cette validation.
+5. Pour poursuivre la convergence, isoler les lectures et la génération historiques manquantes avant de modifier les seuils. Garder les moteurs Numérique et Résultat inchangés.

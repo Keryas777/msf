@@ -209,3 +209,9 @@ Le manifeste de localisation contient une entrée par champ avec `file`, `sha256
 Pour le rejeu navigateur, ajouter `--identity-experiment --experiment-pack <references-privees.json> --experiment-repeat 3` à la commande de qualification OCR réelle. Le premier élément du fichier JSON est sélectionné. Les mesures PSS concernent l’arbre de processus Playwright.
 
 L’expérience de projection des lignes de classement a été rejetée. Le localisateur de guerre conserve ses hypothèses de secours. Le classement bitmap reste une aide expérimentale sans correction automatique.
+
+## Rejeu fonctionnel et prévisualisation privée
+
+Les commandes et limites du rejeu figurent dans `docs/war-results-identity-functional-qualification.md`. Le banc `identity-functional-browser-replay.cjs` accepte les variables `IDENTITY_CAPTURE_LIMIT` et `IDENTITY_ROUNDS` pour mesurer les importations successives. Il conserve les sorties nominatives dans le fichier privé fourni.
+
+Le générateur `identity-prepare-private-preview.py` prépare un dossier local hors dépôt. Le test `identity-preview-smoke.cjs` vérifie le chargement OCR local et les requêtes externes observées. Aucune commande ne crée de ressource Cloudflare. Voir le dossier opérationnel `docs/war-results-identity-preview-cloudflare.md`.

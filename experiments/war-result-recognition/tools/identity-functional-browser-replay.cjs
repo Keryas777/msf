@@ -8,6 +8,8 @@ const manifest=JSON.parse(fs.readFileSync(manifestPath)),packs=JSON.parse(fs.rea
 const pack=packs.find(p=>p.references[0]?.font==="Ultimus-Regular");
 if(!pack)throw Error("Missing private regular references");
 const docs=path.resolve(__dirname,"../../../docs");
+require(path.join(docs,"war-results-identity-localization.js"));
+const localization=globalThis.WarResultsIdentityLocalization;
 const pkg=name=>path.dirname(require.resolve(name+"/package.json"));
 const routes=new Map([
   ["/",["text/html",null]],["/tesseract.js",["text/javascript",path.join(pkg("tesseract.js"),"dist/tesseract.min.js")]],
@@ -105,9 +107,9 @@ async function run(){
             const historical=[x0,Math.max(0,y0-8),Math.min(cap.width,x1+80),Math.min(cap.height,y1+8)];
             // Fixed proportional witness for this historical four-row layout only.
             // No annotation coordinates are used for automatic localization.
-            const sx=cap.width/1536,sy=cap.height/710;
-            const fixed=[710*sx,(258+96*index)*sy,1140*sx,(300+96*index)*sy].map(Math.round);
-            const automatic=[fixed[0],Math.max(0,fixed[1]-8*sy),Math.min(cap.width,fixed[2]+80*sx),Math.min(cap.height,fixed[3]+8*sy)].map(Math.round);
+            const fixed=localization.rankingWitness(cap.width,cap.height,index);
+            if(!fixed)throw Error("Unsupported ranking layout");
+            const automatic=[fixed.x,fixed.y,fixed.x+fixed.width,fixed.y+fixed.height];
             for(const [mode,rect] of [["historical",historical],["fixedAutomatic",automatic]]){
               const result=await page.evaluate(async({encoded,rect})=>{
                 await window.recordReplayPhase("decode");

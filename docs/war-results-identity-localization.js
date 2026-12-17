@@ -115,5 +115,16 @@
     const selected = rect(x0, center-b.height/2, x1, center+b.height/2, w, h);
     return { method: "ranking-projection-v1", selected, hypotheses: [selected, b], uncertain: true };
   }
-  return { war, ranking, crests };
+  // Fixed four-row historical witness. It is valid only for the matching
+  // screen aspect ratio. The row index is screen order, never a name label.
+  function rankingWitness(width,height,index) {
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||
+      !Number.isInteger(index)||index<0||index>3||Math.abs(width/height/(1536/710)-1)>.08)return null;
+    const sx=width/1536,sy=height/710;
+    const fixed=[710*sx,(258+96*index)*sy,1140*sx,(300+96*index)*sy].map(Math.round);
+    const [x0,y0,x1,y1]=[fixed[0],Math.max(0,fixed[1]-8*sy),Math.min(width,fixed[2]+80*sx),
+      Math.min(height,fixed[3]+8*sy)].map(Math.round);
+    return {x:x0,y:y0,width:x1-x0,height:y1-y0};
+  }
+  return { war, ranking, rankingWitness, crests };
 });

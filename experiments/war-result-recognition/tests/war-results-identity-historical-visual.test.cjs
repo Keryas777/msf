@@ -20,3 +20,20 @@ test("foreground rejects invalid data and handles blank images",()=>{
   assert.throws(()=>visual.foreground({width:4,height:4,data:[]}),TypeError);
   assert.equal(visual.foreground({width:4,height:4,data:new Uint8Array(64)}),null);
 });
+test("fixed ranking witness is bounded to the known layout",()=>{
+  require(path.resolve(__dirname,"../../../docs/war-results-identity-localization.js"));
+  const loc=globalThis.WarResultsIdentityLocalization;
+  assert.deepEqual(loc.rankingWitness(1536,710,0),{x:710,y:250,width:510,height:58});
+  assert.equal(loc.rankingWitness(100,300,0),null);
+  assert.equal(loc.rankingWitness(1536,710,4),null);
+});
+test("independent qualification lock matches the frozen sources",()=>{
+  const fs=require("node:fs"),crypto=require("node:crypto");
+  const root=path.resolve(__dirname,"../../..");
+  const lock=JSON.parse(fs.readFileSync(path.join(root,"docs/war-results-identity-qualification-lock.json"),"utf8"));
+  for(const [file,expected] of Object.entries(lock.sha256)){
+    const actual=crypto.createHash("sha256").update(fs.readFileSync(path.join(root,file))).digest("hex");
+    assert.equal(actual,expected,file+" changed since the qualification lock");
+  }
+  assert.equal(lock.parameters.automaticCorrection,false);
+});

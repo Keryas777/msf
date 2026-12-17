@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "scope": "Development configuration frozen before independent capture access",
+  "sha256": {
+    "docs/war-results-identity-engine.js": "f8c907fcf2449cb50a40590617419eccca8fec9cfa4a11a57a69ba3ec29a7164",
+    "docs/war-results-identity-localization.js": "051d4f3b73e0dc4681ac7dfbce6220ea7ff0ad3f2c22b8094b326c9abae7312c",
+    "docs/war-results-identity-hypotheses.js": "7e626d7ddac36f18d46bd90bcc0e079922733d192b02b0d02c3a6c2330419556",
+    "docs/war-results-identity-historical-visual.js": "9c8be844ebceedb4b3ca873b1d7b8ade0673a11110863c82ee1916f8c3ea804d",
+    "docs/war-results-identity-visual-ranking.js": "815384ae7e1ce11d6db0e072f9390fcc3e81790db2997b025aa0f465c1d0cd4d",
+    "docs/war-results-identity-assist-model.js": "8ca570f6b35c35752f4ef52f8e15d7bf8a788dba46f95bb1e34b71643d28375c",
+    "docs/war-results-vision-engine.js": "3090bccbef9e4b4e353443720b7733ebf1b3dc2e2936874e57d68f312961202a",
+    "docs/war-results-vision.js": "85f3552b4a994e04718b888085d7e1ad26bb214347489217b981379fc9796c46",
+    "docs/war-results-vision.html": "f5a2bf1c64da1bc58385071dee3008ca6a8549082c899082ae81b65eaab959d5",
+    "docs/war-results-result-engine.js": "3751d41aefacbd9337f50d179d7485d7f1ff5a0eaf12c56de926b96ef4dbf10c",
+    "docs/war-result-recognition-core.js": "feafd63f94c545ec4aeeb79e0ff9a722a6a0a74ab2cd1ba511931be8905c555b",
+    "experiments/war-result-recognition/tools/identity-functional-browser-replay.cjs": "f6a3a4129b98c8d4f662a77963c5c0fa2b91e75f4bf982ad8203b22f2170a6e6",
+    "experiments/war-result-recognition/tools/identity-historical-visual-benchmark.py": "f220f81e9c82e4381ee27a29642b477cf481fc05168796df7094ea61d48694ab",
+    "experiments/war-result-recognition/tools/identity-historical-visual-runner.cjs": "bfefbc3c7e9a4eb8bf1048104c9d74f17429a96e53027d7fb0072576c4310ec3"
+  },
+  "parameters": {
+    "interactiveFonts": 1,
+    "interactiveVisualCandidates": 16,
+    "generatedEdits": 12,
+    "ocrFallbackConfidence": 55,
+    "fusionK": 60,
+    "suggestionVisualGainExclusive": 0.05,
+    "suggestionMinimumOcrFamilies": 2,
+    "automaticCorrection": false,
+    "rankingWitnessAspectTolerance": 0.08
+  },
+  "metrics": [
+    "code-point Levenshtein",
+    "CER",
+    "top1",
+    "top5",
+    "coverage",
+    "correct changes",
+    "incorrect changes",
+    "exact regressions",
+    "abstentions",
+    "time to first",
+    "total time",
+    "process-tree PSS"
+  ],
+  "independentSet": "8 reserved captures, not yet evaluated"
+}

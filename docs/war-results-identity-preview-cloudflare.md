@@ -69,3 +69,13 @@ Sources officielles consultées le 17 décembre 2026
 - https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
 - https://developers.cloudflare.com/workers/platform/pricing/
 - https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/
+
+### Séquence de mise en service proposée
+
+Dans le tableau de bord du compte principal, relever le sous-domaine `workers.dev`, le forfait et les quotas. Choisir un nom inédit, par exemple `msf-identity-lab-private`, après vérification de sa disponibilité. Préparer une application Access auto-hébergée pour le nom d’hôte prévu, avec une politique Allow limitée aux adresses approuvées et aucun accès anonyme. Vérifier la couverture de toutes les routes avant de transférer le moindre contenu. Si le tableau de bord exige un Worker existant pour la destination `worker`, prévoir d’abord une protection du nom d’hôte et ne servir aucun contenu tant que la protection du Worker n’est pas confirmée.
+
+Créer le Worker isolé uniquement après autorisation. Dans ses paramètres, conserver uniquement la route `workers.dev` protégée, désactiver les URL de version et de prévisualisation inutiles, et vérifier qu’aucune liaison ou route partagée n’est configurée. Dans Access, choisir la protection de ce Worker seul lorsque cette option est disponible. Ne jamais activer « Protect all Workers ». Le dossier statique préparé localement est la seule source autorisée pour le transfert. Le manifeste SHA-256 reste hors du dossier servi.
+
+Après mise en service autorisée, vérifier en navigation privée les URL de `index.html`, d’un script, de `ocr/worker.min.js`, d’un fichier WASM, de `ocr/eng.traineddata.gz`, des routes de version et des éventuels alias. Un accès anonyme doit être refusé ou redirigé vers Access. Vérifier aussi un compte non autorisé. Si une route répond directement avec son contenu, désactiver immédiatement le service dédié et corriger la protection avant reprise.
+
+Sur Safari iPhone, se connecter via Access, importer une capture et un pack de références depuis Fichiers, lancer la lecture puis le classement facultatif et la revue. Les fichiers restent dans le navigateur. Contrôler l’absence de requête sortante contenant les données importées, le téléchargement JSON et les temps. La suppression doit retirer les seules ressources du laboratoire et vérifier que les autres Workers et applications Access sont inchangés.

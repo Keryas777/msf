@@ -1254,3 +1254,11 @@ Le laboratoire lance une lecture RGB PSM 7 complémentaire. Il ajoute une lectur
 Cinq passages successifs sur une capture de développement ont réussi dans Chromium et WebKit. Le PSS maximal de l’arbre Playwright atteint environ 651 et 1 271 Mio respectivement. WebKit varie fortement au fil des passages. Cette mesure ne permet pas de conclure à une fuite sur iPhone. Les détails et temps restent privés.
 
 Les localisateurs de classement rejetés et les moteurs Numérique et Résultat restent inchangés. La sélection des rectangles de guerre et la validation typographique effective demandent encore une qualification indépendante.
+
+## Convergence fonctionnelle et qualification des 40 noms — 17 décembre 2026
+
+Le comparateur JavaScript reproduit les distances de contours et l’alignement historique borné. Sur les recadrages élargis et les candidats archivés, les 40 premiers choix visuels concordent avec Python. Les 18 différences de score supérieures à 10⁻⁶ restent documentées, avec un maximum de 0,000417. Les scores ne sont pas déclarés identiques.
+
+Le rejeu Tesseract.js dans Chromium et WebKit couvre les 40 champs, avec recadrages historiques élargis et un témoin automatique fixe pour les quatre lignes. Sur le témoin automatique, le combiné donne 99 erreurs et 22 exacts dans Chromium, 106 et 19 dans WebKit. Les OCR seuls donnent 105/20 et 110/18. Le filtre ne gagne aucun nom exact. Les références du navigateur sont limitées à une police. Les différences de préparation, de génération et de ressources empêchent une conclusion de parité complète avec les 88 erreurs et 23 exacts historiques.
+
+Les mesures mémoire par phase et les commandes figurent dans `docs/war-results-identity-functional-qualification.md`. Les rapports nominatifs sont archivés dans la Bibliothèque privée sous `identite-qualification-fonctionnelle-2026-12-17-prive.zip`. Les moteurs Numérique et Résultat restent inchangés. Le verrou de qualification indépendante est enregistré. Aucun déploiement ni fusion.
