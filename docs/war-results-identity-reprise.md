@@ -8,7 +8,7 @@ Le laboratoire Vision propose une section « Localisation et classement visuel e
 
 Les scripts de recherche et les commandes de génération figurent dans `experiments/war-result-recognition/tools/README-identity.md`. Les rapports privés de cette campagne sont archivés dans la Bibliothèque. Les captures, polices et références générées restent hors dépôt.
 
-Rapport privé `identite-localisation-typographie-navigateur-2026-12-17-prive.zip`, identifiant Bibliothèque `libfile_5fd5021c62ec8191b13a81c9daaab8ce`. Il contient les résultats, manifestes de travail et empreintes des rapports, sans captures ni polices. Le code de la campagne a été poussé dans `c8c0cfe2511f8a180c2f84f284197580b226a6df`.
+Rapport privé `identite-localisation-typographie-navigateur-2026-12-17-prive.zip` dans le dossier privé de la Bibliothèque. Il contient les résultats, manifestes de travail et empreintes des rapports, sans captures ni polices. Le code de la campagne a été poussé dans `c8c0cfe2511f8a180c2f84f284197580b226a6df`.
 
 ### Étapes suivantes
 
