@@ -66,7 +66,7 @@ Les capacités de statistiques globales non alignées sont comptées au niveau e
 
 Les occurrences indexées concernent 196 entités distinctes. Le catalogue marque 146 entités officielles, 21 invocations, 18 variantes et 10 autres entités techniques. Une entité supplémentaire a le type de statut officiel sans indicateur officiel dans le catalogue. Le statut et l’indicateur restent indépendants.
 
-Le volume des fichiers passe de 66 529 996 à 67 489 694 octets, manifeste compris, soit environ 1,44 % de plus. Le nombre de fichiers passe de 1 522 à 1 539. La navigation Chromium mobile locale a effectué 43 requêtes et reçu 1 076 851 octets déclarés sur le parcours complet. Ces mesures locales incluent les navigations et le rechargement du test.
+Le volume des fichiers passe de 66 529 996 à 67 489 694 octets, manifeste compris, soit environ 1,44 % de plus. Le nombre de fichiers passe de 1 522 à 1 539. La navigation Chromium mobile locale a effectué 43 requêtes et reçu 1 077 481 octets déclarés sur le parcours complet. Ces mesures locales incluent les navigations et le rechargement du test.
 
 [Différence des opérations et contextes](codex-assist-diff.json) et [qualification du corpus](codex-assist-qualification.json) donnent les références et valeurs exactes. Les entrées absentes du corpus d’opérations sont vérifiées dans l’audit structurel et restent préservées ou exclues selon leur preuve.
 
@@ -86,6 +86,8 @@ Le répertoire de sortie doit être vide. La commande construit dans un réperto
 Le workflow `Qualify Codex assists` exécute les tests et conserve une archive temporaire de la génération et des preuves de navigation. Il utilise Chromium et WebKit en émulation mobile. Une validation Safari iPhone physique reste nécessaire avant publication. Aucun workflow de déploiement n’est déclenché par cette qualification.
 
 La suite Python Codex locale a exécuté 149 tests avec trois omissions liées aux instantanés historiques ou artefacts absents. Les quatre tests dédiés aux appuis et les 31 tests Node Codex ont réussi. Une assertion ancienne du test de la tuile cosmique supposait la liste complète des tuiles de l’accueil inchangée. Elle vérifie désormais la position et le lien de la tuile concernée et la présence du lien Codex.
+
+Les tests de jauge et de redistribution distinguent les opérations de leur famille des nouvelles opérations d’appui partageant une action source. Les tests de vocabulaire statistique incluent les deux statistiques d’appui. Le contrôle mobile vérifie aussi la largeur des valeurs affichées.
 
 ## Validation sur iPhone
 
