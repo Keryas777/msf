@@ -71,3 +71,9 @@ Les résultats privés sont archivés sous `identity-hypothesis-enrichment-2026-
 - Le contrôle manuel des rectangles isole un défaut géométrique reproductible dans les deux navigateurs sur ce petit lot. Pour la prochaine expérience, comparer à l’avance une méthode d’exclusion structurelle des emblèmes à la bande proportionnelle et à la revue complète. Évaluer les noms tronqués et les lectures polluées sur des séances et identités distinctes. Conserver les fenêtres actuelles comme témoins et garder les cas non documentés en quarantaine.
 - Le classement visuel combiné reste hors ligne. Avant tout portage, mesurer la couverture et le classement sur un lot indépendant, avec les cas Unicode indéterminables explicitement annotés. Un point de code trouvé dans une police embarquée justifie un contrôle de référence, puis un essai à l’aveugle de la silhouette.
 - Pour l’essai sur appareil, suivre `docs/war-results-identity-qualification-privee.md` ou utiliser `identite-safari-kit-local-2026-12-17.zip`. Préparer une capture de développement sur l’iPhone. Relever le temps jusqu’à la première proposition, le résultat de l’export privé et la présence éventuelle du zoom.
+
+## Convergence des rangs
+
+Le laboratoire propose les lectures complémentaires progressives et la fusion historique des rangs sur des scores visuels approximatifs. Le contrôle Python/JavaScript sur 40 entrées porte sur les scores figés et les lectures fournies.
+
+Reproduire avec `python3 experiments/war-result-recognition/tools/identity-fusion-parity.py --render <rapport-rendu-prive> --ocr <lectures-privees> --output <rapport-prive>`. Les captures et références restent privées. Tester les masques, la reconstruction complète et les recadrages supplémentaires avant intégration. Le lot indépendant de huit captures reste attendu.

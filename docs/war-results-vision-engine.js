@@ -527,7 +527,23 @@
       image=crop(source,safe,Math.min(1,512/safe.width,96/safe.height),false);
       const data=image.getContext("2d",{willReadFrequently:true}).getImageData(0,0,image.width,image.height);
       const prepared=ranker.foreground(data);
-      const reads=[proposal.value,...(proposal.alternatives||[])].map(x=>typeof x==="string"?x:x?.text)
+      const evidence=[{text:proposal.value,variant:"baseline_rgb_primary"}];
+      const worker=await getWorker();
+      for(const [psm,gray,variant] of [[7,false,"baseline_rgb_psm7"],[11,true,"gray_2x_bicubic"]]){
+        let preparedCrop;
+        try {
+          preparedCrop=crop(source,safe,2,gray);
+          await worker.setParameters({tessedit_pageseg_mode:String(psm),preserve_interword_spaces:"1",tessedit_char_whitelist:""});
+          const result=await worker.recognize(preparedCrop);
+          evidence.push({text:String(result.data?.text||"").replace(/\s+/gu," ").trim(),variant,psm,
+            confidence:result.data?.confidence??null});
+        } finally { if(preparedCrop)preparedCrop.width=preparedCrop.height=1; }
+        // A second preprocessing family is useful only when RGB readings disagree
+        // or the first reading is weak.
+        if(psm===7&&evidence[0].text&&evidence[0].text===evidence[1].text&&
+          (evidence[1].confidence??0)>=55)break;
+      }
+      const reads=[...evidence.map(r=>r.text),...(proposal.alternatives||[])].map(x=>typeof x==="string"?x:x?.text)
         .filter(x=>typeof x==="string"&&x.length>0&&Array.from(x).length<=48);
       const candidates=[...new Set(reads)];
       const base=Array.from(candidates[0]||""),edits=[];
@@ -538,7 +554,10 @@
         });
       }
       if(base.length&&edits.length)candidates.push(...generator.propose(base.join(""),edits,12).candidates);
-      return ranker.rank(prepared,candidates,packs,reads);
+      const ranked=ranker.rank(prepared,candidates,packs,reads);
+      const fusion=ranker.fuse(ranked.ranked.map(r=>({text:r.text,full:r.score})),evidence,proposal.value);
+      return {...ranked,evidence,fusion,suggestion:fusion.suggestions.combinedGate!==proposal.value?
+        fusion.suggestions.combinedGate:null,qualification:"approximate-bitmap-score"};
     } finally { if(image)image.width=image.height=1;source.close?.(); }
   }
 

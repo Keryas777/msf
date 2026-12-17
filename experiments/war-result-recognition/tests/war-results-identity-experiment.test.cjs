@@ -38,3 +38,13 @@ test("geometry keeps a broad fallback when no crest is detected",()=>{
   assert.deepEqual(geometry.war(image,"local",base).selected,base);
   assert.deepEqual(geometry.ranking(image,base).selected,base);
 });
+test("historical fusion counts distinct families and requires support for a change",()=>{
+  const scores=[{text:"A",full:.4},{text:"B",full:.8},{text:"C",full:.4}];
+  const reads=[{text:"A",variant:"baseline_rgb_2x_bicubic"},
+    {text:"B",variant:"green_2x_bicubic"},{text:"B",variant:"gray_2x_bicubic"}];
+  const result=visual.fuse(scores,reads,"A");
+  assert.equal(result.combined[0],"B");
+  assert.equal(result.suggestions.combinedGate,"B");
+  assert.equal(visual.fuse(scores,reads.slice(0,2),"A").suggestions.combinedGate,"A");
+  assert.equal(result.automaticCorrection,false);
+});

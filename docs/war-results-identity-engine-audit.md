@@ -1244,3 +1244,13 @@ La revue permet maintenant d’ouvrir l’image entière lorsque les alternative
 Sur trois exécutions successives dans le même contexte, le PSS de l’arbre Playwright à la fin de chaque essai est resté entre 394 et 419 Mio dans Chromium. Dans WebKit il est passé d’environ 847 à 936 Mio. Trois répétitions ne permettent pas de conclure à une fuite. Le pic échantillonné a atteint environ 625 et 1 124 Mio respectivement. Le laboratoire libère le worker et les canvas temporaires. La sélection conserve une seule police en mémoire. La mémoire d’un iPhone physique reste à mesurer.
 
 Le parcours réel de revue, la correction Unicode simulée et l’export privé ont réussi dans Chromium et WebKit sur une capture de développement. Le run GitHub 50121960376 a également réussi les jobs Node, Python et navigateurs. La qualification indépendante reste à réaliser après réception du lot réservé.
+
+## Convergence des rangs et OCR progressif
+
+La fusion reproduit les rangs réciproques de poids égaux (k=60), les rangs moyens des ex aequo, les familles OCR distinctes et les filtres historiques. Sur 40 entrées, la comparaison des classements et filtres est exacte à partir des scores visuels archivés et des lectures fournies. Le jeu de lectures ciblées ne couvre pas toutes les préparations historiques. Ce contrôle ne valide pas les masques ou le rendu historique dans le navigateur.
+
+Le laboratoire lance une lecture RGB PSM 7 complémentaire. Il ajoute une lecture en gris PSM 11 lorsque les lectures divergent ou que la confiance est faible. Le classement reste facultatif. Les scores bitmap restent approximatifs. Les substitutions proviennent des lectures disponibles et aucune correction automatique n’est activée.
+
+Cinq passages successifs sur une capture de développement ont réussi dans Chromium et WebKit. Le PSS maximal de l’arbre Playwright atteint environ 651 et 1 271 Mio respectivement. WebKit varie fortement au fil des passages. Cette mesure ne permet pas de conclure à une fuite sur iPhone. Les détails et temps restent privés.
+
+Les localisateurs de classement rejetés et les moteurs Numérique et Résultat restent inchangés. La sélection des rectangles de guerre et la validation typographique effective demandent encore une qualification indépendante.

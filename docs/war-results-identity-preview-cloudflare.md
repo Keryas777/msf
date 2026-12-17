@@ -24,3 +24,9 @@ Le compte principal connecté présente 11 Workers et deux applications Access e
 - [Protection des prévisualisations](https://developers.cloudflare.com/workers/previews/custom-domains/)
 
 La gratuité et l’isolation restent à confirmer sur le compte au moment d’une éventuelle création. Le kit HTTPS local demeure disponible dans la procédure de qualification privée.
+
+## Préparation de la mise à jour
+
+Après autorisation explicite, préparer un manifeste des seuls fichiers HTML, CSS et JavaScript nécessaires au laboratoire. Exclure les captures, atlas, polices, rapports et fichiers de référence. Les références sont choisies par le sélecteur de fichiers local et restent dans la mémoire du navigateur. Vérifier dans l’onglet réseau de Safari qu’aucun contenu importé ne quitte l’appareil.
+
+Créer un Worker dédié avec assets statiques et Access limité à l’utilisateur autorisé. Vérifier les URL workers.dev et de prévisualisation ainsi que tout domaine associé, en session anonyme et autorisée. Désactiver les routes inutiles. Une mise à jour doit remplacer uniquement les assets de ce Worker après contrôle du manifeste et de ses empreintes. Vérifier le forfait gratuit et les quotas du compte avant toute création. Aucun déploiement n’est autorisé par cette procédure seule.

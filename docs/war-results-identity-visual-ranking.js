@@ -137,5 +137,41 @@
     return {ranked,suggestion,margin,truncated,reason:suggestion?"experimental-filter-passed":"review-required",
       method:"native-bitmap-dice-v1",automaticCorrection:false};
   }
-  return {tight,foreground,render,compare,rank};
+  // Match the historical equal reciprocal-rank fusion on frozen scores.
+  function family(variant){
+    return variant.startsWith("baseline_rgb")?"rgb":variant.startsWith("green_")?"channel":
+      /^(otsu_|local_bright|local_dark)/u.test(variant)?"binary":"gray";
+  }
+  function fuse(scores,reads,baseline){
+    const support=new Map();
+    for(const r of reads){
+      if(typeof r.text!=="string"||!r.text)continue;
+      if(!support.has(r.text))support.set(r.text,new Set());
+      support.get(r.text).add(family(r.variant||""));
+    }
+    const count=t=>support.get(t)?.size||0;
+    const valid=scores.filter(r=>typeof r.text==="string"&&Number.isFinite(r.full));
+    const ocr=valid.slice().sort((a,b)=>count(b.text)-count(a.text)||
+      Number(b.text===baseline)-Number(a.text===baseline));
+    const visual=valid.slice().sort((a,b)=>b.full-a.full);
+    function ranks(items,score){
+      const sorted=items.slice().sort((a,b)=>score(b)-score(a)),out=new Map();
+      for(let i=0;i<sorted.length;){
+        let j=i+1;while(j<sorted.length&&score(sorted[j])===score(sorted[i]))j++;
+        for(let k=i;k<j;k++)out.set(sorted[k].text,(i+1+j)/2);
+        i=j;
+      }
+      return out;
+    }
+    const o=ranks(valid,r=>count(r.text)),v=ranks(valid,r=>r.full);
+    const combined=valid.slice().sort((a,b)=>
+      (1/(60+o.get(b.text))+1/(60+v.get(b.text)))-(1/(60+o.get(a.text))+1/(60+v.get(a.text))));
+    const byText=new Map(valid.map(r=>[r.text,r]));
+    const gate=t=>byText.has(baseline)&&byText.has(t)&&byText.get(t).full>byText.get(baseline).full+.05&&count(t)>=2?t:baseline;
+    const ocrTop=ocr[0]?.text;
+    return {ocr:ocr.map(r=>r.text),visual:visual.map(r=>r.text),combined:combined.map(r=>r.text),
+      suggestions:{visualGate:gate(visual[0]?.text),combinedGate:gate(combined[0]?.text),
+        ocrGate:count(ocrTop)>=2&&count(ocrTop)>count(baseline)?ocrTop:baseline},automaticCorrection:false};
+  }
+  return {tight,foreground,render,compare,rank,fuse};
 });
