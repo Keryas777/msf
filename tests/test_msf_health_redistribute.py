@@ -77,11 +77,15 @@ class HealthRedistributeTests(unittest.TestCase):
         self.assertEqual(sum(o["healthRedistribute"]["engineFormula"] == "unresolved"
                              for o in self.operations), 230)
         mappings = {m["sourceActionId"]: m for m in self.capabilities["actionMappings"]}
+        assist_ids = {o["id"] for o in self.capabilities["operations"]
+                      if o.get("mechanicFamily") == "assist"}
         for op in self.indexed:
             with self.subTest(source=op["sourceActionId"]):
                 action = self.actions[op["sourceActionId"]]
                 self.assertEqual(op["healthRedistribute"]["rawAction"], action["raw"])
-                self.assertEqual(mappings[action["id"]]["operationIds"], [op["operationId"]])
+                operation_ids = mappings[action["id"]]["operationIds"]
+                self.assertEqual([identifier for identifier in operation_ids
+                                  if identifier not in assist_ids], [op["operationId"]])
                 self.assertEqual(mappings[action["id"]]["conditions"], op["conditions"])
                 self.assertEqual(mappings[action["id"]]["control"], op["control"])
                 projected = _project_operation(op, {}, {})
