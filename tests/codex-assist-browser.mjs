@@ -60,7 +60,8 @@ try {
         const length = Number((await response.allHeaders())["content-length"] || 0);
         bytes += length;
       });
-      await page.goto(`${base}/codex.html?view=mechanic&id=action-assist&operation=assist_decrease`);
+      await page.goto(`${base}/codex.html?view=mechanic&id=action-assist&operation=assist_decrease`,
+        { waitUntil: "domcontentloaded" });
       await page.locator(".codexResultCard").first().waitFor();
       const echo = page.locator(".codexResultCard").filter({ hasText: /Écho|Echo/i });
       assert.equal(await echo.count(), 1);
@@ -75,9 +76,11 @@ try {
         .evaluate((element) => element.getBoundingClientRect().width);
       assert.ok(associatedValueWidth >= 120, `Mobile definition value too narrow: ${associatedValueWidth}px`);
       if (evidence) await page.screenshot({ path: resolve(evidence, name + "-echo.png"), fullPage: false });
-      await page.reload();
+      await page.reload({ waitUntil: "domcontentloaded" });
       await page.locator(".codexMechanicalPanel").waitFor();
-      await page.goto(`${base}/codex.html?view=effect&id=assist-now`);
+      await page.getByRole("link", { name: "Appuis", exact: true }).first().click();
+      await page.getByRole("heading", { name: "Appuis", exact: true }).first().waitFor();
+      await page.getByRole("link", { name: "Appui prêt", exact: true }).first().click();
       await page.locator("h1", { hasText: "Appui prêt" }).waitFor();
       await page.getByText("Appuis", { exact: true }).first().click();
       await page.locator(".codexResultCard").first().waitFor();
