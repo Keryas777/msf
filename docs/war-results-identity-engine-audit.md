@@ -1173,3 +1173,7 @@ Le commit `a703a9c92ce05d3ac133495360faa6acc598aa0d` a passé Node, les tests Py
 L’empreinte SHA-256 du paquet natif utilisé correspond à celle de la campagne de descripteurs archivée. Le `sourceHash` unique des références correspond aux octets du fichier Unity fourni. Les signatures des ressources ont été vérifiées avant usage. Les fichiers marqués `.gz` fournis portent ici les signatures du contenu déjà décompressé. Le paquet privé de résultats conserve les planches de comparaison et les rapports détaillés hors du dépôt.
 
 Aucune stratégie de correction automatique n’est activée. La prochaine qualification indépendante dépend de la vérification des séances et identités des captures en quarantaine. Le corpus historique reste réservé au développement.
+
+## Couverture des hypothèses
+
+Le diagnostic hors ligne `identity-hypothesis-diagnosis.py` compare individuellement les 14 noms absents des 48 candidats aux sorties OCR archivées et aux candidats V5. Aucun des 14 noms n’est présent à l’identique dans ces deux témoins. Treize recherches ont atteint le plafond de candidats, mais ce constat ne localise pas à lui seul la cause. Une transcription contient un repère de symbole non transcrit. Trois autres transcriptions requièrent un caractère absent du paquet natif. Huit présentent une divergence de symbole ou de ponctuation, deux une divergence d’accent et cinq un remplacement de longueur différente compatible avec une erreur de segmentation. Ces catégories se recoupent et reposent sur un alignement textuel de diagnostic. Leur détail reste privé.

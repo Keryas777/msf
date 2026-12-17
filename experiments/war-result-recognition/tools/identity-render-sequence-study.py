@@ -211,12 +211,12 @@ def place(mask, shape, dx, dy):
     return out
 
 
-def compare(observed, rendered, spans, missing):
+def compare(observed, rendered, spans, missing, with_geometry=False):
     """Fit estimated scale and translation, then score spatial windows."""
     oh, ow = observed.shape
     rh, rw = rendered.shape
     if not observed.any() or not rendered.any():
-        return -10.0, None, {}
+        return (-10.0, None, {}, None) if with_geometry else (-10.0, None, {})
     obs_dist = distance_transform_edt(~observed)
     best = None
     for stretch in (0.92, 1.0, 1.08):
@@ -242,7 +242,7 @@ def compare(observed, rendered, spans, missing):
                 if best is None or score > best[0]:
                     best = (score, aligned, scale, x)
     if best is None:
-        return -10.0, None, {}
+        return (-10.0, None, {}, None) if with_geometry else (-10.0, None, {})
     score, aligned, scale, x = best
     pred_dist = distance_transform_edt(~aligned)
     score -= 0.04 * pred_dist[observed].mean()
@@ -257,6 +257,8 @@ def compare(observed, rendered, spans, missing):
             if denom:
                 values.append(2 * np.count_nonzero(left & right) / denom)
         local[str(size)] = float(np.mean(values)) if values else -10.0
+    if with_geometry:
+        return score, aligned, local, {"scale": scale, "x": x}
     return score, aligned, local
 
 
