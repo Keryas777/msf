@@ -77,3 +77,5 @@ Les résultats privés sont archivés sous `identity-hypothesis-enrichment-2026-
 Le laboratoire propose les lectures complémentaires progressives et la fusion historique des rangs sur des scores visuels approximatifs. Le contrôle Python/JavaScript sur 40 entrées porte sur les scores figés et les lectures fournies.
 
 Reproduire avec `python3 experiments/war-result-recognition/tools/identity-fusion-parity.py --render <rapport-rendu-prive> --ocr <lectures-privees> --output <rapport-prive>`. Les captures et références restent privées. Tester les masques, la reconstruction complète et les recadrages supplémentaires avant intégration. Le lot indépendant de huit captures reste attendu.
+
+Le commit `9a820bc5d4703bf9895fbbc457e3c29c73239232` a réussi les trois jobs du run 50157853405. La fusion des rangs est qualifiée sur scores figés. La convergence des masques, du rendu complet et de la sélection géométrique reste ouverte.
