@@ -955,7 +955,7 @@ async function charactersModel() {
         <div class="codexSectionHeader">
           <div>
             <h2 id="technical-entities-title">Invocations et entités techniques</h2>
-            <p>Ces fiches ne font pas partie de la liste des kits officiels.</p>
+            <p>Ces fiches ne font pas partie du catalogue des personnages jouables.</p>
           </div>
         </div>
         <div class="codexCardGrid codexCardGrid--characters">
@@ -978,12 +978,12 @@ async function charactersModel() {
     html: `
       <div class="codexToolbar">
         <div>
-          <p class="codexEyebrow">Kits officiels</p>
+          <p class="codexEyebrow">Personnages jouables</p>
           <h1>Personnages</h1>
         </div>
       </div>
       <p class="codexLead">
-        ${catalog.recordCount} kits officiels, triés par nom français. Les icônes ouvrent directement les capacités.
+        ${catalog.recordCount} personnages jouables, triés par nom. Les icônes ouvrent directement les capacités disponibles.
       </p>
 
       <section class="codexSection" aria-label="Liste des personnages">
@@ -1003,7 +1003,7 @@ async function charactersModel() {
         <div class="codexSectionHeader">
           <div>
             <h2 id="technical-access-title">Entités techniques</h2>
-            <p>Invocations, variantes de combat et autres entités restent séparées des kits officiels.</p>
+            <p>Invocations, variantes de combat et autres entités restent séparées des personnages jouables.</p>
           </div>
           <button
             class="codexSecondaryButton"
@@ -1380,10 +1380,12 @@ function technicalContextsMarkup(shard) {
 
 function characterModel(shard) {
   const character = shard.character;
-  const routeView = character.official ? "character" : "entity";
-  const technicalMessage = !character.official
+  const routeView = character.playable ? "character" : "entity";
+  const technicalMessage = !character.playable
     ? '<p class="codexTechnicalMessage">Cette fiche représente une invocation, une variante ou une entité de combat.</p>'
-    : "";
+    : character.presentationStatus === "unavailable"
+      ? '<p class="codexTechnicalMessage">Présentation officielle française indisponible. Les données techniques vérifiées restent accessibles.</p>'
+      : "";
   return {
     title: character.name,
     breadcrumbs: [{ label: "Personnages", route: { view: "characters" } }, { label: character.name }],

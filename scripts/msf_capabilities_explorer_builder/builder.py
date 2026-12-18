@@ -1816,17 +1816,15 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
         character_id: _display_character(character_id, portraits.get(character_id))
         for character_id in sorted(characters)
     }
+    # A translated ability presentation is not evidence of playability.
+    # A missing portrait flag remains unverified until the source supplies it.
     playable_by_character = {
-        character_id: (
-            portrait.get("player_Character")
-            if isinstance(portrait.get("player_Character"), bool)
-            else character_id in official
-        )
+        character_id: portrait.get("player_Character") is True
         for character_id, portrait in portraits.items()
     }
     character_statuses = {
         character_id: _entity_status(
-            character_id, playable_by_character.get(character_id, character_id in official), spawned_ids
+            character_id, playable_by_character.get(character_id, False), spawned_ids
         )
         for character_id in sorted(characters)
     }
@@ -1841,6 +1839,12 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
             "sourceName": character_id,
             "official": character_id in official,
             "playable": playable_by_character.get(character_id, False),
+            "playabilitySource": (
+                "portrait" if isinstance(portrait.get("player_Character"), bool) else "unverified"
+            ),
+            "technicalDataAvailable": True,
+            "presentationStatus": "official" if character_id in official else "unavailable",
+            "presentationLanguage": "fr" if character_id in official else None,
             "status": character_statuses[character_id],
             "portraitUrl": portrait.get("portraitUrl")
             if isinstance(portrait.get("portraitUrl"), str)
@@ -2217,7 +2221,7 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
             "technicalContexts": copy.deepcopy(technical_groups),
         }
         character_shards[character_id] = shard
-        if character_id in official:
+        if character_meta[character_id]["playable"]:
             character_catalog.append(
                 {
                     "id": character_id,
@@ -2246,17 +2250,17 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
     search_records: list[dict[str, Any]] = []
     for character_id in sorted(character_meta):
         character = character_meta[character_id]
-        result_group = "characters" if character["official"] else "related"
+        result_group = "characters" if character["playable"] else "related"
         search_records.append(
             {
-                "kind": "character" if character["official"] else "entity",
+                "kind": "character" if character["playable"] else "entity",
                 "resultGroup": result_group,
-                "view": "character" if character["official"] else "entity",
+                "view": "character" if character["playable"] else "entity",
                 "id": character_id,
                 "label": character["name"],
                 "sourceName": character["sourceName"],
                 "context": " · ".join(character["displayTraits"][:3])
-                if character["official"]
+                if character["playable"]
                 else character["status"]["label"],
                 "portraitUrl": character["portraitUrl"],
             }
@@ -2429,8 +2433,8 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
     source_generation = _source_generation(documents)
     counts = {
         "characters": len(characters),
-        "officialCharacters": len(official),
-        "technicalCharacters": len(characters) - len(official),
+        "officialCharacters": len(character_catalog),
+        "technicalCharacters": len(characters) - len(character_catalog),
         "abilities": len(ability_nodes),
         "indexedAbilities": len(source["abilities"]),
         "presentationOnlyAbilities": presentation_only_count,
