@@ -79,3 +79,16 @@ Créer le Worker isolé uniquement après autorisation. Dans ses paramètres, co
 Après mise en service autorisée, vérifier en navigation privée les URL de `index.html`, d’un script, de `ocr/worker.min.js`, d’un fichier WASM, de `ocr/eng.traineddata.gz`, des routes de version et des éventuels alias. Un accès anonyme doit être refusé ou redirigé vers Access. Vérifier aussi un compte non autorisé. Si une route répond directement avec son contenu, désactiver immédiatement le service dédié et corriger la protection avant reprise.
 
 Sur Safari iPhone, se connecter via Access, importer une capture et un pack de références depuis Fichiers, lancer la lecture puis le classement facultatif et la revue. Les fichiers restent dans le navigateur. Contrôler l’absence de requête sortante contenant les données importées, le téléchargement JSON et les temps. La suppression doit retirer les seules ressources du laboratoire et vérifier que les autres Workers et applications Access sont inchangés.
+
+## Vérification du 18 décembre
+
+La lecture seule du compte principal a retrouvé 11 Workers et deux applications Access. La lecture des abonnements a été refusée faute de permission de facturation. Une personne disposant de Billing Read doit confirmer les forfaits et quotas effectifs avant toute création. L’accès aux paramètres de Workers et d’Access doit être limité aux ressources dédiées. Aucun environnement n’a été créé.
+
+La documentation Cloudflare distingue les URL de service, de version, de prévisualisation et de déploiement. Désactiver `workers.dev` ne désactive pas les autres URL. Vérifier la destination Access du Worker dédié et chaque alias, ainsi que l’absence de route ou de liaison partagée. Les URL alternatives inutiles doivent être désactivées. Les assets statiques sont annoncés gratuits et illimités. Les invocations du Worker et les fonctions Access restent à vérifier selon le forfait réel.
+
+Sources officielles consultées le 18 décembre 2026
+
+- https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
+- https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+- https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/
+- https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/

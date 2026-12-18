@@ -127,7 +127,7 @@ async function downloadJson(page, button) {
 
 async function runIdentityLab(page) {
   const laboratory = page.locator("#identityEngineLab");
-  await laboratory.locator("summary").first().click();
+  await laboratory.evaluate(element => { element.open = true; });
   const start = performance.now();
   await laboratory.locator("#runIdentityEngineLabButton").click();
   const cards = laboratory.locator(".lab-result-card");
@@ -238,6 +238,26 @@ async function browserRun(type, origin) {
     result.importToFirstReadingMs = Math.round(performance.now()-importStart);
     assert.equal(result.sha256,sha);
     assert.ok(result.diagnostic.identityDiagnostics.calls.some(call => call.psm === 11));
+    const localizationRects=option("--localization-rects");
+    if(localizationRects){
+      const rectangles=JSON.parse(fs.readFileSync(localizationRects,"utf8"));
+      result.localizationComparison=await page.evaluate(async rects=>{
+        const url=document.querySelector(".zone-source-wrap img")?.src;
+        const blob=await fetch(url).then(r=>r.blob()),file=new File([blob],"local.png",{type:blob.type});
+        const engine=WarResultsVisionEngine,out=[];
+        try{
+          for(const [field,boxes] of Object.entries(rects)){
+            const automatic=await engine.locateIdentityExperiment(file,field);
+            for(const [method,rect] of [["proportional",automatic.baseline],["adaptive",automatic.rect],["manual",boxes.manual]]){
+              const start=performance.now(),read=await engine.analyzeField(file,field,rect);
+              out.push({field,method,rect,value:read.value,confidence:read.confidence,
+                alternatives:read.alternatives,ms:Math.round(performance.now()-start)});
+            }
+          }
+          return out;
+        }finally{await engine.release();}
+      },rectangles);
+    }
     if(identityExperiment){
       const lab=page.locator("#identityEngineLab");
       await lab.locator("summary").first().click();
@@ -245,7 +265,8 @@ async function browserRun(type, origin) {
       if(experimentPack){
         await page.locator("#identityPackInput").setInputFiles(experimentPack);
         await page.waitForFunction(()=>!document.querySelector("#identityPackSelect").disabled);
-        await page.locator("#identityPackSelect").selectOption("0");
+        await page.locator("#identityPackSelect").selectOption(option("--experiment-selection")||"0");
+        await page.waitForFunction(()=>!document.querySelector("#runIdentityExperiment").disabled);
       }
       const started=performance.now(),runs=[];
       let payload;

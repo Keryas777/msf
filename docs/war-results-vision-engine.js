@@ -560,12 +560,15 @@
       if(base.length&&edits.length)candidates.push(...generator.propose(base.join(""),edits,12).candidates);
       const texts=[...new Set(candidates.map(c=>typeof c==="string"?c:c.text).filter(Boolean))];
       const truncated=texts.length>16;
-      const scores=await historical.rankAsync(prepared,texts.slice(0,16),packs.slice(0,1));
+      const multi=window.WarResultsIdentityMultifont;
+      const selection=packs.length>1&&multi?await multi.rank(prepared,texts.slice(0,16),packs.slice(0,4),
+        {nativeCount:Math.min(3,packs.filter(p=>p.references[0]?.font?.startsWith("Ultimus-")).length)||1}):null;
+      const scores=selection?selection.ranked:await historical.rankAsync(prepared,texts.slice(0,16),packs.slice(0,1));
       const fusion=ranker.fuse(scores,evidence,proposal.value);
       const ranked=scores.slice().sort((a,b)=>b.full-a.full).map(r=>({...r,score:r.full}));
       const suggestion=!truncated&&fusion.suggestions.combinedGate!==proposal.value?
         fusion.suggestions.combinedGate:null;
-      return {ranked,evidence,fusion,suggestion,truncated,automaticCorrection:false,
+      return {ranked,evidence,fusion,suggestion,truncated,fontDiagnostics:selection?.diagnostics??null,automaticCorrection:false,
         qualification:"historical-comparator-bounded",candidateCount:texts.length};
     } finally { if(image)image.width=image.height=1;source.close?.(); }
   }

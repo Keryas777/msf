@@ -215,3 +215,16 @@ L’expérience de projection des lignes de classement a été rejetée. Le loca
 Les commandes et limites du rejeu figurent dans `docs/war-results-identity-functional-qualification.md`. Le banc `identity-functional-browser-replay.cjs` accepte les variables `IDENTITY_CAPTURE_LIMIT` et `IDENTITY_ROUNDS` pour mesurer les importations successives. Il conserve les sorties nominatives dans le fichier privé fourni.
 
 Le générateur `identity-prepare-private-preview.py` prépare un dossier local hors dépôt. Le test `identity-preview-smoke.cjs` vérifie le chargement OCR local et les requêtes externes observées. Aucune commande ne crée de ressource Cloudflare. Voir le dossier opérationnel `docs/war-results-identity-preview-cloudflare.md`.
+
+## Contrôle OCR et multipolice du 18 décembre
+
+Les commandes suivantes utilisent des chemins privés locaux. Les modèles et captures ne doivent jamais être ajoutés au dépôt. Installer les dépendances décrites dans la procédure de qualification privée.
+
+```bash
+python3 identity-ocr-pixel-replay.py --help
+python3 identity-ocr-coverage-diagnosis.py --help
+python3 identity-multifont-benchmark.py --help
+python3 identity-multifont-browser.py --help
+```
+
+Depuis la racine du dépôt, appeler les scripts sous `experiments/war-result-recognition/tools`. Le premier compare Tesseract natif et le vrai OCR navigateur sur des PNG canoniques et des pixels Canvas. La comparaison multipolice hors ligne accepte les candidats archivés. Le rejeu navigateur multipolice prend le rapport OCR contrôlé, le manifeste de développement, les originaux et les références privées. Le drapeau `--summarize-existing` recalcule les diagnostics à partir des deux sorties navigateur existantes. Les résultats détaillés restent privés.

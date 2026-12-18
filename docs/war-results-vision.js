@@ -81,6 +81,14 @@
       if(event.target.files?.[0]!==file)return;
       identityPackFile=file;
       packs.forEach((p,i)=>select.add(new Option(p.id,String(i))));
+      const native=packs.filter(p=>p.references[0]?.font?.startsWith("Ultimus-"));
+      if(native.length>=2){
+        select.add(new Option("Progressif · natives Ultimus","progressive"));
+        packs.forEach((p,i)=>{
+          if(!p.references[0]?.font?.startsWith("Ultimus-"))
+            select.add(new Option("Progressif + "+p.id,"progressive:"+i));
+        });
+      }
       select.disabled=false; message.textContent="Références chargées localement. Choisis une police pour le classement visuel.";
     } catch(error) { message.textContent=errorMessage(error); }
   });
@@ -90,9 +98,12 @@
     if(index===""||!file){identityPackLoading=false;updateLaboratoryControls();return;}
     identityPackLoading=true;updateLaboratoryControls();
     try {
-      const pack=JSON.parse(await file.text())[Number(index)];
+      const packs=JSON.parse(await file.text());
+      const pack=index.startsWith("progressive")?
+        [...packs.filter(p=>p.references[0]?.font?.startsWith("Ultimus-")).slice(0,3),
+          ...(index.includes(":")?[packs[Number(index.split(":")[1])]]:[])] : [packs[Number(index)]];
       if(identityPackFile===file&&event.target.value===index){
-        identitySelectedPack=pack; message.textContent="Police sélectionnée en mémoire locale.";
+        identitySelectedPack=pack.filter(Boolean); message.textContent="Références sélectionnées en mémoire locale.";
       }
     } catch(error) { message.textContent=errorMessage(error); }
     finally { identityPackLoading=false;updateLaboratoryControls(); }
@@ -747,7 +758,7 @@
     if(analyzing)return;
     const pending=records.filter(record=>record.file);
     if(!pending.length)return;
-    const packs=identitySelectedPack?[identitySelectedPack]:[];
+    const packs=Array.isArray(identitySelectedPack)?identitySelectedPack:identitySelectedPack?[identitySelectedPack]:[];
     const message=$("#identityExperimentStatus"), output=$("#identityExperimentResults");
     identityExperimentResults=[]; output.textContent=""; analyzing=true; updateLaboratoryControls();
     $("#exportIdentityExperiment").disabled=true;

@@ -93,3 +93,11 @@ Prochaines étapes utiles
 3. Vérifier le verrou, le découpage par séance et identité, puis qualifier une seule fois les huit originaux réservés.
 4. Mesurer sur iPhone physique la réactivité, la mémoire et le parcours de revue. Les mesures Playwright ne remplacent pas cette validation.
 5. Pour poursuivre la convergence, isoler les lectures et la génération historiques manquantes avant de modifier les seuils. Garder les moteurs Numérique et Résultat inchangés.
+
+## Reprise après convergence OCR et multipolice du 18 décembre
+
+Lire `docs/war-results-identity-ocr-multifont.md` et le dossier Cloudflare existant. Le verrou v1 est conservé comme historique. Le verrou actif est `docs/war-results-identity-qualification-lock-v2.json`. Les rapports individuels sont dans l’archive privée de cette campagne.
+
+La comparaison contrôlée a isolé les effets du modèle et des pixels Canvas. Les candidats navigateur couvrent 21/40 noms dans Chromium et 19/40 dans WebKit. Le mode multipolice progressif reste facultatif et le filtre s’abstient de tout changement sur ce rejeu. Les moteurs Numérique et Résultat sont inchangés.
+
+Vérifier la CI du dernier HEAD et garder la PR #707 ouverte en brouillon. Le lot indépendant de huit captures reste attendu. Ne pas l’utiliser pour régler les seuils. Avant toute publication privée Cloudflare, obtenir l’autorisation explicite, vérifier le forfait et les droits de lecture de facturation, puis tester toutes les URL protégées. Ne pas déployer ni fusionner sans autorisation.

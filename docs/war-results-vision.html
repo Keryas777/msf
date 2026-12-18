@@ -54,6 +54,7 @@
           <p>Essai réservé aux résultats de guerre. Les références typographiques choisies restent dans ce navigateur.</p>
           <label>Références privées JSON (facultatif)<input id="identityPackInput" type="file" accept=".json,application/json"></label>
           <label>Police de comparaison<select id="identityPackSelect" disabled><option value="">Aucune</option></select></label>
+          <small>Le mode progressif utilise au plus trois polices natives et une référence complémentaire choisie localement.</small>
           <button id="runIdentityExperiment" class="secondary-button" type="button" disabled>Comparer les zones et lire les noms</button>
           <button id="exportIdentityExperiment" class="secondary-button" type="button" disabled>Exporter les diagnostics privés</button>
           <p id="identityExperimentStatus" role="status" aria-live="polite"></p>
@@ -286,9 +287,10 @@
   <script src="./war-results-identity-localization.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-hypotheses.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-historical-visual.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-multifont.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-visual-ranking.js?v=1.0.0" defer></script>
   <script src="./war-results-result-engine.js?v=1.0.0" defer></script>
-  <script src="./war-results-vision-engine.js?v=6.8-campaign-resource-recovery" defer></script>
+  <script src="./war-results-vision-engine.js?v=6.9-identity-multifont" defer></script>
   <script src="./war-results-vision-data.js?v=2-rich-name" defer></script>
   <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
   <script src="./war-results-template-matching.js?v=1.0.3-deduplicated-previews" defer></script>
@@ -297,7 +299,7 @@
   <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
   <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
   <script src="./war-results-identity-assist-model.js?v=1.1.0-private-review" defer></script>
-  <script src="./war-results-vision.js?v=5.8-private-identity-review" defer></script>
+  <script src="./war-results-vision.js?v=5.9-identity-multifont" defer></script>
 </body>
 </html>
 

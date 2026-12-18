@@ -1262,3 +1262,7 @@ Le comparateur JavaScript reproduit les distances de contours et l’alignement 
 Le rejeu Tesseract.js dans Chromium et WebKit couvre les 40 champs, avec recadrages historiques élargis et un témoin automatique fixe pour les quatre lignes. Sur le témoin automatique, le combiné donne 99 erreurs et 22 exacts dans Chromium, 106 et 19 dans WebKit. Les OCR seuls donnent 105/20 et 110/18. Le filtre ne gagne aucun nom exact. Les références du navigateur sont limitées à une police. Les différences de préparation, de génération et de ressources empêchent une conclusion de parité complète avec les 88 erreurs et 23 exacts historiques.
 
 Les mesures mémoire par phase et les commandes figurent dans `docs/war-results-identity-functional-qualification.md`. Les rapports nominatifs sont archivés dans la Bibliothèque privée sous `identite-qualification-fonctionnelle-2026-12-17-prive.zip`. Les moteurs Numérique et Résultat restent inchangés. Le verrou de qualification indépendante est enregistré. Aucun déploiement ni fusion.
+
+## Convergence OCR et multipolice du 18 décembre
+
+Le rapport `docs/war-results-identity-ocr-multifont.md` consigne les contrôles de pixels, modèles et versions, la couverture des hypothèses et le classement progressif sur les 40 champs. La sélection multipolice est facultative et locale. Le verrou v2 remplace le verrou v1 pour la prochaine qualification indépendante. Aucun moteur Numérique ou Résultat n’a été modifié.
