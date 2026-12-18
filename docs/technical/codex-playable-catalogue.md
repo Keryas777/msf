@@ -68,3 +68,18 @@ n'a été demandé.
 Le diagnostic historique et son audit restent dans
 `docs/technical/codex-destroyer-diagnostic/`. Ils décrivent la situation avant
 cette correction.
+
+## Qualification de la candidate isolée
+
+Le rapport exhaustif des compteurs est conservé dans
+`codex-playable-catalogue-qualification.json`. La candidate
+`sha256:eba48524e30ce2079c916d9de653866405c6c43b82957b2d30f1393879efbd1e`
+ajoute uniquement Destroyer au catalogue et au DD. Les 392 autres ensembles
+de traits sont identiques. Les 16 010 opérations projetées restent identiques.
+Les six facettes Appuis conservent leurs occurrences. Le volume passe de
+67 263 887 à 67 354 284 octets, soit 90 397 octets supplémentaires.
+
+Les parcours mobiles Chromium et WebKit ont été exécutés localement sur la
+candidate, avec recherche, deux capacités, rechargement, retour et séparation
+des variantes PvE. WebKit automatisé ne constitue pas un test sur iPhone
+physique. Le workflow conserve les captures et rapports de chaque exécution.

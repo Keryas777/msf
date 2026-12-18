@@ -45,7 +45,7 @@ jobs:
           CODEX_CATALOGUE_DD="${{ runner.temp }}/catalogue/evidence/dd-character-traits.json" node tests/codex-catalogue-dd.mjs
       - name: Install browser engines
         run: |
-          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.61.0
           npx playwright install --with-deps chromium webkit
       - name: Qualify mobile browsers
         env:
