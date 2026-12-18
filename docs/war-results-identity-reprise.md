@@ -101,3 +101,9 @@ Lire `docs/war-results-identity-ocr-multifont.md` et le dossier Cloudflare exist
 La comparaison contrôlée a isolé les effets du modèle et des pixels Canvas. Les candidats navigateur couvrent 21/40 noms dans Chromium et 19/40 dans WebKit. Le mode multipolice progressif reste facultatif et le filtre s’abstient de tout changement sur ce rejeu. Les moteurs Numérique et Résultat sont inchangés.
 
 Vérifier la CI du dernier HEAD et garder la PR #707 ouverte en brouillon. Le lot indépendant de huit captures reste attendu. Ne pas l’utiliser pour régler les seuils. Avant toute publication privée Cloudflare, obtenir l’autorisation explicite, vérifier le forfait et les droits de lecture de facturation, puis tester toutes les URL protégées. Ne pas déployer ni fusionner sans autorisation.
+
+### Qualification du code
+
+Le commit `50fd549500f42150bb30be665f6cd436a53174ad` a réussi les jobs Node, Python et navigateurs du [run 50274677100](https://github.com/Keryas777/msf/actions/runs/50274677100). Le rejeu privé sur captures réelles reste distinct des tests synthétiques de CI. Le rapport détaillé est sauvegardé dans la Bibliothèque sous `identite-ocr-multipolice-2026-12-18-prive.zip`.
+
+GitHub indiquait la PR ouverte, en brouillon et fusionnable après ce commit. Aucune fusion ni aucun déploiement n’a été effectué.
