@@ -114,13 +114,13 @@ jobs:
           controls = [item for item in operations if item.get("mechanicFamily") == "turn_meter"]
           direct_counts = Counter(item["turnMeter"]["action"] for item in direct)
           control_counts = Counter(item["turnMeterControl"]["technicalStat"] for item in controls)
-          assert len(direct) == 541, len(direct)
-          assert direct_counts == {"increase": 324, "decrease": 205, "contextual_amount": 12}, direct_counts
-          assert len(controls) == 97, len(controls)
+          assert len(direct) == 554, len(direct)
+          assert direct_counts == {"increase": 335, "decrease": 207, "contextual_amount": 12}, direct_counts
+          assert len(controls) == 109, len(controls)
           assert control_counts == {
-              "turnmeter_increase_mod_pct": 44,
-              "turnmeter_decrease_mod_pct": 20,
-              "turnmeter_immune_pct": 33,
+              "turnmeter_increase_mod_pct": 50,
+              "turnmeter_decrease_mod_pct": 24,
+              "turnmeter_immune_pct": 35,
           }, control_counts
 
           publisher_root = Path("docs/data/msf-capabilities")
