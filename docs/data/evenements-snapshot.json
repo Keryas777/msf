@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-17T21:56:32.067Z",
-  "revision": "fc47697a47ff7d193a9e",
-  "total": 162,
-  "count": 162,
+  "updatedAt": "2026-12-18T04:40:30.877Z",
+  "revision": "56a422e42f96c91a97c2",
+  "total": 161,
+  "count": 161,
   "pages": 2,
   "events": [
     {
@@ -159,22 +159,22 @@
       }
     },
     {
-      "id": "6b21c670a49acc825ca195f1",
-      "type": "donation",
-      "startTime": 1797379200,
-      "endTime": 1797465600
-    },
-    {
       "id": "6b2317f0a49acc825ca1a0c5",
       "type": "donation",
       "startTime": 1797465600,
       "endTime": 1797552000
     },
     {
-      "id": "6b2074f0a49acc825ca18131",
+      "id": "6b246970a49acc825ca1ab6f",
       "type": "donation",
-      "startTime": 1797292800,
-      "endTime": 1797379200
+      "startTime": 1797552000,
+      "endTime": 1797638400
+    },
+    {
+      "id": "6b21c670a49acc825ca195f1",
+      "type": "donation",
+      "startTime": 1797379200,
+      "endTime": 1797465600
     },
     {
       "id": "6b15bec1637a74f7d5c804f2",
@@ -2548,64 +2548,6 @@
       }
     },
     {
-      "id": "6ae67d7c80ca01738646722d",
-      "type": "milestone",
-      "startTime": 1793491200,
-      "endTime": 1797379200,
-      "name": "S.T.R.I.K.E. : premier assaut",
-      "subName": "Participez aux campagnes, combattez en raid et dans l'arène",
-      "details": "Dépensez de l’énergie de campagne, utilisez des noyaux d’énergie et combattez en raid (à partir du niveau de joueur 25) et en arène (niveau 30).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_Card_65c673d80339d98fca9097daf2d1019baf06.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_EventBanner_65c677040339d98fca9097e1abdbdea223e5.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Participez aux campagnes, combattez en raid et dans l'arène",
-          "methods": [
-            {
-              "description": "Utiliser 1 noyau d’énergie",
-              "points": 5
-            }
-          ],
-          "cappedScorings": [
-            {
-              "cap": 35000,
-              "methods": [
-                {
-                  "description": "Dépenser 1 point d'énergie de campagne",
-                  "points": 2
-                }
-              ]
-            },
-            {
-              "cap": 31500,
-              "methods": [
-                {
-                  "description": "Combattre en raid (niveau de joueur 25)",
-                  "points": 250
-                }
-              ]
-            },
-            {
-              "cap": 21000,
-              "methods": [
-                {
-                  "description": "Combattre en arène (niveau de joueur 30)",
-                  "points": 500
-                }
-              ]
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6b20554da49acc825ca17f68",
       "type": "milestone",
       "startTime": 1797282000,
@@ -4387,6 +4329,23 @@
       }
     },
     {
+      "id": "6b21aa50a49acc825ca1940a",
+      "type": "episodic",
+      "startTime": 1797454800,
+      "endTime": 1797541200,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Rachel Cole-Alves",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_RACHELCOLEALVES"
+        ]
+      }
+    },
+    {
       "id": "6b22f84ca49acc825ca19f3b",
       "type": "milestone",
       "startTime": 1797454800,
@@ -4487,23 +4446,6 @@
           {
             "id": "default"
           }
-        ]
-      }
-    },
-    {
-      "id": "6b21aa50a49acc825ca1940a",
-      "type": "episodic",
-      "startTime": 1797454800,
-      "endTime": 1797541200,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Rachel Cole-Alves",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_RACHELCOLEALVES"
         ]
       }
     },
@@ -5198,7 +5140,7 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 706,
-  "localizedAt": "2026-12-17T21:56:32.067Z",
-  "lastChangedAt": "2026-12-17T21:56:32.067Z"
+  "localizedFields": 698,
+  "localizedAt": "2026-12-18T04:40:30.877Z",
+  "lastChangedAt": "2026-12-18T04:40:30.877Z"
 }
