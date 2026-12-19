@@ -44,7 +44,7 @@ def filter_text(expr):
     if set(expr) == {"procs"}:
         values = expr["procs"]
         labels = names(values, EFFECT_NAMES)
-        if labels and len(labels) == 1:
+        if labels and len(labels) == 1 and (isinstance(values, str) or len(values) == 1):
             return "effet " + labels[0]
     return None
 

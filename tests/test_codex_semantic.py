@@ -27,6 +27,7 @@ class SemanticTests(unittest.TestCase):
             {"relation": "ally", "type": "by_least_turn_meter", "limit": 1}))
         self.assertEqual(condition_text({"target": {"procs": ["AccuracyDown"]}}),
                          "La cible a l’effet Aveuglement")
+        self.assertIsNone(condition_text({"target": {"procs": ["Stun", "UnknownEffect"]}}))
 
     def test_negated_context_is_not_a_positive_filter(self):
         from scripts.msf_capabilities_explorer_builder.builder import _condition_modes

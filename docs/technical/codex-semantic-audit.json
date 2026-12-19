@@ -1,7 +1,7 @@
 {
   "description": "Comptages par identifiant d’opération distinct dans chaque famille. Qualification indique une formulation reconnue par le registre, pas une preuve d’exécution.",
   "baseline": "sha256:eba48524e30ce2079c916d9de653866405c6c43b82957b2d30f1393879efbd1e",
-  "candidate": "sha256:40a46a390fe6a94f2866e6200e5a0c81b4f35906ca3d49dc0e7544f74772b40f",
+  "candidate": "sha256:950489a0f532a75304e30591dcfa226e744e8e2e2e810ef1a5d7e8ad80cbbe69",
   "sourceOperations": 16010,
   "projectionIds": {
     "before": 16010,
@@ -1213,8 +1213,8 @@
       "occurrences": 13,
       "characters": 10,
       "abilities": 9,
-      "qualified": 7,
-      "unqualified": 6,
+      "qualified": 6,
+      "unqualified": 7,
       "changed": 13,
       "exampleOperationIds": [
         "op_08bbd7952fe32260",
@@ -1352,8 +1352,8 @@
       "occurrences": 1106,
       "characters": 216,
       "abilities": 382,
-      "qualified": 435,
-      "unqualified": 671,
+      "qualified": 434,
+      "unqualified": 672,
       "changed": 952,
       "exampleOperationIds": [
         "op_0014ba4ee101e4dc",
