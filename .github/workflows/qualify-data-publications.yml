@@ -4,6 +4,8 @@ on:
     paths:
       - "scripts/lib/publish-main.mjs"
       - "tests/publish-main.test.mjs"
+      - "scripts/lib/r2-publication-retry.mjs"
+      - "tests/r2-publication-retry.test.mjs"
       - ".github/workflows/**"
   workflow_dispatch:
 permissions:
@@ -16,4 +18,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node --test tests/publish-main.test.mjs tests/fetch-teams.test.mjs tests/roster-r2-publish-state.test.mjs
+      - run: node --test tests/publish-main.test.mjs tests/r2-publication-retry.test.mjs tests/fetch-teams.test.mjs tests/roster-r2-publish-state.test.mjs

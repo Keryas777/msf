@@ -16,7 +16,7 @@ const value=(ref,path,cwd)=>git(["ls-tree",ref,"--",path],{cwd}).out.trim();
 const readJson=(ref,path,cwd)=>JSON.parse(git(["show",`${ref}:${path}`],{cwd}).out);
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
-// Merge independent alliance/field capture updates without moving any timestamp backwards.
+// Merge independent capture updates; reject data older than the remote capture.
 export function mergeFreshness(base,proposed,current){
   for(const v of [base,proposed,current])
     if(v?.version!==1||!v.alliances||typeof v.alliances!=="object") throw Error("Invalid freshness metadata");
@@ -27,6 +27,8 @@ export function mergeFreshness(base,proposed,current){
       if(!["infosCapturedAt","compositionCapturedAt","rostersCapturedAt"].includes(field)||
          !Number.isFinite(Date.parse(stamp))) throw Error("Invalid capture timestamp");
       const existing=result.alliances[key]?.[field];
+      if(existing&&(!Number.isFinite(Date.parse(existing))||Date.parse(stamp)<Date.parse(existing)))
+        throw Error(`Publication superseded: ${key}/${field}`);
       if(!existing||Date.parse(stamp)>Date.parse(existing)){
         result.alliances[key]??={};
         result.alliances[key][field]=stamp;
@@ -40,9 +42,12 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // Candidate is a single local commit whose parent is the generation checkout.
 // A public staging tag makes the approved output recoverable across runner loss.
 export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT||"1",cwd=process.cwd()}={}){
+  const started=Date.now();
+  const event=(stage,details={})=>console.log(JSON.stringify({type:"publication-telemetry",stage,runId,attempt,elapsedMs:Date.now()-started,...details}));
   const ref=resume||`${PREFIX}${runId}-${attempt}`;
   if(!/^refs\/tags\/losp-publication\/[a-zA-Z0-9-]+$/.test(ref)||(!resume&&!runId))
     throw Error("A valid publication identifier is required");
+  event("started",{ref,resume:Boolean(resume)});
   let candidate;
   if(resume){
     git(["fetch","origin",`${ref}:${ref}`],{cwd});
@@ -51,6 +56,7 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
     candidate=git(["rev-parse","HEAD"],{cwd}).out.trim();
     for(let n=1;n<=3;n++){
       const staged=git(["push","origin",`${candidate}:${ref}`],{cwd,allowFailure:true});
+      event(staged.ok?"retained":"retain-refused",{ref,try:n});
       if(staged.ok) break;
       if(n===3) throw Error(`Could not retain publication: ${staged.err}`);
       await pause(n*1000);
@@ -66,6 +72,7 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
   let added=false;
   try{
     for(let n=1;n<=5;n++){
+      event("refresh-main",{try:n});
       git(["fetch","origin","main"],{cwd});
       const head=git(["rev-parse","FETCH_HEAD"],{cwd}).out.trim();
       if(added){git(["worktree","remove","--force",work],{cwd});added=false;}
@@ -75,18 +82,19 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
       for(const path of paths){
         const before=value(parent,path,cwd), next=value(candidate,path,cwd), remote=value(head,path,cwd);
         if(remote===next) continue;
+        if(path===FRESH&&before&&next&&remote){ merges.push(path); continue; }
         if(remote===before) apply.push(path);
         else if(paths.length===1&&path==="docs/data/teams.json"){
           // A newer Teams publication won the race. Read the current Sheet again
           // from the latest main checkout before publishing.
           refreshTeams=true;
         }
-        else if(path===FRESH&&before&&next&&remote) merges.push(path);
-        else throw Error(`Publication conflict or superseded data: ${path}; retained ${ref}`);
+        else { event("conflict",{path,ref}); throw Error(`Publication conflict or superseded data: ${path}; retained ${ref}`); }
       }
       if(!apply.length&&!merges.length&&!refreshTeams){
         console.log("Publication already present",ref);
         git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
+        event("already-published",{head,ref});
         return {status:"already-published",head};
       }
       if(apply.length) git(["restore",`--source=${candidate}`,"--staged","--worktree","--",...apply],{cwd:work});
@@ -103,25 +111,33 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
       }
       if(git(["diff","--cached","--quiet"],{cwd:work,allowFailure:true}).ok){
         git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
+        event("already-published",{head,ref});
         return {status:"already-published",head};
       }
       const message=git(["show","-s","--format=%B",candidate],{cwd}).out.trim();
       git(["-c","user.name=github-actions[bot]","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com","commit","-m",message],{cwd:work});
       const commit=git(["rev-parse","HEAD"],{cwd:work}).out.trim();
       console.log("Publishing",commit,"attempt",n,new Date().toISOString());
+      const pushStarted=Date.now();
       const push=git(["push","origin","HEAD:refs/heads/main"],{cwd:work,allowFailure:true});
+      event(push.ok?"push-accepted":"push-refused",{try:n,pushMs:Date.now()-pushStarted,commit});
       if(push.ok){
         git(["fetch","origin","main"],{cwd});
         if(!git(["merge-base","--is-ancestor",commit,"FETCH_HEAD"],{cwd,allowFailure:true}).ok)
           throw Error(`Remote verification failed; retained ${ref}`);
+        const changed=git(["diff","--name-only",commit,"FETCH_HEAD","--",...paths],{cwd}).out.trim().split("\n").filter(Boolean);
+        event("confirmed",{commit,ref,try:n,subsequentlyChanged:changed});
         console.log("Publication confirmed",commit,ref);
         git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
         return {status:"published",commit};
       }
       console.log(`Push refused, attempt ${n}/5`,push.err);
-      if(n<5) await pause(n*1000);
+      if(n<5){ event("retry",{try:n+1}); await pause(n*1000); }
     }
     throw Error(`Publication retries exhausted; retained ${ref}`);
+  }catch(error){
+    event("failed",{ref,reason:error.message});
+    throw error;
   }finally{
     if(added) git(["worktree","remove","--force",work],{cwd,allowFailure:true});
     rmSync(temp,{recursive:true,force:true});
