@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {mkdtempSync,writeFileSync,readFileSync,rmSync,mkdirSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {execFileSync} from "node:child_process";
+import {execFileSync,spawn} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import {mergeFreshness,publish} from "../scripts/lib/publish-main.mjs";
 
 const git=(cwd,...args)=>execFileSync("git",args,{cwd,encoding:"utf8",stdio:["ignore","pipe","pipe"]}).trim();
@@ -52,8 +53,10 @@ test("freshness merges independent fields and never reduces capture times",()=>{
   const base={version:1,alliances:{a:{rostersCapturedAt:"2026-12-01T00:00:00Z"}}};
   const proposed={version:1,alliances:{a:{rostersCapturedAt:"2026-12-02T00:00:00Z",infosCapturedAt:"2026-12-03T00:00:00Z"}}};
   const current={version:1,alliances:{a:{rostersCapturedAt:"2026-12-04T00:00:00Z"},b:{}}};
+  assert.throws(()=>mergeFreshness(base,proposed,current),/superseded/);
+  proposed.alliances.a.rostersCapturedAt="2026-12-05T00:00:00Z";
   assert.deepEqual(mergeFreshness(base,proposed,current).alliances.a,{
-    rostersCapturedAt:"2026-12-04T00:00:00Z",infosCapturedAt:"2026-12-03T00:00:00Z"
+    rostersCapturedAt:"2026-12-05T00:00:00Z",infosCapturedAt:"2026-12-03T00:00:00Z"
   });
 });
 test("a rejected push retries without force and confirms the remote commit",async()=>{
@@ -108,5 +111,26 @@ test("a burst of independent publications preserves all files",async()=>{
     }
     await Promise.all(clones.map((cwd,i)=>publish({cwd,runId:String(10+i)})));
     for(let i=0;i<8;i++) assert.equal(git(t.bare,"show",`main:item-${i}`),String(i));
+  }finally{t.cleanup();}
+});
+
+test("independent processes publish concurrently from the same base",async()=>{
+  const t=setup();try{
+    const dirs=[];
+    for(let i=0;i<4;i++){
+      const dir=join(t.root,`parallel-${i}`);
+      git(t.root,"clone",t.bare,dir);
+      git(dir,"config","user.name","Test");git(dir,"config","user.email","test@example.org");
+      put(dir,`parallel-file-${i}`,String(i));git(dir,"add",".");git(dir,"commit","-m",`parallel ${i}`);
+      dirs.push(dir);
+    }
+    const script=fileURLToPath(new URL("../scripts/lib/publish-main.mjs",import.meta.url));
+    await Promise.all(dirs.map((cwd,i)=>new Promise((resolve,reject)=>{
+      const child=spawn(process.execPath,[script],{cwd,env:{...process.env,GITHUB_RUN_ID:String(100+i),GITHUB_RUN_ATTEMPT:"1"}});
+      let output="";child.stdout.on("data",d=>output+=d);child.stderr.on("data",d=>output+=d);
+      child.on("error",reject);child.on("exit",code=>code===0?resolve():reject(Error(output)));
+    })));
+    for(let i=0;i<4;i++) assert.equal(git(t.bare,"show",`main:parallel-file-${i}`),String(i));
+    assert.equal(git(t.a,"ls-remote","--refs","origin","refs/tags/losp-publication/*"),"");
   }finally{t.cleanup();}
 });
