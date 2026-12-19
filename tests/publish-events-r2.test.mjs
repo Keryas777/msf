@@ -90,3 +90,14 @@ test("never rewrites GitHub when HTTP 503 or catalogue incomplete",async()=>{
     assert.equal(JSON.parse(await readFile(output,"utf8")).count,2);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test("complete event eligibility is public, bounded and may be empty",()=>{
+  const data=fixture();
+  const ref={version:1,source:"scopely-player-events",scope:"player-events",status:"complete",
+    observedAt:data.updatedAt,catalogUpdatedAt:data.updatedAt,eligibleEventIds:[]};
+  assert.deepEqual(verifyEventsPublication({...data,eventEligibility:ref},NOW).eventEligibility,ref);
+  for(const bad of [{...ref,token:"private"},{...ref,eligibleEventIds:["f".repeat(24)]},
+    {...ref,eligibleEventIds:[data.events[0].id,data.events[0].id]},
+    {...ref,status:"partial"},{...ref,catalogUpdatedAt:"wrong"}])
+    assert.throws(()=>verifyEventsPublication({...data,eventEligibility:bad},NOW),/eligibility/);
+});

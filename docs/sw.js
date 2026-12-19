@@ -1,6 +1,6 @@
 // docs/sw.js
 
-const CACHE = "losp-v31";
+const CACHE = "losp-v32";
 
 const CORE_ASSETS = [
   "./",
@@ -210,7 +210,7 @@ self.addEventListener("fetch", (event) => {
 
   // Résumé Objectifs : ne jamais réutiliser une ancienne réponse HTTP
   // pour le code ou les deux illustrations de cette version publiée.
-  if (/\/(?:evenements\.(?:js|css)|HeaderObjectifs\.webp|ResumeObjectifs\.webp)$/.test(url.pathname)) {
+  if (/\/(?:(?:evenements|event-calendar)\.(?:js|css)|HeaderObjectifs\.webp|ResumeObjectifs\.webp)$/.test(url.pathname)) {
     event.respondWith(networkFirst(request, null, true));
     return;
   }
