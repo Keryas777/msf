@@ -1,0 +1,3039 @@
+{
+  "description": "Comptages par identifiant d’opération distinct dans chaque famille. Qualification indique une formulation reconnue par le registre, pas une preuve d’exécution.",
+  "baseline": "sha256:eba48524e30ce2079c916d9de653866405c6c43b82957b2d30f1393879efbd1e",
+  "candidate": "sha256:40a46a390fe6a94f2866e6200e5a0c81b4f35906ca3d49dc0e7544f74772b40f",
+  "sourceOperations": 16010,
+  "projectionIds": {
+    "before": 16010,
+    "after": 16010,
+    "removed": [],
+    "added": []
+  },
+  "families": {
+    "assist_condition/and+owner_ok": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_87648a76ecb3cfdd",
+        "op_aaaf52d401d8bc15"
+      ]
+    },
+    "assist_condition/combat_side+count+count_filter+mode": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_cab1bde7b93be4ad"
+      ]
+    },
+    "assist_condition/combat_side+count+count_filter+mode+relationship": {
+      "occurrences": 7,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 7,
+      "changed": 7,
+      "exampleOperationIds": [
+        "op_16084dc38f6cff30",
+        "op_2499d7fe4fef1aba",
+        "op_498b58aca54ec4ac"
+      ]
+    },
+    "assist_condition/combat_side+count+count_filter+mode+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_4cf750c418cb9ed2"
+      ]
+    },
+    "assist_condition/combat_side+mode+relationship+traits": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_5ac6ddbfe9b3300f",
+        "op_cf6f2826037ba0c8"
+      ]
+    },
+    "assist_condition/count+count_filter+mode+relationship": {
+      "occurrences": 4,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_3af9ec85372d5624",
+        "op_729a6d4f9f48e233",
+        "op_8700a7396cbc90f4"
+      ]
+    },
+    "assist_condition/count+count_filter+mode+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_fd7dfeaf01f4ce08"
+      ]
+    },
+    "assist_condition/count+count_filter+or+relationship": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_1a58c2de22f7666f"
+      ]
+    },
+    "assist_condition/count+count_filter+relationship": {
+      "occurrences": 13,
+      "characters": 5,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 11,
+      "changed": 13,
+      "exampleOperationIds": [
+        "op_013d8ee57f02f2a9",
+        "op_15f8b1f405b80334",
+        "op_4825426be59e63fe"
+      ]
+    },
+    "assist_condition/count+count_filter+relationship+target": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_21dc756772d57c15"
+      ]
+    },
+    "assist_condition/mode": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_50eb1c62f5d02bf4"
+      ]
+    },
+    "assist_condition/mode+owner+relationship": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_7ab6868debe6c9ac",
+        "op_d565574ac683832a"
+      ]
+    },
+    "assist_condition/mode+relationship": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_3212e163c3ace235",
+        "op_c66cbc72303a662a"
+      ]
+    },
+    "assist_condition/mode+relationship+target": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_2dd3881a12b13714"
+      ]
+    },
+    "assist_condition/not+relationship": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_10af6ca03b0b064e",
+        "op_b2fc6fe3d9048a15"
+      ]
+    },
+    "assist_condition/owner+relationship": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_506cca90943c3056",
+        "op_b7c82763188ad8b6"
+      ]
+    },
+    "assist_condition/owner_ok+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_de471e35beeaea8f"
+      ]
+    },
+    "assist_condition/owner_ok+traits": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_1b97f0e57fddc0e1",
+        "op_abada2b75875c9e2",
+        "op_dc34c98c22d0930d"
+      ]
+    },
+    "assist_condition/relationship": {
+      "occurrences": 4,
+      "characters": 4,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_00d07d3c91780622",
+        "op_3b97a6d4a7d761e4",
+        "op_54ad7be7a2c600e8"
+      ]
+    },
+    "assist_condition/relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_b3ee1bde81e119c2"
+      ]
+    },
+    "condition/and": {
+      "occurrences": 607,
+      "characters": 135,
+      "abilities": 147,
+      "qualified": 233,
+      "unqualified": 374,
+      "changed": 607,
+      "exampleOperationIds": [
+        "op_000e6265b72f4f21",
+        "op_007b537b1378a6db",
+        "op_007e41b25eb8a184"
+      ]
+    },
+    "condition/and+combat_side": {
+      "occurrences": 16,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 4,
+      "unqualified": 12,
+      "changed": 16,
+      "exampleOperationIds": [
+        "op_34799c656d420aa3",
+        "op_425b6397ad737572",
+        "op_4a69ab57628d3d65"
+      ]
+    },
+    "condition/and+combat_side+mode": {
+      "occurrences": 7,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 2,
+      "unqualified": 5,
+      "changed": 7,
+      "exampleOperationIds": [
+        "op_02dde30667b5f440",
+        "op_033482700b3a30c4",
+        "op_261dffb3c66abdfe"
+      ]
+    },
+    "condition/and+combat_side+mode+not+owner": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_644ed0b73da0aeb3"
+      ]
+    },
+    "condition/and+combat_side+mode+owner": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_0a63cd5d8d61aaf7"
+      ]
+    },
+    "condition/and+count+count_filter": {
+      "occurrences": 13,
+      "characters": 7,
+      "abilities": 7,
+      "qualified": 0,
+      "unqualified": 13,
+      "changed": 13,
+      "exampleOperationIds": [
+        "op_21bb5ea5330967e0",
+        "op_254214e10efd3f5f",
+        "op_27cb8ef1fc4ba388"
+      ]
+    },
+    "condition/and+count+count_filter+owner": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_3ddf401395ea0ea2"
+      ]
+    },
+    "condition/and+mode": {
+      "occurrences": 14,
+      "characters": 4,
+      "abilities": 5,
+      "qualified": 12,
+      "unqualified": 2,
+      "changed": 14,
+      "exampleOperationIds": [
+        "op_06b9c1263bca2ebd",
+        "op_2492bfc77bf44808",
+        "op_28156088c087a176"
+      ]
+    },
+    "condition/and+or": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_ccc61aa1c12e96bf"
+      ]
+    },
+    "condition/and+owner_ok": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_87648a76ecb3cfdd",
+        "op_aaaf52d401d8bc15"
+      ]
+    },
+    "condition/and+owner_ok+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_b7e7125e34677e00"
+      ]
+    },
+    "condition/and+relationship": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_e54ffb48775ea810"
+      ]
+    },
+    "condition/and+traits": {
+      "occurrences": 16,
+      "characters": 1,
+      "abilities": 4,
+      "qualified": 0,
+      "unqualified": 16,
+      "changed": 16,
+      "exampleOperationIds": [
+        "op_0f34847d0e79d6cf",
+        "op_1652140c0eb428da",
+        "op_28e8a6ed3793510c"
+      ]
+    },
+    "condition/combat_side": {
+      "occurrences": 711,
+      "characters": 71,
+      "abilities": 113,
+      "qualified": 711,
+      "unqualified": 0,
+      "changed": 711,
+      "exampleOperationIds": [
+        "op_00632679d1169f55",
+        "op_00e67d0f469158a5",
+        "op_00f37543bcf9e68c"
+      ]
+    },
+    "condition/combat_side+count+count_filter": {
+      "occurrences": 24,
+      "characters": 7,
+      "abilities": 10,
+      "qualified": 0,
+      "unqualified": 24,
+      "changed": 24,
+      "exampleOperationIds": [
+        "op_0146ee2cf2afe848",
+        "op_058877ce3ac906f2",
+        "op_1e10b492ff563e97"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode": {
+      "occurrences": 236,
+      "characters": 56,
+      "abilities": 88,
+      "qualified": 0,
+      "unqualified": 236,
+      "changed": 236,
+      "exampleOperationIds": [
+        "op_01a01c2686c35698",
+        "op_01ed32be8650665f",
+        "op_025437820a5e4dda"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+not": {
+      "occurrences": 5,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 5,
+      "changed": 5,
+      "exampleOperationIds": [
+        "op_72cd433e41c8c60a",
+        "op_7cb6f9d424c66fb0",
+        "op_95bb4d9220d4c66e"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+not+owner": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_e388e656b66a3616"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+not+relationship": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_c1395d66ccf304ab"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+owner": {
+      "occurrences": 3,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_3e5d89946a74d3a9",
+        "op_a5fbe464ec750568",
+        "op_dd416866e77826b9"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+owner_ok": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_17aabd30eb537b6c"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+relationship": {
+      "occurrences": 22,
+      "characters": 11,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 22,
+      "changed": 22,
+      "exampleOperationIds": [
+        "op_03aa474491384c74",
+        "op_04a366a9531cad63",
+        "op_0c8939eb18beade8"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_4cf750c418cb9ed2"
+      ]
+    },
+    "condition/combat_side+count+count_filter+mode+target": {
+      "occurrences": 6,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_0da695e08d6a5db3",
+        "op_2737d9bd3a37b133",
+        "op_34d19e4be9e46e1f"
+      ]
+    },
+    "condition/combat_side+count+count_filter+or": {
+      "occurrences": 10,
+      "characters": 2,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 10,
+      "changed": 10,
+      "exampleOperationIds": [
+        "op_04bdcb72368cd570",
+        "op_0a693dc88459e326",
+        "op_3807ece1c19c4fab"
+      ]
+    },
+    "condition/combat_side+mode": {
+      "occurrences": 387,
+      "characters": 111,
+      "abilities": 156,
+      "qualified": 378,
+      "unqualified": 9,
+      "changed": 387,
+      "exampleOperationIds": [
+        "op_008873e54b02c643",
+        "op_01cf171ca7905b73",
+        "op_01fcda9fd5d4bd43"
+      ]
+    },
+    "condition/combat_side+mode+not": {
+      "occurrences": 8,
+      "characters": 4,
+      "abilities": 7,
+      "qualified": 0,
+      "unqualified": 8,
+      "changed": 8,
+      "exampleOperationIds": [
+        "op_1a593483a59444e2",
+        "op_3506f439e15356e2",
+        "op_464e149253fb63b0"
+      ]
+    },
+    "condition/combat_side+mode+not+owner": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_9a9f08885d1d4eaf"
+      ]
+    },
+    "condition/combat_side+mode+not+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_bb626442b9b97829"
+      ]
+    },
+    "condition/combat_side+mode+owner": {
+      "occurrences": 10,
+      "characters": 4,
+      "abilities": 5,
+      "qualified": 2,
+      "unqualified": 8,
+      "changed": 10,
+      "exampleOperationIds": [
+        "op_03e2767322f8766d",
+        "op_054230b49110550a",
+        "op_20f68d4fc8b6a986"
+      ]
+    },
+    "condition/combat_side+mode+owner+relationship": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_6540f8208518137e",
+        "op_9d544c5da1e05a7b"
+      ]
+    },
+    "condition/combat_side+mode+relationship+traits": {
+      "occurrences": 3,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_5ac6ddbfe9b3300f",
+        "op_8c57c18b057cb5ff",
+        "op_cf6f2826037ba0c8"
+      ]
+    },
+    "condition/combat_side+mode+target": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 2,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_61db2041cbf4f342",
+        "op_e8a87f123b832636"
+      ]
+    },
+    "condition/combat_side+not": {
+      "occurrences": 17,
+      "characters": 7,
+      "abilities": 7,
+      "qualified": 6,
+      "unqualified": 11,
+      "changed": 17,
+      "exampleOperationIds": [
+        "op_14f1886d917360bb",
+        "op_1567e094505c044f",
+        "op_416aa1cae473a182"
+      ]
+    },
+    "condition/combat_side+or": {
+      "occurrences": 6,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_58b8f9caefa71325",
+        "op_713c1241b9981e02",
+        "op_b31ad545ff779bf1"
+      ]
+    },
+    "condition/combat_side+or+owner": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_8397387db2f4b8ec",
+        "op_991791b359a34332"
+      ]
+    },
+    "condition/combat_side+owner": {
+      "occurrences": 12,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 2,
+      "unqualified": 10,
+      "changed": 12,
+      "exampleOperationIds": [
+        "op_0b815e62b1a787cd",
+        "op_297227603d98ded1",
+        "op_3da54cea6b9961de"
+      ]
+    },
+    "condition/combat_side+target": {
+      "occurrences": 4,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_14e329310a6eb673",
+        "op_220eedc55f68d0c8",
+        "op_4db6b1c708b0c291"
+      ]
+    },
+    "condition/count+count_filter": {
+      "occurrences": 458,
+      "characters": 137,
+      "abilities": 167,
+      "qualified": 18,
+      "unqualified": 440,
+      "changed": 458,
+      "exampleOperationIds": [
+        "op_015a3efda0c404b3",
+        "op_04d2820f29091220",
+        "op_04f09ae483b6dcad"
+      ]
+    },
+    "condition/count+count_filter+mode": {
+      "occurrences": 194,
+      "characters": 60,
+      "abilities": 92,
+      "qualified": 0,
+      "unqualified": 194,
+      "changed": 194,
+      "exampleOperationIds": [
+        "op_02a490e61063680c",
+        "op_02e308a06a8a64ac",
+        "op_0318a4e5b6a2bb00"
+      ]
+    },
+    "condition/count+count_filter+mode+not": {
+      "occurrences": 6,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_57ef8630cc73a9d4",
+        "op_b2170629d7babd5d",
+        "op_b91710569bae371d"
+      ]
+    },
+    "condition/count+count_filter+mode+not+owner_ok+relationship": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_cc220eb5449af2fb"
+      ]
+    },
+    "condition/count+count_filter+mode+not+relationship": {
+      "occurrences": 4,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_67f606f3e271f24c",
+        "op_a67263d207072d10",
+        "op_b15b233c0c239907"
+      ]
+    },
+    "condition/count+count_filter+mode+owner": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_73e374688b4c3e51",
+        "op_795abe704b2a59b9",
+        "op_b51a64867a92fc9b"
+      ]
+    },
+    "condition/count+count_filter+mode+owner_ok+relationship+target": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_05845b357a5e8f28",
+        "op_ec962e9241b94e65"
+      ]
+    },
+    "condition/count+count_filter+mode+relationship": {
+      "occurrences": 26,
+      "characters": 10,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 26,
+      "changed": 26,
+      "exampleOperationIds": [
+        "op_045f3a7097565da9",
+        "op_2181792595d37023",
+        "op_30f7a4b75a228ea6"
+      ]
+    },
+    "condition/count+count_filter+mode+relationship+target": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_4f9c6e660196901b",
+        "op_7d49708124aa0593"
+      ]
+    },
+    "condition/count+count_filter+mode+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_fd7dfeaf01f4ce08"
+      ]
+    },
+    "condition/count+count_filter+mode+target": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_993010385f434618"
+      ]
+    },
+    "condition/count+count_filter+not": {
+      "occurrences": 4,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_44f9798982afef93",
+        "op_69e9086bf8b89e7c",
+        "op_c6be5bb2832f5de9"
+      ]
+    },
+    "condition/count+count_filter+not+or": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_2cefedc6174edbb7",
+        "op_da03e54bc39dcf10"
+      ]
+    },
+    "condition/count+count_filter+not+or+relationship": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_f455d7da4e994426",
+        "op_febf7c4c0f26416d"
+      ]
+    },
+    "condition/count+count_filter+not+relationship": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_0c10a84d51ec0f27",
+        "op_635a91765e81a0fb"
+      ]
+    },
+    "condition/count+count_filter+or": {
+      "occurrences": 18,
+      "characters": 7,
+      "abilities": 10,
+      "qualified": 0,
+      "unqualified": 18,
+      "changed": 18,
+      "exampleOperationIds": [
+        "op_002dac284c4bfb39",
+        "op_0e2f0e7be78558d0",
+        "op_171b5e1bf6ae4dfb"
+      ]
+    },
+    "condition/count+count_filter+or+owner": {
+      "occurrences": 4,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_128232a89ff216b7",
+        "op_53b8acee8204183a",
+        "op_60af90499d0b0c92"
+      ]
+    },
+    "condition/count+count_filter+or+relationship": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_1a58c2de22f7666f",
+        "op_5c906f416b985b92",
+        "op_a87c8fa0de793066"
+      ]
+    },
+    "condition/count+count_filter+or+target": {
+      "occurrences": 3,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_32cb8cb616835598",
+        "op_9839e59bf41e3466",
+        "op_b8c6398c85f577c0"
+      ]
+    },
+    "condition/count+count_filter+owner": {
+      "occurrences": 55,
+      "characters": 15,
+      "abilities": 17,
+      "qualified": 0,
+      "unqualified": 55,
+      "changed": 55,
+      "exampleOperationIds": [
+        "op_01ec926d17a33307",
+        "op_07934e214ec54b7f",
+        "op_08a97ee08b438392"
+      ]
+    },
+    "condition/count+count_filter+relationship": {
+      "occurrences": 17,
+      "characters": 9,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 15,
+      "changed": 17,
+      "exampleOperationIds": [
+        "op_013d8ee57f02f2a9",
+        "op_15f8b1f405b80334",
+        "op_23b4c96bf8343574"
+      ]
+    },
+    "condition/count+count_filter+relationship+target": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_21dc756772d57c15"
+      ]
+    },
+    "condition/count+count_filter+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_fe0c7a153c129ab0"
+      ]
+    },
+    "condition/count+count_filter+target": {
+      "occurrences": 4,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_0b1574fee7864587",
+        "op_25d483870262f111",
+        "op_423ab587a6d0beda"
+      ]
+    },
+    "condition/filter+places_from_primary+primary_selection+type": {
+      "occurrences": 6,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_4234268ff0db9b48",
+        "op_4e7f2b6d0eeec77a",
+        "op_8e748fc394238973"
+      ]
+    },
+    "condition/filter+primary_selection+relation+type": {
+      "occurrences": 3,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_76c52eedaafed7c8",
+        "op_929117c5f59aeec9",
+        "op_cc084f437fe8e16e"
+      ]
+    },
+    "condition/filter+relation": {
+      "occurrences": 67,
+      "characters": 21,
+      "abilities": 28,
+      "qualified": 0,
+      "unqualified": 67,
+      "changed": 67,
+      "exampleOperationIds": [
+        "op_016921122e05ea7f",
+        "op_023508afbeb1d873",
+        "op_0647f134d4fa5245"
+      ]
+    },
+    "condition/filter+relation+type": {
+      "occurrences": 299,
+      "characters": 66,
+      "abilities": 88,
+      "qualified": 0,
+      "unqualified": 299,
+      "changed": 299,
+      "exampleOperationIds": [
+        "op_004be97e72ad5702",
+        "op_00d815a60b389dc5",
+        "op_015d9b9160cdb6f7"
+      ]
+    },
+    "condition/mode": {
+      "occurrences": 690,
+      "characters": 179,
+      "abilities": 320,
+      "qualified": 681,
+      "unqualified": 9,
+      "changed": 690,
+      "exampleOperationIds": [
+        "op_00211420c2c7dc89",
+        "op_004be97e72ad5702",
+        "op_006d0660402c540c"
+      ]
+    },
+    "condition/mode+not": {
+      "occurrences": 13,
+      "characters": 8,
+      "abilities": 9,
+      "qualified": 7,
+      "unqualified": 6,
+      "changed": 13,
+      "exampleOperationIds": [
+        "op_09847b71d03365b7",
+        "op_2452401853d9509c",
+        "op_2dd6e7a3a724f046"
+      ]
+    },
+    "condition/mode+not+owner": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_5636ca9cdef3a4eb",
+        "op_7af78e79e31f7960",
+        "op_f037a7962e2c1295"
+      ]
+    },
+    "condition/mode+not+relationship": {
+      "occurrences": 4,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_1027a0ffcadc4a62",
+        "op_2caa67cca9ac1c97",
+        "op_71a3af2c5f54dca1"
+      ]
+    },
+    "condition/mode+not+relationship+traits": {
+      "occurrences": 7,
+      "characters": 4,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 7,
+      "changed": 7,
+      "exampleOperationIds": [
+        "op_2b65613fbf1dbd4c",
+        "op_6b5f4bba49ad2e53",
+        "op_7af57f1ed6075ea7"
+      ]
+    },
+    "condition/mode+or": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_8fc37a9fdf389344"
+      ]
+    },
+    "condition/mode+owner": {
+      "occurrences": 19,
+      "characters": 14,
+      "abilities": 10,
+      "qualified": 7,
+      "unqualified": 12,
+      "changed": 19,
+      "exampleOperationIds": [
+        "op_0828a8b93e364f9d",
+        "op_0b4c760809355863",
+        "op_1daaf7b3993cfd08"
+      ]
+    },
+    "condition/mode+owner+owner_ok": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_f3ecc1d4a844e249"
+      ]
+    },
+    "condition/mode+owner+relationship": {
+      "occurrences": 6,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_57b4e8e964db2e9d",
+        "op_7ab6868debe6c9ac",
+        "op_899299d0a44a0020"
+      ]
+    },
+    "condition/mode+owner_ok+relationship": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_58d085359fce2ab7"
+      ]
+    },
+    "condition/mode+relationship": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_3212e163c3ace235",
+        "op_a501a8625688232c",
+        "op_c66cbc72303a662a"
+      ]
+    },
+    "condition/mode+relationship+target": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_2dd3881a12b13714"
+      ]
+    },
+    "condition/mode+target": {
+      "occurrences": 13,
+      "characters": 10,
+      "abilities": 9,
+      "qualified": 7,
+      "unqualified": 6,
+      "changed": 13,
+      "exampleOperationIds": [
+        "op_08bbd7952fe32260",
+        "op_12ce429e30b275f2",
+        "op_14b321b91dde170c"
+      ]
+    },
+    "condition/mode+traits": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_954513af8d448a90",
+        "op_997692a472565c9d",
+        "op_f3e9c3bbeb0b91bb"
+      ]
+    },
+    "condition/not": {
+      "occurrences": 615,
+      "characters": 214,
+      "abilities": 292,
+      "qualified": 332,
+      "unqualified": 284,
+      "changed": 615,
+      "exampleOperationIds": [
+        "op_00b5fd7893686e09",
+        "op_0135c29e95685a32",
+        "op_01658113db594bb5"
+      ]
+    },
+    "condition/not+or": {
+      "occurrences": 6,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_551ecfef209cb11a",
+        "op_7ed00891a9fb5a9e",
+        "op_9470cec03cacfa1b"
+      ]
+    },
+    "condition/not+or+owner": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_508ec8eb2a310d66"
+      ]
+    },
+    "condition/not+owner": {
+      "occurrences": 3,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_bfd554acb717d651",
+        "op_cf49c40c37479747",
+        "op_df7def4b64d54c80"
+      ]
+    },
+    "condition/not+relationship": {
+      "occurrences": 7,
+      "characters": 3,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 7,
+      "changed": 7,
+      "exampleOperationIds": [
+        "op_10af6ca03b0b064e",
+        "op_16a1e407048b44ed",
+        "op_52a2201b44c5a123"
+      ]
+    },
+    "condition/not+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_5f24dc9127e2298c"
+      ]
+    },
+    "condition/not+traits": {
+      "occurrences": 9,
+      "characters": 2,
+      "abilities": 5,
+      "qualified": 0,
+      "unqualified": 9,
+      "changed": 9,
+      "exampleOperationIds": [
+        "op_1e4bdb630d2f2064",
+        "op_1f9c0322417e72c9",
+        "op_2300d54230de0817"
+      ]
+    },
+    "condition/or": {
+      "occurrences": 215,
+      "characters": 77,
+      "abilities": 117,
+      "qualified": 101,
+      "unqualified": 114,
+      "changed": 215,
+      "exampleOperationIds": [
+        "op_003fedd22742fb87",
+        "op_016c83d109ca91bc",
+        "op_01dbf56b31b8e856"
+      ]
+    },
+    "condition/or+owner": {
+      "occurrences": 13,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 0,
+      "unqualified": 13,
+      "changed": 13,
+      "exampleOperationIds": [
+        "op_0c75f6563bcb5ddf",
+        "op_2326f39c63f46f18",
+        "op_2b250eb58b069f90"
+      ]
+    },
+    "condition/owner": {
+      "occurrences": 1106,
+      "characters": 216,
+      "abilities": 382,
+      "qualified": 435,
+      "unqualified": 671,
+      "changed": 952,
+      "exampleOperationIds": [
+        "op_0014ba4ee101e4dc",
+        "op_0033384af2ee6da6",
+        "op_0062dd3fb62954b7"
+      ]
+    },
+    "condition/owner+owner_ok": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_7956c9fa23182e55",
+        "op_f9e6dcefa8846eb3"
+      ]
+    },
+    "condition/owner+owner_ok+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_35ebd80ae675bb38"
+      ]
+    },
+    "condition/owner+relationship": {
+      "occurrences": 5,
+      "characters": 4,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 5,
+      "changed": 5,
+      "exampleOperationIds": [
+        "op_0c721c774b7b7bdf",
+        "op_506cca90943c3056",
+        "op_af573381a1e01f35"
+      ]
+    },
+    "condition/owner_ok+relationship": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_1ce2c3490ecee7b5",
+        "op_2dd0848dc2a1235f"
+      ]
+    },
+    "condition/owner_ok+relationship+traits": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_de471e35beeaea8f"
+      ]
+    },
+    "condition/owner_ok+traits": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_1b97f0e57fddc0e1",
+        "op_abada2b75875c9e2",
+        "op_dc34c98c22d0930d"
+      ]
+    },
+    "condition/relationship": {
+      "occurrences": 25,
+      "characters": 18,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 25,
+      "changed": 25,
+      "exampleOperationIds": [
+        "op_00d07d3c91780622",
+        "op_0c31257e703fac84",
+        "op_107f1d19f342dd09"
+      ]
+    },
+    "condition/relationship+target": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_fe90342da156c1cf"
+      ]
+    },
+    "condition/relationship+traits": {
+      "occurrences": 38,
+      "characters": 26,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 38,
+      "changed": 38,
+      "exampleOperationIds": [
+        "op_0da91c9df388b68e",
+        "op_23b4c96bf8343574",
+        "op_2dc1c5c3c014461c"
+      ]
+    },
+    "condition/target": {
+      "occurrences": 461,
+      "characters": 148,
+      "abilities": 208,
+      "qualified": 352,
+      "unqualified": 129,
+      "changed": 461,
+      "exampleOperationIds": [
+        "op_000e6265b72f4f21",
+        "op_004ca619557abd3f",
+        "op_00e42ac8a4e8553b"
+      ]
+    },
+    "condition/traits": {
+      "occurrences": 134,
+      "characters": 46,
+      "abilities": 58,
+      "qualified": 0,
+      "unqualified": 134,
+      "changed": 134,
+      "exampleOperationIds": [
+        "op_01f1abbf22ead507",
+        "op_02d9394cde0a1ae5",
+        "op_034f0196a449e9d0"
+      ]
+    },
+    "condition/unknown": {
+      "occurrences": 43,
+      "characters": 12,
+      "abilities": 16,
+      "qualified": 0,
+      "unqualified": 43,
+      "changed": 43,
+      "exampleOperationIds": [
+        "op_0654addabe95538c",
+        "op_0ab27f80a335fedf",
+        "op_0af91463c790ee62"
+      ]
+    },
+    "target/by_least_absolute_health/enemy": {
+      "occurrences": 4,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_16af942b10fb2ebd",
+        "op_4ea270f123b35352",
+        "op_760e790a7f545da8"
+      ]
+    },
+    "target/by_least_barrier/ally": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 2,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_cd885a68d70d7393",
+        "op_f2cf0a50253046e3"
+      ]
+    },
+    "target/by_least_health/ally": {
+      "occurrences": 188,
+      "characters": 80,
+      "abilities": 102,
+      "qualified": 188,
+      "unqualified": 0,
+      "changed": 188,
+      "exampleOperationIds": [
+        "op_01f1550ac6377736",
+        "op_036255146ecc39ad",
+        "op_04cdcdd27b7b3ff2"
+      ]
+    },
+    "target/by_least_health/enemy": {
+      "occurrences": 129,
+      "characters": 46,
+      "abilities": 51,
+      "qualified": 129,
+      "unqualified": 0,
+      "changed": 103,
+      "exampleOperationIds": [
+        "op_02e02b5e0f7fb8a0",
+        "op_04e7860c8e929b86",
+        "op_05cb4afb64cffa25"
+      ]
+    },
+    "target/by_least_health/unspecified": {
+      "occurrences": 69,
+      "characters": 31,
+      "abilities": 32,
+      "qualified": 0,
+      "unqualified": 69,
+      "changed": 14,
+      "exampleOperationIds": [
+        "op_016c83d109ca91bc",
+        "op_026ea3301fcbc9d7",
+        "op_02ddf3443140cab6"
+      ]
+    },
+    "target/by_least_stat/enemy": {
+      "occurrences": 6,
+      "characters": 6,
+      "abilities": 6,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_16206d951eb72ba3",
+        "op_3115290eb3d835c7",
+        "op_6931ecb50d86e373"
+      ]
+    },
+    "target/by_least_turn_meter/ally": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 3,
+      "qualified": 3,
+      "unqualified": 0,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_0deed7bf13347c4b",
+        "op_42035c66602be668",
+        "op_98e6d8025915c202"
+      ]
+    },
+    "target/by_least_turn_meter/enemy": {
+      "occurrences": 7,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 7,
+      "unqualified": 0,
+      "changed": 7,
+      "exampleOperationIds": [
+        "op_175e1b91e14a117e",
+        "op_1d70fc7fb3b046b7",
+        "op_8378c11dbfbbb601"
+      ]
+    },
+    "target/by_most_absolute_health/ally": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 3,
+      "qualified": 3,
+      "unqualified": 0,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_2f2543951a611099",
+        "op_b32a3c1be0ee78de",
+        "op_bdd4b02b470743ab"
+      ]
+    },
+    "target/by_most_absolute_health/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_9fd599a4efe00040"
+      ]
+    },
+    "target/by_most_health/ally": {
+      "occurrences": 9,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 9,
+      "unqualified": 0,
+      "changed": 9,
+      "exampleOperationIds": [
+        "op_121a5f6805fd2188",
+        "op_12859e6ab12aeaf1",
+        "op_18753d23f0a3c579"
+      ]
+    },
+    "target/by_most_health/enemy": {
+      "occurrences": 11,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 11,
+      "unqualified": 0,
+      "changed": 11,
+      "exampleOperationIds": [
+        "op_2076badf3be5a178",
+        "op_39198605f371813e",
+        "op_5f0ba0ddcb4f013e"
+      ]
+    },
+    "target/by_most_health/unspecified": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 2,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_d630fb8035c9e2b5",
+        "op_fd7efb1841620637"
+      ]
+    },
+    "target/by_most_stat/ally": {
+      "occurrences": 17,
+      "characters": 9,
+      "abilities": 12,
+      "qualified": 17,
+      "unqualified": 0,
+      "changed": 17,
+      "exampleOperationIds": [
+        "op_1b2f73d321016c62",
+        "op_2308a1972c15b10c",
+        "op_35214d5a49605c29"
+      ]
+    },
+    "target/by_most_stat/enemy": {
+      "occurrences": 69,
+      "characters": 42,
+      "abilities": 45,
+      "qualified": 69,
+      "unqualified": 0,
+      "changed": 69,
+      "exampleOperationIds": [
+        "op_006d0660402c540c",
+        "op_008873e54b02c643",
+        "op_01df7a345560b2b0"
+      ]
+    },
+    "target/by_most_stat/unspecified": {
+      "occurrences": 27,
+      "characters": 19,
+      "abilities": 22,
+      "qualified": 0,
+      "unqualified": 27,
+      "changed": 27,
+      "exampleOperationIds": [
+        "op_01cf171ca7905b73",
+        "op_1dce56925c0dd9ef",
+        "op_1e9e1a04e9f45bb7"
+      ]
+    },
+    "target/by_most_turn_meter/enemy": {
+      "occurrences": 14,
+      "characters": 6,
+      "abilities": 6,
+      "qualified": 14,
+      "unqualified": 0,
+      "changed": 14,
+      "exampleOperationIds": [
+        "op_2299e5570e4c61fc",
+        "op_34757d7f62a0605c",
+        "op_494b1dcbbf38fcc9"
+      ]
+    },
+    "target/by_most_turn_meter/unspecified": {
+      "occurrences": 6,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 4,
+      "exampleOperationIds": [
+        "op_02e308a06a8a64ac",
+        "op_3aea14c209625b6f",
+        "op_6f21b567abaf6b1f"
+      ]
+    },
+    "target/direct_neighbor/enemy": {
+      "occurrences": 9,
+      "characters": 8,
+      "abilities": 8,
+      "qualified": 9,
+      "unqualified": 0,
+      "changed": 9,
+      "exampleOperationIds": [
+        "op_1a5df290d8e26715",
+        "op_1adb840dd5c30540",
+        "op_2627a926a8e7ca61"
+      ]
+    },
+    "target/direct_neighbor/unspecified": {
+      "occurrences": 162,
+      "characters": 102,
+      "abilities": 117,
+      "qualified": 162,
+      "unqualified": 0,
+      "changed": 161,
+      "exampleOperationIds": [
+        "op_00e42ac8a4e8553b",
+        "op_03812bb270b018af",
+        "op_058fba9848ec004a"
+      ]
+    },
+    "target/direct_neighbor_repeatable/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_ada5d062187ef862"
+      ]
+    },
+    "target/direct_neighbor_repeatable/unspecified": {
+      "occurrences": 86,
+      "characters": 43,
+      "abilities": 47,
+      "qualified": 0,
+      "unqualified": 86,
+      "changed": 82,
+      "exampleOperationIds": [
+        "op_00cc3f458f44e4bf",
+        "op_0613d804d65a8389",
+        "op_0a5638bc9cbe6cf0"
+      ]
+    },
+    "target/previous/unspecified": {
+      "occurrences": 4,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 4,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_2b0c74830560477e",
+        "op_2f6b8294ebcf1eb5",
+        "op_b3278ce82aeb365b"
+      ]
+    },
+    "target/previous_result_targets/ally": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 3,
+      "unqualified": 0,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_416f43a1fb8ad555",
+        "op_518e64825138f67f",
+        "op_c3be968112247529"
+      ]
+    },
+    "target/previous_result_targets/enemy": {
+      "occurrences": 8,
+      "characters": 1,
+      "abilities": 7,
+      "qualified": 8,
+      "unqualified": 0,
+      "changed": 8,
+      "exampleOperationIds": [
+        "op_5ff70041d89161c5",
+        "op_6090835a36a33dbb",
+        "op_6421cbb0b2196004"
+      ]
+    },
+    "target/previous_result_targets/unspecified": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_40b3ddac81234384"
+      ]
+    },
+    "target/primary/enemy": {
+      "occurrences": 63,
+      "characters": 28,
+      "abilities": 31,
+      "qualified": 63,
+      "unqualified": 0,
+      "changed": 59,
+      "exampleOperationIds": [
+        "op_022c298d52c40e80",
+        "op_0298feab2209b889",
+        "op_02e866c99746bac5"
+      ]
+    },
+    "target/primary/unspecified": {
+      "occurrences": 25,
+      "characters": 17,
+      "abilities": 20,
+      "qualified": 25,
+      "unqualified": 0,
+      "changed": 13,
+      "exampleOperationIds": [
+        "op_19a808c3de413c8e",
+        "op_233f25154590e4e8",
+        "op_251cb8ce991d6918"
+      ]
+    },
+    "target/primary_row/enemy": {
+      "occurrences": 16,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 16,
+      "unqualified": 0,
+      "changed": 16,
+      "exampleOperationIds": [
+        "op_0c5359de41a1581b",
+        "op_131811486e9fea76",
+        "op_172e3296cb71307b"
+      ]
+    },
+    "target/random/ally": {
+      "occurrences": 1969,
+      "characters": 392,
+      "abilities": 796,
+      "qualified": 1969,
+      "unqualified": 0,
+      "changed": 1969,
+      "exampleOperationIds": [
+        "op_000bc05286f559f2",
+        "op_004d695fd2f26ca5",
+        "op_0064cc95917d1fab"
+      ]
+    },
+    "target/random/any": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_b56555ce1351e4b6"
+      ]
+    },
+    "target/random/enemy": {
+      "occurrences": 1026,
+      "characters": 233,
+      "abilities": 376,
+      "qualified": 1026,
+      "unqualified": 0,
+      "changed": 1013,
+      "exampleOperationIds": [
+        "op_003fedd22742fb87",
+        "op_0146ee2cf2afe848",
+        "op_018feb99541f668f"
+      ]
+    },
+    "target/random/unspecified": {
+      "occurrences": 754,
+      "characters": 267,
+      "abilities": 375,
+      "qualified": 0,
+      "unqualified": 754,
+      "changed": 742,
+      "exampleOperationIds": [
+        "op_01e3d7ef29856f7b",
+        "op_0299b0d8f007fef9",
+        "op_03311ea182032b08"
+      ]
+    },
+    "target/random_remainder/unspecified": {
+      "occurrences": 10,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 10,
+      "changed": 10,
+      "exampleOperationIds": [
+        "op_0844987c6f179762",
+        "op_2b8edb5e2213a2a1",
+        "op_3b54ec6dd095ea17"
+      ]
+    },
+    "target/random_repeat/ally": {
+      "occurrences": 22,
+      "characters": 11,
+      "abilities": 12,
+      "qualified": 22,
+      "unqualified": 0,
+      "changed": 22,
+      "exampleOperationIds": [
+        "op_0a2584d454f61bc5",
+        "op_13c13864936d0908",
+        "op_1c8c8ff6cfb8f081"
+      ]
+    },
+    "target/random_repeat/unspecified": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 0,
+      "unqualified": 3,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_494e9c9c46bf9280",
+        "op_74dcc71e8a3f5f8a",
+        "op_dc39e016c2276bb4"
+      ]
+    },
+    "target/unspecified/ally": {
+      "occurrences": 2824,
+      "characters": 420,
+      "abilities": 985,
+      "qualified": 2824,
+      "unqualified": 0,
+      "changed": 2803,
+      "exampleOperationIds": [
+        "op_0022f60dfd5e0345",
+        "op_002f437b8d4ace4a",
+        "op_00429e7867e72f8d"
+      ]
+    },
+    "target/unspecified/ally ": {
+      "occurrences": 6,
+      "characters": 2,
+      "abilities": 3,
+      "qualified": 0,
+      "unqualified": 6,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_3922599a66a477ae",
+        "op_5ba455c4fbc5de79",
+        "op_64af43f418c3cde7"
+      ]
+    },
+    "target/unspecified/enemy": {
+      "occurrences": 73,
+      "characters": 47,
+      "abilities": 51,
+      "qualified": 73,
+      "unqualified": 0,
+      "changed": 72,
+      "exampleOperationIds": [
+        "op_00632679d1169f55",
+        "op_01d54a7f3062ca40",
+        "op_03270347a84ceb9b"
+      ]
+    },
+    "target/unspecified/unspecified": {
+      "occurrences": 103,
+      "characters": 56,
+      "abilities": 62,
+      "qualified": 0,
+      "unqualified": 103,
+      "changed": 91,
+      "exampleOperationIds": [
+        "op_007b67f5a3ac5119",
+        "op_008be5760ef574ae",
+        "op_00e08b06d6f675f8"
+      ]
+    },
+    "trigger/On_turn/ally": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_14d04a744f440d91",
+        "op_612c3dbff4278864"
+      ]
+    },
+    "trigger/On_turn/enemy": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 2,
+      "exampleOperationIds": [
+        "op_f036fe4b1768128c",
+        "op_fff28cf298de74b3"
+      ]
+    },
+    "trigger/below_health/ally": {
+      "occurrences": 291,
+      "characters": 96,
+      "abilities": 97,
+      "qualified": 291,
+      "unqualified": 0,
+      "changed": 291,
+      "exampleOperationIds": [
+        "op_00211420c2c7dc89",
+        "op_02f2b47fca1299c7",
+        "op_03dc4b3e8de16d0a"
+      ]
+    },
+    "trigger/below_health/enemy": {
+      "occurrences": 37,
+      "characters": 18,
+      "abilities": 18,
+      "qualified": 37,
+      "unqualified": 0,
+      "changed": 37,
+      "exampleOperationIds": [
+        "op_25d483870262f111",
+        "op_283be1841c845dd7",
+        "op_2a2f74c7390310cb"
+      ]
+    },
+    "trigger/below_health/unspecified": {
+      "occurrences": 122,
+      "characters": 42,
+      "abilities": 43,
+      "qualified": 122,
+      "unqualified": 0,
+      "changed": 122,
+      "exampleOperationIds": [
+        "op_007e3a9ff2c542bd",
+        "op_01658113db594bb5",
+        "op_055569ff4518f514"
+      ]
+    },
+    "trigger/on_ability_used/ally": {
+      "occurrences": 84,
+      "characters": 16,
+      "abilities": 16,
+      "qualified": 84,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_02e02b5e0f7fb8a0",
+        "op_053464cb5633342d",
+        "op_057b7ac290809075"
+      ]
+    },
+    "trigger/on_ability_used/any": {
+      "occurrences": 4,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_1f6c912f6770a098",
+        "op_2b9164c102fbcdbe",
+        "op_cd38871a5be8685b"
+      ]
+    },
+    "trigger/on_ability_used/enemy": {
+      "occurrences": 42,
+      "characters": 11,
+      "abilities": 11,
+      "qualified": 42,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0374103cc50b9834",
+        "op_0b1574fee7864587",
+        "op_0c6876d97bb86bd1"
+      ]
+    },
+    "trigger/on_ability_used/unspecified": {
+      "occurrences": 4,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_24b76780ff03b776",
+        "op_8704918bba7620b2",
+        "op_b6a65f10bd55e0ba"
+      ]
+    },
+    "trigger/on_any_turn_end/ally": {
+      "occurrences": 24,
+      "characters": 9,
+      "abilities": 9,
+      "qualified": 24,
+      "unqualified": 0,
+      "changed": 24,
+      "exampleOperationIds": [
+        "op_16af942b10fb2ebd",
+        "op_2226da938e140926",
+        "op_3ea7824d9eb9e72e"
+      ]
+    },
+    "trigger/on_any_turn_end/any": {
+      "occurrences": 92,
+      "characters": 30,
+      "abilities": 30,
+      "qualified": 92,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_03586ecf35d55070",
+        "op_085cb6865ee65c99",
+        "op_0b374ef22d0784dc"
+      ]
+    },
+    "trigger/on_any_turn_end/enemy": {
+      "occurrences": 101,
+      "characters": 9,
+      "abilities": 8,
+      "qualified": 101,
+      "unqualified": 0,
+      "changed": 101,
+      "exampleOperationIds": [
+        "op_004c3acd18424071",
+        "op_0533e3998ff72f3e",
+        "op_056a73d905ac083a"
+      ]
+    },
+    "trigger/on_any_turn_end/unspecified": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_1497e6f55fe1862d"
+      ]
+    },
+    "trigger/on_any_turn_end_late/any": {
+      "occurrences": 5,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 5,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_276039a9bec100c3",
+        "op_8bb19b3a43d2bab1",
+        "op_91ad4c017273a0db"
+      ]
+    },
+    "trigger/on_attacked/ally": {
+      "occurrences": 95,
+      "characters": 52,
+      "abilities": 52,
+      "qualified": 95,
+      "unqualified": 0,
+      "changed": 95,
+      "exampleOperationIds": [
+        "op_03aff8ed95291991",
+        "op_041f063a661bc03d",
+        "op_0496464361bd3959"
+      ]
+    },
+    "trigger/on_attacked/enemy": {
+      "occurrences": 40,
+      "characters": 16,
+      "abilities": 16,
+      "qualified": 40,
+      "unqualified": 0,
+      "changed": 40,
+      "exampleOperationIds": [
+        "op_0c721c774b7b7bdf",
+        "op_0e0d27b710aebd90",
+        "op_1e84e59a6e3e9571"
+      ]
+    },
+    "trigger/on_attacked/unspecified": {
+      "occurrences": 40,
+      "characters": 24,
+      "abilities": 25,
+      "qualified": 40,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_00b5fd7893686e09",
+        "op_01d54a7f3062ca40",
+        "op_04fbc743c52eda57"
+      ]
+    },
+    "trigger/on_attacked_target/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 1,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_cecc280936674236"
+      ]
+    },
+    "trigger/on_bleed_tick/enemy": {
+      "occurrences": 8,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 8,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_2123433cf28af666",
+        "op_80d45b52c6975c8b",
+        "op_9fee0b159b6ac98e"
+      ]
+    },
+    "trigger/on_block_success/ally": {
+      "occurrences": 6,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_b6ca8e7b08f64f04",
+        "op_b9989a752776ce47",
+        "op_be50cddfeffb0def"
+      ]
+    },
+    "trigger/on_block_success/unspecified": {
+      "occurrences": 5,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 5,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_2913a04e52186458",
+        "op_576970d38fd93149",
+        "op_5ea6cde890e36fd7"
+      ]
+    },
+    "trigger/on_buffed/ally": {
+      "occurrences": 6,
+      "characters": 6,
+      "abilities": 6,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_55ecaac3f14b2fec",
+        "op_59a2ce2b0c532d92",
+        "op_5c1d2c656f829d15"
+      ]
+    },
+    "trigger/on_buffed/enemy": {
+      "occurrences": 12,
+      "characters": 8,
+      "abilities": 8,
+      "qualified": 12,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_187db98fc7dddce5",
+        "op_348814c063cf9d91",
+        "op_43c61911182ceab0"
+      ]
+    },
+    "trigger/on_buffed/unspecified": {
+      "occurrences": 17,
+      "characters": 11,
+      "abilities": 11,
+      "qualified": 17,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0318f466b942b992",
+        "op_15e07277916031f9",
+        "op_1aece26314dee2cf"
+      ]
+    },
+    "trigger/on_critical_hit/ally": {
+      "occurrences": 22,
+      "characters": 18,
+      "abilities": 18,
+      "qualified": 22,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_04e7860c8e929b86",
+        "op_097b3c24a7237faa",
+        "op_0bc1cba46db73873"
+      ]
+    },
+    "trigger/on_critical_hit/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_44de5fd91b927ef9"
+      ]
+    },
+    "trigger/on_critical_hit/unspecified": {
+      "occurrences": 11,
+      "characters": 6,
+      "abilities": 6,
+      "qualified": 11,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_27812daf489bfb67",
+        "op_5ceaefa92e1f3cf9",
+        "op_602eb683ab7f14a3"
+      ]
+    },
+    "trigger/on_death/ally": {
+      "occurrences": 121,
+      "characters": 52,
+      "abilities": 52,
+      "qualified": 121,
+      "unqualified": 0,
+      "changed": 121,
+      "exampleOperationIds": [
+        "op_0280aa5734ec88ca",
+        "op_02ddf3443140cab6",
+        "op_0422ecb08cee26fa"
+      ]
+    },
+    "trigger/on_death/any": {
+      "occurrences": 7,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 7,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_2395ae9ea176dd9d",
+        "op_4320d198df076948",
+        "op_6951d19458642986"
+      ]
+    },
+    "trigger/on_death/enemy": {
+      "occurrences": 79,
+      "characters": 33,
+      "abilities": 33,
+      "qualified": 79,
+      "unqualified": 0,
+      "changed": 79,
+      "exampleOperationIds": [
+        "op_08d264aae7993348",
+        "op_0b422eb8bbf8faba",
+        "op_0b51ae2859e5864e"
+      ]
+    },
+    "trigger/on_death/unspecified": {
+      "occurrences": 44,
+      "characters": 20,
+      "abilities": 20,
+      "qualified": 44,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_02b0031f950e79c7",
+        "op_0badd90169acca00",
+        "op_0d4613d067517938"
+      ]
+    },
+    "trigger/on_debuff_target/unspecified": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_3a8a9b3d1f1128d7",
+        "op_6c023d82b6ab1129"
+      ]
+    },
+    "trigger/on_debuffed/ally": {
+      "occurrences": 20,
+      "characters": 13,
+      "abilities": 13,
+      "qualified": 20,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_1345180966010f02",
+        "op_136553c6fc1c30db",
+        "op_18937034852af65c"
+      ]
+    },
+    "trigger/on_debuffed/enemy": {
+      "occurrences": 12,
+      "characters": 9,
+      "abilities": 9,
+      "qualified": 12,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_1f28e566a8745ad5",
+        "op_3362043798022362",
+        "op_56f9c69a16d63a24"
+      ]
+    },
+    "trigger/on_debuffed/unspecified": {
+      "occurrences": 38,
+      "characters": 12,
+      "abilities": 13,
+      "qualified": 38,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0148fa271fdb1e68",
+        "op_0743344586b634cd",
+        "op_0d47311c11cf0fa5"
+      ]
+    },
+    "trigger/on_dodge_success/ally": {
+      "occurrences": 6,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_150bf8e6c472917f",
+        "op_1849973fd7ccd4a1",
+        "op_4a2452f820d3a468"
+      ]
+    },
+    "trigger/on_dodge_success/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_4df6235ea3eeb6a9"
+      ]
+    },
+    "trigger/on_dodge_success/unspecified": {
+      "occurrences": 4,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_067fdac564a9127f",
+        "op_096594005362e385",
+        "op_14b622da4bd19a91"
+      ]
+    },
+    "trigger/on_enter_state/ally": {
+      "occurrences": 15,
+      "characters": 9,
+      "abilities": 9,
+      "qualified": 15,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_123c623d16b20685",
+        "op_276e47a3f4b342ce",
+        "op_40e65f69d7fc8d97"
+      ]
+    },
+    "trigger/on_enter_state/enemy": {
+      "occurrences": 14,
+      "characters": 8,
+      "abilities": 8,
+      "qualified": 14,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_040d77a187942175",
+        "op_406026078cc8e4fc",
+        "op_43787b8d430c1de8"
+      ]
+    },
+    "trigger/on_enter_state/unspecified": {
+      "occurrences": 6,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_06de974da7e4fa50",
+        "op_11173189e96adf24",
+        "op_437b2ead83f828dd"
+      ]
+    },
+    "trigger/on_gain_energy/ally": {
+      "occurrences": 7,
+      "characters": 6,
+      "abilities": 6,
+      "qualified": 7,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_178a2291ba5465f1",
+        "op_335a0377afae7265",
+        "op_3bbbf3f16af2532a"
+      ]
+    },
+    "trigger/on_gain_energy/unspecified": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_3bc871b4f7e5ab84",
+        "op_fb767389eca047fe"
+      ]
+    },
+    "trigger/on_gain_energy_for_passives_no_repeat/ally": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 3,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_1f4dee2d9b680c4a",
+        "op_a472891a8db44bc8",
+        "op_a69e968a3cd6f59e"
+      ]
+    },
+    "trigger/on_kill_other/unspecified": {
+      "occurrences": 19,
+      "characters": 16,
+      "abilities": 16,
+      "qualified": 19,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_12634d4bdffa99d0",
+        "op_2bd17b43d4a08326",
+        "op_3115290eb3d835c7"
+      ]
+    },
+    "trigger/on_kill_target/ally": {
+      "occurrences": 10,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 10,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_2ed0628a7c80c0bb",
+        "op_3077c610859585fe",
+        "op_4584b8e1639760ce"
+      ]
+    },
+    "trigger/on_leave_state/ally": {
+      "occurrences": 10,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 10,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0a5e10eae92ff732",
+        "op_2452401853d9509c",
+        "op_423e80b21dd9a36c"
+      ]
+    },
+    "trigger/on_leave_state/unspecified": {
+      "occurrences": 44,
+      "characters": 4,
+      "abilities": 5,
+      "qualified": 44,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_012c25188302f58e",
+        "op_07934e214ec54b7f",
+        "op_0d32d6e7a64b5640"
+      ]
+    },
+    "trigger/on_miss/ally": {
+      "occurrences": 3,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 3,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_2786eb10ab211b33",
+        "op_78d87f5dcf172abc",
+        "op_bced894739258c1a"
+      ]
+    },
+    "trigger/on_miss/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0949cc9a349cf8a6"
+      ]
+    },
+    "trigger/on_pierce_damage/enemy": {
+      "occurrences": 9,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 0,
+      "unqualified": 9,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_3df4bd21ddb41daf",
+        "op_416aa1cae473a182",
+        "op_6c8c0a61812964d1"
+      ]
+    },
+    "trigger/on_revive/ally": {
+      "occurrences": 10,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 10,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0becf04529d99867",
+        "op_1dddb51a1b459897",
+        "op_2ba7fd56fd4f1373"
+      ]
+    },
+    "trigger/on_revive/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_377fe1bd3d774378"
+      ]
+    },
+    "trigger/on_revive/unspecified": {
+      "occurrences": 30,
+      "characters": 12,
+      "abilities": 12,
+      "qualified": 30,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_00dae3f03f9d4260",
+        "op_16fb076f3003efbd",
+        "op_1b093767c9bb664d"
+      ]
+    },
+    "trigger/on_start/unspecified": {
+      "occurrences": 714,
+      "characters": 283,
+      "abilities": 283,
+      "qualified": 714,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0064cc95917d1fab",
+        "op_00d97d145d39d66f",
+        "op_01701a9265f11893"
+      ]
+    },
+    "trigger/on_start_early/unspecified": {
+      "occurrences": 52,
+      "characters": 25,
+      "abilities": 25,
+      "qualified": 52,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_002dac284c4bfb39",
+        "op_03677d6a328a72fd",
+        "op_056af88c40c3459d"
+      ]
+    },
+    "trigger/on_start_late/any": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_ccc6ed50fb267323"
+      ]
+    },
+    "trigger/on_start_late/unspecified": {
+      "occurrences": 79,
+      "characters": 27,
+      "abilities": 27,
+      "qualified": 79,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_006d0660402c540c",
+        "op_02dde30667b5f440",
+        "op_051b7f1819c756c1"
+      ]
+    },
+    "trigger/on_successful_hit/ally": {
+      "occurrences": 23,
+      "characters": 14,
+      "abilities": 14,
+      "qualified": 23,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0de7bb71facb364c",
+        "op_242fd2f72b283ded",
+        "op_2885e96eb4581b69"
+      ]
+    },
+    "trigger/on_successful_hit/unspecified": {
+      "occurrences": 4,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_03270347a84ceb9b",
+        "op_2dfd31631e53c465",
+        "op_9148eed7aa58becd"
+      ]
+    },
+    "trigger/on_successful_subsequent_hit/ally": {
+      "occurrences": 4,
+      "characters": 3,
+      "abilities": 3,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_6ae973a9e37d8da3",
+        "op_971b304c2d59f1e9",
+        "op_b12fa64a2dcfc15a"
+      ]
+    },
+    "trigger/on_successful_subsequent_hit/unspecified": {
+      "occurrences": 4,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 4,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_5df19648880ca71e",
+        "op_80addb33681c56dd",
+        "op_b05ae1e53e79ddad"
+      ]
+    },
+    "trigger/on_summon/ally": {
+      "occurrences": 2,
+      "characters": 2,
+      "abilities": 2,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_3d0d303fe097f0f1",
+        "op_c42c5f3f8b39c499"
+      ]
+    },
+    "trigger/on_summon/enemy": {
+      "occurrences": 8,
+      "characters": 4,
+      "abilities": 4,
+      "qualified": 8,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_3a1218fb57d1c33f",
+        "op_41b56c77c2933248",
+        "op_4b8c8908b61ba2d1"
+      ]
+    },
+    "trigger/on_turn/ally": {
+      "occurrences": 157,
+      "characters": 68,
+      "abilities": 68,
+      "qualified": 157,
+      "unqualified": 0,
+      "changed": 157,
+      "exampleOperationIds": [
+        "op_01ec926d17a33307",
+        "op_033482700b3a30c4",
+        "op_052859ae4b2db44e"
+      ]
+    },
+    "trigger/on_turn/any": {
+      "occurrences": 89,
+      "characters": 42,
+      "abilities": 43,
+      "qualified": 89,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0545589272b76675",
+        "op_09a61953657320cc",
+        "op_0c1cb38457f629f8"
+      ]
+    },
+    "trigger/on_turn/enemy": {
+      "occurrences": 210,
+      "characters": 51,
+      "abilities": 52,
+      "qualified": 210,
+      "unqualified": 0,
+      "changed": 210,
+      "exampleOperationIds": [
+        "op_02df6eea744f8b57",
+        "op_047154e36f20d6ad",
+        "op_049e57964e26e907"
+      ]
+    },
+    "trigger/on_turn/unspecified": {
+      "occurrences": 534,
+      "characters": 205,
+      "abilities": 206,
+      "qualified": 534,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_002f437b8d4ace4a",
+        "op_007b537b1378a6db",
+        "op_013e9f74918a3f51"
+      ]
+    },
+    "trigger/on_turn_early/ally": {
+      "occurrences": 6,
+      "characters": 5,
+      "abilities": 5,
+      "qualified": 6,
+      "unqualified": 0,
+      "changed": 6,
+      "exampleOperationIds": [
+        "op_31a625d48dd1c2a5",
+        "op_33aaf579f78effb8",
+        "op_4c05ff52bb76bf08"
+      ]
+    },
+    "trigger/on_turn_early/any": {
+      "occurrences": 15,
+      "characters": 14,
+      "abilities": 14,
+      "qualified": 15,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_0f6d4c78a30ae119",
+        "op_109c218358c71c92",
+        "op_12298a3fade9005f"
+      ]
+    },
+    "trigger/on_turn_early/enemy": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 1,
+      "exampleOperationIds": [
+        "op_93dc133e4f0d832e"
+      ]
+    },
+    "trigger/on_turn_early/unspecified": {
+      "occurrences": 9,
+      "characters": 7,
+      "abilities": 7,
+      "qualified": 9,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_1e9d9eee93b562c4",
+        "op_2dec39c0c7dc55ab",
+        "op_4e8853701d98ea81"
+      ]
+    },
+    "trigger/on_turn_end/ally": {
+      "occurrences": 30,
+      "characters": 8,
+      "abilities": 8,
+      "qualified": 30,
+      "unqualified": 0,
+      "changed": 30,
+      "exampleOperationIds": [
+        "op_04c82bd0b087036d",
+        "op_1412744d54e693c1",
+        "op_15fb6d2ca12eb4df"
+      ]
+    },
+    "trigger/on_turn_end/any": {
+      "occurrences": 14,
+      "characters": 6,
+      "abilities": 6,
+      "qualified": 14,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_11dadd7fbfc76528",
+        "op_1eb13a2d732b0ac6",
+        "op_2a5652e3c9ed4817"
+      ]
+    },
+    "trigger/on_turn_end/unspecified": {
+      "occurrences": 52,
+      "characters": 30,
+      "abilities": 30,
+      "qualified": 52,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_041af5f2ae2284e3",
+        "op_0c09cba40b170b35",
+        "op_0ff13597b41c2a07"
+      ]
+    },
+    "trigger/on_turn_end_early/unspecified": {
+      "occurrences": 33,
+      "characters": 32,
+      "abilities": 2,
+      "qualified": 33,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_011a66d7c00dfbcd",
+        "op_03417522455a8fb4",
+        "op_123e12c10faadd11"
+      ]
+    },
+    "trigger/on_turn_end_late/any": {
+      "occurrences": 1,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 1,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_b20882427aaec5b2"
+      ]
+    },
+    "trigger/on_turn_late/ally": {
+      "occurrences": 3,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 3,
+      "unqualified": 0,
+      "changed": 3,
+      "exampleOperationIds": [
+        "op_12ad6e1204ff4c8e",
+        "op_97d005ca8cc5feac",
+        "op_d6d92dbe6daa5f4f"
+      ]
+    },
+    "trigger/on_turn_late/any": {
+      "occurrences": 2,
+      "characters": 1,
+      "abilities": 1,
+      "qualified": 2,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_87df037a7315ac08",
+        "op_b162f978caf5625b"
+      ]
+    },
+    "trigger/on_turn_late/unspecified": {
+      "occurrences": 59,
+      "characters": 41,
+      "abilities": 3,
+      "qualified": 59,
+      "unqualified": 0,
+      "changed": 0,
+      "exampleOperationIds": [
+        "op_04f6df3bb535f641",
+        "op_07d8cb1788d1abe5",
+        "op_0a1dbd4213ffe6a1"
+      ]
+    }
+  }
+}

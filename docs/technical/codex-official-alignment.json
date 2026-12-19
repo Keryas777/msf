@@ -1,0 +1,118 @@
+{
+  "generation": "sha256:40a46a390fe6a94f2866e6200e5a0c81b4f35906ca3d49dc0e7544f74772b40f",
+  "method": "Libellés contrôlés et mentions existantes par capacité. La cooccurrence ne prouve pas l’équivalence des conditions, des valeurs ou des déclencheurs. Les écarts nécessitent une qualification humaine.",
+  "counts": {
+    "cooccurrence": 3709,
+    "text_only": 1076,
+    "technical_only": 4818,
+    "abilities": 1943
+  },
+  "referenceCases": [
+    {
+      "character": "Destroyer",
+      "ability": "abl_e2a657a8717c1eda",
+      "name": "Explosion de visière",
+      "cooccurrence": [
+        "assist-now",
+        "do-t",
+        "locked-buff"
+      ],
+      "text_only": [
+        "ability-block",
+        "accuracy-down",
+        "charged",
+        "defense-up"
+      ],
+      "technical_only": [
+        "action-assist",
+        "attack-damage",
+        "barrier",
+        "binary",
+        "deathproof",
+        "generic-buffs",
+        "generic-debuffs"
+      ]
+    },
+    {
+      "character": "Destroyer",
+      "ability": "abl_964193d17ad40afa",
+      "name": "Armure enchantée",
+      "cooccurrence": [
+        "action-turn-meter",
+        "barrier",
+        "charged",
+        "defense-up",
+        "locked-buff"
+      ],
+      "text_only": [
+        "counter",
+        "minor-offense-up",
+        "offense-up"
+      ],
+      "technical_only": [
+        "action-heal",
+        "generic-debuffs",
+        "generic-effects",
+        "negative-effect-duration"
+      ]
+    },
+    {
+      "character": "Echo",
+      "ability": "abl_ec5a76fc7a124e5f",
+      "name": "Vengeance sans peur",
+      "cooccurrence": [
+        "critical-attack"
+      ],
+      "text_only": [],
+      "technical_only": [
+        "attack-damage"
+      ]
+    },
+    {
+      "character": "Echo",
+      "ability": "abl_bf191ac854a0d301",
+      "name": "Coup de tonfa",
+      "cooccurrence": [
+        "critical-attack",
+        "evade",
+        "war-defense"
+      ],
+      "text_only": [
+        "taunt"
+      ],
+      "technical_only": [
+        "attack-damage"
+      ]
+    },
+    {
+      "character": "Echo",
+      "ability": "abl_3db6562dddf6d272",
+      "name": "Mêlée affaiblissante",
+      "cooccurrence": [
+        "action-turn-meter",
+        "slow"
+      ],
+      "text_only": [
+        "counter"
+      ],
+      "technical_only": [
+        "attack-damage"
+      ]
+    },
+    {
+      "character": "Echo",
+      "ability": "abl_07aa1b60d17a1565",
+      "name": "Mimétisme parfait",
+      "cooccurrence": [
+        "defense-up",
+        "slow"
+      ],
+      "text_only": [
+        "accuracy-down"
+      ],
+      "technical_only": [
+        "attack-damage"
+      ]
+    }
+  ]
+}

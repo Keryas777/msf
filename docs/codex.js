@@ -18,7 +18,7 @@ import {
   routeBucket,
   sortMechanicResults,
   uniqueEvidence,
-} from "./codex-core.js";
+} from "./codex-core.js?v=10";
 
 const DATA_ROOT = "./data/msf-capabilities-explorer/";
 const PUBLISHER_MANIFEST = "./data/msf-capabilities/manifest.json";
@@ -1290,6 +1290,7 @@ function relatedMechanicsMarkup(shard) {
           const route = {
             view: mechanic.kind === "effect" ? "effect" : "mechanic",
             id: mechanic.id,
+            filters: { character: shard.character.id },
           };
           return `
             <article class="codexMechanicCard">
@@ -1488,7 +1489,7 @@ function mechanicsLinksMarkup(occurrence, ability) {
   return mechanics.map((mechanic) => `
     <a
       class="codexInlineLink"
-      href="${escapeHtml(buildCodexHref({ view: mechanic.view, id: mechanic.id }))}"
+      href="${escapeHtml(buildCodexHref({ view: mechanic.view, id: mechanic.id, filters: ability ? { character: ability.characterId, ability: ability.id } : {} }))}"
       data-codex-link
     >${escapeHtml(mechanic.label)}</a>
   `).join(" · ");
@@ -1661,7 +1662,8 @@ function branchPlayerMarkup(branch, presentation) {
 
 function phasePlayerMarkup(phase, presentation) {
   const labelEvidence = phase.evidence?.label?.level || "unknown";
-  const items = phase.playerItems || [];
+  const items = (phase.playerItems || []).filter((item) => !item.internalMarker);
+  let previousContext = "";
   return `
     <article class="codexPhase" aria-labelledby="${escapeHtml(`${phase.id}-title`)}">
       <header class="codexPhaseHeader">
@@ -1673,7 +1675,15 @@ function phasePlayerMarkup(phase, presentation) {
       </header>
       ${items.length ? `
         <ul class="codexPhaseItems">
-          ${items.map((item) => `
+          ${items.map((item) => {
+            const context = item.triggerContext;
+            const key = context?.label ? context.id : "";
+            const heading = key && key !== previousContext
+              ? `<li class="codexPhaseContext"><strong>${escapeHtml(context.label)}</strong>
+                  ${context.modes?.length ? ` · ${escapeHtml(context.modes.join(" / "))}` : ""}</li>`
+              : "";
+            previousContext = key;
+            return `${heading}
             <li>
               <span>${escapeHtml(item.text)}</span>
               <span class="codexEvidenceDots">
@@ -1684,7 +1694,7 @@ function phasePlayerMarkup(phase, presentation) {
                 ${item.textEvidence ? presentationEvidenceIndicator(item.textEvidence) : ""}
               </span>
             </li>
-          `).join("")}
+          `; }).join("")}
         </ul>
       ` : `
         <p class="codexNotice codexNotice--info">
@@ -2071,6 +2081,11 @@ function resultDetailMarkup(record) {
   if (record.modes?.length) details.push(`Mode : ${record.modes.join(", ")}`);
   if (record.sides?.length) details.push(record.sides.join(", "));
   if (first.trigger) details.push(`Déclencheur : ${first.trigger}`);
+  const values = [...new Set((record.occurrences || []).flatMap((occurrence) =>
+    (occurrence.metrics || []).filter((metric) => metric.key !== "chancePct" &&
+      !metric.key.endsWith("Progression") && !Array.isArray(metric.value))
+      .map((metric) => `${metric.label} : ${formatMetricValue(metric)}`)))];
+  details.push(...values.slice(0, 3));
   return details.length
     ? `<div class="codexResultDetails">${details.map((detail) => `<span>${escapeHtml(detail)}</span>`).join("")}</div>`
     : "";
@@ -2210,6 +2225,22 @@ async function mechanicModel(route) {
     hasSideContext && route.filters.side !== "all" ? route.filters.side : "",
   ].filter(Boolean).length;
 
+  const contextName = rawRecords.find((record) => record.characterId === route.filters.character)?.characterName
+    || route.filters.character;
+  const contextMarkup = `
+    ${route.filters.character || route.filters.ability ? `
+      <p class="codexNotice codexNotice--info">Contexte ${escapeHtml(contextName || "capacité")}
+        ${route.filters.ability ? " · capacité sélectionnée" : ""}
+        <a class="codexInlineLink" data-codex-link href="${escapeHtml(buildCodexHref({
+          ...route, filters: { ...route.filters, character: "", ability: "" }
+        }))}">Afficher tous les résultats</a>
+      </p>` : ""}
+    <form class="codexCharacterFilter" data-character-search>
+      <label for="codexCharacterQuery">Rechercher un personnage dans les résultats</label>
+      <input id="codexCharacterQuery" name="cq" value="${escapeHtml(route.filters.characterQuery || "")}" type="search">
+      <button class="codexSecondaryButton" type="submit">Rechercher</button>
+    </form>`;
+
   const resultContent = sorted.length
     ? `<ul class="codexResultList">${sorted.map(mechanicResultCardMarkup).join("")}</ul>`
     : `
@@ -2292,6 +2323,7 @@ async function mechanicModel(route) {
             data-action="open-filters"
           >Filtres${activeFilters ? ` (${activeFilters})` : ""}</button>
 
+          ${contextMarkup}
           <div class="codexResultsToolbar">
             <p id="mechanic-results-title" class="codexResultsCount" role="status">
               ${sorted.length} ${plural(sorted.length, "capacité")} affichée${sorted.length > 1 ? "s" : ""}
@@ -2721,6 +2753,14 @@ function bindEvents() {
     }
 
     if (!event.target.closest("#codexSearchForm")) closeSearchPanel();
+  });
+
+  document.addEventListener("submit", async (event) => {
+    const form = event.target.closest("[data-character-search]");
+    if (!form) return;
+    event.preventDefault();
+    const characterQuery = String(new FormData(form).get("cq") || "").trim();
+    await navigate({ ...state.route, filters: { ...state.route.filters, characterQuery } }, "push");
   });
 
   document.addEventListener("change", async (event) => {
