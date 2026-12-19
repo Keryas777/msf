@@ -53,6 +53,19 @@
 .identity-color-preview{display:flex;flex-wrap:wrap;gap:0 4px;padding:6px 8px;border:1px solid #293957;border-radius:8px;background:#080d1a;font-weight:750;overflow-wrap:anywhere}
 .identity-color-preview>span:first-child{width:100%;margin-bottom:2px;color:#aab9d5;font-size:.72rem;font-weight:500}
 .identity-color-preview>span:not(:first-child){text-shadow:0 1px 2px #000}
+.identity-assist-review{display:grid;gap:7px;margin-top:8px;padding:10px;border:1px solid #3a4b70;border-radius:10px;background:#080d1a;line-height:1.4}
+.identity-assist-review p{margin:0;color:#c3cee4;font-size:.8rem;overflow-wrap:anywhere}
+.identity-assist-review ul{margin:0;padding-left:20px;color:#c3cee4;font-size:.8rem}
+.identity-assist-review li{margin:3px 0;overflow-wrap:anywhere}
+.identity-assist-review details{color:#c3cee4;font-size:.8rem}
+.identity-assist-review summary{min-height:36px;padding:7px 0;cursor:pointer;font-weight:700}
+.identity-assist-review pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#aab9d5;font-size:.74rem}
+.identity-assist-state strong{color:#ffe2a0}
+.identity-assist-certification{padding:7px;border-left:3px solid #e4ad43;background:#211b12;color:#ffe2a0!important}
+.identity-assist-coverage{color:#b7c8e3!important}
+.identity-assist-colors{display:grid;gap:4px}
+.identity-assist-colors>div{display:flex;flex-wrap:wrap;gap:0 4px;overflow-wrap:anywhere;font-weight:750;text-shadow:0 1px 2px #000}
+.identity-assist-colors .is-color-unknown{color:#d5deef;border-bottom:1px dashed #91a1bc}
 .result-review{display:flex;align-items:flex-start;gap:10px;min-height:46px;padding:10px 2px;color:#d8def1;line-height:1.4}
 .result-review input{width:22px;height:22px;flex:0 0 auto;accent-color:#2879ff}
 .result-card-footer{display:flex;gap:10px;flex-wrap:wrap}
@@ -291,3 +304,11 @@
 #runNumericReferenceProfileButton{width:100%;margin:8px 0}
 #numericEngineLab{border-color:#546b9b}
 #templateMatchingResults>.tm-field{margin:8px 0}
+
+.identity-point-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}
+.identity-point-row input{width:5rem;min-width:0}
+.identity-point-row button{min-height:36px}
+
+.identity-uncertain-windows figure{margin:6px 0}
+.identity-uncertain-windows figure>div{width:min(100%,220px);background-repeat:no-repeat;border:1px solid #53627d;border-radius:4px}
+.identity-uncertain-windows figcaption{color:#b7c8e3;font-size:.75rem}

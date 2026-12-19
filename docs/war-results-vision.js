@@ -46,6 +46,7 @@
   let locatorComparisonSummary = [];
   let laboratorySummary = [];
   const liveLabDiagnostics = new Map();
+  let identityPackFile=null, identitySelectedPack=null, identityPackLoading=false, identityExperimentResults=[];
   let zoneDrag = null;
 
   restoreDrafts();
@@ -66,6 +67,51 @@
     labEngineSelect.value = "identity";
     renderLaboratoryFields("identity");
     runRecognitionLaboratory().catch(showGlobalError);
+  });
+  $("#identityPackInput")?.addEventListener("change", async event => {
+    const select=$("#identityPackSelect"), message=$("#identityExperimentStatus");
+    identityPackFile=null; identitySelectedPack=null; identityPackLoading=false;
+    select.replaceChildren(new Option("Aucune", "")); select.disabled=true;
+    const file=event.target.files?.[0]; if(!file)return;
+    try {
+      if(file.size>32*1024*1024)throw new Error("Fichier de références supérieur à 32 Mio.");
+      const packs=JSON.parse(await file.text());
+      if(!Array.isArray(packs)||packs.length>100||packs.some(p=>!p||typeof p.id!=="string"||
+        !Array.isArray(p.references)||p.references.length>10000))throw new Error("Format de références invalide.");
+      if(event.target.files?.[0]!==file)return;
+      identityPackFile=file;
+      packs.forEach((p,i)=>select.add(new Option(p.id,String(i))));
+      const native=packs.filter(p=>p.references[0]?.font?.startsWith("Ultimus-"));
+      if(native.length>=2){
+        select.add(new Option("Progressif · natives Ultimus","progressive"));
+        packs.forEach((p,i)=>{
+          if(!p.references[0]?.font?.startsWith("Ultimus-"))
+            select.add(new Option("Progressif + "+p.id,"progressive:"+i));
+        });
+      }
+      select.disabled=false; message.textContent="Références chargées localement. Choisis une police pour le classement visuel.";
+    } catch(error) { message.textContent=errorMessage(error); }
+  });
+  $("#identityPackSelect")?.addEventListener("change", async event=>{
+    const file=identityPackFile, index=event.target.value, message=$("#identityExperimentStatus");
+    identitySelectedPack=null;
+    if(index===""||!file){identityPackLoading=false;updateLaboratoryControls();return;}
+    identityPackLoading=true;updateLaboratoryControls();
+    try {
+      const packs=JSON.parse(await file.text());
+      const pack=index.startsWith("progressive")?
+        [...packs.filter(p=>p.references[0]?.font?.startsWith("Ultimus-")).slice(0,3),
+          ...(index.includes(":")?[packs[Number(index.split(":")[1])]]:[])] : [packs[Number(index)]];
+      if(identityPackFile===file&&event.target.value===index){
+        identitySelectedPack=pack.filter(Boolean); message.textContent="Références sélectionnées en mémoire locale.";
+      }
+    } catch(error) { message.textContent=errorMessage(error); }
+    finally { identityPackLoading=false;updateLaboratoryControls(); }
+  });
+  $("#runIdentityExperiment")?.addEventListener("click", () => runIdentityExperiment().catch(showGlobalError));
+  $("#exportIdentityExperiment")?.addEventListener("click", () => {
+    if(identityExperimentResults.length)download({kind:"private-identity-experiment",version:1,
+      results:identityExperimentResults},"identity-experiment-private.json");
   });
   labFields.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-lab-select]"); if (!button) return;
@@ -292,6 +338,8 @@
     runLabButton.disabled = analyzing || !fields.length || !records.some((record) => record.file);
     const identityButton = $("#runIdentityEngineLabButton");
     if (identityButton) identityButton.disabled = analyzing || !records.some((record) => record.file);
+    const experimentButton=$("#runIdentityExperiment");
+    if(experimentButton)experimentButton.disabled=analyzing||identityPackLoading||!records.some(record=>record.file);
     numericLocalizationButton.disabled = analyzing || labEngineSelect.value !== "numeric" || !fields.length || !records.some((record) => record.file);
     const hasEngineDiagnostics = laboratorySummary.some((entry) => entry.engine === labEngineSelect.value);
     $("#copyLabJsonButton").disabled = !hasEngineDiagnostics;
@@ -706,6 +754,53 @@
     $("#scoreLocatorStatus").textContent = "Diagnostics de localisation des scores effacés."; updateLaboratoryControls();
   }
 
+  async function runIdentityExperiment() {
+    if(analyzing)return;
+    const pending=records.filter(record=>record.file);
+    if(!pending.length)return;
+    const packs=Array.isArray(identitySelectedPack)?identitySelectedPack:identitySelectedPack?[identitySelectedPack]:[];
+    const message=$("#identityExperimentStatus"), output=$("#identityExperimentResults");
+    identityExperimentResults=[]; output.textContent=""; analyzing=true; updateLaboratoryControls();
+    $("#exportIdentityExperiment").disabled=true;
+    const started=performance.now();
+    let trial=null;
+    try {
+      const model=$("#identityOcrModelInput")?.files?.[0];
+      if(model)trial=await WarResultsVisionEngine.createIdentityOcrTrial(model);
+      for(const record of pending)for(const field of ["localAlliance","opponentAlliance"]){
+        message.textContent=record.fileName+" — "+LABELS[field]+"…";
+        try {
+          let locator=await WarResultsVisionEngine.locateIdentityExperiment(record.file,field);
+          let proposal,selection=null;
+          if($("#identityCropEvidence")?.checked){
+            const result=await WarResultsVisionEngine.selectIdentityCrop(record.file,field,locator,trial);
+            locator=result.locator;proposal=result.proposal;selection=result.selection;
+          } else proposal=trial?await WarResultsVisionEngine.analyzeIdentityTrial(record.file,field,locator.rect,trial):
+            await WarResultsVisionEngine.analyzeField(record.file,field,locator.rect);
+          const item={file:record.fileName,field,locator,ocr:{value:proposal.value,confidence:proposal.confidence,
+            alternatives:proposal.alternatives,richName:proposal.richName,colorUncertain:proposal.colorUncertain,
+            diagnostics:proposal.identityDiagnostics},cropSelection:selection};
+          if(packs.length){
+            const t=performance.now();
+            item.visual=await WarResultsVisionEngine.rankIdentityExperiment(record.file,locator.rect,proposal,packs,trial);
+            item.visualMs=Math.round(performance.now()-t);
+          }
+          identityExperimentResults.push(item);
+        } catch(error) { identityExperimentResults.push({file:record.fileName,field,error:errorMessage(error)}); }
+        output.textContent=JSON.stringify(identityExperimentResults.map(r=>({file:r.file,field:r.field,
+          rect:r.locator?.rect,baseline:r.locator?.baseline,ocr:r.ocr?.value,visual:r.visual?.ranked?.slice(0,3),
+          suggestion:r.visual?.suggestion,visualMs:r.visualMs,cropSelection:r.cropSelection,error:r.error})),null,2);
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      message.textContent="Essai terminé en "+Math.round(performance.now()-started)+" ms. Aucune correction automatique.";
+    } finally {
+      if(trial)try { await trial.release(); } catch(_) {}
+      try { await WarResultsVisionEngine.release(); } catch(_) {}
+      analyzing=false; updateLaboratoryControls();
+      $("#exportIdentityExperiment").disabled=!identityExperimentResults.length;
+    }
+  }
+
   async function runRecognitionLaboratory() {
     if (analyzing) return;
     const engine = labEngineSelect.value, fields = selectedLabFields();
@@ -975,7 +1070,7 @@
       <p class="result-status">Clé de rapprochement de l’adversaire : <strong class="match-key-value">${escapeHtml(WarResultsVisionData.toMatchKey(r.values.opponentAlliance) || "—")}</strong> (aucun rapprochement automatique)</p>
       ${diag}
       <label class="result-review"><input type="checkbox" data-confirm="${r.id}" ${r.confirmed ? "checked" : ""}> J’ai comparé les huit champs, y compris la date, à mes informations de guerre.</label>
-      <div class="result-card-footer"><button class="primary-button" data-action="validate" data-id="${r.id}" ${r.state === "analyzing" ? "disabled" : ""}>Valider cette fiche localement</button><button class="secondary-button" data-action="export-one" data-id="${r.id}" ${r.state !== "validated" ? "disabled" : ""}>Télécharger cette fiche (.json)</button></div>
+      <div class="result-card-footer"><button class="primary-button" data-action="validate" data-id="${r.id}" ${r.state === "analyzing" ? "disabled" : ""}>Valider cette fiche localement</button><button class="secondary-button" data-action="export-one" data-id="${r.id}" ${r.state !== "validated" ? "disabled" : ""}>Télécharger cette fiche (.json)</button><button class="secondary-button" data-action="export-identity-review" data-id="${r.id}" ${!r.file || !r.identityReviewInitial ? "disabled" : ""}>Exporter la revue Identité privée</button></div>
     </article>`;
   }
 
@@ -988,12 +1083,14 @@
     let control = kind === "select" ? `<select data-field="${key}" data-id="${r.id}" aria-label="${label}"><option value="">À vérifier</option><option value="win" ${value === "win" ? "selected" : ""}>Victoire LoSP</option><option value="loss" ${value === "loss" ? "selected" : ""}>Défaite LoSP</option></select>` : `<input data-field="${key}" data-id="${r.id}" type="text" value="${escapeAttr(value)}" ${kind === "numeric" ? `inputmode="numeric" pattern="[0-9]*" maxlength="${key.includes("Score") ? 6 : 4}" autocomplete="off"` : `autocomplete="off" autocapitalize="off"`} aria-label="${label}">`;
     const alternatives = meta.alternatives?.length ? `<div class="field-proposals" aria-label="Propositions OCR">${[...new Set(meta.alternatives)].map((v) => `<button type="button" data-action="choose" data-id="${r.id}" data-field="${key}" data-value="${escapeAttr(v)}">Utiliser « ${escapeHtml(v)} »</button>`).join("")}</div>` : "";
     const richSegments = meta.richName?.schemaVersion === 1 && Array.isArray(meta.richName.segments) ? meta.richName.segments : [];
-    const richPreview = kind === "text" && key.endsWith("Alliance") && value && !r.corrected.includes(key) && !meta.manuallyEdited && !meta.uncertain && !meta.colorUncertain && richSegments.some((segment) => /^#[0-9a-f]{6}$/i.test(String(segment.color || "")))
+    const richPreview = kind === "text" && key.endsWith("Alliance") && value && !window.WarResultsIdentityAssistModel && !r.corrected.includes(key) && !meta.manuallyEdited && !meta.uncertain && !meta.colorUncertain && richSegments.some((segment) => /^#[0-9a-f]{6}$/i.test(String(segment.color || "")))
       ? `<div class="identity-color-preview" aria-label="Couleurs estimées du nom"><span>Couleurs estimées</span>${richSegments.map((segment) => `<span${/^#[0-9a-f]{6}$/i.test(String(segment.color || "")) ? ` style="color:${segment.color}"` : ""}>${escapeHtml(segment.text || "")}</span>`).join("")}</div>` : "";
     const rereadProposal = meta.ocrProposal ? `<div class="field-proposals"><small>Nouvelle lecture de la zone : ${escapeHtml(meta.ocrProposal)}${meta.ocrProposalConfidence != null ? ` (${Math.round(meta.ocrProposalConfidence)} %)` : ""}</small><button type="button" data-action="accept-reread" data-id="${r.id}" data-field="${key}">Utiliser cette proposition</button></div>` : "";
     const zone = r.analysis?.zones?.[key];
     const evidence = zone ? `<div class="zone-evidence"><div class="zone-crop-comparison"><figure><img src="${zone.sourcePreview || zone.preview}" alt="Découpe originale de ${label}" loading="lazy"><figcaption>Capture originale</figcaption></figure><figure><img src="${zone.preview}" alt="Traitement réellement lu pour ${label}" loading="lazy"><figcaption>Image utilisée par la lecture</figcaption></figure></div><small>Localisation : ${escapeHtml(zone.method)} · ${zone.geometryConfidence || "non évaluée"}<br>Lecture : ${escapeHtml(zone.ocrMethod || "lecture ciblée")} · ${zone.rect.width}×${zone.rect.height} px · disposition ${zone.layout}</small><details><summary>Agrandir les découpes</summary><div class="zone-crop-comparison"><img class="zone-crop-large" src="${zone.sourcePreview || zone.preview}" alt="Découpe originale agrandie ${label}" loading="lazy"><img class="zone-crop-large" src="${zone.preview}" alt="Traitement OCR agrandi ${label}" loading="lazy"></div></details><button type="button" data-action="select-zone" data-id="${r.id}" data-field="${key}">Sélectionner cette zone</button><button type="button" data-action="reread-field" data-id="${r.id}" data-field="${key}">Relancer l’OCR de ce champ</button></div>` : `<small class="zone-not-found">Zone indisponible — vérifie le cadrage avant toute saisie.</small>`;
-    return `<div class="result-field is-${state}" data-field-wrap="${key}"><span>${label}</span>${control}${richPreview}<small class="field-state">${statusText}</small>${help ? `<small>${help}</small>` : ""}${alternatives}${rereadProposal}${evidence}</div>`;
+    const identityAssist = kind === "text" && key.endsWith("Alliance") && window.WarResultsIdentityAssistModel
+      ? window.WarResultsIdentityAssistModel.renderReviewHtml(r, key) : "";
+    return `<div class="result-field is-${state}" data-field-wrap="${key}"><span>${label}</span>${control}${richPreview}<small class="field-state">${statusText}</small>${help ? `<small>${help}</small>` : ""}${alternatives}${rereadProposal}${evidence}${identityAssist}</div>`;
   }
 
   function onEdit(event) {
@@ -1053,6 +1150,10 @@
           for (const key of record.corrected) if (previousFields[key]?.manuallyEdited) record.fields[key] = previousFields[key];
           record.confirmed = false;
           record.analysis = result;
+          if (window.WarResultsIdentityAssistModel) {
+            record.identityReviewInitial = Object.fromEntries(["localAlliance", "opponentAlliance"].map(key =>
+              [key, window.WarResultsIdentityAssistModel.snapshot(record, key, result)]));
+          }
           record.rawText = result.rawText;
           record.warnings = result.warnings;
           record.state = "review";
@@ -1233,6 +1334,20 @@
     const action = button.dataset.action;
     if (action === "remove") { if (record.url) URL.revokeObjectURL(record.url); records = records.filter((r) => r !== record); saveDrafts(); render(); return; }
     if (action === "analyze-one") { if (record.corrected.length && !confirm("Relancer l’OCR mettra à jour les propositions et conservera les valeurs corrigées manuellement. Continuer ?")) return; status.textContent = `Relance de l’analyse de ${record.fileName}…`; analyzePending(record.id).catch(showGlobalError); return; }
+    if (action === "replace-identity-point") {
+      const field = button.dataset.field;
+      if (!["localAlliance", "opponentAlliance"].includes(field) || !window.WarResultsIdentityAssistModel) return;
+      const replacement = button.closest(".identity-point-row")?.querySelector("input")?.value;
+      if (replacement == null) return;
+      const value = window.WarResultsIdentityAssistModel.replaceCodePoint(record.values[field], Number(button.dataset.index), replacement);
+      record.values[field] = value;
+      record.fields[field] = { ...record.fields[field], value, alternatives: [], uncertain: true, manuallyEdited: true };
+      if (!record.corrected.includes(field)) record.corrected.push(field);
+      record.state = "review"; record.confirmed = false; saveDrafts(); render(); return;
+    }
+    if (action === "export-identity-review") {
+      exportIdentityReview(record).catch(showGlobalError); return;
+    }
     if (action === "choose") {
       record.values[button.dataset.field] = button.dataset.value;
       record.fields[button.dataset.field] = { ...record.fields[button.dataset.field], value: button.dataset.value, alternatives: [], uncertain: true, manuallyEdited: true };
@@ -1350,6 +1465,16 @@
     record.state = "validated"; saveDrafts(); render(); status.textContent = "Fiche validée sur cet appareil seulement. Aucune publication n’a eu lieu.";
   }
 
+  async function exportIdentityReview(record) {
+    if (!record.file || !record.identityReviewInitial || !window.WarResultsIdentityAssistModel) return;
+    if (!globalThis.crypto?.subtle) throw new Error("Le calcul SHA-256 nécessite un contexte sécurisé.");
+    const digest = await crypto.subtle.digest("SHA-256", await record.file.arrayBuffer());
+    const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const payload = window.WarResultsIdentityAssistModel.reviewExport(record, sha256);
+    download(payload, `${safeName(record.fileName)}-identity-review-private.json`);
+    status.textContent = "Revue Identité exportée sur cet appareil. Aucune publication n’a eu lieu.";
+  }
+
   function exportValidated() {
     const payload = { schemaVersion: "1.0.0", status: "validated-locally-not-published", records: records.filter(r => r.state === "validated").map(r => r.output) };
     if (!payload.records.length) return;
@@ -1371,7 +1496,7 @@
   }
 
   function saveDrafts() {
-    try { sessionStorage.setItem(KEY, JSON.stringify(records.map(r => ({ fileName: r.fileName, state: r.state, output: r.output || null, values: r.values, fields: r.fields, date: r.date, corrected: r.corrected, zoneOverrides: r.zoneOverrides || {}, confirmed: false, analysis: r.analysis ? { metrics: r.analysis.metrics, warnings: r.analysis.warnings } : null, rawText: r.rawText, warnings: r.warnings })))); }
+    try { sessionStorage.setItem(KEY, JSON.stringify(records.map(r => ({ fileName: r.fileName, state: r.state, output: r.output || null, values: r.values, fields: r.fields, date: r.date, corrected: r.corrected, identityReviewInitial: r.identityReviewInitial || null, zoneOverrides: r.zoneOverrides || {}, confirmed: false, analysis: r.analysis ? { metrics: r.analysis.metrics, warnings: r.analysis.warnings } : null, rawText: r.rawText, warnings: r.warnings })))); }
     catch (_) { status.textContent = "Espace de brouillon temporaire saturé; les données restent dans cette page. N’efface pas la page avant export local."; }
   }
   function restoreDrafts() {

@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>MSF War Results Vision</title>
   <link rel="stylesheet" href="./war-counter-lab.css?v=r7-entry-5">
-  <link rel="stylesheet" href="./war-results-vision.css?v=6.9-three-engine-lab">
+  <link rel="stylesheet" href="./war-results-vision.css?v=7.1-identity-review">
   <link rel="stylesheet" href="./war-results-numeric-library.css?v=2.4.0-morphology-v1-5">
 </head>
 <body>
@@ -49,6 +49,20 @@
         <summary>Moteur Identité — alliances</summary>
         <p class="muted">Le laboratoire réutilise le localisateur proportionnel et <code>WarResultsIdentityEngine.analyzeRegion</code> par le parcours existant de zones manuelles. Les deux noms sont testés seuls; l’analyse complète et l’enregistrement restent inactifs.</p>
         <button id="runIdentityEngineLabButton" class="secondary-button" type="button" disabled>Tester les deux noms d’alliance</button>
+        <details>
+          <summary>Localisation et classement visuel expérimentaux</summary>
+          <p>Essai réservé aux résultats de guerre. Les références typographiques choisies restent dans ce navigateur.</p>
+          <label>Modèle OCR rapide local (facultatif, eng.traineddata non compressé)<input id="identityOcrModelInput" type="file" accept=".traineddata"></label>
+          <small>Ce choix active le modèle tessdata_fast et le redimensionnement déterministe uniquement pour cet essai Identité. Le fichier reste sur l’appareil.</small>
+          <label><input id="identityCropEvidence" type="checkbox"> Comparer les recadrages incertains avec les preuves OCR</label>
+          <label>Références privées JSON (facultatif)<input id="identityPackInput" type="file" accept=".json,application/json"></label>
+          <label>Police de comparaison<select id="identityPackSelect" disabled><option value="">Aucune</option></select></label>
+          <small>Le mode progressif utilise au plus trois polices natives et une référence complémentaire choisie localement.</small>
+          <button id="runIdentityExperiment" class="secondary-button" type="button" disabled>Comparer les zones et lire les noms</button>
+          <button id="exportIdentityExperiment" class="secondary-button" type="button" disabled>Exporter les diagnostics privés</button>
+          <p id="identityExperimentStatus" role="status" aria-live="polite"></p>
+          <pre id="identityExperimentResults"></pre>
+        </details>
         <progress id="labProgress" max="100" value="0" hidden></progress>
         <p id="labStatus" class="analysis-status" role="status" aria-live="polite"></p>
         <div id="labResults" class="lab-results"></div>
@@ -273,8 +287,15 @@
   <script src="./war-results-ocr-experiment.js?v=0.5.0-glyph-alignment" defer></script>
   <script src="./war-results-locator-comparison-store.js?v=1.3.0" defer></script>
   <script src="./war-results-identity-engine.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-localization.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-hypotheses.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-historical-visual.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-multifont.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-pixels.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-crop-review.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-visual-ranking.js?v=1.0.0" defer></script>
   <script src="./war-results-result-engine.js?v=1.0.0" defer></script>
-  <script src="./war-results-vision-engine.js?v=6.8-campaign-resource-recovery" defer></script>
+  <script src="./war-results-vision-engine.js?v=6.10-identity-ocr-trial" defer></script>
   <script src="./war-results-vision-data.js?v=2-rich-name" defer></script>
   <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
   <script src="./war-results-template-matching.js?v=1.0.3-deduplicated-previews" defer></script>
@@ -282,7 +303,8 @@
   <script src="./war-results-template-matching-thresholds.js?v=1.2.0-field-thresholds" defer></script>
   <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
   <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
-  <script src="./war-results-vision.js?v=5.7-independent-identity-lab" defer></script>
+  <script src="./war-results-identity-assist-model.js?v=1.1.0-private-review" defer></script>
+  <script src="./war-results-vision.js?v=6.0-identity-ocr-trial" defer></script>
 </body>
 </html>
 

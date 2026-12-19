@@ -1,0 +1,123 @@
+name: Identity experimental qualification
+on:
+  push:
+    branches:
+      - work/identity-engine-unicode-color-audit
+    paths:
+      - .github/workflows/identity-experimental-qualification.yml
+      - docs/war-results-identity-engine.js
+      - docs/war-results-identity-hypotheses.js
+      - docs/war-results-identity-assist-model.js
+      - docs/war-results-identity-localization.js
+      - docs/war-results-identity-visual-ranking.js
+      - docs/war-results-identity-historical-visual.js
+      - docs/war-results-identity-multifont.js
+      - docs/war-results-identity-pixels.js
+      - docs/war-results-identity-crop-review.js
+      - docs/war-results-identity-qualification-lock-v3.json
+      - docs/war-results-vision-engine.js
+      - docs/war-results-vision.html
+      - docs/war-results-vision.css
+      - docs/war-results-vision.js
+      - experiments/war-result-recognition/tests/war-results-identity*.test.cjs
+      - experiments/war-result-recognition/tools/benchmark_identity*.cjs
+      - experiments/war-result-recognition/tools/prepare_identity_local_v5_inputs.py
+      - experiments/war-result-recognition/tools/qualify_identity_browser.mjs
+      - experiments/war-result-recognition/tools/qualify_identity_review_browser.cjs
+      - experiments/war-result-recognition/tools/identity-*.py
+      - experiments/war-result-recognition/tools/identity-*.cjs
+      - experiments/war-result-recognition/tools/render_private_glyph_input_audit.py
+      - experiments/war-result-recognition/tools/supervised-glyph-replay.cjs
+      - experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs
+      - experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs
+      - experiments/war-result-recognition/tools/glyph-descriptor-ranking-study.cjs
+      - experiments/war-result-recognition/tools/README-identity.md
+      - docs/war-results-identity-engine-audit.md
+permissions:
+  contents: read
+jobs:
+  identity-node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run exact experimental Node tests
+        run: |
+          node --test experiments/war-result-recognition/tests/war-results-identity*.test.cjs
+      - name: Syntax-check glyph reference research tools
+        run: |
+          node --check experiments/war-result-recognition/tools/supervised-glyph-replay.cjs
+          node --check experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs
+          node --check experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs
+          node --check experiments/war-result-recognition/tools/glyph-descriptor-ranking-study.cjs
+          node --check experiments/war-result-recognition/tools/identity-reference-candidate-groups.cjs
+          node --check experiments/war-result-recognition/tools/identity-reference-preselection-study.cjs
+          node --check experiments/war-result-recognition/tools/identity-equal-group-ranking.cjs
+          node --check experiments/war-result-recognition/tools/qualify_identity_review_browser.cjs
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-render-color-space-ablation.py experiments/war-result-recognition/tools/identity-render-study-test.py experiments/war-result-recognition/tools/identity-render-sequence-study.py experiments/war-result-recognition/tools/identity-private-capture-inventory.py experiments/war-result-recognition/tools/identity-render-ranking-ablation.py
+          node --check docs/war-results-identity-assist-model.js
+          node --check docs/war-results-identity-hypotheses.js
+          node --check docs/war-results-identity-localization.js
+          node --check docs/war-results-identity-visual-ranking.js
+          node --check docs/war-results-identity-historical-visual.js
+          node --check docs/war-results-identity-multifont.js
+          node --check docs/war-results-identity-pixels.js
+          node --check docs/war-results-identity-crop-review.js
+          node --check experiments/war-result-recognition/tools/identity-model-benchmark.cjs
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-model-{benchmark,summary}.py
+          node --check experiments/war-result-recognition/tools/identity-multifont-browser.cjs
+          node --check experiments/war-result-recognition/tools/identity-multifont-runner.cjs
+          node --check experiments/war-result-recognition/tools/identity-ocr-pixel-runner.cjs
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-{multifont-browser,multifont-benchmark,ocr-pixel-replay,ocr-coverage-diagnosis}.py
+          node --check experiments/war-result-recognition/tools/identity-functional-browser-replay.cjs
+          node --check docs/war-results-vision-engine.js
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-{localization-study,outline-qualification,unity-font-references,unity-typography-audit,visual-ranking-reference}.py
+          node --check experiments/war-result-recognition/tools/identity-real-ocr-browser.cjs
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-{hypothesis-diagnosis,iterative-hypotheses,focused-ocr,private-preview,color-assignment-stability,font-coverage}.py
+          node --check docs/war-results-vision.js
+      - name: Package reproducible source only (no fonts or screenshots)
+        if: always()
+        run: |
+          mkdir -p identity-qualification
+          git rev-parse HEAD > identity-qualification/commit.txt
+          git archive HEAD package.json docs/war-results-identity-engine.js docs/war-results-identity-assist-model.js docs/war-results-vision.html docs/war-results-vision.css docs/war-results-vision.js experiments/war-result-recognition/tests/war-results-identity-engine.test.cjs experiments/war-result-recognition/tests/war-results-identity-glyphs.test.cjs experiments/war-result-recognition/tests/war-results-identity-reconstruction.test.cjs experiments/war-result-recognition/tests/war-results-identity-words.test.cjs experiments/war-result-recognition/tests/war-results-identity-local-v5.test.cjs experiments/war-result-recognition/tests/war-results-identity-v5-consensus.test.cjs experiments/war-result-recognition/tests/war-results-identity-cache.test.cjs experiments/war-result-recognition/tests/war-results-identity-assist.test.cjs experiments/war-result-recognition/tests/war-results-identity-reference-candidates.test.cjs experiments/war-result-recognition/tools/benchmark_identity_words.cjs experiments/war-result-recognition/tools/benchmark_identity_pack.cjs experiments/war-result-recognition/tools/benchmark_identity_masks.cjs experiments/war-result-recognition/tools/benchmark_identity_library_sets.cjs experiments/war-result-recognition/tools/benchmark_identity_composites.cjs experiments/war-result-recognition/tools/benchmark_identity_traversing.cjs experiments/war-result-recognition/tools/benchmark_identity_names.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5.cjs experiments/war-result-recognition/tools/benchmark_identity_local_v5_consensus.cjs experiments/war-result-recognition/tools/extract_identity_pack.py experiments/war-result-recognition/tools/prepare_identity_local_v5_inputs.py experiments/war-result-recognition/tools/qualify_identity_browser.mjs experiments/war-result-recognition/tools/identity-glyph-input-audit.py experiments/war-result-recognition/tools/identity-adaptive-ranking-row-ablation.py experiments/war-result-recognition/tools/identity-war-result-roi-probe.py experiments/war-result-recognition/tools/identity-manual-segmentation-benchmark.cjs experiments/war-result-recognition/tools/identity-shear-targeted-glyphs.cjs experiments/war-result-recognition/tools/render_private_glyph_input_audit.py experiments/war-result-recognition/tools/supervised-glyph-replay.cjs experiments/war-result-recognition/tools/sdf-synthetic-transform-study.cjs experiments/war-result-recognition/tools/empirical-glyph-reference-study.cjs experiments/war-result-recognition/tools/glyph-descriptor-ranking-study.cjs experiments/war-result-recognition/tools/identity-reference-candidate-groups.cjs experiments/war-result-recognition/tools/identity-reference-preselection-study.cjs experiments/war-result-recognition/tools/identity-equal-group-ranking.cjs experiments/war-result-recognition/tools/identity-render-sequence-study.py experiments/war-result-recognition/tools/identity-private-capture-inventory.py experiments/war-result-recognition/tools/identity-render-ranking-ablation.py experiments/war-result-recognition/tools/qualify_identity_review_browser.cjs experiments/war-result-recognition/tests/war-results-identity-equal-group.test.cjs experiments/war-result-recognition/tools/identity-render-color-space-ablation.py experiments/war-result-recognition/tools/identity-render-study-test.py docs/war-results-identity-hypotheses.js experiments/war-result-recognition/tools/identity-hypothesis-diagnosis.py experiments/war-result-recognition/tools/identity-iterative-hypotheses.py experiments/war-result-recognition/tools/identity-focused-ocr.py experiments/war-result-recognition/tools/identity-proposal-parity.cjs experiments/war-result-recognition/tools/identity-private-preview.py experiments/war-result-recognition/tools/identity-real-ocr-browser.cjs experiments/war-result-recognition/tests/war-results-identity-hypotheses.test.cjs docs/war-results-identity-qualification-privee.md experiments/war-result-recognition/tools/identity-color-assignment-stability.py experiments/war-result-recognition/tools/identity-font-coverage.py docs/war-results-identity-localization.js docs/war-results-identity-visual-ranking.js docs/war-results-vision-engine.js experiments/war-result-recognition/tests/war-results-identity-experiment.test.cjs experiments/war-result-recognition/tools/identity-localization-geometry.cjs experiments/war-result-recognition/tools/identity-localization-study.py experiments/war-result-recognition/tools/identity-outline-qualification.py experiments/war-result-recognition/tools/identity-unity-font-references.py experiments/war-result-recognition/tools/identity-unity-typography-audit.py experiments/war-result-recognition/tools/identity-visual-ranking-reference.py > identity-qualification/source.tar
+          sha256sum identity-qualification/source.tar > identity-qualification/sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: identity-qualification-source
+          path: identity-qualification/
+          retention-days: 7
+  identity-research-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline research dependencies
+        run: python -m pip install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
+      - name: Test synthetic rendering, alignment and color diagnostics
+        run: python experiments/war-result-recognition/tools/identity-render-study-test.py
+  identity-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: mcr.microsoft.com/playwright:v1.54.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser test dependencies
+        run: npm install --no-save --package-lock=false playwright@1.54.0 tesseract.js@5.0.0 tesseract.js-core@5.0.0 @tesseract.js-data/eng@1.0.0
+      - name: Run synthetic engine qualification in Chromium and WebKit
+        run: |
+          node experiments/war-result-recognition/tools/qualify_identity_browser.mjs
+          node experiments/war-result-recognition/tools/qualify_identity_review_browser.cjs
+      - name: Run real OCR of a synthetic image in both browsers
+        run: |
+          node experiments/war-result-recognition/tools/identity-real-ocr-browser.cjs --tessdata node_modules/@tesseract.js-data/eng/4.0.0/eng.traineddata.gz

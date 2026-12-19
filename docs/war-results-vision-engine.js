@@ -20,7 +20,8 @@
     if (workerPromise) return workerPromise;
     workerPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/tesseract.min.js";
+      script.src = window.WarResultsOcrAssets?.scriptPath ||
+        "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/tesseract.min.js";
       script.onload = resolve;
       script.onerror = () => { workerPromise = null; reject(new Error("Chargement Tesseract impossible. Vérifie la connexion et réessaie.")); };
       document.head.appendChild(script);
@@ -45,12 +46,14 @@
     await loadScript();
     activeProgress({ status: "Démarrage du Worker; chargement WASM et du modèle OCR…", progress: .06 });
     try {
+      const localAssets = window.WarResultsOcrAssets;
       worker = await window.Tesseract.createWorker("eng", 1, {
         logger: (message) => activeProgress({ status: readableWorkerStatus(message.status), progress: message.progress }),
-        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js",
-        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
-        langPath: "https://tessdata.projectnaptha.com/4.0.0",
-        cacheMethod: "write", gzip: true
+        workerPath: localAssets?.workerPath || "https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js",
+        corePath: localAssets?.corePath || "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",
+        langPath: localAssets?.langPath || "https://tessdata.projectnaptha.com/4.0.0",
+        ...(localAssets ? {workerBlobURL:false} : {}),
+        cacheMethod: localAssets ? "none" : "write", gzip: true
       });
     } catch (error) {
       worker = null;
@@ -489,6 +492,177 @@
       return { rect, dimensions: { width: source.width, height: source.height }, method: localized.method, layout: localized.layout,
         geometryConfidence: localized.zones.geometryConfidence || "fallback", anchorsFound: localized.anchorsFound };
     } finally { source.close?.(); }
+  }
+
+  // Explicit laboratory action. The proportional locator and production
+  // analysis remain unchanged. The sampled canvas is released immediately.
+  async function locateIdentityExperiment(file, field) {
+    if (!["localAlliance","opponentAlliance"].includes(field) || !window.WarResultsIdentityLocalization)
+      throw new Error("Localisateur expérimental Identité indisponible.");
+    const baseline = await locateLaboratoryField(file, field);
+    const source = await decode(file);
+    let canvas;
+    try {
+      const scale = Math.min(1, 800/source.width);
+      canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(source.width*scale));
+      canvas.height = Math.max(1, Math.round(source.height*scale));
+      const ctx = canvas.getContext("2d",{willReadFrequently:true});
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      const sx=canvas.width/source.width, sy=canvas.height/source.height;
+      const scaleRect=(r,x,y)=>({x:Math.round(r.x*x),y:Math.round(r.y*y),
+        width:Math.max(1,Math.round(r.width*x)),height:Math.max(1,Math.round(r.height*y))});
+      const geometry=window.WarResultsIdentityLocalization.war(ctx.getImageData(0,0,canvas.width,canvas.height),
+        field==="localAlliance"?"local":"opponent",scaleRect(baseline.rect,sx,sy));
+      return {...baseline, baseline:baseline.rect, rect:normalizeRect(scaleRect(geometry.selected,1/sx,1/sy),source.width,source.height),
+        hypotheses:geometry.hypotheses.map(r=>normalizeRect(scaleRect(r,1/sx,1/sy),source.width,source.height)),
+        experimentalGeometry:{method:geometry.method,uncertain:true,crest:geometry.crest}};
+    } finally { if(canvas)canvas.width=canvas.height=1; source.close?.(); }
+  }
+
+  // A separate worker keeps the optional Identity model away from Numeric and Result.
+  async function createIdentityOcrTrial(file) {
+    const pixels=window.WarResultsIdentityPixels;
+    if(!pixels||!file||file.size!==4113088||!window.crypto?.subtle)
+      throw new Error("Modèle tessdata_fast local non compressé et contexte HTTPS requis.");
+    const data=new Uint8Array(await file.arrayBuffer());
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),
+      b=>b.toString(16).padStart(2,"0")).join("");
+    if(hash!=="7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2")
+      throw new Error("Empreinte du modèle tessdata_fast inconnue.");
+    await loadScript();
+    const assets=window.WarResultsOcrAssets;
+    const workerUrl=new URL(assets?.workerPath||"https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js",location.href).href;
+    const coreUrl=new URL(assets?.corePath||"https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",location.href).href;
+    const modelUrl=URL.createObjectURL(file),modelPath=location.origin+"/__identity_local_model__/eng.traineddata";
+    // Tesseract.js v5 cannot initialize a named language from a byte array.
+    // The isolated worker serves this one model from the local File object.
+    const wrapper=`const originalFetch=self.fetch.bind(self);
+      self.fetch=(url,...args)=>String(url)===${JSON.stringify(modelPath)}
+        ?originalFetch(${JSON.stringify(modelUrl)}):originalFetch(url,...args);
+      importScripts(${JSON.stringify(workerUrl)});`;
+    const wrapperUrl=URL.createObjectURL(new Blob([wrapper],{type:"text/javascript"}));
+    const cleanup=()=>{URL.revokeObjectURL(wrapperUrl);URL.revokeObjectURL(modelUrl);};
+    let engine;
+    try {
+      engine=await window.Tesseract.createWorker("eng",1,{workerPath:wrapperUrl,corePath:coreUrl,
+        langPath:location.origin+"/__identity_local_model__",workerBlobURL:false,cacheMethod:"none",gzip:false});
+    } catch(error) {cleanup();throw error;}
+    return {
+      async read(source,rect,psm,gray=false) {
+        if(rect.width*rect.height>500000||rect.width*2>4096||rect.height*2>1024)
+          throw new Error("Zone trop grande pour le redimensionnement déterministe.");
+        const original=crop(source,rect,1,false);
+        let output;
+        try {
+          const input=original.getContext("2d",{willReadFrequently:true}).getImageData(0,0,original.width,original.height);
+          const enlarged=pixels.resize2(input);
+          if(gray)for(let i=0;i<enlarged.data.length;i+=4){
+            const g=.299*enlarged.data[i]+.587*enlarged.data[i+1]+.114*enlarged.data[i+2];
+            enlarged.data[i]=enlarged.data[i+1]=enlarged.data[i+2]=Math.max(0,Math.min(255,Math.round((g-127.5)*1.7+127.5)));
+          }
+          output=document.createElement("canvas");output.width=enlarged.width;output.height=enlarged.height;
+          output.getContext("2d",{willReadFrequently:true}).putImageData(new ImageData(enlarged.data,enlarged.width,enlarged.height),0,0);
+          await engine.setParameters({tessedit_pageseg_mode:String(psm),preserve_interword_spaces:"1",
+            tessedit_char_whitelist:"",user_defined_dpi:"300"});
+          return await engine.recognize(output);
+        } finally {original.width=original.height=1;if(output)output.width=output.height=1;}
+      },
+      async release(){try {await engine.terminate();} finally {cleanup();}},
+      method:"tessdata-fast-explicit-bicubic-v1"
+    };
+  }
+
+  async function analyzeIdentityTrial(file,field,rect,trial) {
+    if(!["localAlliance","opponentAlliance"].includes(field)||!trial)throw new Error("Essai Identité invalide.");
+    const source=await decode(file);
+    try {
+      const safe=normalizeRect(rect,source.width,source.height);
+      const identity=await IDENTITY_ENGINE.analyzeRegion(source,safe,(_,psm)=>trial.read(source,safe,psm),
+        {side:field==="localAlliance"?"local":"opponent"});
+      return {field,value:identity.text,confidence:identity.confidence,uncertain:identity.uncertain,
+        source:"identity-ocr-trial",colorUncertain:identity.colorUncertain,alternatives:identity.alternatives,
+        normalizedName:identity.normalizedName,richName:identity.richName,symbols:identity.symbols,
+        identityUncertainty:identity.uncertainty,identityDiagnostics:{...identity.diagnostics,trial:trial.method},rect:safe};
+    } finally {source.close?.();}
+  }
+
+  async function selectIdentityCrop(file,field,locator,trial=null) {
+    const policy=window.WarResultsIdentityCropReview;
+    if(!policy)throw new Error("Comparaison des recadrages indisponible.");
+    const unique=[],seen=new Set();
+    for(const rect of [locator.rect,...(locator.hypotheses||[])]){
+      if(!rect)continue;
+      const key=[rect.x,rect.y,rect.width,rect.height].join(",");
+      if(!seen.has(key)){seen.add(key);unique.push(rect);}
+    }
+    const reads=[],proposals=[];
+    for(const rect of unique.slice(0,3)){
+      const proposal=trial?await analyzeIdentityTrial(file,field,rect,trial):await analyzeField(file,field,rect);
+      proposals.push(proposal);
+      reads.push({rect,value:proposal.value,confidence:proposal.confidence});
+      if(reads.length===1&&Number.isFinite(proposal.confidence)&&proposal.confidence>=55&&proposal.value)break;
+    }
+    const choice=policy.choose(reads);
+    return {locator:{...locator,rect:reads[choice.selected].rect},proposal:proposals[choice.selected],
+      selection:{...choice,reads}};
+  }
+
+  async function rankIdentityExperiment(file, rect, proposal, packs, trial=null) {
+    const ranker=window.WarResultsIdentityVisualRanking, historical=window.WarResultsIdentityHistoricalVisual,
+      generator=window.WarResultsIdentityHypotheses;
+    if(!ranker||!historical||!generator)throw new Error("Classement visuel expérimental indisponible.");
+    const source=await decode(file);
+    let image;
+    try {
+      const safe=normalizeRect(rect,source.width,source.height);
+      image=crop(source,safe,Math.min(1,512/safe.width,96/safe.height),false);
+      const data=image.getContext("2d",{willReadFrequently:true}).getImageData(0,0,image.width,image.height);
+      const prepared=historical.foreground(data);
+      const evidence=[{text:proposal.value,variant:"baseline_rgb_primary"}];
+      const worker=trial?null:await getWorker();
+      for(const [psm,gray,variant] of [[7,false,"baseline_rgb_psm7"],[11,true,"gray_2x_bicubic"]]){
+        let preparedCrop;
+        try {
+          let result;
+          if(trial) result=await trial.read(source,safe,psm,gray);
+          else {
+            preparedCrop=crop(source,safe,2,gray);
+            await worker.setParameters({tessedit_pageseg_mode:String(psm),preserve_interword_spaces:"1",tessedit_char_whitelist:""});
+            result=await worker.recognize(preparedCrop);
+          }
+          evidence.push({text:String(result.data?.text||"").replace(/\s+/gu," ").trim(),variant,psm,
+            confidence:result.data?.confidence??null});
+        } finally { if(preparedCrop)preparedCrop.width=preparedCrop.height=1; }
+        // A second preprocessing family is useful only when RGB readings disagree
+        // or the first reading is weak.
+        if(psm===7&&evidence[0].text&&evidence[0].text===evidence[1].text&&
+          (evidence[1].confidence??0)>=55)break;
+      }
+      const reads=[...evidence.map(r=>r.text),...(proposal.alternatives||[])].map(x=>typeof x==="string"?x:x?.text)
+        .filter(x=>typeof x==="string"&&x.length>0&&Array.from(x).length<=48);
+      const candidates=[...new Set(reads)];
+      const base=Array.from(candidates[0]||""),edits=[];
+      for(const text of candidates.slice(1)){
+        const other=Array.from(text);
+        if(other.length===base.length)other.forEach((c,i)=>{
+          if(c!==base[i]&&edits.length<256)edits.push({start:i,end:i+1,replacement:c,priority:1});
+        });
+      }
+      if(base.length&&edits.length)candidates.push(...generator.propose(base.join(""),edits,12).candidates);
+      const texts=[...new Set(candidates.map(c=>typeof c==="string"?c:c.text).filter(Boolean))];
+      const truncated=texts.length>16;
+      const multi=window.WarResultsIdentityMultifont;
+      const selection=packs.length>1&&multi?await multi.rank(prepared,texts.slice(0,16),packs.slice(0,4),
+        {nativeCount:Math.min(3,packs.filter(p=>p.references[0]?.font?.startsWith("Ultimus-")).length)||1}):null;
+      const scores=selection?selection.ranked:await historical.rankAsync(prepared,texts.slice(0,16),packs.slice(0,1));
+      const fusion=ranker.fuse(scores,evidence,proposal.value);
+      const ranked=scores.slice().sort((a,b)=>b.full-a.full).map(r=>({...r,score:r.full}));
+      const suggestion=!truncated&&fusion.suggestions.combinedGate!==proposal.value?
+        fusion.suggestions.combinedGate:null;
+      return {ranked,evidence,fusion,suggestion,truncated,fontDiagnostics:selection?.diagnostics??null,automaticCorrection:false,
+        qualification:"historical-comparator-bounded",candidateCount:texts.length};
+    } finally { if(image)image.width=image.height=1;source.close?.(); }
   }
 
   // Localize selected numeric fields without creating or calling a Tesseract
@@ -936,7 +1110,7 @@
     if (worker) { await worker.terminate(); worker = null; }
     workerPromise = null;
   }
-  window.WarResultsVisionEngine = { analyze, analyzeField, locateLaboratoryField, locateNumericFields, analyzeNumericFields, compareScoreLocators,
+  window.WarResultsVisionEngine = { analyze, analyzeField, createIdentityOcrTrial, analyzeIdentityTrial, selectIdentityCrop, locateLaboratoryField, locateIdentityExperiment, rankIdentityExperiment, locateNumericFields, analyzeNumericFields, compareScoreLocators,
     compareScoreLocatorsV020, measureScoreColorRegion, compareTrophyLocators, release, version: VERSION };
 })();
 
