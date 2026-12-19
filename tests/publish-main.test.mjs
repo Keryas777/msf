@@ -56,3 +56,57 @@ test("freshness merges independent fields and never reduces capture times",()=>{
     rostersCapturedAt:"2026-12-04T00:00:00Z",infosCapturedAt:"2026-12-03T00:00:00Z"
   });
 });
+test("a rejected push retries without force and confirms the remote commit",async()=>{
+  const t=setup();try{
+    const hook=join(t.bare,"hooks","pre-receive");
+    writeFileSync(hook,`#!/bin/sh
+while read old new ref; do
+  if [ "$ref" = refs/heads/main ] && [ ! -f "$GIT_DIR/rejected-once" ]; then
+    touch "$GIT_DIR/rejected-once"
+    echo "simulated transient refusal" >&2
+    exit 1
+  fi
+done
+exit 0
+`,{mode:0o755});
+    put(t.a,"one","new");git(t.a,"commit","-am","one");
+    const result=await publish({cwd:t.a,runId:"4"});
+    assert.equal(result.status,"published");
+    assert.equal(git(t.bare,"show","main:one"),"new");
+  }finally{t.cleanup();}
+});
+test("confirmation interrupted after push can be replayed without another commit",async()=>{
+  const t=setup();try{
+    const hook=join(t.bare,"hooks","pre-receive");
+    writeFileSync(hook,`#!/bin/sh
+while read old new ref; do
+  case "$ref:$new" in
+    refs/tags/losp-publication/*:0000000000000000000000000000000000000000)
+      [ -f "$GIT_DIR/allow-delete" ] || exit 1;;
+  esac
+done
+exit 0
+`,{mode:0o755});
+    put(t.a,"one","new");git(t.a,"commit","-am","one");
+    await publish({cwd:t.a,runId:"5"});
+    const head=git(t.bare,"rev-parse","main");
+    writeFileSync(join(t.bare,"allow-delete"),"yes");
+    assert.equal((await publish({cwd:t.b,resume:"refs/tags/losp-publication/5-1"})).status,"already-published");
+    assert.equal(git(t.bare,"rev-parse","main"),head);
+    assert.equal(git(t.a,"ls-remote","--refs","origin","refs/tags/losp-publication/*"),"");
+  }finally{t.cleanup();}
+});
+test("a burst of independent publications preserves all files",async()=>{
+  const t=setup();try{
+    const clones=[];
+    for(let i=0;i<8;i++){
+      const dir=join(t.root,`clone-${i}`);
+      git(t.root,"clone",t.bare,dir);
+      git(dir,"config","user.name","Test");git(dir,"config","user.email","test@example.org");
+      put(dir,`item-${i}`,String(i));git(dir,"add",".");git(dir,"commit","-m",`item ${i}`);
+      clones.push(dir);
+    }
+    await Promise.all(clones.map((cwd,i)=>publish({cwd,runId:String(10+i)})));
+    for(let i=0;i<8;i++) assert.equal(git(t.bare,"show",`main:item-${i}`),String(i));
+  }finally{t.cleanup();}
+});
