@@ -1,7 +1,7 @@
 {
   "description": "Comptages par identifiant d’opération distinct dans chaque famille. Qualification indique une formulation reconnue par le registre, pas une preuve d’exécution.",
   "baseline": "sha256:eba48524e30ce2079c916d9de653866405c6c43b82957b2d30f1393879efbd1e",
-  "candidate": "sha256:41b1c58d84214ff05e1b9e292027883089d6b2d51af0b7fd87af62466efa4e67",
+  "candidate": "sha256:811881cdacb2b2cdce0600ee640d9a8989e33035e7bbe2797415944857849a3a",
   "sourceOperations": 16010,
   "projectionIds": {
     "before": 16010,
@@ -15,6 +15,176 @@
     "removed": 0,
     "added": 0
   },
+  "mechanicLinkChanges": [
+    {
+      "operationId": "op_16af942b10fb2ebd",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_16f6ff8ce4acc969",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_1d3aeeeb5df7ee03",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_1f139845e38914f0",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_2e08f6c1ae053162",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_405bf7997c7d0597",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_499fe6c1abb49a79",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_4ea270f123b35352",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_534fe665bc5c6886",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_5ba68f5efab62740",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_765386e735b5fabf",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_77866505f405aa5e",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_8879c27261e9a795",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_8a97bf584469175a",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_8ce6296533292c84",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_93b6c7e4b47ba4d5",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_995830c369174285",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_a5267bfa16173840",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_b32db9b21da91ebe",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_cb2634761848c8a5",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_ccc61aa1c12e96bf",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_f5bbb34ae3d602a1",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_f8eb3626e131dfe9",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    },
+    {
+      "operationId": "op_fdc0e7873ee6c27a",
+      "removed": [
+        "war-defense"
+      ],
+      "added": []
+    }
+  ],
   "families": {
     "assist_condition/and+owner_ok": {
       "occurrences": 2,
@@ -1901,8 +2071,8 @@
       "occurrences": 1,
       "characters": 1,
       "abilities": 1,
-      "qualified": 0,
-      "unqualified": 1,
+      "qualified": 1,
+      "unqualified": 0,
       "changed": 1,
       "exampleOperationIds": [
         "op_b56555ce1351e4b6"
@@ -1925,9 +2095,9 @@
       "occurrences": 754,
       "characters": 267,
       "abilities": 375,
-      "qualified": 0,
-      "unqualified": 754,
-      "changed": 742,
+      "qualified": 754,
+      "unqualified": 0,
+      "changed": 734,
       "exampleOperationIds": [
         "op_01e3d7ef29856f7b",
         "op_0299b0d8f007fef9",
@@ -1964,8 +2134,8 @@
       "occurrences": 3,
       "characters": 2,
       "abilities": 2,
-      "qualified": 0,
-      "unqualified": 3,
+      "qualified": 3,
+      "unqualified": 0,
       "changed": 3,
       "exampleOperationIds": [
         "op_494e9c9c46bf9280",

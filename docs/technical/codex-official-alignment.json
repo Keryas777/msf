@@ -1,10 +1,10 @@
 {
-  "generation": "sha256:41b1c58d84214ff05e1b9e292027883089d6b2d51af0b7fd87af62466efa4e67",
+  "generation": "sha256:811881cdacb2b2cdce0600ee640d9a8989e33035e7bbe2797415944857849a3a",
   "method": "Libellés contrôlés et mentions existantes par capacité. La cooccurrence ne prouve pas l’équivalence des conditions, des valeurs ou des déclencheurs. Les écarts nécessitent une qualification humaine.",
   "counts": {
     "cooccurrence": 3709,
     "text_only": 1076,
-    "technical_only": 4818,
+    "technical_only": 4821,
     "abilities": 1943
   },
   "referenceCases": [
@@ -51,8 +51,9 @@
       ],
       "technical_only": [
         "action-heal",
+        "destroyer25pct-health",
+        "destroyer75pct-health",
         "generic-debuffs",
-        "generic-effects",
         "negative-effect-duration"
       ]
     },

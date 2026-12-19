@@ -5,6 +5,15 @@ from scripts.msf_capabilities_explorer_builder.semantic import (
 
 
 class SemanticTests(unittest.TestCase):
+    def test_catalogue_guard_rejects_changed_mechanical_values(self):
+        from scripts.qualify_msf_catalogue import assert_mechanical_operations_preserved
+        before = {"op": {"id": "op", "kind": "heal_restore", "effect": None, "mechanicIds": ["action-heal"],
+                         "metrics": [{"key": "healAmount", "value": 25}]}}
+        after = {"op": {"id": "op", "kind": "heal_restore", "effect": None, "mechanicIds": ["action-heal"],
+                        "metrics": [{"key": "healAmount", "value": 50}]}}
+        with self.assertRaises(AssertionError):
+            assert_mechanical_operations_preserved(before, after)
+
     def test_scoped_absence_and_logic(self):
         expr = {"count": {"if": "less", "than": 1},
                 "count_filter": {"relationship": "ally", "target": {"procs": ["AccuracyDown"]}},

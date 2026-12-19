@@ -796,7 +796,7 @@ def _project_operation(
         internal = source_name in (internal_effects or set())
         presentation = EFFECT_PRESENTATIONS.get(source_name, {})
         effect_projection = {
-            "mechanicId": None if internal else mechanic_id,
+            "mechanicId": mechanic_id,
             "label": "Marqueur interne" if internal else presentation.get("label") or _split_source_name(source_name),
             "internal": internal,
             "sourceName": source_name,

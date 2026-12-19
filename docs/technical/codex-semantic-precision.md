@@ -10,6 +10,8 @@ Les seuils sont qualifiés de premier passage lorsque le contexte `below_health`
 
 Les sélections aléatoires, limites, traits reconnus, exclusions et sélections ordonnées sont décrits à partir des structures. Une relation de camp seule ne démontre pas une sélection de tous les membres. Les cibles et conditions non interprétées restent consultables. La portée du filtre d’un modificateur d’appui est distincte du sujet qui satisfait ce filtre.
 
+Les liens Guerre en défense précédemment déduits de modes ou de côtés niés sont retirés de la projection. Le rapport d’audit donne les identifiants concernés. Les opérations sources restent présentes. Le contrôle du catalogue vérifie les valeurs, les preuves, les liens d’effets et les autres associations mécaniques.
+
 ## Cas de référence
 
 - Echo possède deux statistiques distinctes, sur attaque et hors attaque. Le filtre brut compte les alliés portant AccuracyDown et exige un nombre inférieur à un, tandis que la relation du modificateur vise les ennemis. Le texte officiel « Sans Aveuglement » est compatible avec cette lecture sans établir à lui seul l’identité du propriétaire du filtre. La progression demeure 0, −50, −50, −100, −100. Aucune interdiction absolue n’est déduite.

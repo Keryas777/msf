@@ -62,12 +62,19 @@ def target_text(target):
         restriction = filter_text(target.get("filter"))
         return text + (" · " + restriction if restriction else
                        " · restriction technique" if target.get("filter") else "")
-    if not role:
-        return None
     selection = {"random": "aléatoire", "random_repeat": "aléatoire avec répétition possible"}.get(typ)
     limit = target.get("limit")
     if isinstance(limit, list):
         limit = limit[0] if limit and all(v == limit[0] for v in limit) else None
+    if not role:
+        if not selection:
+            return None
+        text = "cible " + selection
+        if isinstance(limit, (int, float)):
+            text += f", jusqu’à {limit:g}"
+        restriction = filter_text(target.get("filter"))
+        return text + (" · " + restriction if restriction else
+                       " · restriction technique" if target.get("filter") else "")
     ordered = {
         "by_least_health": "à la vie la plus faible", "by_most_health": "à la vie la plus élevée",
         "by_least_absolute_health": "aux points de vie les plus faibles",

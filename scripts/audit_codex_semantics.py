@@ -82,6 +82,12 @@ def main():
                           "added": sorted(after.keys() - before.keys())},
         "phaseIds": {"before": len(old_phases), "after": len(new_phases), "removed": len(old_phases - new_phases),
                      "added": len(new_phases - old_phases)},
+        "mechanicLinkChanges": [
+            {"operationId": key, "removed": sorted(set(before[key]["mechanicIds"]) - set(after[key]["mechanicIds"])),
+             "added": sorted(set(after[key]["mechanicIds"]) - set(before[key]["mechanicIds"]))}
+            for key in sorted(before.keys() & after.keys())
+            if before[key]["mechanicIds"] != after[key]["mechanicIds"]
+        ],
         "families": {key: {**{name: len(values) for name, values in group.items()},
                            "exampleOperationIds": sorted(group["occurrences"])[:3]}
                      for key, group in sorted(groups.items())},
