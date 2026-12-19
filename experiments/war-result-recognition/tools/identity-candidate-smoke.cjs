@@ -43,6 +43,12 @@ const server=http.createServer((req,res)=>{
         const data=JSON.parse(await page.locator("#identityExperimentResults").textContent());
         if(data.length!==2||data.some(x=>x.error)||!await page.locator("#identityCropEditor").isVisible())
           throw Error("Candidate UI failed: "+JSON.stringify(data.map(x=>({error:x.error}))));
+        const review=page.locator("#identityQuickProposals details").first();
+        if(!await review.count())throw Error("Missing field review");
+        await review.locator("summary").click();
+        const reviewText=await review.textContent();
+        for(const label of ["OCR initial PSM 11","Autres lectures OCR","Meilleure hypothèse combinée","Suggestion prudente","Transcription humaine"])
+          if(!reviewText.includes(label))throw Error("Missing review label "+label);
         await page.locator("#identityCropEditor").evaluate(el=>{
           for(let p=el;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;
         });
@@ -61,7 +67,7 @@ const server=http.createServer((req,res)=>{
         await page.locator("#exportIdentityCandidate").evaluate(el=>el.click());
         const download=await downloadPromise;
         const payload=JSON.parse(fs.readFileSync(await download.path(),"utf8"));
-        if(payload.diagnostics.ocrReads<2||payload.diagnostics.manualOcrReads<1||
+        if(!payload.results[0].ocr.diagnostics.ocrEvidence?.length||payload.diagnostics.ocrReads<2||payload.diagnostics.manualOcrReads<1||
           !payload.results[0].reviewProvenance||(process.argv[4]&&payload.diagnostics.candidates<1)||violations.length||errors.length)
           throw Error("Diagnostics or network check failed "+JSON.stringify({violations,errors}));
         results.push({browser:name,fields:data.length,diagnostics:payload.diagnostics,

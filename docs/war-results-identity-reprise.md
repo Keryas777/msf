@@ -133,3 +133,11 @@ Le rapport privé de campagne est conservé dans la Bibliothèque sous `identite
 Le commit `fa79b25f929a90fe89e98ed1079021c9d1f9b413` a réussi les jobs Node, Python et navigateurs du [run 50505117628](https://github.com/Keryas777/msf/actions/runs/50505117628). Deux workflows de capacités sans jobs retournés affichent un échec distinct de cette qualification.
 
 GitHub signale encore la PR non fusionnable. Le contrôle Git local constate que `main` est déjà ancêtre de la branche et que `git merge-tree` ne produit aucun conflit. Ne pas forcer de fusion. Vérifier de nouveau l'état GitHub lors de la reprise.
+
+## Reprise après contrôle ciblé et revue — 19 décembre
+
+Lire `docs/war-results-identity-arbitration-review.md`, le dossier Cloudflare et le verrou v5. L’arbitrage explique les 10 écarts du témoin PSM 7. Les seuils restent inchangés. La revue distingue maintenant les lectures, hypothèses, suggestion et transcription humaine. Les essais locaux Chromium et WebKit avec références progressives ont réussi, y compris recadrage individuel et export.
+
+La création Cloudflare reste suspendue à la vérification effective du budget nul et à la confirmation explicite de l’adresse Access. Le connecteur ne dispose pas de Billing Read. La procédure manuelle est documentée dans le dossier Cloudflare. Aucun déploiement ni fusion. Les huit captures indépendantes restent réservées. Ne pas modifier les moteurs Numérique et Résultat.
+
+La procédure mobile figure dans `docs/war-results-identity-mobile-test.md`. Le rapport privé est sauvegardé sous `identite-revue-arbitrage-2026-12-19-prive.zip`. Le fichier de références locales est fourni séparément dans la Bibliothèque.

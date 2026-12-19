@@ -123,3 +123,13 @@ Sources officielles
 - https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt
 - https://developers.cloudflare.com/billing/understand/billing-permissions/
 - https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+
+## Vérification manuelle et décision du 19 décembre
+
+Le connecteur Primary refuse toujours la lecture des abonnements sans `billing:read`. Une reconnexion n’accorde cette portée que si le fournisseur la propose effectivement. Aucun réglage d’autorisation de ChatGPT ne peut l’ajouter. Ne pas demander Billing Write, une clé globale ou modifier la connexion Lugdurum.
+
+Une vérification manuelle par le titulaire du compte est possible dans le tableau de bord Cloudflare. Sélectionner le compte Primary, puis **Manage Account > Billing > Subscriptions** pour relever les forfaits actifs et **Billable Usage** pour les usages facturables. Dans **Workers & Pages**, consulter le forfait et les quotas du compte, puis dans **Zero Trust > Settings > Account** vérifier le forfait et les sièges Access. Les intitulés peuvent varier selon la version du tableau de bord. Relever les limites applicables, l’usage courant, tout dépassement facturable et la possibilité de rester au forfait gratuit. Les alertes de budget ne bloquent pas les dépenses.
+
+Conserver une preuve datée et expurgée des forfaits, limites et usages pertinents. Ne partager aucun moyen de paiement, jeton ou secret. Une absence de facture passée ne suffit pas à garantir l’absence de frais futurs. Si le compte est payant, si les quotas sont partagés sans garantie suffisante ou si une opération exige une offre payante, suspendre la création. Une preuve manuelle doit établir effectivement que les ressources envisagées restent à 0 €.
+
+Avant création, obtenir aussi l’adresse e-mail explicitement confirmée pour Access. Vérifier que l’application dédiée couvre le nom de service et toutes ses URL alternatives, sans modifier la protection globale ni les autres projets. Refuser toute exposition directe des assets. Vérifier en session non authentifiée, puis avec l’identité autorisée et une identité non autorisée. Les captures et références typographiques sont importées localement. Aucun déploiement n’a été réalisé lors de ce contrôle.

@@ -30,7 +30,7 @@ test("fixed ranking witness is bounded to the known layout",()=>{
 test("independent qualification lock matches the frozen sources",()=>{
   const fs=require("node:fs"),crypto=require("node:crypto");
   const root=path.resolve(__dirname,"../../..");
-  const lock=JSON.parse(fs.readFileSync(path.join(root,"docs/war-results-identity-qualification-lock-v4.json"),"utf8"));
+  const lock=JSON.parse(fs.readFileSync(path.join(root,"docs/war-results-identity-qualification-lock-v5.json"),"utf8"));
   for(const [file,expected] of Object.entries(lock.sha256)){
     const actual=crypto.createHash("sha256").update(fs.readFileSync(path.join(root,file))).digest("hex");
     assert.equal(actual,expected,file+" changed since the qualification lock");

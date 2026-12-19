@@ -97,3 +97,7 @@ python -m unittest discover -s experiments/war-result-recognition -p 'test_*.py'
 ```
 
 `phase4-hybrid-benchmark-results.json` fournit le détail par capture et champ, les deux politiques, les conflits, les erreurs partagées/corrigées et les champs de validation manuelle. Le 55/62 mesuré est un résultat exploratoire sur les neuf captures déjà examinées; il ne justifie pas d’intégrer le classificateur au navigateur sans nouvelles captures réelles et mesures mobiles. Le module de production conserve la règle d’arbitrage Tesseract avec abstention sur désaccord.
+
+### Contrôle ciblé de l’arbitrage Identité
+
+Avec les dépendances privées de rejeu déjà préparées, lancer `python tools/identity-arbitration-probe.py --help` pour les chemins requis. Fournir le répertoire de prévisualisation locale, le manifeste des captures de développement, leur répertoire, les sorties privées du rejeu complet et du contrôle OCR, puis un nouveau préfixe de sortie hors du dépôt. Le script appelle le compagnon JavaScript dans Chromium et WebKit. Il contrôle les champs divergents uniquement et ne modifie aucun seuil. Voir `docs/war-results-identity-arbitration-review.md` à la racine du dépôt.

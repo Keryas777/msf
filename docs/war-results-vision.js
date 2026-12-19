@@ -776,7 +776,52 @@
     return null;
   }
 
+  function renderIdentityQuickProposals() {
+    const list=$("#identityQuickProposals");
+    list.replaceChildren();
+    identityExperimentResults.forEach((item,index)=>{
+      const li=document.createElement("li"), details=document.createElement("details");
+      const summary=document.createElement("summary");
+      summary.textContent=item.file+" · "+LABELS[item.field]+" · "+(item.ocr?.value||"lecture à revoir");
+      details.append(summary);
+      if(item.error){const p=document.createElement("p");p.textContent=item.error;details.append(p);}
+      else {
+        const reads=item.ocr?.diagnostics?.ocrEvidence||[];
+        const rows=[
+          ["OCR initial PSM 11",reads[0]?.text||"Aucune lecture"],
+          ["Autres lectures OCR",[
+            ...reads.slice(1).map(r=>"PSM "+r.psm+" · "+(r.text||"vide")),
+            ...(item.visual?.evidence||[]).slice(1).map(r=>(r.variant==="baseline_rgb_psm7"?"RGB PSM 7":"Gris PSM 11")+" · "+(r.text||"vide"))
+          ].join(" / ")||"Aucune"],
+          ["Lecture retenue par l’arbitrage",item.ocr?.value||"Abstention"],
+          ["Meilleure hypothèse combinée",item.visual?.fusion?.combined?.[0]||"Indisponible"],
+          ["Meilleure hypothèse visuelle",item.visual?.fusion?.visual?.[0]||"Indisponible"],
+          ["Suggestion prudente",item.visual?.suggestion||"Abstention du filtre"],
+          ["Transcription humaine",item.reviewedText??"À vérifier"]
+        ];
+        for(const [label,value] of rows){
+          const p=document.createElement("p"), strong=document.createElement("strong");
+          strong.textContent=label+" · ";p.append(strong,document.createTextNode(value));details.append(p);
+        }
+        const note=document.createElement("small");
+        note.textContent="Le classement reste une hypothèse. Vérifie le nom et ses caractères avant de le conserver.";
+        const button=document.createElement("button");button.type="button";button.className="secondary-button";
+        button.textContent="Revoir ce nom";
+        button.addEventListener("click",()=>{
+          const option=[...cropField.options].find(o=>Number(o.value)===index);
+          if(!option)return;
+          cropField.value=option.value;selectIdentityCropField();
+          for(let p=cropEditor;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;
+          cropEditor.scrollIntoView({block:"start"});
+        });
+        details.append(note,button);
+      }
+      li.append(details);list.append(li);
+    });
+  }
+
   function renderIdentityExperiment() {
+    renderIdentityQuickProposals();
     $("#identityExperimentResults").textContent=JSON.stringify(identityExperimentResults.map(r=>({
       file:r.file,field:r.field,rect:r.locator?.rect,baseline:r.locator?.baseline,ocr:r.ocr?.value,
       visual:r.visual?.ranked?.slice(0,3),suggestion:r.visual?.suggestion,visualMs:r.visualMs,
@@ -839,6 +884,11 @@
       renderIdentityExperiment();
     } catch(error){cropStatus.textContent=errorMessage(error);}
     finally{if(trial)try{await trial.release();}catch(_){};analyzing=false;updateLaboratoryControls();}
+  });
+  $("#identityQuickPacks").addEventListener("click",()=>{
+    const input=$("#identityPackInput");
+    for(let p=input;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;
+    input.scrollIntoView({block:"center"});input.focus();
   });
   $("#runIdentityCandidate").addEventListener("click",async()=>{
     try {

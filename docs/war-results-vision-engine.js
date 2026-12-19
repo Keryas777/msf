@@ -590,12 +590,18 @@
     const source=await decode(file);
     try {
       const safe=normalizeRect(rect,source.width,source.height);
-      const identity=await IDENTITY_ENGINE.analyzeRegion(source,safe,(_,psm)=>trial.read(source,safe,psm),
+      const ocrEvidence=[];
+      const identity=await IDENTITY_ENGINE.analyzeRegion(source,safe,async(_,psm)=>{
+        const result=await trial.read(source,safe,psm);
+        ocrEvidence.push({psm,text:String(result.data?.text||"").replace(/\s+/gu," ").trim(),
+          confidence:result.data?.confidence??null});
+        return result;
+      },
         {side:field==="localAlliance"?"local":"opponent"});
       return {field,value:identity.text,confidence:identity.confidence,uncertain:identity.uncertain,
         source:"identity-ocr-trial",colorUncertain:identity.colorUncertain,alternatives:identity.alternatives,
         normalizedName:identity.normalizedName,richName:identity.richName,symbols:identity.symbols,
-        identityUncertainty:identity.uncertainty,identityDiagnostics:{...identity.diagnostics,trial:trial.method},rect:safe};
+        identityUncertainty:identity.uncertainty,identityDiagnostics:{...identity.diagnostics,trial:trial.method,ocrEvidence},rect:safe};
     } finally {source.close?.();}
   }
 
