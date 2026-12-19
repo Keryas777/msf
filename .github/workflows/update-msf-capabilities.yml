@@ -35,7 +35,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: main-data-writer
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) || 'main-data-writer' }}
   queue: max
   cancel-in-progress: false
 
