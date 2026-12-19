@@ -15,6 +15,8 @@ on:
       - docs/war-results-identity-pixels.js
       - docs/war-results-identity-crop-review.js
       - docs/war-results-identity-qualification-lock-v3.json
+      - docs/war-results-identity-qualification-lock-v4.json
+      - docs/war-results-vision.css
       - docs/war-results-vision-engine.js
       - docs/war-results-vision.html
       - docs/war-results-vision.css
@@ -66,6 +68,9 @@ jobs:
           node --check docs/war-results-identity-multifont.js
           node --check docs/war-results-identity-pixels.js
           node --check docs/war-results-identity-crop-review.js
+          node --check experiments/war-result-recognition/tools/identity-candidate-browser.cjs
+          node --check experiments/war-result-recognition/tools/identity-candidate-smoke.cjs
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-candidate-{benchmark,live}.py
           node --check experiments/war-result-recognition/tools/identity-model-benchmark.cjs
           python3 -m py_compile experiments/war-result-recognition/tools/identity-model-{benchmark,summary}.py
           node --check experiments/war-result-recognition/tools/identity-multifont-browser.cjs

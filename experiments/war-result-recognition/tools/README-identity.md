@@ -232,3 +232,7 @@ Depuis la racine du dépôt, appeler les scripts sous `experiments/war-result-re
 ## Comparaison des modèles du 19 décembre
 
 `identity-model-benchmark.py --help` décrit les entrées privées requises. Le banc lance le natif et Chromium/WebKit avec les mêmes recadrages, puis compare Canvas et le bicubique explicite. Les installations v5 et v7 doivent être locales. `identity-model-summary.py --help` décrit le rapport de couverture. Son entrée historique est le rapport privé des hypothèses itératives et utilise uniquement leur ordre historique. Les étiquettes du manifeste doivent correspondre aux transcriptions de référence. Ne pas publier les modèles ni les sorties nominatives.
+
+## Candidat pratique du 19 décembre
+
+Voir `docs/war-results-identity-candidate.md` pour les scripts de rejeu réel et de test du parcours. Le générateur privé accepte désormais le modèle tessdata_fast décompressé et sa licence Apache 2.0. Ne pas ajouter les modèles, images ou références privées au dépôt.

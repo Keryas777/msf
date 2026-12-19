@@ -549,7 +549,9 @@
         langPath:location.origin+"/__identity_local_model__",workerBlobURL:false,cacheMethod:"none",gzip:false});
     } catch(error) {cleanup();throw error;}
     return {
+      readCount:0,
       async read(source,rect,psm,gray=false) {
+        this.readCount++;
         if(rect.width*rect.height>500000||rect.width*2>4096||rect.height*2>1024)
           throw new Error("Zone trop grande pour le redimensionnement déterministe.");
         const original=crop(source,rect,1,false);
@@ -571,6 +573,16 @@
       async release(){try {await engine.terminate();} finally {cleanup();}},
       method:"tessdata-fast-explicit-bicubic-v1"
     };
+  }
+
+  async function loadIdentityCandidate() {
+    const config=window.WarResultsIdentityCandidateAssets;
+    if(!config||config.version!=="fast-bicubic-v1")throw new Error("Candidat Identité indisponible.");
+    const url=new URL(config.modelPath,location.href);
+    if(url.origin!==location.origin||url.search||url.hash)throw new Error("Adresse du modèle invalide.");
+    const response=await fetch(url.href,{credentials:"same-origin",redirect:"error",cache:"no-store"});
+    if(!response.ok)throw new Error("Chargement du modèle Identité impossible.");
+    return createIdentityOcrTrial(await response.blob());
   }
 
   async function analyzeIdentityTrial(file,field,rect,trial) {
@@ -1110,7 +1122,7 @@
     if (worker) { await worker.terminate(); worker = null; }
     workerPromise = null;
   }
-  window.WarResultsVisionEngine = { analyze, analyzeField, createIdentityOcrTrial, analyzeIdentityTrial, selectIdentityCrop, locateLaboratoryField, locateIdentityExperiment, rankIdentityExperiment, locateNumericFields, analyzeNumericFields, compareScoreLocators,
+  window.WarResultsVisionEngine = { analyze, analyzeField, createIdentityOcrTrial, loadIdentityCandidate, analyzeIdentityTrial, selectIdentityCrop, locateLaboratoryField, locateIdentityExperiment, rankIdentityExperiment, locateNumericFields, analyzeNumericFields, compareScoreLocators,
     compareScoreLocatorsV020, measureScoreColorRegion, compareTrophyLocators, release, version: VERSION };
 })();
 

@@ -119,3 +119,11 @@ Vérifier la CI du dernier HEAD et conserver la PR #707 ouverte en brouillon. At
 ### Qualification du 19 décembre
 
 Le commit `4a3d2fad8cb9ded34275f96091557ffacabba669` a réussi les trois jobs Identité du [run 50415903337](https://github.com/Keryas777/msf/actions/runs/50415903337). Le rapport privé est sauvegardé dans la Bibliothèque sous `identite-ocr-localisation-2026-12-19-prive.zip`. Les deux workflows de mise à jour des capacités affichent un échec sans job retourné et restent hors du périmètre Identité. La branche était synchronisée avec main au moment du contrôle. Vérifier le HEAD et la CI après ce commit documentaire.
+
+## Reprise après stabilisation du 19 décembre
+
+Lire `docs/war-results-identity-candidate.md`, `docs/war-results-identity-preview-cloudflare.md` et le verrou v4. Le candidat fast-bicubic-v1 est prêt localement. Le rejeu complet donne 94 erreurs et 23 noms exacts avec une police, 93 erreurs et 23 noms exacts en multipolice. Les deux navigateurs ont réussi le parcours de revue local.
+
+La prévisualisation Cloudflare reste à créer uniquement après lecture de facturation réussie, contrôle du forfait et des quotas, confirmation explicite de l'e-mail Access et vérification des permissions et de l'isolation. Voir la procédure dans le dossier Cloudflare. Aucune ressource distante créée. Ne pas fusionner la PR. Les huit captures indépendantes restent réservées, hors calibration.
+
+Le rapport privé de campagne est conservé dans la Bibliothèque sous `identite-candidat-pratique-2026-12-19-prive.zip`.

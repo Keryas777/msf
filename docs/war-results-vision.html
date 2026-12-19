@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>MSF War Results Vision</title>
   <link rel="stylesheet" href="./war-counter-lab.css?v=r7-entry-5">
-  <link rel="stylesheet" href="./war-results-vision.css?v=7.1-identity-review">
+  <link rel="stylesheet" href="./war-results-vision.css?v=7.2-identity-candidate">
   <link rel="stylesheet" href="./war-results-numeric-library.css?v=2.4.0-morphology-v1-5">
 </head>
 <body>
@@ -29,6 +29,13 @@
         <input id="captureInput" type="file" accept="image/png,image/jpeg" multiple>
         <button id="analyzeButton" class="primary-button" type="button" disabled>Analyser les captures</button>
         <button id="clearButton" class="secondary-button" type="button">Effacer la session</button>
+      </div>
+      <div id="identityQuickStart" hidden>
+        <p>Identité expérimentale · lecture locale des deux noms de guerre.</p>
+        <button id="runIdentityCandidate" class="primary-button" type="button" disabled>Tester le candidat Identité</button>
+        <button id="exportIdentityCandidate" class="secondary-button" type="button" disabled>Exporter les diagnostics privés</button>
+        <p id="identityQuickStatus" role="status" aria-live="polite"></p>
+        <ul id="identityQuickProposals" aria-label="Premières propositions Identité"></ul>
       </div>
       <p id="selectionSummary" class="selection-summary">Images JPEG ou PNG, analysées une par une.</p>
       <p id="analysisStatus" class="analysis-status" role="status" aria-live="polite"></p>
@@ -52,7 +59,8 @@
         <details>
           <summary>Localisation et classement visuel expérimentaux</summary>
           <p>Essai réservé aux résultats de guerre. Les références typographiques choisies restent dans ce navigateur.</p>
-          <label>Modèle OCR rapide local (facultatif, eng.traineddata non compressé)<input id="identityOcrModelInput" type="file" accept=".traineddata"></label>
+          <p id="identityCandidateStatus" role="status"></p>
+          <label id="identityLocalModelLabel">Modèle OCR rapide local (facultatif, eng.traineddata non compressé)<input id="identityOcrModelInput" type="file" accept=".traineddata"></label>
           <small>Ce choix active le modèle tessdata_fast et le redimensionnement déterministe uniquement pour cet essai Identité. Le fichier reste sur l’appareil.</small>
           <label><input id="identityCropEvidence" type="checkbox"> Comparer les recadrages incertains avec les preuves OCR</label>
           <label>Références privées JSON (facultatif)<input id="identityPackInput" type="file" accept=".json,application/json"></label>
@@ -62,6 +70,27 @@
           <button id="exportIdentityExperiment" class="secondary-button" type="button" disabled>Exporter les diagnostics privés</button>
           <p id="identityExperimentStatus" role="status" aria-live="polite"></p>
           <pre id="identityExperimentResults"></pre>
+          <details id="identityCropEditor" hidden>
+            <summary>Ajuster une zone et relire ce nom</summary>
+            <p>Choisis un champ, ajuste les quatre limites avec les curseurs, puis relis uniquement ce champ.</p>
+            <label>Capture et champ<select id="identityCropField"></select></label>
+            <div class="identity-crop-image"><img id="identityCropSource" alt="Capture sélectionnée"><span id="identityCropBox"></span></div>
+            <label>Position horizontale <input id="identityCropX" type="range" min="0" step="1"></label>
+            <label>Position verticale <input id="identityCropY" type="range" min="0" step="1"></label>
+            <label>Largeur <input id="identityCropW" type="range" min="1" step="1"></label>
+            <label>Hauteur <input id="identityCropH" type="range" min="1" step="1"></label>
+            <canvas id="identityCropZoom" aria-label="Agrandissement de la zone sélectionnée"></canvas>
+            <button id="identityCropRead" type="button" class="secondary-button">Relire cette zone uniquement</button>
+            <p id="identityCropStatus" role="status" aria-live="polite"></p>
+            <label>Transcription revue <input id="identityCropText" type="text" autocomplete="off"></label>
+            <details>
+              <summary>Modifier un point de code</summary>
+              <label>Point de code <select id="identityCropPoint"></select></label>
+              <label>Remplacement <input id="identityCropReplacement" type="text" autocomplete="off"></label>
+              <button id="identityCropReplace" type="button" class="secondary-button">Remplacer ce point</button>
+            </details>
+            <button id="identityCropAccept" type="button" class="secondary-button">Conserver ma transcription dans le rapport privé</button>
+          </details>
         </details>
         <progress id="labProgress" max="100" value="0" hidden></progress>
         <p id="labStatus" class="analysis-status" role="status" aria-live="polite"></p>
@@ -295,7 +324,7 @@
   <script src="./war-results-identity-crop-review.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-visual-ranking.js?v=1.0.0" defer></script>
   <script src="./war-results-result-engine.js?v=1.0.0" defer></script>
-  <script src="./war-results-vision-engine.js?v=6.10-identity-ocr-trial" defer></script>
+  <script src="./war-results-vision-engine.js?v=6.11-identity-candidate" defer></script>
   <script src="./war-results-vision-data.js?v=2-rich-name" defer></script>
   <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
   <script src="./war-results-template-matching.js?v=1.0.3-deduplicated-previews" defer></script>
@@ -304,7 +333,7 @@
   <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
   <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
   <script src="./war-results-identity-assist-model.js?v=1.1.0-private-review" defer></script>
-  <script src="./war-results-vision.js?v=6.0-identity-ocr-trial" defer></script>
+  <script src="./war-results-vision.js?v=6.1-identity-candidate" defer></script>
 </body>
 </html>
 

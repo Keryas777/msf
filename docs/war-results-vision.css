@@ -312,3 +312,11 @@
 .identity-uncertain-windows figure{margin:6px 0}
 .identity-uncertain-windows figure>div{width:min(100%,220px);background-repeat:no-repeat;border:1px solid #53627d;border-radius:4px}
 .identity-uncertain-windows figcaption{color:#b7c8e3;font-size:.75rem}
+
+.identity-crop-image{position:relative;width:100%;margin:12px 0}
+.identity-crop-image img{display:block;width:100%;height:auto}
+.identity-crop-image span{position:absolute;border:2px solid #ffe45e;background:rgba(255,228,94,.12);pointer-events:none;box-sizing:border-box}
+#identityCropEditor input[type=range]{display:block;width:100%;min-height:44px;touch-action:pan-y}
+#identityCropZoom{display:block;max-width:100%;height:auto;margin:12px 0;background:#080d1a}
+
+#identityQuickStart[hidden],#identityCropEditor[hidden],#identityLocalModelLabel[hidden]{display:none!important}

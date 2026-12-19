@@ -47,6 +47,19 @@
   let laboratorySummary = [];
   const liveLabDiagnostics = new Map();
   let identityPackFile=null, identitySelectedPack=null, identityPackLoading=false, identityExperimentResults=[];
+  let identityRunDiagnostics=null, identityCropUrl=null;
+  let identityReloads=0;
+  try {
+    const key="msf-identity-preview-reloads";
+    identityReloads=Number(sessionStorage.getItem(key))||0;
+    if(performance.getEntriesByType("navigation")[0]?.type==="reload")identityReloads++;
+    sessionStorage.setItem(key,String(identityReloads));
+  } catch(_) {}
+  if(window.WarResultsIdentityCandidateAssets){
+    $("#identityCandidateStatus").textContent="Candidat expérimental fast-bicubic-v1 · modèle chargé depuis la prévisualisation privée.";
+    $("#identityLocalModelLabel").hidden=true;
+    $("#identityQuickStart").hidden=false;
+  } else $("#identityCandidateStatus").textContent="Configuration historique ou modèle rapide local facultatif.";
   let zoneDrag = null;
 
   restoreDrafts();
@@ -111,7 +124,7 @@
   $("#runIdentityExperiment")?.addEventListener("click", () => runIdentityExperiment().catch(showGlobalError));
   $("#exportIdentityExperiment")?.addEventListener("click", () => {
     if(identityExperimentResults.length)download({kind:"private-identity-experiment",version:1,
-      results:identityExperimentResults},"identity-experiment-private.json");
+      diagnostics:identityRunDiagnostics,results:identityExperimentResults},"identity-experiment-private.json");
   });
   labFields.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-lab-select]"); if (!button) return;
@@ -340,6 +353,8 @@
     if (identityButton) identityButton.disabled = analyzing || !records.some((record) => record.file);
     const experimentButton=$("#runIdentityExperiment");
     if(experimentButton)experimentButton.disabled=analyzing||identityPackLoading||!records.some(record=>record.file);
+    $("#runIdentityCandidate").disabled=analyzing||identityPackLoading||!records.some(record=>record.file);
+    $("#exportIdentityCandidate").disabled=analyzing||!identityExperimentResults.length;
     numericLocalizationButton.disabled = analyzing || labEngineSelect.value !== "numeric" || !fields.length || !records.some((record) => record.file);
     const hasEngineDiagnostics = laboratorySummary.some((entry) => entry.engine === labEngineSelect.value);
     $("#copyLabJsonButton").disabled = !hasEngineDiagnostics;
@@ -754,6 +769,112 @@
     $("#scoreLocatorStatus").textContent = "Diagnostics de localisation des scores effacés."; updateLaboratoryControls();
   }
 
+  async function currentIdentityTrial() {
+    const model=$("#identityOcrModelInput")?.files?.[0];
+    if(model)return WarResultsVisionEngine.createIdentityOcrTrial(model);
+    if(window.WarResultsIdentityCandidateAssets)return WarResultsVisionEngine.loadIdentityCandidate();
+    return null;
+  }
+
+  function renderIdentityExperiment() {
+    $("#identityExperimentResults").textContent=JSON.stringify(identityExperimentResults.map(r=>({
+      file:r.file,field:r.field,rect:r.locator?.rect,baseline:r.locator?.baseline,ocr:r.ocr?.value,
+      visual:r.visual?.ranked?.slice(0,3),suggestion:r.visual?.suggestion,visualMs:r.visualMs,
+      cropSelection:r.cropSelection,reviewedText:r.reviewedText,error:r.error
+    })),null,2);
+  }
+
+  const cropEditor=$("#identityCropEditor"), cropField=$("#identityCropField");
+  const cropImage=$("#identityCropSource"), cropStatus=$("#identityCropStatus");
+  const cropInputs=["X","Y","W","H"].map(k=>$("#identityCrop"+k));
+  let cropRect=null, cropImageReady=false, cropIndex=-1;
+  function paintIdentityCrop() {
+    if(!cropImageReady||!cropRect)return;
+    const w=cropImage.naturalWidth,h=cropImage.naturalHeight;
+    let [x,y,cw,ch]=cropInputs.map(i=>Math.round(Number(i.value)));
+    x=Math.max(0,Math.min(w-1,x));y=Math.max(0,Math.min(h-1,y));
+    cw=Math.max(1,Math.min(w-x,cw));ch=Math.max(1,Math.min(h-y,ch));
+    cropRect={x,y,width:cw,height:ch};
+    cropInputs.forEach((i,n)=>{i.value=String([x,y,cw,ch][n]);});
+    const box=$("#identityCropBox");
+    Object.assign(box.style,{left:100*x/w+"%",top:100*y/h+"%",width:100*cw/w+"%",height:100*ch/h+"%"});
+    const canvas=$("#identityCropZoom"),scale=Math.min(3,900/cw,240/ch);
+    canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));
+    canvas.getContext("2d").drawImage(cropImage,x,y,cw,ch,0,0,canvas.width,canvas.height);
+  }
+  function selectIdentityCropField() {
+    cropIndex=Number(cropField.value);
+    const item=identityExperimentResults[cropIndex],record=records.find(r=>r.id===item?.recordId);
+    cropImageReady=false;cropRect=null;cropStatus.textContent="";
+    if(identityCropUrl){URL.revokeObjectURL(identityCropUrl);identityCropUrl=null;}
+    if(!record?.file||!item?.locator?.rect)return;
+    const initial=item.manualRect||item.locator.rect;
+    cropRect={...initial};
+    $("#identityCropText").value=item.reviewedText??item.manualOcr??item.ocr?.value??"";
+    updateIdentityCropPoints();
+    cropImage.onload=()=>{
+      const w=cropImage.naturalWidth,h=cropImage.naturalHeight;
+      cropInputs.forEach((i,n)=>{i.max=String(n%2===0?w:h);i.value=String([initial.x,initial.y,initial.width,initial.height][n]);});
+      cropImageReady=true;paintIdentityCrop();
+    };
+    identityCropUrl=URL.createObjectURL(record.file);cropImage.src=identityCropUrl;
+  }
+  cropField.addEventListener("change",selectIdentityCropField);
+  cropInputs.forEach(i=>i.addEventListener("input",paintIdentityCrop));
+  $("#identityCropRead").addEventListener("click",async()=>{
+    if(analyzing||!cropRect||!cropImageReady)return;
+    const item=identityExperimentResults[cropIndex],record=records.find(r=>r.id===item?.recordId);
+    if(!record?.file)return;
+    analyzing=true;updateLaboratoryControls();cropStatus.textContent="Lecture de cette zone…";
+    let trial=null;
+    try {
+      trial=await currentIdentityTrial();
+      const p=trial?await WarResultsVisionEngine.analyzeIdentityTrial(record.file,item.field,cropRect,trial):
+        await WarResultsVisionEngine.analyzeField(record.file,item.field,cropRect);
+      item.manualRect={...cropRect};item.manualOcr=p.value;item.manualDiagnostics=p.identityDiagnostics;
+      item.reviewedText=null;
+      $("#identityCropText").value=p.value||"";updateIdentityCropPoints();
+      if(identityRunDiagnostics&&trial)identityRunDiagnostics.manualOcrReads+=trial.readCount;
+      cropStatus.textContent="Zone relue. Vérifie la transcription avant de la conserver.";
+      renderIdentityExperiment();
+    } catch(error){cropStatus.textContent=errorMessage(error);}
+    finally{if(trial)try{await trial.release();}catch(_){};analyzing=false;updateLaboratoryControls();}
+  });
+  $("#runIdentityCandidate").addEventListener("click",async()=>{
+    try {
+      $("#identityQuickStatus").textContent="Analyse locale en cours…";
+      await runIdentityExperiment();
+      const d=identityRunDiagnostics;
+      $("#identityQuickStatus").textContent="Première proposition : "+(d.firstProposalMs??"—")+
+        " ms · total : "+d.totalMs+" ms · "+(d.ocrReads??"—")+" lectures OCR · "+d.errors+" erreur(s).";
+      if(!cropEditor.hidden){
+        for(let p=cropEditor;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;
+        cropEditor.scrollIntoView({block:"start"});
+      }
+    } catch(error){$("#identityQuickStatus").textContent=errorMessage(error);}
+  });
+  $("#exportIdentityCandidate").addEventListener("click",()=>$("#exportIdentityExperiment").click());
+  function updateIdentityCropPoints(){
+    const select=$("#identityCropPoint"),value=$("#identityCropText").value;
+    select.replaceChildren();
+    Array.from(value).forEach((c,i)=>select.add(new Option(
+      (i+1)+" · U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")+" · "+c,String(i))));
+  }
+  $("#identityCropText").addEventListener("input",updateIdentityCropPoints);
+  $("#identityCropReplace").addEventListener("click",()=>{
+    const input=$("#identityCropText"),index=Number($("#identityCropPoint").value);
+    if(!$("#identityCropPoint").options.length)return;
+    input.value=WarResultsIdentityAssistModel.replaceCodePoint(input.value,index,$("#identityCropReplacement").value);
+    updateIdentityCropPoints();
+  });
+  $("#identityCropAccept").addEventListener("click",()=>{
+    const item=identityExperimentResults[cropIndex];if(!item)return;
+    item.reviewedText=$("#identityCropText").value;
+    item.reviewProvenance="human-review-unverified";
+    cropStatus.textContent="Transcription conservée dans les diagnostics privés.";
+    renderIdentityExperiment();
+  });
+
   async function runIdentityExperiment() {
     if(analyzing)return;
     const pending=records.filter(record=>record.file);
@@ -763,10 +884,17 @@
     identityExperimentResults=[]; output.textContent=""; analyzing=true; updateLaboratoryControls();
     $("#exportIdentityExperiment").disabled=true;
     const started=performance.now();
+    identityRunDiagnostics={candidate:window.WarResultsIdentityCandidateAssets?.version||"local-or-shared",
+      firstProposalMs:null,totalMs:null,ocrReads:0,manualOcrReads:0,candidates:0,errors:0,
+      reloadsInSession:identityReloads,automaticCorrection:false,
+      modelSha256:window.WarResultsIdentityCandidateAssets?"7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2":null,
+      preparation:window.WarResultsIdentityCandidateAssets?"opaque-bicubic-2x":"local-or-shared",
+      locator:"adaptive-war",cropReview:!!$("#identityCropEvidence")?.checked,
+      visualMode:Array.isArray(packs)?packs.length:0};
+    cropEditor.hidden=true;cropField.replaceChildren();$("#identityQuickProposals").replaceChildren();
     let trial=null;
     try {
-      const model=$("#identityOcrModelInput")?.files?.[0];
-      if(model)trial=await WarResultsVisionEngine.createIdentityOcrTrial(model);
+      trial=await currentIdentityTrial();
       for(const record of pending)for(const field of ["localAlliance","opponentAlliance"]){
         message.textContent=record.fileName+" — "+LABELS[field]+"…";
         try {
@@ -777,22 +905,36 @@
             locator=result.locator;proposal=result.proposal;selection=result.selection;
           } else proposal=trial?await WarResultsVisionEngine.analyzeIdentityTrial(record.file,field,locator.rect,trial):
             await WarResultsVisionEngine.analyzeField(record.file,field,locator.rect);
-          const item={file:record.fileName,field,locator,ocr:{value:proposal.value,confidence:proposal.confidence,
+          if(identityRunDiagnostics.firstProposalMs===null)
+            identityRunDiagnostics.firstProposalMs=Math.round(performance.now()-started);
+          const line=document.createElement("li");
+          line.textContent=record.fileName+" · "+LABELS[field]+" : "+(proposal.value||"lecture à revoir");
+          $("#identityQuickProposals").appendChild(line);
+          const item={recordId:record.id,file:record.fileName,field,locator,ocr:{value:proposal.value,confidence:proposal.confidence,
             alternatives:proposal.alternatives,richName:proposal.richName,colorUncertain:proposal.colorUncertain,
             diagnostics:proposal.identityDiagnostics},cropSelection:selection};
           if(packs.length){
             const t=performance.now();
             item.visual=await WarResultsVisionEngine.rankIdentityExperiment(record.file,locator.rect,proposal,packs,trial);
             item.visualMs=Math.round(performance.now()-t);
+            identityRunDiagnostics.candidates+=item.visual.candidateCount||0;
           }
           identityExperimentResults.push(item);
-        } catch(error) { identityExperimentResults.push({file:record.fileName,field,error:errorMessage(error)}); }
-        output.textContent=JSON.stringify(identityExperimentResults.map(r=>({file:r.file,field:r.field,
-          rect:r.locator?.rect,baseline:r.locator?.baseline,ocr:r.ocr?.value,visual:r.visual?.ranked?.slice(0,3),
-          suggestion:r.visual?.suggestion,visualMs:r.visualMs,cropSelection:r.cropSelection,error:r.error})),null,2);
+        } catch(error) { identityRunDiagnostics.errors++;identityExperimentResults.push({recordId:record.id,file:record.fileName,field,error:errorMessage(error)}); }
+        renderIdentityExperiment();
         await new Promise(resolve=>setTimeout(resolve,0));
       }
-      message.textContent="Essai terminé en "+Math.round(performance.now()-started)+" ms. Aucune correction automatique.";
+      identityRunDiagnostics.totalMs=Math.round(performance.now()-started);
+      identityRunDiagnostics.ocrReads=trial?.readCount??null;
+      identityExperimentResults.forEach((r,i)=>{
+        if(r.locator?.rect)cropField.add(new Option(r.file+" · "+LABELS[r.field],String(i)));
+      });
+      cropEditor.hidden=!cropField.options.length;
+      if(!cropEditor.hidden)selectIdentityCropField();
+      message.textContent="Essai terminé en "+identityRunDiagnostics.totalMs+" ms. Aucune correction automatique.";
+    } catch(error) {
+      identityRunDiagnostics.errors++;identityRunDiagnostics.totalMs=Math.round(performance.now()-started);
+      message.textContent=errorMessage(error);throw error;
     } finally {
       if(trial)try { await trial.release(); } catch(_) {}
       try { await WarResultsVisionEngine.release(); } catch(_) {}

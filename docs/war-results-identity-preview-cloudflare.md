@@ -98,3 +98,28 @@ Sources officielles consultées le 18 décembre 2026
 La lecture de facturation a de nouveau été refusée avec HTTP 403 et la permission requise `billing:read`. Le forfait et l'absence de frais ne sont donc pas confirmés pour ce compte. Demander à un administrateur une lecture de facturation et des quotas effectifs. Les permissions prévues pour une éventuelle création sont Workers Scripts Write et Access: Apps and Policies Write, limitées autant que possible au laboratoire. Elles ne sont pas nécessaires pour les essais locaux. Leur présence effective pour une création n'a pas été vérifiée par une écriture.
 
 La procédure existante reste applicable. Un Worker dédié, sans liaison partagée, servirait uniquement les fichiers publics du dossier préparé. Le modèle rapide facultatif et les références restent des fichiers locaux choisis sur l'appareil. Le modèle de démonstration partagé et les fichiers OCR de la prévisualisation doivent être contrôlés avant publication. Aucune capture importée ne doit sortir du navigateur. Vérifier Access sur le nom d'hôte et les URL alternatives, désactiver les URL inutiles et tester un accès anonyme et un compte refusé. Confirmer le budget nul et les limites avant toute opération. Aucune ressource distante n'a été créée ou modifiée.
+
+## Autorisation conditionnelle du 19 décembre
+
+Le connecteur Cloudflare Primary a pu lire la liste des Workers et des applications Access. La lecture des abonnements a été refusée avec HTTP 403, permission manquante `billing:read` ou `billing:write`. Seule **Billing Read** est nécessaire. Le forfait et les quotas effectifs restent non vérifiés. Aucune création ni modification Cloudflare n'a été effectuée.
+
+### Intervention sur le connecteur
+
+Dans ChatGPT, ouvrir Paramètres > Plugins (ou Applications), sélectionner Cloudflare puis le compte Primary. Si l'option Reconnecter est proposée, la choisir et vérifier que l'autorisation du fournisseur inclut Billing Read. Ne pas sélectionner Billing Write et ne pas modifier la connexion Lugdurum. Les réglages « Demander l'autorisation » de ChatGPT ne donnent pas de nouveaux droits au fournisseur.
+
+Si Billing Read n'est pas proposé, demander à l'administrateur du connecteur ou au support du fournisseur d'ajouter la portée `billing:read` pour ce compte. Le connecteur ne permet pas de choisir arbitrairement une portée depuis cette session. Ne transmettre aucun jeton dans le chat. Une fois la connexion corrigée, refaire la lecture des abonnements. Cloudflare documente aussi Billing Read dans les permissions Account des jetons API, mais un jeton séparé ne modifie pas les droits du connecteur.
+
+L'adresse autorisée doit être explicitement confirmée par le propriétaire. Aucun e-mail de connexion au connecteur ne vaut confirmation de l'adresse Access.
+
+### Conditions préalables à toute création
+
+Vérifier le forfait gratuit et les quotas effectifs de Workers et Access, les éventuels frais d'usage et l'absence de souscription payante nécessaire. Si un contrôle échoue, arrêter. Les droits d'écriture prévus sont Workers Scripts Write et Access: Apps and Policies Write, avec restriction maximale des ressources. Les lectures réussies ne prouvent pas les droits d'écriture.
+
+Préparer uniquement un Worker dédié et ses assets statiques, sans liaison à une ressource existante. Appliquer Access au seul Worker et à l'e-mail confirmé. Désactiver les URL de version et de prévisualisation inutiles. Vérifier les URL alternatives et les accès anonymes et refusés. Servir uniquement le dossier public généré, incluant le modèle libre et sa licence. Ne jamais servir les captures, les références propriétaires, ni le manifeste privé. Les fichiers importés sont traités sur l'appareil. Ne modifier aucun Worker, domaine, route ou application Access existant.
+
+Sources officielles
+
+- https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt
+- https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt
+- https://developers.cloudflare.com/billing/understand/billing-permissions/
+- https://developers.cloudflare.com/workers/configuration/cloudflare-access/

@@ -1270,3 +1270,7 @@ Le rapport `docs/war-results-identity-ocr-multifont.md` consigne les contrôles 
 ## Campagne OCR ciblée du 19 décembre
 
 Voir [la comparaison des modèles et pixels](war-results-identity-ocr-models.md). Le modèle rapide local et le redimensionnement déterministe sont proposés uniquement en essai Identité. Le contrôle de sélection de recadrage reste facultatif et n'a apporté aucun gain sur les deux captures de développement vérifiées. Les résultats historiques et les méthodes rejetées restent conservés. Le verrou v3 fixe la nouvelle configuration avant qualification indépendante. Les moteurs Numérique et Résultat sont inchangés.
+
+## Stabilisation du candidat du 19 décembre
+
+Voir [le candidat et ses mesures](war-results-identity-candidate.md). Le verrou v4 fixe le candidat expérimental et le parcours de prévisualisation. Le modèle rapide reste isolé des moteurs Numérique et Résultat. Les résultats privés détaillés sont sauvegardés séparément. La prévisualisation distante reste bloquée par la permission de lecture de facturation et la confirmation de l'adresse Access.
