@@ -127,3 +127,9 @@ Lire `docs/war-results-identity-candidate.md`, `docs/war-results-identity-previe
 La prévisualisation Cloudflare reste à créer uniquement après lecture de facturation réussie, contrôle du forfait et des quotas, confirmation explicite de l'e-mail Access et vérification des permissions et de l'isolation. Voir la procédure dans le dossier Cloudflare. Aucune ressource distante créée. Ne pas fusionner la PR. Les huit captures indépendantes restent réservées, hors calibration.
 
 Le rapport privé de campagne est conservé dans la Bibliothèque sous `identite-candidat-pratique-2026-12-19-prive.zip`.
+
+### Qualification du candidat
+
+Le commit `fa79b25f929a90fe89e98ed1079021c9d1f9b413` a réussi les jobs Node, Python et navigateurs du [run 50505117628](https://github.com/Keryas777/msf/actions/runs/50505117628). Deux workflows de capacités sans jobs retournés affichent un échec distinct de cette qualification.
+
+GitHub signale encore la PR non fusionnable. Le contrôle Git local constate que `main` est déjà ancêtre de la branche et que `git merge-tree` ne produit aucun conflit. Ne pas forcer de fusion. Vérifier de nouveau l'état GitHub lors de la reprise.
