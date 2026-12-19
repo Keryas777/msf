@@ -59,7 +59,7 @@ try {
       page.on("pageerror", e => errors.push(String(e)));
       let requests = 0, bytes = 0;
       page.on("request", r => {if (r.url().startsWith(base)) requests++;});
-      page.on("response", async r => {bytes += Number((await r.allHeaders())["content-length"] || 0);});
+      page.on("response", r => {bytes += Number(r.headers()["content-length"] || 0);});
       await page.goto(base + "/codex.html", {waitUntil: "domcontentloaded"});
       const search = page.locator("#codexSearchInput");
       await search.fill("Le Destructeur");

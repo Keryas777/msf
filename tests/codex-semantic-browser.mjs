@@ -55,7 +55,7 @@ for (const [name, engine, device, executable] of [
     let requests = 0, bytes = 0;
     page.on("pageerror", e => errors.push(String(e)));
     page.on("request", r => {if (r.url().startsWith(base)) requests++;});
-    page.on("response", async r => {bytes += Number((await r.allHeaders())["content-length"] || 0);});
+    page.on("response", r => {bytes += Number(r.headers()["content-length"] || 0);});
     const shot = async label => {if (evidence) await page.screenshot({path: resolve(evidence, name + "-" + label + ".png")});};
     if (process.env.CODEX_SEMANTIC_BASELINE && process.env.CODEX_SEMANTIC_OLD_UI) {
       await page.goto(base + "/baseline/codex.html?view=character&id=Destroyer", {waitUntil: "domcontentloaded"});
