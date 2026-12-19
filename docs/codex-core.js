@@ -55,6 +55,9 @@ export const FILTER_DEFAULTS = Object.freeze({
   chance: "all",
   side: "all",
   sort: "relevance",
+  character: "",
+  ability: "",
+  characterQuery: "",
 });
 
 const ALLOWED_VIEWS = new Set([
@@ -345,6 +348,9 @@ export function parseRoute(search = "") {
       chance: safeChoice(params.get("chance") || "all", ALLOWED_CHANCES, "all"),
       side: safeChoice(params.get("side") || "all", ALLOWED_SIDES, "all"),
       sort: safeChoice(params.get("sort") || "relevance", ALLOWED_SORTS, "relevance"),
+      character: params.get("character") || "",
+      ability: params.get("ability") || "",
+      characterQuery: params.get("cq") || "",
     },
   };
 }
@@ -364,6 +370,9 @@ export function buildCodexHref(route = {}, base = "./codex.html") {
   if (filters.chance && filters.chance !== FILTER_DEFAULTS.chance) params.set("chance", filters.chance);
   if (filters.side && filters.side !== FILTER_DEFAULTS.side) params.set("side", filters.side);
   if (filters.sort && filters.sort !== FILTER_DEFAULTS.sort) params.set("sort", filters.sort);
+  if (filters.character) params.set("character", filters.character);
+  if (filters.ability) params.set("ability", filters.ability);
+  if (filters.characterQuery) params.set("cq", filters.characterQuery);
 
   const query = params.toString();
   return query ? `${base}?${query}` : base;
@@ -406,6 +415,9 @@ export function filterMechanicResults(records, rawFilters = FILTER_DEFAULTS) {
 
   return (Array.isArray(records) ? records : []).filter((record) => {
     if (filters.playable && !record.playable) return false;
+    if (filters.character && record.characterId !== filters.character) return false;
+    if (filters.ability && record.abilityId !== filters.ability) return false;
+    if (filters.characterQuery && !normalizeSearch(record.characterName || "").includes(normalizeSearch(filters.characterQuery))) return false;
 
     if (filters.type === "empowered" && !record.isEmpowered) return false;
     if (

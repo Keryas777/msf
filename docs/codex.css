@@ -2725,3 +2725,21 @@ img {
 .codexLandingTile--mechanics {
   box-shadow: none;
 }
+
+.codexCharacterFilter {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.codexCharacterFilter input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  color: inherit;
+  background: #17191c;
+  border: 1px solid var(--codex-border);
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  .codexHeader { position: relative; }
+}

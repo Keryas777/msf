@@ -1,0 +1,73 @@
+name: Qualify Codex semantics
+
+on:
+  pull_request:
+    paths:
+      - "scripts/msf_capabilities_explorer_builder/**"
+      - "scripts/audit_codex_semantics.py"
+      - "docs/codex*"
+      - "tests/*codex*"
+      - ".github/workflows/qualify-codex-semantics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test semantics and existing contracts
+        run: |
+          python -m unittest discover -s tests -p test_codex_semantic.py -v
+          python -m unittest discover -s tests -p test_msf_capabilities_explorer_builder.py -v
+          node --test tests/codex-core.test.mjs tests/codex-static.test.mjs tests/codex-context-navigation.test.mjs
+      - name: Build isolated candidate and verify determinism
+        run: |
+          mkdir -p "${{ runner.temp }}/semantic"
+          python -m scripts.msf_capabilities_explorer_builder.cli --output "${{ runner.temp }}/semantic/explorer" > "${{ runner.temp }}/semantic/build.json"
+          python -m scripts.msf_capabilities_explorer_builder.cli --check --output "${{ runner.temp }}/semantic/explorer"
+          CODEX_SEMANTIC_CANDIDATE="${{ runner.temp }}/semantic/explorer" node tests/codex-semantic-corpus.mjs
+      - name: Install browser engines
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.61.0
+          npx playwright install --with-deps chromium webkit
+      - name: Prepare baseline interface
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "${{ runner.temp }}/semantic/old-ui"
+          for file in codex.js codex-core.js codex.css; do
+            git show "$BASE:docs/$file" > "${{ runner.temp }}/semantic/old-ui/$file"
+          done
+      - name: Qualify mobile navigation and presentation
+        env:
+          CODEX_SEMANTIC_CANDIDATE: ${{ runner.temp }}/semantic/explorer
+          CODEX_SEMANTIC_BASELINE: docs/data/msf-capabilities-explorer
+          CODEX_SEMANTIC_OLD_UI: ${{ runner.temp }}/semantic/old-ui
+          CODEX_SEMANTIC_EVIDENCE: ${{ runner.temp }}/semantic/evidence
+          CODEX_DESTROYER_ACTIVE_ID: abl_e2a657a8717c1eda
+        run: |
+          if [ ! -d "$CODEX_SEMANTIC_OLD_UI" ]; then unset CODEX_SEMANTIC_OLD_UI CODEX_SEMANTIC_BASELINE; fi
+          node tests/codex-semantic-browser.mjs
+      - name: Save qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-semantic-evidence
+          path: |
+            ${{ runner.temp }}/semantic/evidence
+            ${{ runner.temp }}/semantic/build.json
+          retention-days: 7
+          if-no-files-found: warn

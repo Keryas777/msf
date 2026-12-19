@@ -11,7 +11,11 @@ const ids = ["Destroyer", "AdamWarlock", "AmericaChavez", "Annihilus", "Azazel"]
 const roster = {chars: Object.fromEntries(ids.map(id => [id, {isoMax: 18}]))};
 const evaluate = file => evaluateDimension({dimension, roster,
   catalog: ids.map(id => ({id, nameKey: id, tags: file.characters[id] || null}))}).nodeStates[0].state;
-assert.equal(evaluate(previous), "unknown");
+const missing = {characters: {...previous.characters}};
+delete missing.characters.Destroyer;
+assert.equal(evaluate(missing), "unknown");
+assert.equal(evaluate(previous), "true");
+assert.deepEqual(candidate.characters.Destroyer, previous.characters.Destroyer);
 assert.equal(evaluate(candidate), "true");
 assert.deepEqual(candidate.characters.Destroyer, ["Asgard","Brawler","Cosmic","Mystic","SPB_05_Omega","Villain"]);
-console.log("Limbo D2 : unknown → true ; traits et appartenance événementielle conservés.");
+console.log("Limbo D2 : absence simulée unknown, référentiels publié et candidat true ; traits conservés.");

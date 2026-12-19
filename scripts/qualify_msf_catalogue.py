@@ -39,6 +39,32 @@ def operations(directory):
     return result
 
 
+def assert_mechanical_operations_preserved(before, after):
+    """Allow reading summaries to evolve while retaining mechanical evidence."""
+    assert before.keys() == after.keys(), "Operation IDs changed"
+    presentation = {"target", "conditions", "trigger", "modes", "sides", "metrics", "effect", "mechanicIds"}
+    for key, old in before.items():
+        new = after[key]
+        assert {k: v for k, v in old.items() if k not in presentation} == {
+            k: v for k, v in new.items() if k not in presentation
+        }, f"Mechanical fields changed: {key}"
+        old_ids, new_ids = set(old["mechanicIds"]), set(new["mechanicIds"])
+        if old_ids != new_ids:
+            assert old_ids - new_ids == {"war-defense"} and not new_ids - old_ids, key
+            assert "Guerre" not in new.get("modes", []) or "Défense" not in new.get("sides", []), key
+        old_effect, new_effect = old.get("effect"), new.get("effect")
+        if old_effect is None:
+            assert new_effect is None, key
+        else:
+            assert {k: old_effect.get(k) for k in ("sourceName", "mechanicId", "resolved")} == {
+                k: (new_effect or {}).get(k) for k in ("sourceName", "mechanicId", "resolved")
+            }, f"Effect evidence changed: {key}"
+        old_metrics = {m["key"]: m["value"] for m in old.get("metrics", [])}
+        new_metrics = {m["key"]: m["value"] for m in new.get("metrics", [])}
+        assert all(new_metrics.get(k) == v for k, v in old_metrics.items()), f"Metric values changed: {key}"
+        assert all(k.endswith("Progression") for k in new_metrics.keys() - old_metrics.keys()), key
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
@@ -50,7 +76,7 @@ def main():
     before, bm = generation(args.baseline)
     after, am = generation(args.candidate)
     old_ops, new_ops = operations(before), operations(after)
-    assert old_ops == new_ops, "Projected operations changed"
+    assert_mechanical_operations_preserved(old_ops, new_ops)
     old_cards = {r["id"] for r in read(before / "characters.json")["records"]}
     cards = read(after / "characters.json")["records"]
     ids = {r["id"] for r in cards}
@@ -83,6 +109,10 @@ def main():
         "beforeCounts": bm["counts"], "afterCounts": am["counts"],
         "addedCharacters": sorted(ids - old_cards), "removedCharacters": sorted(old_cards - ids),
         "unchangedOperations": len(new_ops), "ddAdded": sorted(set(current) - set(previous)),
+        "removedUnqualifiedWarDefenseLinks": sum(
+            "war-defense" in old_ops[k]["mechanicIds"] and "war-defense" not in new_ops[k]["mechanicIds"]
+            for k in old_ops
+        ),
         "ddRemoved": sorted(set(previous) - set(current)), "ddCount": len(current),
         "assistFacets": [{"id": f["id"], "occurrences": f["occurrenceCount"]} for f in assist_after["facets"]],
         "baselineBytes": sum(p["sizeBytes"] for p in bm["payloads"]),

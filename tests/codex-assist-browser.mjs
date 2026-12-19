@@ -56,8 +56,8 @@ try {
       let bytes = 0;
       page.on("pageerror", (error) => errors.push(String(error)));
       page.on("request", (request) => { if (request.url().startsWith(base)) requests++; });
-      page.on("response", async (response) => {
-        const length = Number((await response.allHeaders())["content-length"] || 0);
+      page.on("response", (response) => {
+        const length = Number(response.headers()["content-length"] || 0);
         bytes += length;
       });
       await page.goto(`${base}/codex.html`, { waitUntil: "domcontentloaded" });

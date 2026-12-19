@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from . import semantic
 from .ability_presentation import (
     ABILITY_PRESENTATION_SCHEMA_VERSION,
     ASSERTION_EVIDENCE,
@@ -650,13 +651,25 @@ def _flatten_scalars(values: Iterable[Any]) -> list[Any]:
     return result
 
 
+def _positive_context_values(value: Any, key: str) -> list[Any]:
+    if isinstance(value, list):
+        return [item for child in value for item in _positive_context_values(child, key)]
+    if not isinstance(value, dict):
+        return []
+    result = [value[key]] if key in value else []
+    for branch in ("expression", "and", "or"):
+        if branch in value:
+            result.extend(_positive_context_values(value[branch], key))
+    return result
+
+
 def _condition_modes(conditions: Iterable[Any]) -> list[str]:
-    raw = _flatten_scalars(_collect_values(list(conditions), "mode"))
-    return _unique_strings(MODE_LABELS.get(str(value).upper()) for value in raw)
+    raw = _flatten_scalars(_positive_context_values(list(conditions), "mode"))
+    return _unique_strings(semantic.MODE_LABELS.get(str(value).upper()) for value in raw)
 
 
 def _condition_sides(conditions: Iterable[Any]) -> list[str]:
-    raw = _flatten_scalars(_collect_values(list(conditions), "combat_side"))
+    raw = _flatten_scalars(_positive_context_values(list(conditions), "combat_side"))
     return _unique_strings(SIDE_LABELS.get(str(value).casefold()) for value in raw)
 
 
@@ -678,65 +691,12 @@ def _comparison_label(value: Any) -> str | None:
 
 
 def _condition_summary(expression: Any) -> list[str]:
-    if not isinstance(expression, dict):
-        return ["Condition structurée supplémentaire"]
-    summaries: list[str] = []
-    modes = _condition_modes([expression])
-    sides = _condition_sides([expression])
-    if modes:
-        summaries.append("Mode : " + ", ".join(modes))
-    if sides:
-        summaries.append("Contexte : " + ", ".join(sides))
-
-    trait_values = _flatten_scalars(_collect_values(expression, "has_any"))
-    safe_traits = _unique_strings(
-        _trait_label(value) for value in trait_values if isinstance(value, str)
-    )
-    if safe_traits:
-        summaries.append("Traits : " + ", ".join(safe_traits[:4]))
-
-    for owner in _collect_values(expression, "owner"):
-        if not isinstance(owner, dict):
-            continue
-        for source_key, label in (
-            ("health_pct", "Vie du personnage"),
-            ("barrier_pct", "Barrière du personnage"),
-        ):
-            comparison = _comparison_label(owner.get(source_key))
-            if comparison:
-                summaries.append(f"{label} {comparison} %")
-
-    count_values = _collect_values(expression, "count")
-    for count in count_values:
-        comparison = _comparison_label(count)
-        if comparison:
-            summaries.append(f"Nombre de cibles {comparison}")
-            break
-
-    if "not" in expression and not any(item.startswith("Sauf") for item in summaries):
-        summaries.append("Condition d’exclusion présente")
-    if not summaries:
-        summaries.append("Condition structurée supplémentaire")
-    return _unique_strings(summaries)
+    label = semantic.condition_text(expression)
+    return [label or "Condition supplémentaire conservée dans les détails techniques"]
 
 
 def _target_summary(target: Any) -> str | None:
-    if not isinstance(target, dict) or not target:
-        return None
-    relation = target.get("relation") or target.get("relationship")
-    target_type = target.get("type")
-    limit = target.get("limit")
-    parts: list[str] = []
-    if isinstance(relation, str) and relation in RELATION_LABELS:
-        parts.append(RELATION_LABELS[relation])
-    if isinstance(target_type, str) and target_type in TARGET_TYPE_LABELS:
-        parts.append(TARGET_TYPE_LABELS[target_type])
-    limits = [value for value in _flatten_scalars([limit]) if isinstance(value, (int, float))]
-    if limits:
-        parts.append(f"jusqu’à {max(limits):g}")
-    if not parts:
-        return None
-    return " · ".join(parts)
+    return semantic.target_text(target)
 
 
 def _metric_projection(metrics: Any) -> list[dict[str, Any]]:
@@ -805,6 +765,8 @@ def _project_operation(
     operation: Mapping[str, Any],
     contexts: Mapping[str, Any],
     effect_ids: Mapping[str, str],
+    tracked_contexts: set[str] | None = None,
+    internal_effects: set[str] | None = None,
 ) -> dict[str, Any]:
     operation_id = operation["operationId"]
     kind = operation.get("kind")
@@ -812,20 +774,31 @@ def _project_operation(
     context_object = context.get("object", {}) if isinstance(context, dict) else {}
     execution = context_object.get("execution", {}) if isinstance(context_object, dict) else {}
     trigger_raw = execution.get("trigger") if isinstance(execution, dict) else None
+    tracked = operation.get("contextId") in (tracked_contexts or set())
     conditions = operation.get("conditions", [])
     condition_summaries: list[str] = []
     for condition in conditions:
         if isinstance(condition, dict):
-            condition_summaries.extend(_condition_summary(condition.get("expression")))
+            expression = condition.get("expression")
+            negated = expression.get("not") if isinstance(expression, dict) else None
+            owner = negated.get("owner") if isinstance(negated, dict) else None
+            owner_procs = owner.get("procs", []) if isinstance(owner, dict) else []
+            owner_procs = owner_procs if isinstance(owner_procs, list) else []
+            if tracked and any(proc in (internal_effects or set()) for proc in owner_procs):
+                condition_summaries.append("Première occurrence à ce seuil")
+            else:
+                condition_summaries.extend(_condition_summary(condition.get("expression")))
     effect = operation.get("effect")
     effect_projection = None
     if isinstance(effect, dict) and effect.get("effectId"):
         source_name = str(effect.get("effectId"))
         mechanic_id = effect_ids.get(source_name)
+        internal = source_name in (internal_effects or set())
         presentation = EFFECT_PRESENTATIONS.get(source_name, {})
         effect_projection = {
             "mechanicId": mechanic_id,
-            "label": presentation.get("label") or _split_source_name(source_name),
+            "label": "Marqueur interne" if internal else presentation.get("label") or _split_source_name(source_name),
+            "internal": internal,
             "sourceName": source_name,
             "resolved": bool(effect.get("resolved")),
         }
@@ -841,6 +814,12 @@ def _project_operation(
         else _target_summary(target_value)
     )
     metrics = _metric_projection(operation.get("metrics"))
+    if kind == "stat_modifier":
+        modifier = operation.get("statModifier") or {}
+        for metric in metrics:
+            if metric["key"] == "delta":
+                metric["label"] = "Variation" + (" · " + modifier["label"] if modifier.get("label") else "")
+                metric["unit"] = "%" if str(modifier.get("stat", "")).endswith("_pct") else None
     chance = next((item["value"] for item in metrics if item["key"] == "chancePct"), None)
     assist = operation.get("assist")
     if isinstance(assist, dict):
@@ -867,9 +846,16 @@ def _project_operation(
                 for trait in _flatten_scalars(_collect_values(eligible, "has_any")):
                     if isinstance(trait, str):
                         condition_summaries.append("Trait : " + _trait_label(trait))
-            for proc in _flatten_scalars(_collect_values(entry, "procs")):
-                if proc == "AccuracyDown":
-                    condition_summaries.append("Condition liée à Aveuglement (AccuracyDown)")
+            if assist.get("type") in {"increase", "decrease"}:
+                restriction = semantic.condition_text(entry.get("apply_if"))
+                if restriction:
+                    condition_summaries.append(restriction)
+    for metric in list(metrics):
+        key = metric["key"]
+        values = (operation.get("metrics", {}).get(key) or {}).get("values")
+        if isinstance(values, list) and len(values) > 1 and len(set(map(str, values))) > 1 and not any(m["key"] == key + "Progression" for m in metrics):
+            metrics.append({"key": key + "Progression", "label": metric["label"] + " par niveau",
+                            "value": copy.deepcopy(values), "unit": metric["unit"]})
     turn_meter_control = operation.get("turnMeterControl")
     turn_meter = operation.get("turnMeter")
     control_action = (
@@ -906,7 +892,7 @@ def _project_operation(
         "modes": _condition_modes(conditions),
         "sides": _condition_sides(conditions),
         "conditions": _unique_strings(condition_summaries),
-        "trigger": TRIGGER_LABELS.get(trigger_raw),
+        "trigger": semantic.trigger_text(execution, tracked),
         "scope": _scope_label(operation.get("scope")),
         "actionOrder": operation.get("actionOrder"),
         "sourceType": operation.get("rawSourceActionType")
@@ -1867,9 +1853,31 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
     operation_routes: dict[str, dict[str, Any]] = {}
     action_routes: dict[str, dict[str, Any]] = {}
 
+    # A non-expiring, category-less marker written in the same context and
+    # tested for absence on the owner supports a once-only threshold.
+    marker_candidates = {key for key, effect in source["effects"].items()
+                        if effect.get("category") == "none" and effect.get("expirationType") == "on_never_expire"
+                        and not effect.get("state") and not effect.get("type")}
+    written = defaultdict(set)
+    guarded = defaultdict(set)
+    for raw in operations.values():
+        effect = raw.get("effect") or {}
+        if raw.get("kind") == "effect_apply" and effect.get("effectId") in marker_candidates:
+            written[raw.get("contextId")].add(effect["effectId"])
+        for condition in raw.get("conditions", []):
+            expr = condition.get("expression") if isinstance(condition, dict) else None
+            if isinstance(expr, dict) and isinstance(expr.get("not"), dict):
+                owner = expr["not"].get("owner", {})
+                if isinstance(owner, dict):
+                    guarded[raw.get("contextId")].update(owner.get("procs", []) if isinstance(owner.get("procs"), list) else [])
+    tracked_contexts = {key for key in written if written[key] & guarded[key]
+                        and ((contexts.get(key, {}).get("object") or {}).get("execution") or {}).get("trigger") == "below_health"}
+    internal_effects = set().union(*(written[key] & guarded[key] for key in tracked_contexts))
+    semantic_operations = {}
     for operation_id in sorted(operations):
         raw = operations[operation_id]
-        projected = _project_operation(raw, contexts, effect_ids)
+        projected = _project_operation(raw, contexts, effect_ids, tracked_contexts, internal_effects)
+        semantic_operations[operation_id] = projected
         mechanic_ids = _operation_mechanic_ids(raw, projected)
         projected["mechanicIds"] = mechanic_ids
         ability_id = projected.get("abilityId")
@@ -1981,6 +1989,7 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
                 contexts,
                 spawn_projections,
             )
+            semantic.enrich_presentation(presentation, semantic_operations, operations, contexts)
             ability["presentation"] = presentation
             ability_presentations[ability_id] = presentation
     except AbilityPresentationError as error:
@@ -2088,6 +2097,7 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
                     source_context_id=context_id,
                     variant=variant,
                 )
+                semantic.enrich_presentation(presentation, semantic_operations, operations, contexts)
                 group["label"] = variant["label"]
                 group["variantType"] = variant_type
                 group["parentAbilityId"] = parent_ability_id
@@ -2131,10 +2141,18 @@ def generate_artifacts(documents: Mapping[str, Any]) -> GeneratedArtifacts:
         for facet in output_shard["facets"]:
             records = facet.pop("records")
             pages: list[dict[str, Any]] = []
-            page_count = max(1, (len(records) + mechanic_page_size - 1) // mechanic_page_size)
-            for page_index in range(page_count):
-                start = page_index * mechanic_page_size
-                page_records = records[start : start + mechanic_page_size]
+            # Bound both record count and serialized size as semantic summaries grow.
+            chunks: list[list[dict[str, Any]]] = [[]]
+            size = 0
+            for record in records:
+                record_size = len(_json_bytes(record)) + 1
+                if chunks[-1] and (len(chunks[-1]) >= mechanic_page_size or size + record_size > 140_000):
+                    chunks.append([])
+                    size = 0
+                chunks[-1].append(record)
+                size += record_size
+            page_count = len(chunks)
+            for page_index, page_records in enumerate(chunks):
                 path = (
                     f"mechanic-results/{mechanic_id}/{facet['id']}-{page_index + 1}.json"
                 )
