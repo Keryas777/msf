@@ -54,7 +54,7 @@ Les groupes de déploiement ne protègent pas les publications de données.
 | build-war-counter-opencv-minimal.yml | main ou branche courante | aucun |
 | cosmic-season.yml | main / référence PR protégée si applicable | aucun |
 | build-war-index.yml | main / référence PR protégée si applicable | aucun |
-| build-war-counter-signatures.yml | main ou branche courante | build-war-counter-references-${{ github.ref }} |
+| build-war-counter-signatures.yml | main ou branche courante | build-war-counter-references-$&#123;&#123; github.ref }} |
 | fetch-iso-reco.yml | main / référence PR protégée si applicable | aucun |
 | optimize-watermark.yml | main ou branche courante | aucun |
 | fetch-characters.yml | main / référence PR protégée si applicable | aucun |
@@ -68,15 +68,15 @@ Les groupes de déploiement ne protègent pas les publications de données.
 | publish-guest-joueurs.yml | main / référence PR protégée si applicable | aucun |
 | pull-infos-r2.yml | main / référence PR protégée si applicable | aucun |
 | pull-rosters-r2.yml | main / référence PR protégée si applicable | aucun |
-| publish-guest-evolution.yml | main / référence PR protégée si applicable | ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
+| publish-guest-evolution.yml | main / référence PR protégée si applicable | $&#123;&#123; github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
 | refresh-dd-character-traits.yml | main / référence PR protégée si applicable | aucun |
 | rebuild-msf-capabilities.yml | main / référence PR protégée si applicable | aucun |
 | snapshot-rosters.yml | main / référence PR protégée si applicable | aucun |
 | snapshot-arena.yml | main / référence PR protégée si applicable | aucun |
-| update-msf-capabilities.yml | main / référence PR protégée si applicable | ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
-| update-msf-release-history.yml | main / référence PR protégée si applicable | ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
+| update-msf-capabilities.yml | main / référence PR protégée si applicable | $&#123;&#123; github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
+| update-msf-release-history.yml | main / référence PR protégée si applicable | $&#123;&#123; github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
 | update-war-season-rules.yml | main / référence PR protégée si applicable | aucun |
-| update-msf-magneticzero.yml | main / référence PR protégée si applicable | ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
+| update-msf-magneticzero.yml | main / référence PR protégée si applicable | $&#123;&#123; github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) \|\| format('publish-{0}-{1}', github.workflow, github.run_id) }} |
 | update-war-counters.yml | main / référence PR protégée si applicable | aucun |
 | update-team-recommendations.yml | main / référence PR protégée si applicable | aucun |
 | war-data.yml | main / référence PR protégée si applicable | aucun |
