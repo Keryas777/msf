@@ -134,3 +134,9 @@ les passages busy du Worker. Une reconstruction manuelle n'est pas exigée
 pour accélérer l'observation. Réouvrir en cas de publication perdue, de
 conflit non résolu, de tentatives épuisées, de données périmées, ou de busy
 sur trois cycles consécutifs. Les campagnes absentes prolongent la période.
+
+Un conflit de contenu est signalé par le code de sortie 2. Le récupérateur
+conserve le candidat et pose un marqueur `losp-publication-conflict/<run>-<attempt>`.
+Les cycles suivants signalent le blocage sans répéter la tentative. Après
+examen et résolution du contenu, retirer les références du candidat et du
+marqueur concernés. Une erreur transitoire reste admissible au cycle suivant.

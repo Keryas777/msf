@@ -145,5 +145,5 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  publish({resume:process.argv[2]}).catch(error=>{console.error(error.message);process.exitCode=1;});
+  publish({resume:process.argv[2]}).catch(error=>{console.error(error.message);process.exitCode=/^Publication (conflict or superseded data|superseded):/.test(error.message)?2:1;});
 }
