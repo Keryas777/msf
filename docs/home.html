@@ -35,6 +35,8 @@
       .homeFreshnessRow[data-state="complete"] .homeFreshnessLabel { color: #86e6a3; }
       .homeFreshnessRow[data-state="partial"] .homeFreshnessLabel { color: #ffbf55; }
       .homeFreshnessRow[data-state="empty"] .homeFreshnessLabel { color: #ff8989; }
+      .homeFreshnessDetail { white-space: normal; font-size: 0.75rem; }
+      .homeFreshnessDetail[open] { position: absolute; z-index: 3; right: 4px; background: #17191c; padding: 8px; max-width: min(90vw, 360px); }
       .homeFreshnessDate { white-space: nowrap; font-size: min(12px, 2.5cqw); }
     </style>
 
@@ -50,6 +52,7 @@
       <section class="homeRosterUpdate" role="status" aria-live="polite">
         <div id="homeRosterUpdatedAt">Fraîcheur des données : vérification…</div>
         <div id="homeInfosFreshness"></div>
+            <details class="homeFreshnessDetail"><summary>Détail des données</summary><p id="homeCollectionDetail">État indisponible</p></details>
       </section>
 
       <section class="homeGrid" aria-label="Outils">
@@ -271,7 +274,7 @@
               hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris"
             }).format(new Date(oldest));
           return { label, recent, total: alliances.length, oldest, detail: label + " : " + recent + "/" + alliances.length +
-            " alliances collectées sur 24 h · " + date };
+            " alliances publiées avec une source de moins de 24 h · " + date };
         }
 
         function renderFreshness(target, info) {
@@ -323,7 +326,11 @@
             const normalize = (value) => String(value || "").replace(/<[^>]*>/g, "")
               .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
             const keys = new Set();
+            let awaiting = 0, unavailable = 0;
             for (const entry of scope.alliances) {
+              if (entry.status === "awaiting-connection") { awaiting++; continue; }
+              if (entry.status === "connection-unavailable") { unavailable++; continue; }
+              if (entry.collectable === false) continue;
               const matches = eligible.filter((alliance) => entry.allianceKey ?
                 alliance.key === entry.allianceKey && alliance.group !== "losp" :
                 alliance.group === "losp" && typeof entry.name === "string" &&
@@ -341,6 +348,19 @@
               const infos = summarizeFreshness(rows, "infosCapturedAt", "Infos");
               renderFreshness(el, rosters);
               if (infosEl) renderFreshness(infosEl, infos);
+              const detail = document.getElementById("homeCollectionDetail");
+              if (detail) {
+                const oldest = (field) => active.filter(a => {
+                  const time = Date.parse(data.alliances[a.key]?.[field]);
+                  return Number.isFinite(time) && time <= Date.now();
+                }).sort((a,b) => Date.parse(data.alliances[a.key][field]) -
+                  Date.parse(data.alliances[b.key][field]))[0]?.name || "inconnue";
+                detail.textContent = "Fraîcheur des données publiées sur 24 h. " +
+                  "Source la plus ancienne des rosters : " + oldest("rostersCapturedAt") +
+                  ". Infos : " + oldest("infosCapturedAt") + ". " +
+                  awaiting + " en attente de connexion, " + unavailable +
+                  " connexion(s) à vérifier. Les restrictions de partage sont détaillées dans l’administration.";
+              }
             }
           } catch (_) {
             if (current === refreshCounter) {

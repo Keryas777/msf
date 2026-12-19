@@ -1,0 +1,27 @@
+name: Validate collection home
+on:
+  pull_request:
+    paths:
+      - "docs/home.html"
+      - "tests/collection-home-browser.mjs"
+      - ".github/workflows/validate-collection-home.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/collection-home-browser.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
