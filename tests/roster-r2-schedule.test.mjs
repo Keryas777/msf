@@ -52,8 +52,7 @@ test('roster publishing is dispatch-only, without any scheduled pull or recovery
   assert.doesNotMatch(workflow,/^\s*schedule:/m);
   assert.doesNotMatch(workflow,/^\s*- cron:/m);
   assert.doesNotMatch(workflow,/github\.event\.schedule|SCHEDULE_CRON/);
-  assert.match(workflow,/group: main-data-writer/);
-  assert.match(workflow,/cancel-in-progress: false/);
+  assert.match(workflow,/node scripts\/lib\/publish-main[.]mjs/);
   assert.match(workflow,/INPUT_DATE:/);
   assert.match(workflow,/INPUT_PERIOD:/);
   assert.match(workflow,/INPUT_STRICT:/);
@@ -93,6 +92,5 @@ test('Worker-triggered strict import keeps all-six and monotonic publication saf
   assert.match(script,/rosterCampaignIsNewer\(publicationState,alliance\.key,window\.campaign\)/);
   assert.match(script,/if\(!updates\.size\)\{/);
   assert.match(script,/No newer verified R2 roster campaign/);
-  assert.match(workflow,/group: main-data-writer/);
-  assert.match(workflow,/cancel-in-progress: false/);
+  assert.match(workflow,/node scripts\/lib\/publish-main[.]mjs/);
 });

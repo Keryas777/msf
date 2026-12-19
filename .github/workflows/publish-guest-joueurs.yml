@@ -8,11 +8,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -64,4 +59,4 @@ jobs:
             exit 0
           fi
           git commit -m "data: refresh unified player directory"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

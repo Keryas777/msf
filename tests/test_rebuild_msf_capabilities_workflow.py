@@ -48,8 +48,8 @@ class RebuildWorkflowTests(unittest.TestCase):
         self.assertNotIn("--force", self.workflow)
         self.assertNotIn("data/msf-capabilities/raw", self.workflow)
         self.assertNotIn("source-manifest.json", self.workflow)
-        self.assertIn("git pull --rebase origin main", self.workflow)
-        self.assertIn("git push origin HEAD:main", self.workflow)
+        self.assertNotIn("git pull --rebase origin main", self.workflow)
+        self.assertIn("node scripts/lib/publish-main.mjs", self.workflow)
 
     def test_turn_meter_contract_and_no_node_setup(self):
         for expected in ("540", "323", "205", "12", "97", "44", "20", "33"):

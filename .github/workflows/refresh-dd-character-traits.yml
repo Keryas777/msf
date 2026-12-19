@@ -3,11 +3,6 @@ name: Refresh DD character traits from official Codex
 on:
   workflow_dispatch:
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -36,5 +31,4 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh DD character traits from official Codex"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

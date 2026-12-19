@@ -3,11 +3,6 @@ name: Rebuild MSF capabilities
 on:
   workflow_dispatch:
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   rebuild:
     name: Rebuild and publish Codex artifacts
@@ -186,5 +181,4 @@ jobs:
           fi
 
           git commit -m "Rebuild MSF capabilities artifacts"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs
