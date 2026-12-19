@@ -141,3 +141,5 @@ Lire `docs/war-results-identity-arbitration-review.md`, le dossier Cloudflare et
 La création Cloudflare reste suspendue à la vérification effective du budget nul et à la confirmation explicite de l’adresse Access. Le connecteur ne dispose pas de Billing Read. La procédure manuelle est documentée dans le dossier Cloudflare. Aucun déploiement ni fusion. Les huit captures indépendantes restent réservées. Ne pas modifier les moteurs Numérique et Résultat.
 
 La procédure mobile figure dans `docs/war-results-identity-mobile-test.md`. Le rapport privé est sauvegardé sous `identite-revue-arbitrage-2026-12-19-prive.zip`. Le fichier de références locales est fourni séparément dans la Bibliothèque.
+
+Qualification du code `4ef8782016381cbd4925a6b07d7094e4dce8626b` réussie pour les trois jobs Identité du [run 50508308347](https://github.com/Keryas777/msf/actions/runs/50508308347). Deux workflows de capacités distincts ont affiché un échec. La PR demeure ouverte, en brouillon et non fusionnée. GitHub la signale non fusionnable, alors que `main` est ancêtre de la branche au contrôle Git local. Ne pas forcer de fusion.
