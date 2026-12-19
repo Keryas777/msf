@@ -115,3 +115,7 @@ Lire `docs/war-results-identity-ocr-models.md`, `docs/war-results-identity-previ
 Le modèle rapide local est facultatif. Le rejeu explicite est identique entre navigateurs, mais la couverture atteint 22/40 contre 26/40 historiquement. La sélection géométrique supplémentaire n'a pas amélioré les quatre champs vérifiés. Ne pas changer les seuils pour faire correspondre les réponses.
 
 Vérifier la CI du dernier HEAD et conserver la PR #707 ouverte en brouillon. Attendre les huit captures indépendantes pour la qualification prévue au verrou, sans calibration. La validation physique iOS et Android reste à faire. La facturation Cloudflare exige Billing Read. Aucun environnement distant n'a été créé. Ne pas fusionner ni déployer sans autorisation.
+
+### Qualification du 19 décembre
+
+Le commit `4a3d2fad8cb9ded34275f96091557ffacabba669` a réussi les trois jobs Identité du [run 50415903337](https://github.com/Keryas777/msf/actions/runs/50415903337). Le rapport privé est sauvegardé dans la Bibliothèque sous `identite-ocr-localisation-2026-12-19-prive.zip`. Les deux workflows de mise à jour des capacités affichent un échec sans job retourné et restent hors du périmètre Identité. La branche était synchronisée avec main au moment du contrôle. Vérifier le HEAD et la CI après ce commit documentaire.
