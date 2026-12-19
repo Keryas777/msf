@@ -67,8 +67,9 @@ def complete(record):
     kit = record.get("abilityKit")
     if not isinstance(kit, dict):
         return False
-    for typ in CORE:
-        ability = kit.get(typ)
+    if not kit or not set(kit).issubset(CORE):
+        return False
+    for ability in kit.values():
         if not isinstance(ability, dict):
             return False
         if not isinstance(ability.get("name"), str) or not ability["name"].strip():
@@ -99,8 +100,12 @@ def _language_guard(previous, incoming):
         raise PresentationsError("Candidate has insufficient coverage to verify language")
     same_names = same_descriptions = 0
     for cid in overlap:
-        before = previous[cid]["abilityKit"]["basic"]
-        after = incoming[cid]["abilityKit"]["basic"]
+        common = set(previous[cid]["abilityKit"]) & set(incoming[cid]["abilityKit"])
+        if not common:
+            continue
+        typ = "basic" if "basic" in common else sorted(common)[0]
+        before = previous[cid]["abilityKit"][typ]
+        after = incoming[cid]["abilityKit"][typ]
         same_names += before["name"] == after["name"]
         a_levels, b_levels = before["levels"], after["levels"]
         a_max, b_max = max(map(int, a_levels)), max(map(int, b_levels))
@@ -113,14 +118,20 @@ def _language_guard(previous, incoming):
     return len(overlap)
 
 
-def merge(existing, source):
+def merge(existing, source, *, allowed_new_ids=None):
     previous, incoming = rows(existing), rows(source)
     overlap = _language_guard(previous, incoming)
     result = deepcopy(previous)
     changed_ids = []
     skipped = []
     for cid, record in incoming.items():
-        if not complete(record):
+        if cid not in previous and allowed_new_ids is not None and cid not in allowed_new_ids:
+            skipped.append(cid)
+            continue
+        if not complete(record) or (
+            cid in previous
+            and not set(previous[cid]["abilityKit"]).issubset(record["abilityKit"])
+        ):
             skipped.append(cid)
             continue
         updated = deepcopy(result[cid]) if cid in result else deepcopy(record)
@@ -151,14 +162,21 @@ def fetch_source():
     return data
 
 
-def run(target: Path, *, source_file: Path | None = None, apply: bool = False):
+def run(target: Path, *, source_file: Path | None = None, apply: bool = False,
+        combat_source: Path | None = None):
     if target.is_symlink():
         raise PresentationsError("Refusing symlink target")
     original = target.read_bytes()
     candidate = source_file.read_bytes() if source_file else fetch_source()
     if not candidate or len(candidate) > MAX_BYTES:
         raise PresentationsError("Missing or oversized source payload")
-    merged, summary = merge(decode(original), decode(candidate))
+    allowed = None
+    if combat_source is not None:
+        combat = decode(combat_source.read_bytes())
+        if not isinstance(combat, dict) or not isinstance(combat.get("Data"), dict):
+            raise PresentationsError("Invalid combat character source")
+        allowed = set(combat["Data"])
+    merged, summary = merge(decode(original), decode(candidate), allowed_new_ids=allowed)
     payload = (json.dumps(merged, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     # Semantic equality avoids needless rewrites when just whitespace changes.
     changed = decode(original) != merged
@@ -186,9 +204,12 @@ def main():
     parser.add_argument("--apply", action="store_true", help="Atomically write the validated update")
     parser.add_argument("--source-file", type=Path, help="Validate an exported R2 JSON without HTTP")
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET)
+    parser.add_argument("--combat-source", type=Path,
+                        default=Path("data/msf-capabilities/raw/characters.json"))
     opts = parser.parse_args()
     try:
-        print(json.dumps(run(opts.target, source_file=opts.source_file, apply=opts.apply), ensure_ascii=False))
+        print(json.dumps(run(opts.target, source_file=opts.source_file, apply=opts.apply,
+                             combat_source=opts.combat_source), ensure_ascii=False))
     except (OSError, PresentationsError) as exc:
         parser.exit(1, f"French presentations: {exc}\n")
 

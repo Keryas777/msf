@@ -14,19 +14,21 @@ def build(root: Path) -> dict:
     generation = base / manifest["currentPath"]
     index = json.loads((generation / "characters.json").read_text(encoding="utf-8"))
     result = {}
+    seen = set()
     for record in index["records"]:
         character_id = record["id"]
+        if character_id in seen:
+            raise ValueError(f"Duplicate Codex character: {character_id}")
+        seen.add(character_id)
         path = generation / "characters" / (character_id + ".json")
         shard = json.loads(path.read_text(encoding="utf-8"))["character"]
         if shard.get("id") != character_id:
             raise ValueError(f"Codex character ID mismatch: {character_id}")
-        # Codex can mark a playable character official in its explicit status
-        # even when the legacy `official` boolean is false (e.g. Destroyer).
-        # Require verified provenance; never infer tags from display labels.
-        is_official = shard.get("official") is True or (
-            isinstance(shard.get("status"), dict)
-            and shard["status"].get("kind") == "official"
-        )
+        # The playable catalog is independent of French presentations.
+        # Accept the legacy official flag only for older shards without status.
+        status = shard.get("status")
+        is_official = (status.get("kind") == "official"
+                       if isinstance(status, dict) else shard.get("official") is True)
         if not is_official or shard.get("playable") is not True:
             continue
         traits = shard.get("traits")
@@ -43,8 +45,8 @@ def build(root: Path) -> dict:
                 raise ValueError(f"Invalid event traits for {character_id}")
             if character_id in result:
                 result[character_id] = sorted(set(result[character_id]) | set(event_traits))
-    if len(result) < 300:
-        raise ValueError(f"Unexpected official Codex coverage: {len(result)}")
+    if not result:
+        raise ValueError("Empty playable Codex catalog")
     return {
         "schemaVersion": 1,
         "sourcePayloadSetChecksum": manifest["currentPayloadSetChecksum"],

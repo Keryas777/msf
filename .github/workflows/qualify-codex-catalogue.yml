@@ -1,0 +1,68 @@
+name: Qualify Codex playable catalog
+
+on:
+  pull_request:
+    paths:
+      - "scripts/msf_capabilities_explorer_builder/**"
+      - "scripts/build_dd_character_traits.py"
+      - "scripts/update_msf_presentations_fr.py"
+      - "scripts/qualify_msf_catalogue.py"
+      - "data/msf-capabilities/raw/msf-character-abilities-fr.json"
+      - "docs/codex.js"
+      - "tests/*catalogue*"
+      - "tests/test_msf_capabilities_explorer_builder.py"
+      - "tests/test_update_msf_presentations_fr.py"
+      - "tests/test_build_dd_character_traits.py"
+      - ".github/workflows/qualify-codex-catalogue.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test catalog, translations and DD
+        run: |
+          python -m unittest discover -s tests -p test_update_msf_presentations_fr.py -v
+          python -m unittest discover -s tests -p test_build_dd_character_traits.py -v
+          python -m unittest discover -s tests -p test_msf_capabilities_explorer_builder.py -v
+          node --test tests/dd-character-traits.test.mjs tests/dd-ranking-engine.test.mjs tests/codex-core.test.mjs tests/codex-static.test.mjs
+      - name: Build and verify isolated candidate
+        run: |
+          python -m scripts.msf_capabilities_explorer_builder.cli --output "${{ runner.temp }}/catalogue/explorer"
+          python -m scripts.msf_capabilities_explorer_builder.cli --check --output "${{ runner.temp }}/catalogue/explorer"
+          python -m scripts.qualify_msf_catalogue --candidate "${{ runner.temp }}/catalogue/explorer" --output "${{ runner.temp }}/catalogue/evidence"
+          CODEX_CATALOGUE_DD="${{ runner.temp }}/catalogue/evidence/dd-character-traits.json" node tests/codex-catalogue-dd.mjs
+      - name: Install browser engines
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.61.0
+          npx playwright install --with-deps chromium webkit
+      - name: Qualify mobile browsers
+        env:
+          CODEX_CATALOGUE_CANDIDATE: ${{ runner.temp }}/catalogue/explorer
+          CODEX_CATALOGUE_EVIDENCE: ${{ runner.temp }}/catalogue/evidence
+          CODEX_CATALOGUE_REQUIRE_BROWSERS: "1"
+          CODEX_ASSIST_CANDIDATE: ${{ runner.temp }}/catalogue/explorer
+          CODEX_ASSIST_REQUIRE_BROWSERS: "1"
+        run: |
+          node tests/codex-catalogue-browser.mjs
+          node tests/codex-assist-results.mjs
+          node tests/codex-assist-browser.mjs
+      - name: Save isolated evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-catalogue-qualification
+          path: ${{ runner.temp }}/catalogue
+          retention-days: 7
+          if-no-files-found: warn

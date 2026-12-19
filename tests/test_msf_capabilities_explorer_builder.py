@@ -61,6 +61,26 @@ class ExplorerBuilderTests(unittest.TestCase):
         self.assertTrue(dracula["playable"])
         self.assertEqual(dracula["status"]["label"], "Personnage jouable")
 
+    def test_playable_catalog_does_not_require_a_french_presentation(self):
+        # Remove a presentation from the input, without changing its combat data.
+        portraits = {p["id"]: p for p in self.documents["portraits"]}
+        presentations = self.documents["presentations"]
+        cid = next(p["id"] for p in presentations
+                   if portraits.get(p["id"], {}).get("player_Character") is True
+                   and p["id"] in self.documents["payloads"]["characters.json"]["records"])
+        documents = dict(self.documents)
+        documents["presentations"] = [p for p in presentations if p["id"] != cid]
+        generated = generate_artifacts(documents)
+        catalog = json.loads(generated.payloads["characters.json"])["records"]
+        shard = json.loads(generated.payloads[f"characters/{cid}.json"])
+        search = json.loads(generated.payloads["search.json"])["records"]
+        self.assertIn(cid, {r["id"] for r in catalog})
+        self.assertTrue(shard["character"]["playable"])
+        self.assertFalse(shard["character"]["official"])
+        self.assertEqual(shard["character"]["presentationStatus"], "unavailable")
+        self.assertTrue(any(r["id"] == cid and r["kind"] == "character" for r in search))
+        self.assertTrue(all(a["officialText"] is None for a in shard["abilities"]))
+
     def test_health_facets_preserve_sources_routes_and_playable_policy(self):
         mechanic = self.payload("mechanics/action-health-redistribute.json")
         expected_ids = {"health_equalize", "health_steal_redistribute",

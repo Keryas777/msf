@@ -7,6 +7,24 @@ from scripts.build_dd_character_traits import build
 
 
 class DDCharacterTraitsTest(unittest.TestCase):
+    def test_playability_is_independent_of_french_presentation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = root / "docs/data/msf-capabilities-explorer"
+            generation = base / "g"
+            (generation / "characters").mkdir(parents=True)
+            (base / "manifest.json").write_text(json.dumps({
+                "currentPath": "g", "currentPayloadSetChecksum": "verified"
+            }), encoding="utf-8")
+            (generation / "characters.json").write_text(json.dumps({
+                "records": [{"id": "Playable"}, {"id": "Boss"}]
+            }), encoding="utf-8")
+            for cid, playable, kind in [("Playable", True, "official"), ("Boss", False, "variant")]:
+                (generation / "characters" / (cid + ".json")).write_text(json.dumps({
+                    "character": {"id": cid, "playable": playable, "official": False,
+                                  "status": {"kind": kind}, "traits": ["Cosmic"]}
+                }), encoding="utf-8")
+            self.assertEqual(build(root)["characters"], {"Playable": ["Cosmic"]})
     def test_uses_complete_official_shard_traits_not_display_card_traits(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
