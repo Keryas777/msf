@@ -36,6 +36,7 @@ permissions:
   contents: read
 concurrency:
   group: main-data-writer
+  queue: max
   cancel-in-progress: false
 
 jobs:

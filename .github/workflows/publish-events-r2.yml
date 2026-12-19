@@ -21,6 +21,7 @@ permissions:
 # Same serialization group as roster/Infos writers, preventing main push races.
 concurrency:
   group: main-data-writer
+  queue: max
   cancel-in-progress: false
 
 jobs:
