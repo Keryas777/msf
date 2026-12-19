@@ -52,6 +52,9 @@
         <details>
           <summary>Localisation et classement visuel expérimentaux</summary>
           <p>Essai réservé aux résultats de guerre. Les références typographiques choisies restent dans ce navigateur.</p>
+          <label>Modèle OCR rapide local (facultatif, eng.traineddata non compressé)<input id="identityOcrModelInput" type="file" accept=".traineddata"></label>
+          <small>Ce choix active le modèle tessdata_fast et le redimensionnement déterministe uniquement pour cet essai Identité. Le fichier reste sur l’appareil.</small>
+          <label><input id="identityCropEvidence" type="checkbox"> Comparer les recadrages incertains avec les preuves OCR</label>
           <label>Références privées JSON (facultatif)<input id="identityPackInput" type="file" accept=".json,application/json"></label>
           <label>Police de comparaison<select id="identityPackSelect" disabled><option value="">Aucune</option></select></label>
           <small>Le mode progressif utilise au plus trois polices natives et une référence complémentaire choisie localement.</small>
@@ -288,9 +291,11 @@
   <script src="./war-results-identity-hypotheses.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-historical-visual.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-multifont.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-pixels.js?v=1.0.0" defer></script>
+  <script src="./war-results-identity-crop-review.js?v=1.0.0" defer></script>
   <script src="./war-results-identity-visual-ranking.js?v=1.0.0" defer></script>
   <script src="./war-results-result-engine.js?v=1.0.0" defer></script>
-  <script src="./war-results-vision-engine.js?v=6.9-identity-multifont" defer></script>
+  <script src="./war-results-vision-engine.js?v=6.10-identity-ocr-trial" defer></script>
   <script src="./war-results-vision-data.js?v=2-rich-name" defer></script>
   <script src="./war-results-numeric-library.js?v=2.4.0-adaptive-mask-quality" defer></script>
   <script src="./war-results-template-matching.js?v=1.0.3-deduplicated-previews" defer></script>
@@ -299,7 +304,7 @@
   <script src="./war-results-template-matching-ui.js?v=1.9.0-reference-profile-v1-5-2" defer></script>
   <script src="./war-results-lab-v1-5-2.js?v=1.0.0-independent-result-lab" defer></script>
   <script src="./war-results-identity-assist-model.js?v=1.1.0-private-review" defer></script>
-  <script src="./war-results-vision.js?v=5.9-identity-multifont" defer></script>
+  <script src="./war-results-vision.js?v=6.0-identity-ocr-trial" defer></script>
 </body>
 </html>
 

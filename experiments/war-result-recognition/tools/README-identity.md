@@ -228,3 +228,7 @@ python3 identity-multifont-browser.py --help
 ```
 
 Depuis la racine du dépôt, appeler les scripts sous `experiments/war-result-recognition/tools`. Le premier compare Tesseract natif et le vrai OCR navigateur sur des PNG canoniques et des pixels Canvas. La comparaison multipolice hors ligne accepte les candidats archivés. Le rejeu navigateur multipolice prend le rapport OCR contrôlé, le manifeste de développement, les originaux et les références privées. Le drapeau `--summarize-existing` recalcule les diagnostics à partir des deux sorties navigateur existantes. Les résultats détaillés restent privés.
+
+## Comparaison des modèles du 19 décembre
+
+`identity-model-benchmark.py --help` décrit les entrées privées requises. Le banc lance le natif et Chromium/WebKit avec les mêmes recadrages, puis compare Canvas et le bicubique explicite. Les installations v5 et v7 doivent être locales. `identity-model-summary.py --help` décrit le rapport de couverture. Son entrée historique est le rapport privé des hypothèses itératives et utilise uniquement leur ordre historique. Les étiquettes du manifeste doivent correspondre aux transcriptions de référence. Ne pas publier les modèles ni les sorties nominatives.

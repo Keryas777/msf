@@ -25,6 +25,7 @@ const capture = option("--capture"), output = option("--output"), tessdata = opt
 const fullReview = process.argv.includes("--full-review");
 const identityExperiment = process.argv.includes("--identity-experiment");
 const experimentPack = option("--experiment-pack");
+const experimentModel = option("--experiment-model");
 const experimentRepeat=Number(option("--experiment-repeat")||1);
 if(!Number.isInteger(experimentRepeat)||experimentRepeat<1||experimentRepeat>8)throw Error("Repeat must be 1–8.");
 const selectedBrowser = option("--browser");
@@ -262,6 +263,8 @@ async function browserRun(type, origin) {
       const lab=page.locator("#identityEngineLab");
       await lab.locator("summary").first().click();
       await lab.locator("details summary").last().click();
+      if(process.argv.includes("--crop-selection"))await page.locator("#identityCropEvidence").check();
+      if(experimentModel)await page.locator("#identityOcrModelInput").setInputFiles(experimentModel);
       if(experimentPack){
         await page.locator("#identityPackInput").setInputFiles(experimentPack);
         await page.waitForFunction(()=>!document.querySelector("#identityPackSelect").disabled);
@@ -273,7 +276,12 @@ async function browserRun(type, origin) {
       for(let i=0;i<experimentRepeat;i++){
         const runStart=performance.now();
         await page.locator("#runIdentityExperiment").click();
-        await page.locator("#exportIdentityExperiment:enabled").waitFor({timeout:180000});
+        try { await page.locator("#exportIdentityExperiment:enabled").waitFor({timeout:experimentModel?30000:180000}); }
+        catch(error) {
+          const status=await page.evaluate(()=>({analysis:document.querySelector("#analysisStatus")?.textContent,
+            experiment:document.querySelector("#identityExperimentStatus")?.textContent}));
+          throw Error("Identity experiment incomplete "+JSON.stringify(status)+" "+error.message);
+        }
         payload=await downloadJson(page,page.locator("#exportIdentityExperiment"));
         runs.push({durationMs:Math.round(performance.now()-runStart),processTreePssKiB:processTreePss()});
       }

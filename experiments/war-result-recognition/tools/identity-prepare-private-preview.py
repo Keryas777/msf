@@ -59,7 +59,7 @@ def main():
         "/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n"
         "  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n"
         "  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; "
-        "worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; "
+        "worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob: data:; "
         "style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\n",
         encoding="utf-8")
     hashes = {str(f.relative_to(output)):hashlib.sha256(f.read_bytes()).hexdigest()

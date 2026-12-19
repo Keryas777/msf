@@ -1266,3 +1266,7 @@ Les mesures mémoire par phase et les commandes figurent dans `docs/war-results-
 ## Convergence OCR et multipolice du 18 décembre
 
 Le rapport `docs/war-results-identity-ocr-multifont.md` consigne les contrôles de pixels, modèles et versions, la couverture des hypothèses et le classement progressif sur les 40 champs. La sélection multipolice est facultative et locale. Le verrou v2 remplace le verrou v1 pour la prochaine qualification indépendante. Aucun moteur Numérique ou Résultat n’a été modifié.
+
+## Campagne OCR ciblée du 19 décembre
+
+Voir [la comparaison des modèles et pixels](war-results-identity-ocr-models.md). Le modèle rapide local et le redimensionnement déterministe sont proposés uniquement en essai Identité. Le contrôle de sélection de recadrage reste facultatif et n'a apporté aucun gain sur les deux captures de développement vérifiées. Les résultats historiques et les méthodes rejetées restent conservés. Le verrou v3 fixe la nouvelle configuration avant qualification indépendante. Les moteurs Numérique et Résultat sont inchangés.

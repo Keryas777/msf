@@ -12,6 +12,9 @@ on:
       - docs/war-results-identity-visual-ranking.js
       - docs/war-results-identity-historical-visual.js
       - docs/war-results-identity-multifont.js
+      - docs/war-results-identity-pixels.js
+      - docs/war-results-identity-crop-review.js
+      - docs/war-results-identity-qualification-lock-v3.json
       - docs/war-results-vision-engine.js
       - docs/war-results-vision.html
       - docs/war-results-vision.css
@@ -61,6 +64,10 @@ jobs:
           node --check docs/war-results-identity-visual-ranking.js
           node --check docs/war-results-identity-historical-visual.js
           node --check docs/war-results-identity-multifont.js
+          node --check docs/war-results-identity-pixels.js
+          node --check docs/war-results-identity-crop-review.js
+          node --check experiments/war-result-recognition/tools/identity-model-benchmark.cjs
+          python3 -m py_compile experiments/war-result-recognition/tools/identity-model-{benchmark,summary}.py
           node --check experiments/war-result-recognition/tools/identity-multifont-browser.cjs
           node --check experiments/war-result-recognition/tools/identity-multifont-runner.cjs
           node --check experiments/war-result-recognition/tools/identity-ocr-pixel-runner.cjs

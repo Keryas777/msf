@@ -520,7 +520,95 @@
     } finally { if(canvas)canvas.width=canvas.height=1; source.close?.(); }
   }
 
-  async function rankIdentityExperiment(file, rect, proposal, packs) {
+  // A separate worker keeps the optional Identity model away from Numeric and Result.
+  async function createIdentityOcrTrial(file) {
+    const pixels=window.WarResultsIdentityPixels;
+    if(!pixels||!file||file.size!==4113088||!window.crypto?.subtle)
+      throw new Error("Modèle tessdata_fast local non compressé et contexte HTTPS requis.");
+    const data=new Uint8Array(await file.arrayBuffer());
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),
+      b=>b.toString(16).padStart(2,"0")).join("");
+    if(hash!=="7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2")
+      throw new Error("Empreinte du modèle tessdata_fast inconnue.");
+    await loadScript();
+    const assets=window.WarResultsOcrAssets;
+    const workerUrl=new URL(assets?.workerPath||"https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js",location.href).href;
+    const coreUrl=new URL(assets?.corePath||"https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0",location.href).href;
+    const modelUrl=URL.createObjectURL(file),modelPath=location.origin+"/__identity_local_model__/eng.traineddata";
+    // Tesseract.js v5 cannot initialize a named language from a byte array.
+    // The isolated worker serves this one model from the local File object.
+    const wrapper=`const originalFetch=self.fetch.bind(self);
+      self.fetch=(url,...args)=>String(url)===${JSON.stringify(modelPath)}
+        ?originalFetch(${JSON.stringify(modelUrl)}):originalFetch(url,...args);
+      importScripts(${JSON.stringify(workerUrl)});`;
+    const wrapperUrl=URL.createObjectURL(new Blob([wrapper],{type:"text/javascript"}));
+    const cleanup=()=>{URL.revokeObjectURL(wrapperUrl);URL.revokeObjectURL(modelUrl);};
+    let engine;
+    try {
+      engine=await window.Tesseract.createWorker("eng",1,{workerPath:wrapperUrl,corePath:coreUrl,
+        langPath:location.origin+"/__identity_local_model__",workerBlobURL:false,cacheMethod:"none",gzip:false});
+    } catch(error) {cleanup();throw error;}
+    return {
+      async read(source,rect,psm,gray=false) {
+        if(rect.width*rect.height>500000||rect.width*2>4096||rect.height*2>1024)
+          throw new Error("Zone trop grande pour le redimensionnement déterministe.");
+        const original=crop(source,rect,1,false);
+        let output;
+        try {
+          const input=original.getContext("2d",{willReadFrequently:true}).getImageData(0,0,original.width,original.height);
+          const enlarged=pixels.resize2(input);
+          if(gray)for(let i=0;i<enlarged.data.length;i+=4){
+            const g=.299*enlarged.data[i]+.587*enlarged.data[i+1]+.114*enlarged.data[i+2];
+            enlarged.data[i]=enlarged.data[i+1]=enlarged.data[i+2]=Math.max(0,Math.min(255,Math.round((g-127.5)*1.7+127.5)));
+          }
+          output=document.createElement("canvas");output.width=enlarged.width;output.height=enlarged.height;
+          output.getContext("2d",{willReadFrequently:true}).putImageData(new ImageData(enlarged.data,enlarged.width,enlarged.height),0,0);
+          await engine.setParameters({tessedit_pageseg_mode:String(psm),preserve_interword_spaces:"1",
+            tessedit_char_whitelist:"",user_defined_dpi:"300"});
+          return await engine.recognize(output);
+        } finally {original.width=original.height=1;if(output)output.width=output.height=1;}
+      },
+      async release(){try {await engine.terminate();} finally {cleanup();}},
+      method:"tessdata-fast-explicit-bicubic-v1"
+    };
+  }
+
+  async function analyzeIdentityTrial(file,field,rect,trial) {
+    if(!["localAlliance","opponentAlliance"].includes(field)||!trial)throw new Error("Essai Identité invalide.");
+    const source=await decode(file);
+    try {
+      const safe=normalizeRect(rect,source.width,source.height);
+      const identity=await IDENTITY_ENGINE.analyzeRegion(source,safe,(_,psm)=>trial.read(source,safe,psm),
+        {side:field==="localAlliance"?"local":"opponent"});
+      return {field,value:identity.text,confidence:identity.confidence,uncertain:identity.uncertain,
+        source:"identity-ocr-trial",colorUncertain:identity.colorUncertain,alternatives:identity.alternatives,
+        normalizedName:identity.normalizedName,richName:identity.richName,symbols:identity.symbols,
+        identityUncertainty:identity.uncertainty,identityDiagnostics:{...identity.diagnostics,trial:trial.method},rect:safe};
+    } finally {source.close?.();}
+  }
+
+  async function selectIdentityCrop(file,field,locator,trial=null) {
+    const policy=window.WarResultsIdentityCropReview;
+    if(!policy)throw new Error("Comparaison des recadrages indisponible.");
+    const unique=[],seen=new Set();
+    for(const rect of [locator.rect,...(locator.hypotheses||[])]){
+      if(!rect)continue;
+      const key=[rect.x,rect.y,rect.width,rect.height].join(",");
+      if(!seen.has(key)){seen.add(key);unique.push(rect);}
+    }
+    const reads=[],proposals=[];
+    for(const rect of unique.slice(0,3)){
+      const proposal=trial?await analyzeIdentityTrial(file,field,rect,trial):await analyzeField(file,field,rect);
+      proposals.push(proposal);
+      reads.push({rect,value:proposal.value,confidence:proposal.confidence});
+      if(reads.length===1&&Number.isFinite(proposal.confidence)&&proposal.confidence>=55&&proposal.value)break;
+    }
+    const choice=policy.choose(reads);
+    return {locator:{...locator,rect:reads[choice.selected].rect},proposal:proposals[choice.selected],
+      selection:{...choice,reads}};
+  }
+
+  async function rankIdentityExperiment(file, rect, proposal, packs, trial=null) {
     const ranker=window.WarResultsIdentityVisualRanking, historical=window.WarResultsIdentityHistoricalVisual,
       generator=window.WarResultsIdentityHypotheses;
     if(!ranker||!historical||!generator)throw new Error("Classement visuel expérimental indisponible.");
@@ -532,13 +620,17 @@
       const data=image.getContext("2d",{willReadFrequently:true}).getImageData(0,0,image.width,image.height);
       const prepared=historical.foreground(data);
       const evidence=[{text:proposal.value,variant:"baseline_rgb_primary"}];
-      const worker=await getWorker();
+      const worker=trial?null:await getWorker();
       for(const [psm,gray,variant] of [[7,false,"baseline_rgb_psm7"],[11,true,"gray_2x_bicubic"]]){
         let preparedCrop;
         try {
-          preparedCrop=crop(source,safe,2,gray);
-          await worker.setParameters({tessedit_pageseg_mode:String(psm),preserve_interword_spaces:"1",tessedit_char_whitelist:""});
-          const result=await worker.recognize(preparedCrop);
+          let result;
+          if(trial) result=await trial.read(source,safe,psm,gray);
+          else {
+            preparedCrop=crop(source,safe,2,gray);
+            await worker.setParameters({tessedit_pageseg_mode:String(psm),preserve_interword_spaces:"1",tessedit_char_whitelist:""});
+            result=await worker.recognize(preparedCrop);
+          }
           evidence.push({text:String(result.data?.text||"").replace(/\s+/gu," ").trim(),variant,psm,
             confidence:result.data?.confidence??null});
         } finally { if(preparedCrop)preparedCrop.width=preparedCrop.height=1; }
@@ -1018,7 +1110,7 @@
     if (worker) { await worker.terminate(); worker = null; }
     workerPromise = null;
   }
-  window.WarResultsVisionEngine = { analyze, analyzeField, locateLaboratoryField, locateIdentityExperiment, rankIdentityExperiment, locateNumericFields, analyzeNumericFields, compareScoreLocators,
+  window.WarResultsVisionEngine = { analyze, analyzeField, createIdentityOcrTrial, analyzeIdentityTrial, selectIdentityCrop, locateLaboratoryField, locateIdentityExperiment, rankIdentityExperiment, locateNumericFields, analyzeNumericFields, compareScoreLocators,
     compareScoreLocatorsV020, measureScoreColorRegion, compareTrophyLocators, release, version: VERSION };
 })();
 

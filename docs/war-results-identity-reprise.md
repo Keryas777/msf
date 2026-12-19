@@ -107,3 +107,11 @@ Vérifier la CI du dernier HEAD et garder la PR #707 ouverte en brouillon. Le lo
 Le commit `50fd549500f42150bb30be665f6cd436a53174ad` a réussi les jobs Node, Python et navigateurs du [run 50274677100](https://github.com/Keryas777/msf/actions/runs/50274677100). Le rejeu privé sur captures réelles reste distinct des tests synthétiques de CI. Le rapport détaillé est sauvegardé dans la Bibliothèque sous `identite-ocr-multipolice-2026-12-18-prive.zip`.
 
 GitHub indiquait la PR ouverte, en brouillon et fusionnable après ce commit. Aucune fusion ni aucun déploiement n’a été effectué.
+
+## Reprise après campagne OCR du 19 décembre
+
+Lire `docs/war-results-identity-ocr-models.md`, `docs/war-results-identity-preview-cloudflare.md` et le verrou v3. Les modèles et captures restent hors dépôt. Les sorties détaillées sont conservées dans l'archive privée de campagne.
+
+Le modèle rapide local est facultatif. Le rejeu explicite est identique entre navigateurs, mais la couverture atteint 22/40 contre 26/40 historiquement. La sélection géométrique supplémentaire n'a pas amélioré les quatre champs vérifiés. Ne pas changer les seuils pour faire correspondre les réponses.
+
+Vérifier la CI du dernier HEAD et conserver la PR #707 ouverte en brouillon. Attendre les huit captures indépendantes pour la qualification prévue au verrou, sans calibration. La validation physique iOS et Android reste à faire. La facturation Cloudflare exige Billing Read. Aucun environnement distant n'a été créé. Ne pas fusionner ni déployer sans autorisation.

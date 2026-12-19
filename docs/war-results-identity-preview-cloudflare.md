@@ -92,3 +92,9 @@ Sources officielles consultées le 18 décembre 2026
 - https://developers.cloudflare.com/workers/configuration/cloudflare-access/
 - https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/
 - https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/
+
+## Contrôle des permissions du 19 décembre
+
+La lecture de facturation a de nouveau été refusée avec HTTP 403 et la permission requise `billing:read`. Le forfait et l'absence de frais ne sont donc pas confirmés pour ce compte. Demander à un administrateur une lecture de facturation et des quotas effectifs. Les permissions prévues pour une éventuelle création sont Workers Scripts Write et Access: Apps and Policies Write, limitées autant que possible au laboratoire. Elles ne sont pas nécessaires pour les essais locaux. Leur présence effective pour une création n'a pas été vérifiée par une écriture.
+
+La procédure existante reste applicable. Un Worker dédié, sans liaison partagée, servirait uniquement les fichiers publics du dossier préparé. Le modèle rapide facultatif et les références restent des fichiers locaux choisis sur l'appareil. Le modèle de démonstration partagé et les fichiers OCR de la prévisualisation doivent être contrôlés avant publication. Aucune capture importée ne doit sortir du navigateur. Vérifier Access sur le nom d'hôte et les URL alternatives, désactiver les URL inutiles et tester un accès anonyme et un compte refusé. Confirmer le budget nul et les limites avant toute opération. Aucune ressource distante n'a été créée ou modifiée.

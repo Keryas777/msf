@@ -763,29 +763,38 @@
     identityExperimentResults=[]; output.textContent=""; analyzing=true; updateLaboratoryControls();
     $("#exportIdentityExperiment").disabled=true;
     const started=performance.now();
+    let trial=null;
     try {
+      const model=$("#identityOcrModelInput")?.files?.[0];
+      if(model)trial=await WarResultsVisionEngine.createIdentityOcrTrial(model);
       for(const record of pending)for(const field of ["localAlliance","opponentAlliance"]){
         message.textContent=record.fileName+" — "+LABELS[field]+"…";
         try {
-          const locator=await WarResultsVisionEngine.locateIdentityExperiment(record.file,field);
-          const proposal=await WarResultsVisionEngine.analyzeField(record.file,field,locator.rect);
+          let locator=await WarResultsVisionEngine.locateIdentityExperiment(record.file,field);
+          let proposal,selection=null;
+          if($("#identityCropEvidence")?.checked){
+            const result=await WarResultsVisionEngine.selectIdentityCrop(record.file,field,locator,trial);
+            locator=result.locator;proposal=result.proposal;selection=result.selection;
+          } else proposal=trial?await WarResultsVisionEngine.analyzeIdentityTrial(record.file,field,locator.rect,trial):
+            await WarResultsVisionEngine.analyzeField(record.file,field,locator.rect);
           const item={file:record.fileName,field,locator,ocr:{value:proposal.value,confidence:proposal.confidence,
             alternatives:proposal.alternatives,richName:proposal.richName,colorUncertain:proposal.colorUncertain,
-            diagnostics:proposal.identityDiagnostics}};
+            diagnostics:proposal.identityDiagnostics},cropSelection:selection};
           if(packs.length){
             const t=performance.now();
-            item.visual=await WarResultsVisionEngine.rankIdentityExperiment(record.file,locator.rect,proposal,packs);
+            item.visual=await WarResultsVisionEngine.rankIdentityExperiment(record.file,locator.rect,proposal,packs,trial);
             item.visualMs=Math.round(performance.now()-t);
           }
           identityExperimentResults.push(item);
         } catch(error) { identityExperimentResults.push({file:record.fileName,field,error:errorMessage(error)}); }
         output.textContent=JSON.stringify(identityExperimentResults.map(r=>({file:r.file,field:r.field,
           rect:r.locator?.rect,baseline:r.locator?.baseline,ocr:r.ocr?.value,visual:r.visual?.ranked?.slice(0,3),
-          suggestion:r.visual?.suggestion,visualMs:r.visualMs,error:r.error})),null,2);
+          suggestion:r.visual?.suggestion,visualMs:r.visualMs,cropSelection:r.cropSelection,error:r.error})),null,2);
         await new Promise(resolve=>setTimeout(resolve,0));
       }
       message.textContent="Essai terminé en "+Math.round(performance.now()-started)+" ms. Aucune correction automatique.";
     } finally {
+      if(trial)try { await trial.release(); } catch(_) {}
       try { await WarResultsVisionEngine.release(); } catch(_) {}
       analyzing=false; updateLaboratoryControls();
       $("#exportIdentityExperiment").disabled=!identityExperimentResults.length;
