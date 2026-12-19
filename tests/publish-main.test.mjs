@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,writeFileSync,readFileSync,rmSync,mkdirSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {execFileSync,spawn} from "node:child_process";
+import {execFileSync,spawn,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {mergeFreshness,publish} from "../scripts/lib/publish-main.mjs";
 
@@ -37,6 +37,9 @@ test("conflicting changes are retained for recovery without overwriting main",as
     await assert.rejects(publish({cwd:t.a,runId:"2"}),/conflict/);
     assert.match(git(t.a,"ls-remote","--refs","origin","refs/tags/losp-publication/*"),/2-1/);
     await assert.rejects(publish({cwd:t.a,resume:"refs/tags/losp-publication/2-1"}),/conflict/);
+    const script=fileURLToPath(new URL("../scripts/lib/publish-main.mjs",import.meta.url));
+    const cli=spawnSync(process.execPath,[script,"refs/tags/losp-publication/2-1"],{cwd:t.b,encoding:"utf8"});
+    assert.equal(cli.status,2,cli.stderr);
     assert.equal(git(t.bare,"show","main:one"),"new");
   }finally{t.cleanup();}
 });
