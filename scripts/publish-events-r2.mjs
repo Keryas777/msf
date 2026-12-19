@@ -51,6 +51,18 @@ export function verifyEventsPublication(doc,now=Date.now(),previous=null){
       ref.eligibleEventIds.some(id=>!ids.has(id)))
       throw Error("Invalid level-110 reference: no private data or unknown IDs allowed");
   }
+  if(doc.eventEligibility!==undefined){
+    const ref=doc.eventEligibility;
+    if(!isObject(ref)||Object.keys(ref).sort().join(",")!==
+      "catalogUpdatedAt,eligibleEventIds,observedAt,scope,source,status,version"||
+      ref.version!==1||ref.source!=="scopely-player-events"||ref.scope!=="player-events"||
+      ref.status!=="complete"||ref.catalogUpdatedAt!==doc.updatedAt||
+      !isTime(ref.observedAt)||Math.abs(Date.parse(ref.observedAt)-Date.parse(doc.updatedAt))>10*60000||
+      !Array.isArray(ref.eligibleEventIds)||ref.eligibleEventIds.length>doc.total||
+      new Set(ref.eligibleEventIds).size!==ref.eligibleEventIds.length||
+      ref.eligibleEventIds.some(id=>!ids.has(id)))
+      throw Error("Invalid complete event eligibility: refusing publication");
+  }
   // Use one stable JSON representation; only official projected public fields.
   return {...doc};
 }

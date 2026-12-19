@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "docs/evenements.js"
+      - "docs/event-calendar.js"
+      - "scripts/vendor-event-calendar.mjs"
+      - "scripts/check-event-calendar-regressions.mjs"
+      - "scripts/event-calendar-source.json"
+      - "tests/event-calendar*.*"
+      - "tests/fixtures/event-calendar-20261219.json"
       - "docs/evenements.html"
       - "tests/evenements-objectives.test.mjs"
       - "scripts/publish-events-r2.mjs"
@@ -14,6 +20,12 @@ on:
     branches: [main]
     paths:
       - "docs/evenements.js"
+      - "docs/event-calendar.js"
+      - "scripts/vendor-event-calendar.mjs"
+      - "scripts/check-event-calendar-regressions.mjs"
+      - "scripts/event-calendar-source.json"
+      - "tests/event-calendar*.*"
+      - "tests/fixtures/event-calendar-20261219.json"
       - "docs/evenements.html"
       - "tests/evenements-objectives.test.mjs"
       - "scripts/publish-events-r2.mjs"
@@ -30,4 +42,46 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify events UI and canonical GitHub JSON publication
-        run: node --test tests/evenements-objectives.test.mjs tests/publish-events-r2.test.mjs
+        run: |
+          node scripts/vendor-event-calendar.mjs --check --remote
+          node --test tests/event-calendar-parity.test.mjs tests/evenements-objectives.test.mjs tests/publish-events-r2.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install temporary Playwright tooling
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Test classic calendar on a mobile viewport
+        run: node tests/event-calendar.browser.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+
+  regression:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install existing project dependencies
+        run: npm install --ignore-scripts --no-save --no-package-lock
+      - name: Compare full test suite with pull request base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth=1 origin "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/msf-baseline" "$BASE_SHA"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/msf-baseline/node_modules"
+          node scripts/check-event-calendar-regressions.mjs "$RUNNER_TEMP/msf-baseline"

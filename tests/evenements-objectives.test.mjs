@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import * as calendar from '../docs/event-calendar.js';
 
 const script=readFileSync(new URL('../docs/evenements.js',import.meta.url),'utf8');
+const runnableScript=script.replace(/^import .*?;\n/,'');
+const fixtureId=n=>Number(n).toString(16).padStart(24,'0');
 const html=readFileSync(new URL('../docs/evenements.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../docs/evenements.css',import.meta.url),'utf8');
 const commonCss=readFileSync(new URL('../docs/style.css',import.meta.url),'utf8');
@@ -28,10 +31,11 @@ async function makePage({failure=false,stale=false,extraEvents=[],includeBase=tr
   teams=realTeams,characters=realCharacters,failReferences=false,hash='',search='',eligibleIds=null}={}){
   const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
   const elements=new Map(ids.map(id=>[id,node()]));
+  const observedAt=new Date(Date.now()-(stale?3*86400000:0)).toISOString();
   const now=Math.floor(Date.now()/1000),day=86400;
   let sequence=0;
   const event=(name,description,{secondary=false,cap=null,points=1,dates=null}={})=>({
-    id:'fixture-'+(++sequence),name,type:'milestone',
+    id:fixtureId(++sequence),name,type:'milestone',
     startTime:now-day,endTime:now+day*2,
     cardArt:'https://assets.marvelstrikeforce.com/key_art/FixtureCard.jpg',
     popupArt:'https://assets.marvelstrikeforce.com/key_art/FixtureBanner.jpg',
@@ -54,7 +58,7 @@ async function makePage({failure=false,stale=false,extraEvents=[],includeBase=tr
   ]:[];
   for(const [name,type,more] of extraEvents){
     events.push({
-      id:'fixture-'+(++sequence),name,type,
+      id:fixtureId(++sequence),name,type,
       startTime:now-day,endTime:now+day*2,
       ...(type==='milestone'?{
         cardArt:'https://assets.marvelstrikeforce.com/key_art/FixtureCard.jpg',
@@ -86,7 +90,8 @@ async function makePage({failure=false,stale=false,extraEvents=[],includeBase=tr
     scrollTo:(...coordinates)=>scrollCalls.push(coordinates),
     requestAnimationFrame:callback=>{frames.push(callback);return frames.length;}
   };
-  runInNewContext(script,{
+  runInNewContext(runnableScript,{
+    calendar,Set,
     document,window,location,URLSearchParams,Intl,Date,
     fetch:async url=>{
       fetchCalls.push(url);
@@ -98,14 +103,11 @@ async function makePage({failure=false,stale=false,extraEvents=[],includeBase=tr
       return {ok:true,json:async()=>({
         status:'ok',source:'verified-daily-game-events',schemaVersion:1,
         total:events.length,count:events.length,
-        pages:1,updatedAt:new Date(Date.now()-(stale?3*86400000:0)).toISOString(),locale:'en',
+        pages:1,updatedAt:observedAt,locale:'en',
         localizationStatus:'no-translated-text',events,
-        ...(eligibleIds?{objectiveEligibility:{
-          source:'scopely-player-level110-reference',
-          bracket:'85_and_up',
-          observedAt:new Date().toISOString(),
-          eligibleEventIds:eligibleIds
-        }}:{})
+        eventEligibility:{version:1,source:'scopely-player-events',scope:'player-events',status:'complete',
+          observedAt:new Date().toISOString(),catalogUpdatedAt:observedAt,
+          eligibleEventIds:eligibleIds?eligibleIds.map(id=>id.startsWith('fixture-')?fixtureId(id.slice(8)):id):events.map(e=>e.id)}
       })};
     }
   });
@@ -165,9 +167,8 @@ test('Le profil niveau 110 affiche seulement les feeders autorisés par ID Scope
     "Objectifs regroupés par catégorie pour simplifier la visualisation globale.\nAttention : la progression personnelle n'est pas synchronisée");
   const invalid=await makePage({includeBase:false,extraEvents:extra,
     eligibleIds:['unknown-event-id']});
-  assert.equal(invalid.get('stat-objectives').textContent,'2');
-  assert.equal(invalid.get('events-objectives').children[0].textContent,
-    selected.get('events-objectives').children[0].textContent);
+  assert.equal(invalid.get('stat-objectives').textContent,'—');
+  assert.match(invalid.get('events-objectives').children[0].textContent,/indisponible/);
 });
 
 test('Le résumé rassemble les objectifs actifs, y compris les feeders, sans doublons',async()=>{
@@ -742,7 +743,7 @@ test('Les combats généraux actifs vont dans Choc même sans combat Choc explic
     ['Divers','milestone',{...active,milestone:combat('Se connecter')}],
     ['Épreuve','milestone',{...active,
       milestone:combat('Combattre dans l’Épreuve cosmique avec les Guerriers audacieux')}]
-  ],eligibleIds:['fixture-1','fixture-2','fixture-4','fixture-5']});
+  ],eligibleIds:['fixture-1','fixture-2','fixture-4','fixture-5','fixture-6','fixture-7','fixture-8']});
   assert.equal(nodes.get('stat-objectives').textContent,'4');
   assert.equal(objectiveNodes(nodes).length,4);
   assert.deepEqual(sections(nodes).map(section=>section.children[0].textContent),
@@ -1488,7 +1489,7 @@ test('Objectifs est sélectionné au premier affichage, même avant chargement J
   assert.match(html,/id="section-current"[^>]*hidden><div class="ev-groups" id="events-current"><\/div><\/section>/);
   assert.doesNotMatch(html,/id="(?:title|count)-current"|Phases, Poste de commandement et Événements temporaires/);
   assert.match(html,/id="stat-current"/);
-  assert.match(html,/evenements\.js\?v=49/);
+  assert.match(html,/evenements\.js\?v=50/);
 });
 
 test('Tous les menus d’objectifs sont fermés au chargement et au retour Safari',async()=>{

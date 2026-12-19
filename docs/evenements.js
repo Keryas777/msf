@@ -1,3 +1,4 @@
+import * as calendar from "./event-calendar.js?v=1";
 /* LoSP événements : fichier GitHub Pages publié depuis les sources R2 vérifiées.
    Une seule source publique : docs/data/evenements-snapshot.json (canonique).
    Pas de second fichier de secours, et aucun appel direct à Scopely. */
@@ -7,11 +8,7 @@
   const TIMEZONE='Europe/Paris';
   const TYPES={milestone:'Jalons',episodic:'Campagne / événement',raid:'Raid',blitz:'Blitz',battlePass:'Passe de combat',strikePass:'Passe S.T.R.I.K.E.',pickYourPoison:'Épreuve',info:'Informations',raidSeason:'Saison de raid',warSeason:'Saison de guerre',donation:'Dons'};
   const EMOJI={milestone:'🏆',episodic:'⚔️',raid:'🛡️',blitz:'⚡',battlePass:'🎖️',strikePass:'🎫',pickYourPoison:'🔥',info:'✦',raidSeason:'🛡️',warSeason:'⚔️',donation:'🤝'};
-  const GAME_GROUPS=[
-    {key:'phases',label:'Phases',icon:'📋'},
-    {key:'command',label:'Poste de commandement',icon:'🛡️'},
-    {key:'events',label:'Événements',icon:'⚔️'}
-  ];
+  const GAME_GROUPS=calendar.calendarGroups;
   const SECTIONS={current:'En cours'};
   const TABS=['objectives','current'];
   const state={events:[],metadata:{},sourceError:false,lastButton:null,
@@ -21,111 +18,11 @@
   const objectiveCount=count=>fmtNumber.format(count)+' objectif'+(count===1?'':'s');
   const now=()=>Date.now();
   function create(tag,className,content){const el=document.createElement(tag);if(className)el.className=className;if(content!==undefined)el.textContent=content;return el;}
-  function strip(value){return String(value??'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();}
-  function cleanImage(url){return typeof url==='string'&&/^https:\/\/assets\.marvelstrikeforce\.com\/(?:key_art|imgs)\/[\w.%-]+\.(?:png|jpg|jpeg|webp)$/i.test(url)?url:'';}
+  const {strip,cleanImage,category,secondary,eventNameKey,calendarTierKey,collapseCurrentEvents}=calendar;
+  const calendarGroup=event=>calendar.calendarGroup(event,state.events);
+  const objectiveGroup=event=>calendar.objectiveGroup(event,state.events,state.eligibleEventIds||new Set());
   function dateLabel(ts){return Number.isFinite(ts)?fmtDate.format(new Date(ts*1000)):'Date inconnue';}
   function dayLabel(t){return new Intl.DateTimeFormat('fr-FR',{timeZone:TIMEZONE,day:'2-digit',month:'short'}).format(new Date(t*1000));}
-  function category(e,t){return e.startTime*1000>t?'future':e.endTime*1000<=t?'past':'current';}
-  function secondary(e){return Array.isArray(e.locationHints)&&(e.locationHints.includes('lohub_feeder')||e.locationHints.includes('mercy_orb'));}
-  // L'API ne fournit pas de champ indiquant l'emplacement exact dans le
-  // menu du jeu. Ces règles sont conservatrices, indépendantes de la langue.
-  const NON_EVENT_TYPES=new Set(['raid','raidSeason','warSeason','strikePass','battlePass','blitz','donation','info']);
-  const MAX_TEMPORARY_CAMPAIGN_DAYS=35;
-  function eventNameKey(value){
-    return strip(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-      .replace(/[’‘]/g,"'").toLocaleLowerCase('fr');
-  }
-  const ONBOARDING_MILESTONES=new Set([
-    'first s.t.r.i.k.e.','second s.t.r.i.k.e.',
-    'third s.t.r.i.k.e.','s.t.r.i.k.e. back',
-    's.t.r.i.k.e. : premier assaut','deuxieme s.t.r.i.k.e.',
-    's.t.r.i.k.e. : troisieme assaut','coup du s.t.r.i.k.e.'
-  ]);
-  function isCalendarEvent(e){
-    if(NON_EVENT_TYPES.has(e.type))return false;
-    if(e.type==='episodic')return e.episodic?.type==='eventCampaign';
-    if(e.type==='pickYourPoison')return true;
-    if(e.type!=='milestone')return false;
-    const name=eventNameKey(e.name);
-    if(ONBOARDING_MILESTONES.has(name))return false;
-    return !/(?:battle\s*pass|strike\s*pass|s\.t\.r\.i\.k\.e\.\s*pass)/i.test(e.name||'');
-  }
-  function isTierCollection(e){
-    if(e.type!=='milestone')return false;
-    const key=calendarTierKey(e);
-    const family=state.events.filter(other=>other.type==='milestone'&&
-      calendarTierKey(other)===key);
-    // Les déclinaisons d'un même palier ne représentent pas des phases
-    // autonomes du menu (ex. onze variantes d'équipement).
-    return family.length>=3&&family.some(other=>/:\s*[ivxlcdm]+$/i.test(strip(other.name)));
-  }
-  function isLegacyTrial(e){
-    const brackets=e.pickYourPoison?.brackets;
-    if(Array.isArray(brackets)&&brackets.length>1)return true;
-    // Pas de signal "affiché dans Événements" dans le JSON :
-    // les familles d'illustrations distinguent ici les Trials légendaires
-    // récurrents de l'événement Briseur à durée limitée.
-    const image=cleanImage(e.cardArt).split('/').pop()||'';
-    return /(?:^Scourge_|_Scourge_)/i.test(image)&&!/Breaker/i.test(image);
-  }
-  function calendarGroup(e){
-    if(e.type==='milestone'){
-      const hints=Array.isArray(e.locationHints)?e.locationHints:[];
-      if(hints.includes('lohub_wrapper'))return 'command';
-      if(hints.includes('lohub_feeder'))return null;
-      if(hints.length||!strip(e.name)||isTierCollection(e))return null;
-      return cleanImage(e.cardArt)&&cleanImage(e.popupArt)?'phases':null;
-    }
-    if(e.type==='pickYourPoison')
-      return cleanImage(e.cardArt)&&!isLegacyTrial(e)?'events':null;
-    if(e.type==='episodic'&&e.episodic?.type==='eventCampaign'&&
-      Array.isArray(e.episodic.ids)&&e.episodic.ids.length&&
-      e.endTime-e.startTime<=MAX_TEMPORARY_CAMPAIGN_DAYS*86400&&
-      strip(e.name))return 'events';
-    return null;
-  }
-  function objectiveGroup(e){
-    if(e.type!=='milestone')return null;
-    const group=calendarGroup(e);
-    if(group==='phases'||group==='command')return group;
-    if(!e.locationHints?.includes('lohub_feeder'))return null;
-    const parent=state.events.find(candidate=>{
-      const parentGroup=calendarGroup(candidate);
-      return (parentGroup==='phases'||parentGroup==='command')&&
-        eventNameKey(candidate.name)===eventNameKey(e.name)&&
-        candidate.startTime<e.endTime&&candidate.endTime>e.startTime;
-    });
-    return parent?calendarGroup(parent):null;
-  }
-  function calendarTierKey(e){
-    const family=eventNameKey(e.name).replace(/\s*:\s*[ivxlcdm]+$/,'');
-    return [e.type,e.startTime,e.endTime,eventNameKey(e.subName),family].join('|');
-  }
-  function collapseCurrentEvents(items){
-    // Les niveaux I-XI d'un même jalon sont des variantes, pas onze événements.
-    // L'édition canonique (sans suffixe romain) est préférée pour la carte.
-    const tierKeys=new Set(items.filter(e=>e.type==='milestone'&&!secondary(e)&&
-      /:\s*[ivxlcdm]+$/i.test(strip(e.name))).map(calendarTierKey));
-    const groups=new Map();
-    for(const event of items){
-      let kind='',key='id:'+event.id;
-      if(event.type==='milestone'&&!secondary(event)&&tierKeys.has(calendarTierKey(event))){
-        kind='tiers';key='tiers:'+calendarTierKey(event);
-      }else if(event.type==='episodic'&&Array.isArray(event.episodic?.ids)&&event.episodic.ids.length){
-        // Deux fenêtres de publication d'une même campagne peuvent se chevaucher.
-        kind='editions';
-        key='campaign:'+JSON.stringify([eventNameKey(event.name),eventNameKey(event.subName),
-          event.episodic.type,[...event.episodic.ids].sort()]);
-      }
-      let group=groups.get(key);
-      if(!group){group={event,kind,variants:[event]};groups.set(key,group);continue;}
-      group.variants.push(event);
-      if((kind==='tiers'&&!/:\s*[ivxlcdm]+$/i.test(strip(event.name)))||
-        (kind==='editions'&&event.startTime>group.event.startTime))group.event=event;
-    }
-    return [...groups.values()].map(group=>group.variants.length>1?
-      {...group.event,calendarVariantKind:group.kind,calendarVariants:group.variants}:group.event);
-  }
   function artwork(e){
     // Le Poste de commandement fournit une icône transparente dédiée.
     // Ne pas l'empiler sur d'autres illustrations ou images de secours.
@@ -142,22 +39,16 @@
     if(group==='current')return `Fin dans ${durationDays(e.endTime*1000-reference)} j`;
     return 'Terminé';
   }
-  function filterEvents(){
-    return state.events.filter(e=>Boolean(calendarGroup(e))&&
-      (!state.eligibleEventIds||
-        !e.locationHints?.includes('lohub_wrapper')||
-        state.eligibleEventIds.has(e.id)));
+  function eligibilityAvailable(){
+    return state.eligibility?.status==='complete'&&
+      (!Number.isFinite(state.eligibility.validUntil)||now()<=state.eligibility.validUntil);
+  }
+  function selection(reference=now()){
+    return calendar.selectCalendar({catalog:state.events,eligibility:state.eligibility,now:reference,mode:'current'});
   }
   function groupEvents(){
-    const reference=now();const grouped={current:[]};
-    for(const e of filterEvents()){
-      if(category(e,reference)==='current')grouped.current.push(e);
-    }
-    grouped.current=collapseCurrentEvents(grouped.current);
-    const rank=e=>GAME_GROUPS.findIndex(group=>group.key===calendarGroup(e));
-    grouped.current.sort((a,b)=>rank(a)-rank(b)||a.endTime-b.endTime||
-      eventTitle(a).localeCompare(eventTitle(b),'fr'));
-    return {grouped,reference};
+    const reference=now();
+    return {grouped:{current:Object.values(selection(reference).groups).flat()},reference};
   }
   function cover(e){
     const command=e.type==='milestone'&&e.locationHints?.includes('lohub_wrapper');
@@ -632,10 +523,7 @@
     card.append(heading,objectiveList(member.items,true));return card;
   }
   function objectiveEntries(reference){
-    const active=state.events.filter(e=>category(e,reference)==='current'&&
-      objectiveGroup(e)&&(!state.eligibleEventIds||
-        !e.locationHints?.includes('lohub_feeder')||
-        state.eligibleEventIds.has(e.id)));
+    const active=selection(reference).objectiveEvents;
     const dedup=new Set(),items=[];
     for(const event of active){
       const scoring=event.milestone?.scoring;
@@ -728,11 +616,7 @@
       const body=create('div','ev-objective-event-content');
       const bySource=new Map();
       for(const item of methods){
-        const parent=state.events.find(candidate=>
-          (calendarGroup(candidate)==='phases'||calendarGroup(candidate)==='command')&&
-          eventNameKey(candidate.name)===eventNameKey(item.event.name)&&
-          candidate.startTime<item.event.endTime&&
-          candidate.endTime>item.event.startTime)||item.event;
+        const parent=calendar.objectiveParent(item.event,state.events,state.eligibleEventIds||new Set())||item.event;
         const sourceKey=parent.id||objectiveGroup(parent)+'|'+eventNameKey(parent.name);
         if(!bySource.has(sourceKey))bySource.set(sourceKey,{event:parent,items:[]});
         bySource.get(sourceKey).items.push(item);
@@ -755,6 +639,11 @@
     }
   }
   function renderObjectives(reference){
+    if(!eligibilityAvailable()){
+      $('stat-objectives').textContent='—';
+      $('events-objectives').replaceChildren(create('p','ev-empty','Référence d’éligibilité temporairement indisponible.'));
+      return;
+    }
     const host=$('events-objectives');host.replaceChildren();
     const items=objectiveEntries(reference);
     $('stat-objectives').textContent=fmtNumber.format(items.length);
@@ -827,6 +716,11 @@
       $('events-objectives').replaceChildren(create('p','ev-empty',
         'Objectifs temporairement indisponibles : données non vérifiées.'));
       $('stat-objectives').textContent='—';
+      return;
+    }
+    if(!eligibilityAvailable()){
+      for(const id of ['stat-objectives','stat-current'])$(id).textContent='—';
+      for(const id of ['events-objectives','events-current'])$(id).replaceChildren(create('p','ev-empty','Référence d’éligibilité temporairement indisponible.'));
       return;
     }
     const {grouped,reference}=groupEvents();
@@ -905,7 +799,7 @@
     const caps=Array.isArray(scoring?.cappedScorings)?scoring.cappedScorings:[];
     if(methods.length){const sec=detailSection(body,'Comment gagner des points');listFor(sec,methods.map(x=>`${strip(x.description)||'Action'} : ${fmtNumber.format(x.points||0)} point(s)`));}
     if(caps.length){const sec=detailSection(body,'Objectifs plafonnés / sous-étapes');const rows=caps.flatMap(c=>(c.methods||[]).map(m=>`${strip(m.description)||'Action'} · ${objectivePointLabel(m.points||0)} par action · plafond ${objectivePointLabel(c.cap||0)}${c.rewardTier?' · palier '+c.rewardTier:''}`));listFor(sec,rows);}
-    const linked=state.events.filter(other=>other.id!==e.id&&eventTitle(other)===eventTitle(e)&&secondary(other)&&e.locationHints?.includes('lohub_wrapper'));
+    const linked=selection().objectiveEvents.filter(other=>other.id!==e.id&&eventTitle(other)===eventTitle(e)&&secondary(other)&&e.locationHints?.includes('lohub_wrapper'));
     if(linked.length){const sec=detailSection(body,'Événements secondaires du même nom');sec.append(create('p','ev-dialog-disclaimer','Rapprochement par nom et type de localisation, sans supposer que tous les identifiants « feeders » du JSON correspondent à cet événement.'));
       const rows=linked.flatMap(item=>(item.milestone?.scoring?.cappedScorings||[]).flatMap(c=>(c.methods||[]).map(m=>strip(m.description))));
       if(rows.length)listFor(sec,[...new Set(rows)].slice(0,20));else sec.append(create('p','','Aucune règle détaillée disponible dans cet extrait.'));
@@ -935,21 +829,10 @@
   function installCatalog(data){
     if(!validCatalog(data.events))throw new Error('Catalogue invalide');
     // The verified GitHub Pages JSON is the sole browser source.
-    state.events=data.events.filter(isCalendarEvent);
-    const selection=data.objectiveEligibility;
-    const allIds=new Set(data.events.map(e=>e.id));
-    const checked=Date.parse(selection?.observedAt||'');
-    const published=Date.parse(data.updatedAt||'');
-    const valid=selection?.source==='scopely-player-level110-reference'&&
-      selection.bracket==='85_and_up'&&
-      Array.isArray(selection.eligibleEventIds)&&
-      selection.eligibleEventIds.length>0&&
-      selection.eligibleEventIds.every(id=>
-        typeof id==='string'&&allIds.has(id))&&
-      new Set(selection.eligibleEventIds).size===selection.eligibleEventIds.length&&
-      Number.isFinite(checked)&&Number.isFinite(published)&&
-      Math.abs(checked-published)<10*60000;
-    state.eligibleEventIds=valid?new Set(selection.eligibleEventIds):null;
+    state.events=data.events;
+    const installed=calendar.installCalendarSnapshot(data);
+    state.eligibility=installed.eligibility;
+    state.eligibleEventIds=installed.eligibleEventIds;
     state.sourceError=false;
     state.metadata={liveSource:true,updatedAt:data.updatedAt};
     const time=Date.parse(data.updatedAt||'');
