@@ -1,10 +1,10 @@
 name: Optimize watermark
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "docs/eagle-pattern.png"
-      - ".github/workflows/optimize-watermark.yml"
 
 permissions:
   contents: write
