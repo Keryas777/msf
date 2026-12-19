@@ -167,7 +167,6 @@ MODE_LABELS = {
     "WAR": "Guerre",
     "RAID": "Raid",
     "TOURNAMENT": "Épreuve",
-    "GRAND_TOURNAMENT": "Épreuve",
     "CRUCIBLE": "Épreuve",
     "BATTLEWORLD": "Battleworld",
 }

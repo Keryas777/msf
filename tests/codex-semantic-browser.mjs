@@ -62,13 +62,16 @@ for (const [name, engine, device, executable] of [
       await page.locator(".codexAbilityCards .codexAbilityCard").first().waitFor();
       await page.locator(".codexAbilityCards .codexAbilityCard").nth(1).click();
       await page.getByRole("heading", {name: "Armure enchantée", exact: true}).first().waitFor();
+      await page.getByText("Augmente la jauge de vitesse du camp allié de 5 %", {exact: true}).first().scrollIntoViewIfNeeded();
       await shot("avant-passif");
     }
     const loadStart = Date.now();
     await page.goto(base + "/codex.html", {waitUntil: "domcontentloaded"});
     const search = page.locator("#codexSearchInput");
-    await search.fill("Echo"); await search.press("Enter");
-    await page.getByRole("heading", {name: /Résultats pour/}).waitFor();
+    await search.fill("Echo");
+    const echoLink = page.locator('#codexSearchResults a[href*="id=Echo"]').first();
+    await echoLink.waitFor(); await echoLink.click();
+    await page.getByRole("heading", {name: "Echo", exact: true}).first().waitFor();
     await search.fill("Appuis");
     await page.locator('#codexSearchResults a[href*="id=action-assist"]').first().click();
     await page.locator("#codexFacetSelect").selectOption("assist_decrease");
@@ -87,6 +90,7 @@ for (const [name, engine, device, executable] of [
     assert.match(text, /75 %/); assert.match(text, /25 %/);
     assert.match(text, /Au tour d’un ennemi/);
     assert.match(text, /À la mort d’un allié/);
+    await page.getByText("Au tour d’un ennemi", {exact: true}).first().scrollIntoViewIfNeeded();
     await shot("apres-passif");
     await page.reload({waitUntil: "domcontentloaded"});
     await page.getByRole("heading", {name: "Armure enchantée", exact: true}).first().waitFor();
@@ -109,6 +113,7 @@ for (const [name, engine, device, executable] of [
     await page.goto(base + "/codex.html?view=ability&id=" + process.env.CODEX_DESTROYER_ACTIVE_ID, {waitUntil: "domcontentloaded"});
     await page.getByRole("heading", {name: "Explosion de visière", exact: true}).first().waitFor();
     assert.match(await page.locator("main").textContent(), /cosmique aléatoire/i);
+    await page.locator(".codexPhaseItems").getByText(/Applique Appui prêt à un allié cosmique aléatoire/).first().scrollIntoViewIfNeeded();
     await shot("apres-appui-cosmique");
     assert.deepEqual(errors, []);
     reports.push({name, status: "passed", requests, contentLengthBytes: bytes, elapsedMs: Date.now() - started,

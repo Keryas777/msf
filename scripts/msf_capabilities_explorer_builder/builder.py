@@ -665,7 +665,7 @@ def _positive_context_values(value: Any, key: str) -> list[Any]:
 
 def _condition_modes(conditions: Iterable[Any]) -> list[str]:
     raw = _flatten_scalars(_positive_context_values(list(conditions), "mode"))
-    return _unique_strings(MODE_LABELS.get(str(value).upper()) for value in raw)
+    return _unique_strings(semantic.MODE_LABELS.get(str(value).upper()) for value in raw)
 
 
 def _condition_sides(conditions: Iterable[Any]) -> list[str]:

@@ -15,15 +15,17 @@ def projections(root):
     manifest = read(root / "manifest.json")
     generation = root / manifest["currentPath"]
     result = {}
+    phases = set()
     for path in sorted((generation / "characters").glob("*.json")):
         character = read(path)
         for ability in character.get("abilities", []):
+            phases.update((ability["id"], phase["id"]) for phase in ability.get("presentation", {}).get("playerPhases", []))
             for op in ability.get("operations", []):
                 result[op["id"]] = op
         for group in character.get("technicalContexts", []):
             for op in group.get("operations", []):
                 result[op["id"]] = op
-    return manifest, result
+    return manifest, result, phases
 
 
 def main():
@@ -33,8 +35,8 @@ def main():
     parser.add_argument("--indexed", type=Path, default=Path("data/msf-capabilities/indexed"))
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    base_manifest, before = projections(args.baseline)
-    candidate_manifest, after = projections(args.candidate)
+    base_manifest, before, old_phases = projections(args.baseline)
+    candidate_manifest, after, new_phases = projections(args.candidate)
     operations = read(args.indexed / "operations.json")["records"]
     contexts = read(args.indexed / "contexts.json")["records"]
     groups = collections.defaultdict(lambda: {"occurrences": set(), "characters": set(), "abilities": set(),
@@ -78,6 +80,8 @@ def main():
         "sourceOperations": len(operations),
         "projectionIds": {"before": len(before), "after": len(after), "removed": sorted(before.keys() - after.keys()),
                           "added": sorted(after.keys() - before.keys())},
+        "phaseIds": {"before": len(old_phases), "after": len(new_phases), "removed": len(old_phases - new_phases),
+                     "added": len(new_phases - old_phases)},
         "families": {key: {**{name: len(values) for name, values in group.items()},
                            "exampleOperationIds": sorted(group["occurrences"])[:3]}
                      for key, group in sorted(groups.items())},

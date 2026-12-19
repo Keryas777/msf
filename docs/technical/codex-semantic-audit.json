@@ -1,13 +1,19 @@
 {
   "description": "Comptages par identifiant d’opération distinct dans chaque famille. Qualification indique une formulation reconnue par le registre, pas une preuve d’exécution.",
   "baseline": "sha256:eba48524e30ce2079c916d9de653866405c6c43b82957b2d30f1393879efbd1e",
-  "candidate": "sha256:950489a0f532a75304e30591dcfa226e744e8e2e2e810ef1a5d7e8ad80cbbe69",
+  "candidate": "sha256:41b1c58d84214ff05e1b9e292027883089d6b2d51af0b7fd87af62466efa4e67",
   "sourceOperations": 16010,
   "projectionIds": {
     "before": 16010,
     "after": 16010,
     "removed": [],
     "added": []
+  },
+  "phaseIds": {
+    "before": 2641,
+    "after": 2641,
+    "removed": 0,
+    "added": 0
   },
   "families": {
     "assist_condition/and+owner_ok": {

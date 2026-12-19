@@ -4,7 +4,9 @@ Unknown expressions remain in the source projection. No text inference is used.
 """
 from __future__ import annotations
 
-from .presentation import MODE_LABELS, TRAIT_LABELS, EFFECT_PRESENTATIONS, TRIGGER_LABELS
+from .presentation import MODE_LABELS as PRESENTATION_MODE_LABELS, TRAIT_LABELS, EFFECT_PRESENTATIONS, TRIGGER_LABELS
+
+MODE_LABELS = {**PRESENTATION_MODE_LABELS, "GRAND_TOURNAMENT": "Épreuve"}
 
 RELATIONS = {"ally": "allié", "enemy": "ennemi", "self": "personnage", "owner": "personnage"}
 EFFECT_NAMES = {key: value["label"] for key, value in EFFECT_PRESENTATIONS.items()}
