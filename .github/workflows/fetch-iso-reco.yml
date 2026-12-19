@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 
   push:
+    branches: [main]
     paths:
       - "docs/data/rosters.json"
       - "scripts/fetch-iso-reco.mjs"

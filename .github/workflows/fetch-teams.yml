@@ -8,6 +8,7 @@ on:
     - cron: "0 */3 * * *"
 
   push:
+    branches: [main]
     paths:
       - "scripts/fetch-teams.mjs"
       - "tests/fetch-teams.test.mjs"
