@@ -16,11 +16,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   fetch-teams:
     runs-on: ubuntu-latest
@@ -28,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -47,4 +44,4 @@ jobs:
           git add docs/data/teams.json
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Update teams.json (auto 3h)"
-          git push
+          node scripts/lib/publish-main.mjs

@@ -22,11 +22,6 @@ permissions:
   contents: write
   pages: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   snapshot:
     runs-on: ubuntu-latest
@@ -146,7 +141,7 @@ jobs:
 
           checkpoint="${{ steps.checkpoint.outputs.checkpoint }}"
           git commit -m "Update roster history ${checkpoint}"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       # A GITHUB_TOKEN push does not automatically trigger a GitHub Pages build.

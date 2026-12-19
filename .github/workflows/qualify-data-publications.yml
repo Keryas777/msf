@@ -1,0 +1,19 @@
+name: Qualify data publications
+on:
+  pull_request:
+    paths:
+      - "scripts/lib/publish-main.mjs"
+      - "tests/publish-main.test.mjs"
+      - ".github/workflows/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test tests/publish-main.test.mjs tests/fetch-teams.test.mjs tests/roster-r2-publish-state.test.mjs

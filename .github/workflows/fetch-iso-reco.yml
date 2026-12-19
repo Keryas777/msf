@@ -12,11 +12,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   fetch_iso_reco:
     runs-on: ubuntu-latest
@@ -24,6 +19,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -41,4 +38,4 @@ jobs:
           git add docs/data/iso-reco.json
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "Update iso-reco.json from Keryas I roster"
-          git push
+          node scripts/lib/publish-main.mjs

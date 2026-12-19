@@ -22,11 +22,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   infos:
     # Publication opt-in: private collection does not authorize permanent Git history.
@@ -94,4 +89,4 @@ jobs:
             exit 0
           fi
           git commit -m "data: import enriched alliance Infos from private R2"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

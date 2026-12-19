@@ -15,11 +15,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   write-history:
     runs-on: ubuntu-latest
@@ -85,4 +80,4 @@ jobs:
           fi
 
           git commit -m "Build roster history ${{ inputs.from }} to ${{ inputs.to }}"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

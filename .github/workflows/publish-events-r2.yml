@@ -19,11 +19,6 @@ permissions:
   contents: write
 
 # Same serialization group as roster/Infos writers, preventing main push races.
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -65,4 +60,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data(events): publish verified daily R2 events"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

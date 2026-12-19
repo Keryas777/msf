@@ -6,10 +6,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: build-war-data
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,4 +49,4 @@ jobs:
           fi
 
           git commit -m "Update war stats data"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

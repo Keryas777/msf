@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) || 'main-data-writer' }}
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.workflow, github.event.pull_request.number) || format('publish-{0}-{1}', github.workflow, github.run_id) }}
   queue: max
   cancel-in-progress: false
 
@@ -89,4 +89,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/roster-history
           git commit -m "data: publish approved guest Evolution history"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

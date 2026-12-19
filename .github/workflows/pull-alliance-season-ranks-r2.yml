@@ -21,11 +21,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: main-data-writer
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   pull:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.LOSP_R2_HISTORY_IMPORT_ENABLED == 'true' }}
@@ -33,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: main
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -112,4 +107,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data: import LoSP completed-season ranks from private R2"
-          git push origin HEAD:main
+          node scripts/lib/publish-main.mjs

@@ -1,0 +1,133 @@
+import {spawnSync} from "node:child_process";
+import {mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {pathToFileURL} from "node:url";
+
+const PREFIX="refs/tags/losp-publication/";
+const FRESH="docs/data/member-data-freshness.json";
+function git(args,{cwd,allowFailure=false}={}){
+  const r=spawnSync("git",args,{cwd,encoding:"utf8",maxBuffer:64*1024*1024});
+  if(r.error) throw r.error;
+  if(r.status!==0&&!allowFailure) throw Error(`git ${args[0]} failed: ${r.stderr}`);
+  return {ok:r.status===0,out:r.stdout||"",err:r.stderr||""};
+}
+const value=(ref,path,cwd)=>git(["ls-tree",ref,"--",path],{cwd}).out.trim();
+const readJson=(ref,path,cwd)=>JSON.parse(git(["show",`${ref}:${path}`],{cwd}).out);
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+// Merge independent alliance/field capture updates without moving any timestamp backwards.
+export function mergeFreshness(base,proposed,current){
+  for(const v of [base,proposed,current])
+    if(v?.version!==1||!v.alliances||typeof v.alliances!=="object") throw Error("Invalid freshness metadata");
+  const result=structuredClone(current);
+  for(const [key,fields] of Object.entries(proposed.alliances)){
+    for(const [field,stamp] of Object.entries(fields)){
+      if(equal(stamp,base.alliances[key]?.[field])) continue;
+      if(!["infosCapturedAt","compositionCapturedAt","rostersCapturedAt"].includes(field)||
+         !Number.isFinite(Date.parse(stamp))) throw Error("Invalid capture timestamp");
+      const existing=result.alliances[key]?.[field];
+      if(!existing||Date.parse(stamp)>Date.parse(existing)){
+        result.alliances[key]??={};
+        result.alliances[key][field]=stamp;
+      }
+    }
+  }
+  return result;
+}
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+// Candidate is a single local commit whose parent is the generation checkout.
+// A public staging tag makes the approved output recoverable across runner loss.
+export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=process.env.GITHUB_RUN_ATTEMPT||"1",cwd=process.cwd()}={}){
+  const ref=resume||`${PREFIX}${runId}-${attempt}`;
+  if(!/^refs\/tags\/losp-publication\/[a-zA-Z0-9-]+$/.test(ref)||(!resume&&!runId))
+    throw Error("A valid publication identifier is required");
+  let candidate;
+  if(resume){
+    git(["fetch","origin",`${ref}:${ref}`],{cwd});
+    candidate=git(["rev-parse",ref],{cwd}).out.trim();
+  }else{
+    candidate=git(["rev-parse","HEAD"],{cwd}).out.trim();
+    for(let n=1;n<=3;n++){
+      const staged=git(["push","origin",`${candidate}:${ref}`],{cwd,allowFailure:true});
+      if(staged.ok) break;
+      if(n===3) throw Error(`Could not retain publication: ${staged.err}`);
+      await pause(n*1000);
+    }
+  }
+  // The staged commit has exactly one parent.
+  const parent=git(["rev-parse",`${candidate}^`],{cwd}).out.trim();
+  const paths=git(["diff","--no-renames","--name-only","-z",parent,candidate],{cwd}).out.split("\0").filter(Boolean);
+  if(!paths.length) throw Error("Empty publication candidate");
+  console.log("Publication pending",ref,"files",paths.length,new Date().toISOString());
+  const temp=mkdtempSync(join(tmpdir(),"losp-publish-"));
+  const work=join(temp,"tree");
+  let added=false;
+  try{
+    for(let n=1;n<=5;n++){
+      git(["fetch","origin","main"],{cwd});
+      const head=git(["rev-parse","FETCH_HEAD"],{cwd}).out.trim();
+      if(added){git(["worktree","remove","--force",work],{cwd});added=false;}
+      git(["worktree","add","--detach",work,head],{cwd});added=true;
+      const apply=[], merges=[];
+      let refreshTeams=false;
+      for(const path of paths){
+        const before=value(parent,path,cwd), next=value(candidate,path,cwd), remote=value(head,path,cwd);
+        if(remote===next) continue;
+        if(remote===before) apply.push(path);
+        else if(paths.length===1&&path==="docs/data/teams.json"){
+          // A newer Teams publication won the race. Read the current Sheet again
+          // from the latest main checkout before publishing.
+          refreshTeams=true;
+        }
+        else if(path===FRESH&&before&&next&&remote) merges.push(path);
+        else throw Error(`Publication conflict or superseded data: ${path}; retained ${ref}`);
+      }
+      if(!apply.length&&!merges.length&&!refreshTeams){
+        console.log("Publication already present",ref);
+        git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
+        return {status:"already-published",head};
+      }
+      if(apply.length) git(["restore",`--source=${candidate}`,"--staged","--worktree","--",...apply],{cwd:work});
+      if(refreshTeams){
+        console.log("Refreshing Teams from the current Sheet");
+        const r=spawnSync(process.execPath,["scripts/fetch-teams.mjs"],{cwd:work,encoding:"utf8",maxBuffer:8*1024*1024});
+        if(r.status!==0) throw Error(`Teams refresh failed; retained ${ref}: ${r.stderr}`);
+        git(["add","--","docs/data/teams.json"],{cwd:work});
+      }
+      for(const path of merges){
+        const merged=mergeFreshness(readJson(parent,path,cwd),readJson(candidate,path,cwd),readJson(head,path,cwd));
+        writeFileSync(join(work,path),JSON.stringify(merged,null,2)+"\n");
+        git(["add","--",path],{cwd:work});
+      }
+      if(git(["diff","--cached","--quiet"],{cwd:work,allowFailure:true}).ok){
+        git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
+        return {status:"already-published",head};
+      }
+      const message=git(["show","-s","--format=%B",candidate],{cwd}).out.trim();
+      git(["-c","user.name=github-actions[bot]","-c","user.email=41898282+github-actions[bot]@users.noreply.github.com","commit","-m",message],{cwd:work});
+      const commit=git(["rev-parse","HEAD"],{cwd:work}).out.trim();
+      console.log("Publishing",commit,"attempt",n,new Date().toISOString());
+      const push=git(["push","origin","HEAD:refs/heads/main"],{cwd:work,allowFailure:true});
+      if(push.ok){
+        git(["fetch","origin","main"],{cwd});
+        if(!git(["merge-base","--is-ancestor",commit,"FETCH_HEAD"],{cwd,allowFailure:true}).ok)
+          throw Error(`Remote verification failed; retained ${ref}`);
+        console.log("Publication confirmed",commit,ref);
+        git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
+        return {status:"published",commit};
+      }
+      console.log(`Push refused, attempt ${n}/5`,push.err);
+      if(n<5) await pause(n*1000);
+    }
+    throw Error(`Publication retries exhausted; retained ${ref}`);
+  }finally{
+    if(added) git(["worktree","remove","--force",work],{cwd,allowFailure:true});
+    rmSync(temp,{recursive:true,force:true});
+  }
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  publish({resume:process.argv[2]}).catch(error=>{console.error(error.message);process.exitCode=1;});
+}
