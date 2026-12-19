@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -77,7 +79,11 @@ jobs:
             echo "Browser AKAZE assets unchanged"
           else
             git commit -m "chore: refresh browser AKAZE descriptors"
-            git push
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              node scripts/lib/publish-main.mjs
+            else
+              git push
+            fi
           fi
 
       - name: Upload reports

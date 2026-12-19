@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout app
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
 
       - name: Checkout OpenCV 4.10.0
         uses: actions/checkout@v4
@@ -179,5 +181,9 @@ jobs:
             echo "Minimal OpenCV.js runtime unchanged"
           else
             git commit -m "chore: vendor minimal single-file AKAZE OpenCV.js runtime"
-            git push
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              node scripts/lib/publish-main.mjs
+            else
+              git push
+            fi
           fi

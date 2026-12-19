@@ -42,6 +42,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -84,8 +86,11 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh playable War Counter references"
-          git push
-
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            node scripts/lib/publish-main.mjs
+          else
+            git push
+          fi
       - name: Verify committed generated references
         if: github.event_name == 'pull_request'
         run: |

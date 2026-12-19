@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
 
       - name: Install tools
         run: |
@@ -39,5 +41,13 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add docs/eagle-pattern.webp docs/eagle-pattern.min.png docs/eagle-pattern.tile.png
-          git commit -m "Optimize watermark assets" || echo "No changes"
-          git push
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Optimize watermark assets"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            node scripts/lib/publish-main.mjs
+          else
+            git push
+          fi
