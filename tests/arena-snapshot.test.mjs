@@ -153,3 +153,18 @@ test("verified partial campaigns publish only real rows and preserve missing-all
   mismatch.snapshot.provenance.pop();
   assert.throws(()=>validateArenaCampaign(mismatch,day),/incomplete/);
 });
+
+test("Arena projection separates names sharing an alliance aid and rejects ambiguous names",()=>{
+  const day="2026-12-19", playerId="p_"+"a".repeat(64);
+  const data={status:"complete",snapshot:{version:1,date:day,sourceDay:day,
+    sourceCampaign:day+"-reward",campaignId:day+"-reward",
+    attribution:"cloudflare-arena-reward-collection",sourceKind:"reward",
+    alliancesExpected:1,alliancesComplete:1,
+    provenance:[{alliance:"Zeus",capturedAt:day+"T16:01:00Z"}],
+    players:["Alice","Bob"].map((name,i)=>({playerId,name,alliance:"Zeus",arenaRank:i+1}))
+  }};
+  const rows=validateArenaCampaign(data,day).players;
+  assert.notEqual(rows[0].playerId,rows[1].playerId);
+  data.snapshot.players[1].name="Álice";
+  assert.throws(()=>validateArenaCampaign(data,day),/Duplicate/);
+});

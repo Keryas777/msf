@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 // Fetch complete, rank-only Arena history from Cloudflare's validated R2 export.
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -41,10 +42,17 @@ export function validateArenaCampaign(data,day){
        typeof row.alliance!=="string"||!row.alliance.trim()||
        !Number.isSafeInteger(row.arenaRank)||row.arenaRank<1)
       throw Error("Cloudflare Arena campaign contains an invalid player row");
-    const playerKey=row.playerId,unique=playerKey+"\u0000"+row.alliance;
+    // The upstream aid identifies the alliance. Use the same legacy projection
+    // as the historical exporter until a verified player ID is available.
+    const normalized=String(row.name).trim().toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+    if(!normalized)throw Error("Invalid normalized Arena player name");
+    const alliance=typeof row.allianceKey==="string"&&/^[a-z][a-z0-9-]{1,63}$/.test(row.allianceKey)?row.allianceKey:row.alliance.trim();
+    const playerKey="p_"+createHash("sha256").update("legacy:"+alliance+":"+normalized).digest("hex");
+    const unique=playerKey+"\u0000"+row.alliance.trim();
     if(seen.has(unique))throw Error("Duplicate Arena player identity");
     seen.add(unique);
-    return {playerKey,playerId:row.playerId,name:row.name.trim(),
+    return {playerKey,playerId:playerKey,name:row.name.trim(),
       alliance:row.alliance.trim(),arenaRank:row.arenaRank,
       ...(typeof row.allianceKey==="string"&&/^[a-z][a-z0-9-]{1,63}$/.test(row.allianceKey)?
         {allianceKey:row.allianceKey}:{}),
