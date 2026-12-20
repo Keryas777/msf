@@ -52,6 +52,10 @@ jobs:
         if: steps.generate.outputs.generated == 'true'
         run: node scripts/archive-arena-history.mjs
 
+      - name: Remove generated temporary snapshots
+        if: steps.generate.outputs.generated == 'true'
+        run: rm -rf -- .tmp/arena-snapshots
+
       - name: Verify archive-only write scope
         run: |
           unexpected="$(git status --porcelain --untracked-files=all | sed 's/^...//' | grep -v -E '^docs/data/arena-history/(index[.]json|snapshots/[0-9]{4}-[0-9]{2}-[0-9]{2}[.]json)$' || true)"
