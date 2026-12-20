@@ -106,7 +106,7 @@ jobs:
           if [ "${{ inputs.publish }}" = "true" ]; then
             node scripts/merge-rosters.mjs
             node scripts/update-roster-freshness.mjs
-          node scripts/update-dd-first-clears.mjs
+            DD_CHANGED_ROSTERS_ONLY=1 node scripts/update-dd-first-clears.mjs
           fi
 
       - name: Verify write scope
@@ -140,3 +140,4 @@ jobs:
           fi
           git commit -m "data: import approved rosters from private R2"
           node scripts/lib/publish-main.mjs
+

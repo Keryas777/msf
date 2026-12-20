@@ -86,6 +86,7 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
           blob:(r,p)=>value({base:parent,next:candidate,current:head}[r],p,cwd)})
         :null;
       if(rosterPlan){
+        if(rosterPlan.ignoredStale)event("stale-derived-observation-skipped",{count:rosterPlan.ignoredStale,ref});
         // Verify the published aggregate against its actual per-alliance sources.
         const rebuild=()=>{
           const r=spawnSync(process.execPath,["scripts/merge-rosters.mjs"],{cwd:work,encoding:"utf8",maxBuffer:8*1024*1024});
