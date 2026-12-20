@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - "scripts/lib/publish-main.mjs"
+      - "scripts/lib/roster-publication-merge.mjs"
+      - "tests/roster-publication-merge.test.mjs"
       - "tests/publish-main.test.mjs"
       - "scripts/lib/r2-publication-retry.mjs"
       - "tests/r2-publication-retry.test.mjs"
@@ -18,4 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node --test tests/publish-main.test.mjs tests/r2-publication-retry.test.mjs tests/fetch-teams.test.mjs tests/roster-r2-publish-state.test.mjs
+      - run: node --test tests/roster-publication-merge.test.mjs tests/publish-main.test.mjs tests/r2-publication-retry.test.mjs tests/fetch-teams.test.mjs tests/roster-r2-publish-state.test.mjs
+
+      - name: Verify published roster aggregate is reproducible
+        run: |
+          node scripts/merge-rosters.mjs
+          git diff --exit-code -- docs/data/rosters.json

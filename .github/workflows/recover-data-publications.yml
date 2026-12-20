@@ -32,20 +32,38 @@ jobs:
           while read -r sha ref; do
             [ -n "$ref" ] || continue
             marker="refs/tags/losp-publication-conflict/${ref##*/}"
+            retry_marker="${marker}-roster-v2"
             if git ls-remote --exit-code --refs origin "$marker" >/dev/null; then
-              echo "::error::Publication requires conflict review: $ref"
-              failed=1
-              continue
+              # Re-evaluate legacy checkpoints once with the roster-aware publisher.
+              git fetch origin "$ref"
+              if git diff --quiet "$sha^" "$sha" -- .github/roster-r2-import-state.json; then
+                echo "::error::Publication requires conflict review: $ref"
+                failed=1
+                continue
+              fi
+              if git ls-remote --exit-code --refs origin "$retry_marker" >/dev/null; then
+                echo "::error::Roster publication requires conflict review: $ref"
+                failed=1
+                continue
+              fi
             fi
             if node scripts/lib/publish-main.mjs "$ref"; then
+              if git ls-remote --exit-code --refs origin "$marker" >/dev/null; then
+                git push origin ":$marker" || echo "::warning::Could not remove resolved marker"
+              fi
               continue
             else
               rc=$?
               failed=1
               if [ "$rc" -eq 2 ]; then
-                git push origin "$sha:$marker" || echo "::error::Could not retain conflict marker"
+                if git diff --quiet "$sha^" "$sha" -- .github/roster-r2-import-state.json; then
+                  git push origin "$sha:$marker" || echo "::error::Could not retain conflict marker"
+                else
+                  git push origin "$sha:$retry_marker" || echo "::error::Could not retain conflict marker"
+                fi
                 echo "::error::Publication retained for conflict review: $ref"
               fi
             fi
           done < "$RUNNER_TEMP/publications"
           exit "$failed"
+
