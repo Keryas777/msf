@@ -32,7 +32,7 @@ jobs:
           while read -r sha ref; do
             [ -n "$ref" ] || continue
             marker="refs/tags/losp-publication-conflict/${ref##*/}"
-            retry_marker="${marker}-roster-v2"
+            retry_marker="${marker}-roster-v3"
             if git ls-remote --exit-code --refs origin "$marker" >/dev/null; then
               # Re-evaluate legacy checkpoints once with the roster-aware publisher.
               git fetch origin "$ref"
@@ -51,6 +51,11 @@ jobs:
               if git ls-remote --exit-code --refs origin "$marker" >/dev/null; then
                 git push origin ":$marker" || echo "::warning::Could not remove resolved marker"
               fi
+              for resolved in "${marker}-roster-v2" "$retry_marker"; do
+                if git ls-remote --exit-code --refs origin "$resolved" >/dev/null; then
+                  git push origin ":$resolved" || echo "::warning::Could not remove resolved marker"
+                fi
+              done
               continue
             else
               rc=$?

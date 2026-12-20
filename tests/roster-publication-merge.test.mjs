@@ -81,3 +81,20 @@ test("retained roster replay merges evidence, verifies aggregate and removes tag
     assert.equal(git(bDir,"ls-remote","--refs","origin",ref),"");
   }finally{rmSync(root,{recursive:true,force:true})}
 });
+test("only proven unchanged source rosters may discard stale derived incomplete observations",()=>{
+  const base={version:1,alliances:{"french-legion":"2026-12-19-pm",a:"2026-12-19-pm"}};
+  const next=structuredClone(base);next.alliances.a="2026-12-20-am";
+  const current=structuredClone(base);current.alliances["french-legion"]="2026-12-20-am";
+  const fr=(t)=>({version:1,alliances:{"french-legion":{rostersCapturedAt:t1},a:{rostersCapturedAt:t1}}});
+  const f0=fr(),f1=fr(),f2=fr();f1.alliances.a.rostersCapturedAt=t2;f2.alliances["french-legion"].rostersCapturedAt=t2;
+  const dd0=archive(obs(t1)),dd1=archive(obs(t3)),dd2=archive({...obs(t1),firstClearObservedAt:t2});
+  for(const d of [dd0,dd1,dd2]){d.observations.dd={"frenchlegion:player":d.observations.dd.player};}
+  const data={base:{[cp]:base,[f]:f0,[dd]:dd0},next:{[cp]:next,[f]:f1,[dd]:dd1},
+    current:{[cp]:current,[f]:f2,[dd]:dd2,"docs/data/alliances.json":[{key:"french-legion",name:"French Legion"}]}};
+  const blob=(r,p)=>p.endsWith("french-legion.json")?(r==="current"?"new":"old"):(r==="next"?"new":"old");
+  const plan=()=>planRosterPublication({paths:[cp,f,dd,a],read:(r,p)=>data[r][p],blob});
+  assert.equal(plan().ignoredStale,1);
+  assert.deepEqual(plan().writes.get(dd),dd2);
+  data.current[cp].alliances["french-legion"]="2026-12-19-pm";
+  assert.throws(plan,/conflict/);
+});

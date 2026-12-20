@@ -32,7 +32,7 @@ function covers(current,next){
   return y===undefined ? true : stamp(x)&&stamp(y)&&Date.parse(x)>=Date.parse(y)&&
     (a===null||Date.parse(x)<Date.parse(a));
 }
-export function mergeDdObservations(base,next,current){
+export function mergeDdObservations(base,next,current,{staleIncomplete=()=>false}={}){
   for(const v of [base,next,current])
     if(v?.version!==1||!object(v.observations))fail(DD);
   const out=structuredClone(current);
@@ -63,8 +63,13 @@ export function mergeDdObservations(base,next,current){
           .sort((x,y)=>Date.parse(x)-Date.parse(y));
         const incomplete=[c.lastIncompleteObservedAt,n.lastIncompleteObservedAt].filter(stamp)
           .sort((x,y)=>Date.parse(y)-Date.parse(x))[0];
-        if(clears.length&&incomplete&&Date.parse(incomplete)>=Date.parse(clears[0]))
+        if(clears.length&&incomplete&&Date.parse(incomplete)>=Date.parse(clears[0])){
+          // The old publisher observed every alliance using the global
+          // publication time. A candidate with unchanged source files can
+          // therefore contain a fictitious later incomplete observation.
+          if(staleIncomplete(key,b,n,c))continue;
           fail(DD+"/"+group+"/"+key);
+        }
         merged={baseline:false,firstClearObservedAt:clears[0]||null,
           ...(incomplete?{lastIncompleteObservedAt:incomplete}:{})};
       }
@@ -113,11 +118,35 @@ export function planRosterPublication({paths,read,blob}){
     }
   }
   const writes=new Map([[cp,mergedCp],[FRESH,mergedFresh]]);
-  if(paths.includes(DD))writes.set(DD,mergeDdObservations(...["base","next","current"].map(r=>read(r,DD))));
+  let ignoredStale=0,registry;
+  const norm=s=>String(s??"").trim().toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+  const staleIncomplete=(id,b,n,c)=>{
+    if(b.firstClearObservedAt!==null||n.firstClearObservedAt!==null||
+      !stamp(c.firstClearObservedAt)||!stamp(b.lastIncompleteObservedAt)||
+      !stamp(c.lastIncompleteObservedAt)||
+      Date.parse(b.lastIncompleteObservedAt)>Date.parse(c.lastIncompleteObservedAt))return false;
+    registry??=read("current","docs/data/alliances.json");
+    if(!Array.isArray(registry))return false;
+    const prefix=id.split(":")[0];
+    const matches=registry.filter(a=>norm(a.key)===prefix||norm(a.name)===prefix);
+    if(matches.length!==1)return false;
+    const key=matches[0].key,p=roster(key),before=base.alliances[key],
+      proposed=next.alliances[key],now=current.alliances[key];
+    const oldTime=fresh[0].alliances[key]?.rostersCapturedAt,
+      newTime=fresh[2].alliances[key]?.rostersCapturedAt;
+    if(!before||proposed!==before||!now||now<=before||!stamp(oldTime)||!stamp(newTime)||
+      Date.parse(newTime)<=Date.parse(oldTime))return false;
+    const oldBlob=blob("base",p),nextBlob=blob("next",p),currentBlob=blob("current",p);
+    if(!oldBlob||oldBlob!==nextBlob||!currentBlob||currentBlob===oldBlob)return false;
+    ignoredStale++;
+    return true;
+  };
+  if(paths.includes(DD))writes.set(DD,mergeDdObservations(...["base","next","current"].map(r=>read(r,DD)),{staleIncomplete}));
   if(paths.includes(META)){
     const n=read("next",META),c=read("current",META);
     if(!stamp(n?.updatedAt)||!stamp(c?.updatedAt))fail(META);
     writes.set(META,Date.parse(n.updatedAt)>Date.parse(c.updatedAt)?n:c);
   }
-  return {restore,writes};
+  return {restore,writes,ignoredStale};
 }
