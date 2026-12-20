@@ -1,3 +1,4 @@
+import {planRosterPublication} from "./roster-publication-merge.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -79,7 +80,32 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
       git(["worktree","add","--detach",work,head],{cwd});added=true;
       const apply=[], merges=[];
       let refreshTeams=false;
-      for(const path of paths){
+      const rosterPlan=paths.includes(".github/roster-r2-import-state.json")
+        ?planRosterPublication({paths,
+          read:(r,p)=>readJson({base:parent,next:candidate,current:head}[r],p,cwd),
+          blob:(r,p)=>value({base:parent,next:candidate,current:head}[r],p,cwd)})
+        :null;
+      if(rosterPlan){
+        // Verify the published aggregate against its actual per-alliance sources.
+        const rebuild=()=>{
+          const r=spawnSync(process.execPath,["scripts/merge-rosters.mjs"],{cwd:work,encoding:"utf8",maxBuffer:8*1024*1024});
+          if(r.status!==0)throw Error("Roster aggregate rebuild failed: "+r.stderr);
+        };
+        rebuild();
+        if(!git(["diff","--quiet","HEAD","--","docs/data/rosters.json"],{cwd:work,allowFailure:true}).ok)
+          throw Error("Publication conflict or superseded data: current roster aggregate is inconsistent");
+        if(rosterPlan.restore.length){
+          git(["restore",`--source=${candidate}`,"--staged","--worktree","--",...rosterPlan.restore],{cwd:work});
+          rebuild();
+          git(["add","--","docs/data/rosters.json"],{cwd:work});
+        }
+        for(const [p,data] of rosterPlan.writes){
+          if(equal(data,readJson(head,p,cwd)))continue;
+          writeFileSync(join(work,p),JSON.stringify(data,null,2)+"\n");
+          git(["add","--",p],{cwd:work});
+        }
+      }
+      for(const path of rosterPlan?[]:paths){
         const before=value(parent,path,cwd), next=value(candidate,path,cwd), remote=value(head,path,cwd);
         if(remote===next) continue;
         if(path===FRESH&&before&&next&&remote){ merges.push(path); continue; }
@@ -91,7 +117,9 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
         }
         else { event("conflict",{path,ref}); throw Error(`Publication conflict or superseded data: ${path}; retained ${ref}`); }
       }
-      if(!apply.length&&!merges.length&&!refreshTeams){
+      if(!rosterPlan&&!apply.length&&!merges.length&&!refreshTeams){
+        git(["fetch","origin","main"],{cwd});
+        if(git(["rev-parse","FETCH_HEAD"],{cwd}).out.trim()!==head)continue;
         console.log("Publication already present",ref);
         git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
         event("already-published",{head,ref});
@@ -110,6 +138,8 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
         git(["add","--",path],{cwd:work});
       }
       if(git(["diff","--cached","--quiet"],{cwd:work,allowFailure:true}).ok){
+        git(["fetch","origin","main"],{cwd});
+        if(git(["rev-parse","FETCH_HEAD"],{cwd}).out.trim()!==head)continue;
         git(["push","origin",`:${ref}`],{cwd,allowFailure:true});
         event("already-published",{head,ref});
         return {status:"already-published",head};
@@ -147,3 +177,4 @@ export async function publish({resume,runId=process.env.GITHUB_RUN_ID,attempt=pr
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   publish({resume:process.argv[2]}).catch(error=>{console.error(error.message);process.exitCode=/^Publication (conflict or superseded data|superseded):/.test(error.message)?2:1;});
 }
+
