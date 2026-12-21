@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-21T04:48:56.761Z",
+  "updatedAt": "2026-12-21T08:14:32.186Z",
   "revision": "0ad717c0f5946fd2d6fb",
   "total": 180,
   "count": 180,
@@ -159,12 +159,6 @@
       }
     },
     {
-      "id": "6b270c709af4460cb1c52558",
-      "type": "donation",
-      "startTime": 1797724800,
-      "endTime": 1797811200
-    },
-    {
       "id": "6b285df09af4460cb1c52c80",
       "type": "donation",
       "startTime": 1797811200,
@@ -199,6 +193,12 @@
       "type": "donation",
       "startTime": 1797638400,
       "endTime": 1797724800
+    },
+    {
+      "id": "6b270c709af4460cb1c52558",
+      "type": "donation",
+      "startTime": 1797724800,
+      "endTime": 1797811200
     },
     {
       "id": "6a45426fcc4328dff5c406fa",
@@ -5808,11 +5808,11 @@
   "locale": "fr",
   "localizationStatus": "verified",
   "localizedFields": 802,
-  "localizedAt": "2026-12-21T04:48:56.761Z",
+  "localizedAt": "2026-12-21T08:14:32.186Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-21T04:48:56.761Z",
+    "observedAt": "2026-12-21T08:14:32.186Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -5837,8 +5837,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-21T04:48:56.761Z",
-    "catalogUpdatedAt": "2026-12-21T04:48:56.761Z",
+    "observedAt": "2026-12-21T08:14:32.186Z",
+    "catalogUpdatedAt": "2026-12-21T08:14:32.186Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -5953,5 +5953,5 @@
       "6b285df09af4460cb1c52c80"
     ]
   },
-  "lastChangedAt": "2026-12-21T04:48:56.761Z"
+  "lastChangedAt": "2026-12-21T08:14:32.186Z"
 }
