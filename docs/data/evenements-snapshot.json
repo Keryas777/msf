@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-21T08:14:32.186Z",
-  "revision": "0ad717c0f5946fd2d6fb",
-  "total": 180,
-  "count": 180,
+  "updatedAt": "2026-12-21T09:49:15.751Z",
+  "revision": "0289f9dfcbfe34777d99",
+  "total": 179,
+  "count": 179,
   "pages": 2,
   "events": [
     {
@@ -159,6 +159,12 @@
       }
     },
     {
+      "id": "6b270c709af4460cb1c52558",
+      "type": "donation",
+      "startTime": 1797724800,
+      "endTime": 1797811200
+    },
+    {
       "id": "6b285df09af4460cb1c52c80",
       "type": "donation",
       "startTime": 1797811200,
@@ -193,12 +199,6 @@
       "type": "donation",
       "startTime": 1797638400,
       "endTime": 1797724800
-    },
-    {
-      "id": "6b270c709af4460cb1c52558",
-      "type": "donation",
-      "startTime": 1797724800,
-      "endTime": 1797811200
     },
     {
       "id": "6a45426fcc4328dff5c406fa",
@@ -997,36 +997,6 @@
           {
             "id": "2star"
           },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b26eccd9af4460cb1c52426",
-      "type": "milestone",
-      "startTime": 1797714000,
-      "endTime": 1797800400,
-      "name": "Sauvez le monde !",
-      "subName": "Dépensez de l’énergie de campagne",
-      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
-          "methods": [
-            {
-              "description": "Dépensez 1 point d’énergie de campagne",
-              "points": 5
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
           {
             "id": "default"
           }
@@ -5807,12 +5777,12 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 802,
-  "localizedAt": "2026-12-21T08:14:32.186Z",
+  "localizedFields": 797,
+  "localizedAt": "2026-12-21T09:49:15.751Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-21T08:14:32.186Z",
+    "observedAt": "2026-12-21T09:49:15.751Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -5837,8 +5807,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-21T08:14:32.186Z",
-    "catalogUpdatedAt": "2026-12-21T08:14:32.186Z",
+    "observedAt": "2026-12-21T09:49:15.751Z",
+    "catalogUpdatedAt": "2026-12-21T09:49:15.751Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -5926,7 +5896,6 @@
       "6b259ed09af4460cb1c51c0b",
       "6b25baf09af4460cb1c51d96",
       "6b26eccd9af4460cb1c52425",
-      "6b26eccd9af4460cb1c52426",
       "6b26eccd9af4460cb1c52427",
       "6b26eccd9af4460cb1c52428",
       "6b26eccd9af4460cb1c5242d",
@@ -5953,5 +5922,5 @@
       "6b285df09af4460cb1c52c80"
     ]
   },
-  "lastChangedAt": "2026-12-21T08:14:32.186Z"
+  "lastChangedAt": "2026-12-21T09:49:15.751Z"
 }
