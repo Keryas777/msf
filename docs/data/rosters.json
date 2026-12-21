@@ -9169,13 +9169,13 @@
         }
       },
       "magneto": {
-        "power": 101761,
+        "power": 129497,
         "level": 70,
         "gear": 13,
         "isoMax": 5,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 0,
+        "diamonds": 3,
         "abilities": {
           "basic": 6,
           "special": 6,
@@ -13354,10 +13354,10 @@
         }
       },
       "modok": {
-        "power": 196427,
-        "level": 84,
-        "gear": 15,
-        "isoMax": 10,
+        "power": 233819,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 12,
         "yellowStars": 2,
         "redStars": 2,
         "diamonds": 0,
@@ -13365,6 +13365,36 @@
           "basic": 7,
           "special": 7,
           "ultimate": 7,
+          "passive": 4
+        }
+      },
+      "moleman": {
+        "power": 70689,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 5,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "bastion": {
+        "power": 54210,
+        "level": 59,
+        "gear": 10,
+        "isoMax": 5,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 5,
           "passive": 4
         }
       }
@@ -14928,6 +14958,14 @@
       },
       "modok": {
         "isoClass": "raider",
+        "isoColor": ""
+      },
+      "moleman": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "bastion": {
+        "isoClass": "striker",
         "isoColor": ""
       }
     }
@@ -130825,16 +130863,16 @@
         }
       },
       "lilandra": {
-        "power": 1191328,
-        "level": 103,
-        "gear": 19,
-        "isoMax": 13,
+        "power": 1639809,
+        "level": 105,
+        "gear": 20,
+        "isoMax": 14,
         "yellowStars": 7,
         "redStars": 7,
         "diamonds": 2,
         "abilities": {
-          "basic": 6,
-          "special": 6,
+          "basic": 7,
+          "special": 7,
           "ultimate": 7,
           "passive": 5
         }
@@ -131815,8 +131853,8 @@
         }
       },
       "moongirl": {
-        "power": 1865023,
-        "level": 105,
+        "power": 2065243,
+        "level": 107,
         "gear": 20,
         "isoMax": 14,
         "yellowStars": 7,
@@ -132412,6 +132450,21 @@
           "special": 6,
           "ultimate": 6,
           "passive": 4
+        }
+      },
+      "xavier": {
+        "power": 299262,
+        "level": 78,
+        "gear": 14,
+        "isoMax": 10,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
         }
       }
     },
@@ -133866,6 +133919,10 @@
       },
       "sauron": {
         "isoClass": "striker",
+        "isoColor": ""
+      },
+      "xavier": {
+        "isoClass": "raider",
         "isoColor": ""
       }
     }
@@ -288646,6 +288703,5606 @@
     }
   },
   {
+    "player": "Bounty60972",
+    "playerKey": "bounty60972",
+    "alliance": "darkprecure",
+    "chars": {
+      "shieldsupportheal": {
+        "power": 47932,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 2,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "spiderman": {
+        "power": 454856,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 2,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "lukecage": {
+        "power": 118185,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "punisher": {
+        "power": 149535,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "elektra": {
+        "power": 23311,
+        "level": 47,
+        "gear": 8,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 3,
+          "special": 3,
+          "ultimate": 3,
+          "passive": 2
+        }
+      },
+      "shielddmgdefense": {
+        "power": 62658,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "vision": {
+        "power": 521166,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "venom": {
+        "power": 81888,
+        "level": 52,
+        "gear": 9,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 3
+        }
+      },
+      "deadpool": {
+        "power": 157209,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 2,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "crossbones": {
+        "power": 67183,
+        "level": 50,
+        "gear": 9,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 5,
+          "special": 4,
+          "ultimate": 4,
+          "passive": 3
+        }
+      },
+      "thor": {
+        "power": 110280,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "hawkeye": {
+        "power": 264967,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "namor": {
+        "power": 23463,
+        "level": 35,
+        "gear": 6,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 4,
+          "special": 3,
+          "ultimate": 3,
+          "passive": 2
+        }
+      },
+      "hydradmgaoe": {
+        "power": 451,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "whitetiger": {
+        "power": 36420,
+        "level": 51,
+        "gear": 9,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 3
+        }
+      },
+      "jessicajones": {
+        "power": 184312,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "ultspiderman": {
+        "power": 284870,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "wolverine": {
+        "power": 216191,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "kreecontrolassist": {
+        "power": 61483,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "nebula": {
+        "power": 541,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "shieldtankstun": {
+        "power": 69210,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "daredevil": {
+        "power": 128925,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "captainamerica": {
+        "power": 117073,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "handsupportheal": {
+        "power": 12832,
+        "level": 48,
+        "gear": 6,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 3,
+          "special": 4,
+          "ultimate": 0,
+          "passive": 2
+        }
+      },
+      "bullseye": {
+        "power": 31920,
+        "level": 45,
+        "gear": 8,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 4,
+          "ultimate": 4,
+          "passive": 3
+        }
+      },
+      "shocker": {
+        "power": 336231,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "yondu": {
+        "power": 107075,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "x23": {
+        "power": 383958,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "handdmgbonus": {
+        "power": 22443,
+        "level": 48,
+        "gear": 9,
+        "isoMax": 1,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 0,
+          "passive": 3
+        }
+      },
+      "squirrelgirl": {
+        "power": 301645,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "msmarvel": {
+        "power": 227468,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "wasp": {
+        "power": 98549,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 2,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "ironfist": {
+        "power": 173131,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "ravagerdmgaoe": {
+        "power": 72596,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "merctankdebuff": {
+        "power": 515,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "hulk": {
+        "power": 831481,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 17,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "samwilson": {
+        "power": 221715,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "cable": {
+        "power": 113337,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "antman": {
+        "power": 99311,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "hydratanktaunt": {
+        "power": 308,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "scarletwitch": {
+        "power": 658903,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 16,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 4
+        }
+      },
+      "hydrasupportheal": {
+        "power": 583,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "shangchi": {
+        "power": 271155,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "captainmarvel": {
+        "power": 122629,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "mysterio": {
+        "power": 82415,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "yelena": {
+        "power": 260386,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "blackwidow": {
+        "power": 179487,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "quake": {
+        "power": 138435,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "redguardian": {
+        "power": 196132,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "rhino": {
+        "power": 146004,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "thing": {
+        "power": 947,
+        "level": 10,
+        "gear": 2,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "korath": {
+        "power": 55715,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 2,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "karnak": {
+        "power": 110767,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "kingpin": {
+        "power": 511,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "nightnurse": {
+        "power": 411,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ultgreengoblin": {
+        "power": 79225,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "vulture": {
+        "power": 280064,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "beast": {
+        "power": 166175,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "corvusglaive": {
+        "power": 613,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "domino": {
+        "power": 148714,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "minerva": {
+        "power": 123201,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "ironheart": {
+        "power": 488,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "kittypryde": {
+        "power": 53148,
+        "level": 60,
+        "gear": 11,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "hydradmgbuff": {
+        "power": 516,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "americachavez": {
+        "power": 122096,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "ironman": {
+        "power": 187150,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "sybil": {
+        "power": 263031,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 11,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "killmonger": {
+        "power": 94952,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "loki": {
+        "power": 132400,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 4,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "mercdmggeneral": {
+        "power": 461,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ronan": {
+        "power": 115976,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "ravagersupportheal": {
+        "power": 65957,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "scientistsupreme": {
+        "power": 552,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "stryfe": {
+        "power": 604,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "cloak": {
+        "power": 233755,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "electro": {
+        "power": 137713,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "dagger": {
+        "power": 204728,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "kreetankcounter": {
+        "power": 57219,
+        "level": 65,
+        "gear": 11,
+        "isoMax": 2,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "wintersoldier": {
+        "power": 110110,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "mantis": {
+        "power": 5201,
+        "level": 24,
+        "gear": 5,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 2,
+          "special": 2,
+          "ultimate": 2,
+          "passive": 1
+        }
+      },
+      "yoyo": {
+        "power": 179670,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "proximamidnight": {
+        "power": 673,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "elsabloodstone": {
+        "power": 554,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "sabretooth": {
+        "power": 151616,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 4
+        }
+      },
+      "handtankstealth": {
+        "power": 2847,
+        "level": 20,
+        "gear": 4,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 2,
+          "special": 2,
+          "ultimate": 0,
+          "passive": 1
+        }
+      },
+      "warmachine": {
+        "power": 158321,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 4,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 2,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "redskull": {
+        "power": 19751,
+        "level": 42,
+        "gear": 8,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 4,
+          "special": 4,
+          "ultimate": 4,
+          "passive": 2
+        }
+      },
+      "coulson": {
+        "power": 90932,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "shieldsupportstealth": {
+        "power": 56451,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 3,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "shielddmgaoe": {
+        "power": 54280,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "taskmaster": {
+        "power": 31145,
+        "level": 42,
+        "gear": 8,
+        "isoMax": 2,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 4,
+          "special": 4,
+          "ultimate": 4,
+          "passive": 2
+        }
+      },
+      "storm": {
+        "power": 866,
+        "level": 5,
+        "gear": 2,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "silversamurai": {
+        "power": 454148,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 4
+        }
+      },
+      "stature": {
+        "power": 68830,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "shatterstar": {
+        "power": 44926,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "heimdall": {
+        "power": 173814,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 7,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "rocketraccoon": {
+        "power": 74320,
+        "level": 60,
+        "gear": 11,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "colleenwing": {
+        "power": 91743,
+        "level": 71,
+        "gear": 13,
+        "isoMax": 4,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "handcontrolhealblock": {
+        "power": 330,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "colossus": {
+        "power": 111363,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "ladydeathstrike": {
+        "power": 169214,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "symbiotespiderman": {
+        "power": 667,
+        "level": 2,
+        "gear": 1,
+        "isoMax": 2,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "kreesupporthot": {
+        "power": 48072,
+        "level": 60,
+        "gear": 11,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "hela": {
+        "power": 110940,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 4,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "sharoncarter": {
+        "power": 109617,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "baronmordo": {
+        "power": 95388,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 2,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "mistyknight": {
+        "power": 82275,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "drax": {
+        "power": 6041,
+        "level": 24,
+        "gear": 5,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 2,
+          "special": 2,
+          "ultimate": 2,
+          "passive": 1
+        }
+      },
+      "groot": {
+        "power": 7581,
+        "level": 24,
+        "gear": 5,
+        "isoMax": 3,
+        "yellowStars": 6,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 2,
+          "special": 2,
+          "ultimate": 2,
+          "passive": 1
+        }
+      },
+      "juggernaut": {
+        "power": 523,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "mystique": {
+        "power": 864,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "carnage": {
+        "power": 730,
+        "level": 2,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "rescue": {
+        "power": 653,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "mbaku": {
+        "power": 182554,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "hydradmgsingle": {
+        "power": 342,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 4,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "zemo": {
+        "power": 119843,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "gamora": {
+        "power": 34689,
+        "level": 48,
+        "gear": 9,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 4,
+          "passive": 3
+        }
+      },
+      "humantorch": {
+        "power": 461,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "sersi": {
+        "power": 894301,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 13,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 2,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "thanos": {
+        "power": 674770,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 16,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "doctorstrange": {
+        "power": 551,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "falcon": {
+        "power": 624,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "toad": {
+        "power": 1154,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 4,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "psylocke": {
+        "power": 622,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ghost": {
+        "power": 99812,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "blob": {
+        "power": 494,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "cyclops": {
+        "power": 109776,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "graviton": {
+        "power": 418,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "okoye": {
+        "power": 158699,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "pyro": {
+        "power": 546,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "phylavell": {
+        "power": 81713,
+        "level": 71,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "polaris": {
+        "power": 54474,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "mrfantastic": {
+        "power": 512,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "scream": {
+        "power": 31839,
+        "level": 48,
+        "gear": 9,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 4,
+          "passive": 3
+        }
+      },
+      "kreedmgspeed": {
+        "power": 56373,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "ikaris": {
+        "power": 800491,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 2,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "sif": {
+        "power": 121427,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "swarm": {
+        "power": 589,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ravagertanktaunt": {
+        "power": 65650,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "kreedmgoffense": {
+        "power": 60897,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 0,
+          "passive": 4
+        }
+      },
+      "mercsupportbuffs": {
+        "power": 376,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 5,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "emmafrost": {
+        "power": 581824,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 4
+        }
+      },
+      "shuri": {
+        "power": 133593,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "mariahill": {
+        "power": 117623,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "bishop": {
+        "power": 517,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "nickfury": {
+        "power": 94764,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "magik": {
+        "power": 528,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "nobu": {
+        "power": 63100,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "yellowjacket": {
+        "power": 190987,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "blackpanther": {
+        "power": 155440,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "ultron": {
+        "power": 850233,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 16,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "shehulk": {
+        "power": 356277,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 11,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "ghostrider": {
+        "power": 624,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "deathpool": {
+        "power": 456680,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "starlord": {
+        "power": 74028,
+        "level": 60,
+        "gear": 11,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "scarletspider": {
+        "power": 114470,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "antivenom": {
+        "power": 611,
+        "level": 2,
+        "gear": 1,
+        "isoMax": 3,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "invisiblewoman": {
+        "power": 93477,
+        "level": 60,
+        "gear": 11,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "negasonic": {
+        "power": 101439,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 4,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "silversurfer": {
+        "power": 486,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "longshot": {
+        "power": 41842,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "spiderpunk": {
+        "power": 139887,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "mercdmgsingle": {
+        "power": 409,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "iceman": {
+        "power": 482,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "aimcontrolinfect": {
+        "power": 381,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "moondragon": {
+        "power": 557,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "crystal": {
+        "power": 110158,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "katebishop": {
+        "power": 101924,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "mrsinister": {
+        "power": 645,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "doctorvoodoo": {
+        "power": 625,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ghostspider": {
+        "power": 209253,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "moonknight": {
+        "power": 89909,
+        "level": 70,
+        "gear": 13,
+        "isoMax": 5,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "morbius": {
+        "power": 595,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "magneto": {
+        "power": 248894,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 9,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "tchalla": {
+        "power": 83871,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 4,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "aimdmgspeed": {
+        "power": 409,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "strangesupreme": {
+        "power": 630392,
+        "level": 95,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "handdmgunbuff": {
+        "power": 308,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 1,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "phoenix": {
+        "power": 164057,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "wong": {
+        "power": 288489,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 13,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "madelynepryor": {
+        "power": 456,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "aimdmgoffense": {
+        "power": 476,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "aimtanktaunt": {
+        "power": 226,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "multipleman": {
+        "power": 41869,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "doctoroctopus": {
+        "power": 186384,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "nicominoru": {
+        "power": 83311,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 1,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "fantomex": {
+        "power": 414,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "spiderwoman": {
+        "power": 87518,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 4,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "cullobsidian": {
+        "power": 427,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "gambit": {
+        "power": 576,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "morganlefay": {
+        "power": 302506,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 12,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 8,
+          "ultimate": 7,
+          "passive": 6
+        }
+      },
+      "agathaharkness": {
+        "power": 478410,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "aimsupportheal": {
+        "power": 287,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "omegared": {
+        "power": 562171,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 13,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "sunfire": {
+        "power": 415,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "janethor": {
+        "power": 111258,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "valkyrie": {
+        "power": 94048,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "echo": {
+        "power": 91776,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "blackbolt": {
+        "power": 112948,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 5,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "jubilee": {
+        "power": 64663,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 3,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "vivvision": {
+        "power": 119424,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 6,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "ebonymaw": {
+        "power": 499,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "deathlok": {
+        "power": 129098,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "hulkbuster": {
+        "power": 136355,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "ultimus": {
+        "power": 550,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "amadeuscho": {
+        "power": 427034,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 14,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "redhulk": {
+        "power": 332388,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 8,
+          "ultimate": 7,
+          "passive": 6
+        }
+      },
+      "spiderweaver": {
+        "power": 316640,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "abomination": {
+        "power": 277613,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 13,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "spiderman2099": {
+        "power": 628,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "rogue": {
+        "power": 589571,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 8,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 6
+        }
+      },
+      "spidermannoir": {
+        "power": 172061,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "zombieironman": {
+        "power": 26329,
+        "level": 52,
+        "gear": 9,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 3
+        }
+      },
+      "dazzler": {
+        "power": 414,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "blackpantherbc": {
+        "power": 109498,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 7,
+          "passive": 4
+        }
+      },
+      "nakia": {
+        "power": 111977,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 6,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "mrnegative": {
+        "power": 494,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "darkbeast": {
+        "power": 115735,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 8,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "archangel": {
+        "power": 327793,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 8,
+          "passive": 6
+        }
+      },
+      "nemesis": {
+        "power": 416,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "doom": {
+        "power": 1126751,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 18,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 3,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "usagent": {
+        "power": 383,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "captaincarter": {
+        "power": 384,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "agentvenom": {
+        "power": 383,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "absorbingman": {
+        "power": 288,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "titania": {
+        "power": 289,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "adamwarlock": {
+        "power": 564,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "kangtheconqueror": {
+        "power": 713999,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 14,
+        "yellowStars": 7,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "sunspot": {
+        "power": 391,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "novasamalexander": {
+        "power": 239160,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "moongirl": {
+        "power": 207229,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "cannonball": {
+        "power": 145,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "blade": {
+        "power": 54283,
+        "level": 60,
+        "gear": 11,
+        "isoMax": 3,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "zombiescarletwitch": {
+        "power": 29426,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "zombiekestrel": {
+        "power": 274922,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 7,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "zombiejuggernaut": {
+        "power": 29664,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "wolfsbane": {
+        "power": 329,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "darkstar": {
+        "power": 258820,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "sebastianshaw": {
+        "power": 143,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "sylvie": {
+        "power": 436730,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 13,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "jeangrey": {
+        "power": 236,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 1,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "nightcrawler": {
+        "power": 292,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "warlock": {
+        "power": 392,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "angel": {
+        "power": 149447,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 7,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "mockingbird": {
+        "power": 492,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ursamajor": {
+        "power": 135345,
+        "level": 75,
+        "gear": 14,
+        "isoMax": 6,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "hawkeyerobot": {
+        "power": 491,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "jocasta": {
+        "power": 490,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "humantorchjim": {
+        "power": 205,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "whiplash": {
+        "power": 40124,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 3,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "eclipse": {
+        "power": 261788,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 13,
+        "yellowStars": 1,
+        "redStars": 1,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "ulyssesklaue": {
+        "power": 300,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "ironmonger": {
+        "power": 206,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 1,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "gwenpool": {
+        "power": 146,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "quasar": {
+        "power": 244,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "executioner": {
+        "power": 407505,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 14,
+        "yellowStars": 3,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "sabretoothbreaker": {
+        "power": 101003,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 5,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "tigra": {
+        "power": 395,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "stormmighty": {
+        "power": 139952,
+        "level": 82,
+        "gear": 15,
+        "isoMax": 8,
+        "yellowStars": 4,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "waspjanet": {
+        "power": 179,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "blastaar": {
+        "power": 245,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 7,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "cyclopsmighty": {
+        "power": 644725,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 16,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "rachelsummers": {
+        "power": 296,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "thunderstrike": {
+        "power": 178,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "highevolutionary": {
+        "power": 417677,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 13,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "rachelcolealves": {
+        "power": 276888,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 6,
+        "redStars": 6,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "nightthrasher": {
+        "power": 300,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "morph": {
+        "power": 87940,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 4,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "riot": {
+        "power": 109858,
+        "level": 65,
+        "gear": 12,
+        "isoMax": 5,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "hobgoblin": {
+        "power": 179856,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 6,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "dormammu": {
+        "power": 311038,
+        "level": 90,
+        "gear": 17,
+        "isoMax": 15,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 7,
+          "passive": 5
+        }
+      },
+      "apocalypse": {
+        "power": 511532,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 16,
+        "yellowStars": 7,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 8,
+          "special": 8,
+          "ultimate": 8,
+          "passive": 6
+        }
+      },
+      "symbiotequicksilver": {
+        "power": 147,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 4,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "toxin": {
+        "power": 53891,
+        "level": 50,
+        "gear": 9,
+        "isoMax": 3,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 5,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 3
+        }
+      },
+      "daken": {
+        "power": 290,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "pandapool": {
+        "power": 289,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "oldmanlogan": {
+        "power": 36604,
+        "level": 55,
+        "gear": 10,
+        "isoMax": 5,
+        "yellowStars": 4,
+        "redStars": 1,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 5,
+          "ultimate": 5,
+          "passive": 4
+        }
+      },
+      "scorpion": {
+        "power": 185460,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 6,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "invisiblewomanmcu": {
+        "power": 427,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "thena": {
+        "power": 314570,
+        "level": 95,
+        "gear": 16,
+        "isoMax": 9,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "superiorspiderman": {
+        "power": 254061,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 15,
+        "yellowStars": 6,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      },
+      "firestar": {
+        "power": 167,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 1,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "silversurferbreaker": {
+        "power": 147819,
+        "level": 80,
+        "gear": 15,
+        "isoMax": 8,
+        "yellowStars": 3,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "malekith": {
+        "power": 247,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "kahhori": {
+        "power": 202,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "sauron": {
+        "power": 170928,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "kazar": {
+        "power": 232672,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 14,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "spidermanpavitr": {
+        "power": 6239,
+        "level": 25,
+        "gear": 5,
+        "isoMax": 4,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 3,
+          "special": 2,
+          "ultimate": 2,
+          "passive": 1
+        }
+      },
+      "spiderwomanjulia": {
+        "power": 217963,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 8,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 7,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "gwenom": {
+        "power": 75,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "speedball": {
+        "power": 300,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "gilgamesh": {
+        "power": 395883,
+        "level": 95,
+        "gear": 17,
+        "isoMax": 9,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "thehood": {
+        "power": 296,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "theleader": {
+        "power": 289,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "blackcat": {
+        "power": 292,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "captainamericaww2": {
+        "power": 196,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "nova": {
+        "power": 144077,
+        "level": 85,
+        "gear": 16,
+        "isoMax": 7,
+        "yellowStars": 6,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "nimrod": {
+        "power": 279049,
+        "level": 95,
+        "gear": 18,
+        "isoMax": 6,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "mrfantasticmcu": {
+        "power": 489,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 5,
+        "redStars": 5,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "forge": {
+        "power": 106,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "blademighty": {
+        "power": 84,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "peniparker": {
+        "power": 4741,
+        "level": 25,
+        "gear": 5,
+        "isoMax": 3,
+        "yellowStars": 4,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 3,
+          "special": 2,
+          "ultimate": 2,
+          "passive": 1
+        }
+      },
+      "peterbparker": {
+        "power": 6688,
+        "level": 25,
+        "gear": 5,
+        "isoMax": 5,
+        "yellowStars": 4,
+        "redStars": 4,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 3,
+          "special": 2,
+          "ultimate": 2,
+          "passive": 1
+        }
+      },
+      "franklinrichards": {
+        "power": 298,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "falconjoaquin": {
+        "power": 295,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 3,
+        "redStars": 3,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "scorpionbreaker": {
+        "power": 84,
+        "level": 1,
+        "gear": 1,
+        "isoMax": 0,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 1,
+          "special": 1,
+          "ultimate": 0,
+          "passive": 0
+        }
+      },
+      "modok": {
+        "power": 74644,
+        "level": 71,
+        "gear": 13,
+        "isoMax": 4,
+        "yellowStars": 1,
+        "redStars": 1,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "kingo": {
+        "power": 200109,
+        "level": 95,
+        "gear": 15,
+        "isoMax": 8,
+        "yellowStars": 2,
+        "redStars": 0,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
+        }
+      },
+      "moleman": {
+        "power": 41587,
+        "level": 71,
+        "gear": 6,
+        "isoMax": 3,
+        "yellowStars": 2,
+        "redStars": 2,
+        "diamonds": 0,
+        "abilities": {
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 5
+        }
+      }
+    },
+    "iso": {
+      "shieldsupportheal": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "spiderman": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "lukecage": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "punisher": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "elektra": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "shielddmgdefense": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "vision": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "venom": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "deadpool": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "crossbones": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "thor": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "hawkeye": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "namor": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "hydradmgaoe": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "whitetiger": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "jessicajones": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "ultspiderman": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "wolverine": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "kreecontrolassist": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "nebula": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "shieldtankstun": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "daredevil": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "captainamerica": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "handsupportheal": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "bullseye": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "shocker": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "yondu": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "x23": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "handdmgbonus": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "squirrelgirl": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "msmarvel": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "wasp": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "ironfist": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "ravagerdmgaoe": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "merctankdebuff": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "hulk": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "samwilson": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "cable": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "antman": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "hydratanktaunt": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "scarletwitch": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "hydrasupportheal": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "shangchi": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "captainmarvel": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "mysterio": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "yelena": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "blackwidow": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "quake": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "redguardian": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "rhino": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "thing": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "korath": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "karnak": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "kingpin": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "nightnurse": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "ultgreengoblin": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "vulture": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "beast": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "corvusglaive": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "domino": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "minerva": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "ironheart": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "kittypryde": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "hydradmgbuff": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "americachavez": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "ironman": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "sybil": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "killmonger": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "loki": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "mercdmggeneral": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "ronan": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "ravagersupportheal": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "scientistsupreme": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "stryfe": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "cloak": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "electro": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "dagger": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "kreetankcounter": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "wintersoldier": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "mantis": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "yoyo": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "elsabloodstone": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "sabretooth": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "handtankstealth": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "warmachine": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "redskull": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "coulson": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "shieldsupportstealth": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "shielddmgaoe": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "taskmaster": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "storm": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "silversamurai": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "stature": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "shatterstar": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "heimdall": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "rocketraccoon": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "colleenwing": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "handcontrolhealblock": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "colossus": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "ladydeathstrike": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "symbiotespiderman": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "kreesupporthot": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "hela": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "sharoncarter": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "baronmordo": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "mistyknight": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "drax": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "groot": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "juggernaut": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "carnage": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "rescue": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "mbaku": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "hydradmgsingle": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "zemo": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "gamora": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "humantorch": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "sersi": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "thanos": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "doctorstrange": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "falcon": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "toad": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "psylocke": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "ghost": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "blob": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "cyclops": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "okoye": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "pyro": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "phylavell": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "polaris": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "scream": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "kreedmgspeed": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "ikaris": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "sif": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "swarm": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "ravagertanktaunt": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "kreedmgoffense": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "mercsupportbuffs": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "emmafrost": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "shuri": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "mariahill": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "bishop": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "nickfury": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "magik": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "nobu": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "yellowjacket": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "blackpanther": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "ultron": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "shehulk": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "ghostrider": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "deathpool": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "starlord": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "scarletspider": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "antivenom": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "invisiblewoman": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "negasonic": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "silversurfer": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "longshot": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "spiderpunk": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "mercdmgsingle": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "moondragon": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "crystal": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "katebishop": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "mrsinister": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "doctorvoodoo": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "ghostspider": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "moonknight": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "magneto": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "tchalla": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "aimdmgspeed": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "strangesupreme": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "handdmgunbuff": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "phoenix": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "wong": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "multipleman": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "doctoroctopus": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "nicominoru": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "spiderwoman": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "morganlefay": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "agathaharkness": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "omegared": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "janethor": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "valkyrie": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "echo": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "blackbolt": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "jubilee": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "vivvision": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "deathlok": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "hulkbuster": {
+        "isoClass": "fortifier",
+        "isoColor": ""
+      },
+      "amadeuscho": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "redhulk": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "spiderweaver": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "abomination": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "rogue": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "spidermannoir": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "blackpantherbc": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "nakia": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "darkbeast": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "archangel": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "doom": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "kangtheconqueror": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "novasamalexander": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "moongirl": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "blade": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "zombiekestrel": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "darkstar": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "sylvie": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "angel": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "ursamajor": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "whiplash": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "eclipse": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "executioner": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "sabretoothbreaker": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "stormmighty": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "cyclopsmighty": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "highevolutionary": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "rachelcolealves": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "morph": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "riot": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "hobgoblin": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "dormammu": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "apocalypse": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "toxin": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "oldmanlogan": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "scorpion": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "thena": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "superiorspiderman": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "silversurferbreaker": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "sauron": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "kazar": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "spidermanpavitr": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "spiderwomanjulia": {
+        "isoClass": "skirmisher",
+        "isoColor": ""
+      },
+      "gilgamesh": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "nova": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "nimrod": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "peniparker": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "peterbparker": {
+        "isoClass": "healer",
+        "isoColor": ""
+      },
+      "modok": {
+        "isoClass": "raider",
+        "isoColor": ""
+      },
+      "kingo": {
+        "isoClass": "striker",
+        "isoColor": ""
+      },
+      "moleman": {
+        "isoClass": "raider",
+        "isoColor": ""
+      }
+    }
+  },
+  {
     "player": "Brazz",
     "playerKey": "brazz",
     "alliance": "kronos",
@@ -367307,9 +372964,9 @@
         }
       },
       "thena": {
-        "power": 92356,
-        "level": 65,
-        "gear": 12,
+        "power": 108636,
+        "level": 72,
+        "gear": 13,
         "isoMax": 5,
         "yellowStars": 4,
         "redStars": 4,
@@ -783243,13 +788900,13 @@
         }
       },
       "wolfsbane": {
-        "power": 818,
+        "power": 1051,
         "level": 1,
         "gear": 1,
         "isoMax": 5,
-        "yellowStars": 6,
-        "redStars": 6,
-        "diamonds": 0,
+        "yellowStars": 7,
+        "redStars": 7,
+        "diamonds": 1,
         "abilities": {
           "basic": 1,
           "special": 1,
@@ -785433,12 +791090,12 @@
         }
       },
       "kazar": {
-        "power": 20588,
+        "power": 23410,
         "level": 42,
         "gear": 8,
         "isoMax": 5,
-        "yellowStars": 2,
-        "redStars": 2,
+        "yellowStars": 3,
+        "redStars": 3,
         "diamonds": 0,
         "abilities": {
           "basic": 4,
@@ -785478,18 +791135,18 @@
         }
       },
       "bastion": {
-        "power": 205,
-        "level": 1,
-        "gear": 1,
-        "isoMax": 0,
+        "power": 583065,
+        "level": 100,
+        "gear": 19,
+        "isoMax": 14,
         "yellowStars": 2,
         "redStars": 2,
         "diamonds": 0,
         "abilities": {
-          "basic": 1,
-          "special": 1,
-          "ultimate": 0,
-          "passive": 0
+          "basic": 6,
+          "special": 6,
+          "ultimate": 6,
+          "passive": 4
         }
       }
     },
@@ -786712,6 +792369,10 @@
       },
       "modok": {
         "isoClass": "raider",
+        "isoColor": ""
+      },
+      "bastion": {
+        "isoClass": "striker",
         "isoColor": ""
       }
     }
@@ -1486724,13 +1492385,13 @@
         }
       },
       "humantorch": {
-        "power": 687,
+        "power": 752,
         "level": 1,
         "gear": 1,
         "isoMax": 0,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 0,
+        "diamonds": 1,
         "abilities": {
           "basic": 1,
           "special": 1,
@@ -1489814,12 +1495475,12 @@
         }
       },
       "franklinrichards": {
-        "power": 563,
+        "power": 626,
         "level": 1,
         "gear": 1,
         "isoMax": 0,
         "yellowStars": 7,
-        "redStars": 5,
+        "redStars": 6,
         "diamonds": 0,
         "abilities": {
           "basic": 1,
@@ -1489859,13 +1495520,13 @@
         }
       },
       "mrfantasticmcu": {
-        "power": 688,
+        "power": 753,
         "level": 1,
         "gear": 1,
         "isoMax": 0,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 0,
+        "diamonds": 1,
         "abilities": {
           "basic": 1,
           "special": 1,
@@ -1490534,9 +1496195,9 @@
         }
       },
       "gilgamesh": {
-        "power": 495,
-        "level": 1,
-        "gear": 1,
+        "power": 48745,
+        "level": 85,
+        "gear": 16,
         "isoMax": 0,
         "yellowStars": 5,
         "redStars": 5,
@@ -1490544,8 +1496205,8 @@
         "abilities": {
           "basic": 1,
           "special": 1,
-          "ultimate": 0,
-          "passive": 0
+          "ultimate": 1,
+          "passive": 1
         }
       },
       "thena": {
@@ -2000604,12 +2006265,12 @@
         }
       },
       "medusa": {
-        "power": 620,
+        "power": 685,
         "level": 1,
         "gear": 1,
         "isoMax": 0,
         "yellowStars": 7,
-        "redStars": 6,
+        "redStars": 7,
         "diamonds": 0,
         "abilities": {
           "basic": 1,
