@@ -417,7 +417,7 @@
       sum+s.points.filter(p=>p.value!==null).length,0);
     refs.status.textContent=model.rows.length===1?
       'Un premier relevé : '+visiblePoints+' point(s) visibles. Les courbes se traceront avec les prochaines captures.':
-      model.rows.length+' relevés réels, sans valeurs inventées.';
+      model.rows.length+' relevés.';
     for(const s of model.series){
       const shownNow=!state.hiddenAlliances.has(s.key);
       const legend=el('button','historyLegendEntry');
