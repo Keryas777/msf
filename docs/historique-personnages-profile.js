@@ -32,7 +32,7 @@
       starIcon + esc(value) + '</span>';
   }
 
-  function playerMarkup(row, rank, alliances) {
+  function playerMarkup(row, rank, alliances, isoIcons) {
     const alliance = alliances.find(item => item.key === row.alliance);
     const stats = [];
     if (available(row.level)) stats.push(badge("Niv. " + esc(row.level)));
@@ -44,18 +44,15 @@
     }
     // Tolère un ancien module de données encore en cache (Safari/PWA) : ne pas masquer le classement.
     const iso = typeof presentIso === "function"
-      ? presentIso(row.isoClass, row.isoColor, row.isoMax)
+      ? presentIso(row.isoClass, row.isoColor, row.isoMax, row.isoClassLevel, isoIcons)
       : null;
     if (iso) {
-      const coloredDot = iso.colorKey
-        ? '<span class="profileIsoDot profileIsoDot--' + iso.colorKey + '" aria-hidden="true"></span>'
-        : '';
-      const level = iso.level !== null ? " " + esc(iso.level) : "";
-      const description = ["ISO", iso.classLabel,
-        iso.colorLabel ? iso.colorLabel + (iso.level !== null ? " niveau " + iso.level : "") : ""]
-        .filter(Boolean).join(" · ");
+      const image = iso.url ? '<img class="profileIsoIcon" src="' + esc(iso.url) +
+        '" alt="" loading="lazy" decoding="async">' : '';
+      const level = iso.level !== null ? " · Niv. " + esc(iso.level) : "";
+      const description = iso.label + (iso.level !== null ? " · Niveau ISO " + iso.level : "");
       stats.push('<span class="profileIsoBadge" aria-label="' + esc(description) +
-        '">ISO : ' + esc(iso.classLabel) + coloredDot + level + '</span>');
+        '">' + image + 'ISO : ' + esc(iso.classLabel) + level + '</span>');
     }
     return "<article class=\"profilePlayerRow\"><span class=\"profileRank\">#" + rank +
       "</span><div class=\"profilePlayerInfo\"><strong>" + esc(row.player) + "</strong><span>" +
@@ -73,7 +70,7 @@
     state.root.querySelector("#profile-player-list").innerHTML = !state.selected.size
       ? "<p class=\"detailEmpty\">Coche au moins une alliance.</p>"
       : !filtered.length ? "<p class=\"detailEmpty\">Aucun personnage détenu dans les alliances sélectionnées.</p>"
-      : filtered.map((row, i) => playerMarkup(row, i + 1, state.alliances)).join("");
+      : filtered.map((row, i) => playerMarkup(row, i + 1, state.alliances, state.isoIcons)).join("");
     state.root.querySelectorAll?.("#profile-player-list .profilePlayerInfo")?.forEach((info, index) => {
       const key = filtered[index]?.alliance;
       const meta = window.LoSPAlliances?.getAllianceMeta?.(key);
@@ -89,11 +86,12 @@
     if (!alive(state) || state.ranking || state.loadingRanking) return;
     state.loadingRanking = true;
     try {
-      const [allianceData, players, aliases] = await Promise.all([
+      const [allianceData, players, aliases, isoIcons] = await Promise.all([
         fetchData("alliances.json"), fetchData("joueurs.json"),
-        fetchData("player-aliases.json")
+        fetchData("player-aliases.json"), fetchData("iso-icons.json").catch(() => ({}))
       ]);
       if (!alive(state)) return;
+      state.isoIcons = isoIcons;
       state.alliances = (Array.isArray(allianceData) ? allianceData : [])
         .filter(a => a?.key && a.active !== false && window.LoSPAccess?.isAllianceAllowed(a.key))
         .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));

@@ -680,27 +680,16 @@
     return Number.isSafeInteger(n) && n >= 0 ? n : null;
   }
 
-  const ISO_CLASS_LABELS = {
-    striker: "Attaquant",
-    raider: "Fantassin",
-    skirmisher: "Tirailleur",
-    healer: "Soigneur",
-    fortifier: "Fortificateur",
-  };
-
-  const ISO_COLOR_LABELS = {
-    green: "Vert", blue: "Bleu", purple: "Violet", orange: "Orange",
-  };
-
   function getIsoDetail(raw, isoRow) {
     const max = readOptionalStat(raw, "isoMax");
     const source = isoRow && typeof isoRow === "object" ? isoRow : {};
     const cls = String(source.isoClass ?? raw?.isoClass ?? "").trim().toLowerCase();
     const resolved = window.LoSPIsoDisplay.resolve({
-      isoClass: cls, isoColor: source.isoColor ?? raw?.isoColor
+      isoClass: cls, isoColor: source.isoColor ?? raw?.isoColor,
+      isoClassLevel: source.isoClassLevel ?? raw?.isoClassLevel
     }, ISO_ICONS);
     return {
-      max, role: ISO_CLASS_LABELS[resolved.cls] || "", color: resolved.color,
+      max, role: resolved.classLabel, color: resolved.color, level: resolved.level,
       icon: resolved.url, tier: resolved.tier, cls: resolved.cls,
       text: resolved.label
     };
@@ -983,7 +972,7 @@
       const isoBox = detailNode("div", "rankDetailIso");
       if (iso.tier) {
         isoBox.appendChild(window.LoSPIsoDisplay.badge(
-          {isoClass: iso.cls, isoColor: iso.color}, ISO_ICONS, ""
+          {isoClass: iso.cls, isoColor: iso.color, isoClassLevel: iso.level}, ISO_ICONS, ""
         ));
       }
       isoBox.appendChild(detailNode("span", "", iso.text));

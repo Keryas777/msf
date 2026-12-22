@@ -1,6 +1,6 @@
 // docs/sw.js
 
-const CACHE = "losp-v33";
+const CACHE = "losp-v34";
 
 const CORE_ASSETS = [
   "./",
@@ -10,6 +10,14 @@ const CORE_ASSETS = [
   "./home.css",
   "./install-banner.js",
   "./manifest.webmanifest",
+  "./iso-display.js?v=2",
+  "./iso-display.css?v=2",
+  "./data/iso-icons.json",
+  "./assets/iso8/ICON_EXTRA_ABILITY_ISO8_ASSASSIN_4.png",
+  "./assets/iso8/ICON_EXTRA_ABILITY_ISO8_GAMBLER_4.png",
+  "./assets/iso8/ICON_EXTRA_ABILITY_ISO8_FORTIFY_4.png",
+  "./assets/iso8/ICON_EXTRA_ABILITY_ISO8_SKIRMISH_4.png",
+  "./assets/iso8/ICON_EXTRA_ABILITY_ISO8_RESTORATION_4.png",
   "./admin-renseignements-guerre.html",
   "./admin-renseignements-guerre.css",
   "./admin-renseignements-guerre.js",
@@ -180,6 +188,14 @@ self.addEventListener("fetch", (event) => {
 
   // JSON : toujours réseau d'abord.
   // Important pour les debriefs, war/index.json, war-history-lite.json, war-stats.json, joueurs.json, etc.
+  if (url.pathname.endsWith("/data/iso-icons.json") ||
+      url.pathname.endsWith("/iso-display.js") ||
+      url.pathname.endsWith("/iso-display.css") ||
+      /\/assets\/iso8\/ICON_EXTRA_ABILITY_ISO8_[A-Z]+_4\.png$/.test(url.pathname)) {
+    event.respondWith(networkFirst(request, null, true));
+    return;
+  }
+
   if (isJsonRequest(url)) {
     event.respondWith(networkFirst(request));
     return;

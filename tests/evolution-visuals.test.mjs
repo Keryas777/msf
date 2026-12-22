@@ -50,7 +50,6 @@ test("ISO uses the reported color and class without deriving a tier from maximum
     const visual = isoVisual({isoClass: "raider", isoColor: color, isoMax: 15}, icons);
     assert.equal(visual.color, color);
     assert.equal(visual.url, icons.raider[color] || null);
-    assert.equal(visual.approximate, false);
     assert.equal(visual.label, "T" + tier + " · " +
       ({green:"vert",blue:"bleu",purple:"violet",orange:"orange"})[color]);
     assert.match(visual.description, /Fantassin/);
@@ -75,7 +74,7 @@ test("awakened materials resolve only a matching character/type and safe officia
 
 test("Evolution loads visuals before renderer and keeps snapshot comparison labels intact", () => {
   const html = read("docs/evolution.html");
-  assert.ok(html.indexOf("evolution-visuals.js?v=2") < html.indexOf("evolution.js?v="));
+  assert.ok(html.indexOf("evolution-visuals.js?v=3") < html.indexOf("evolution.js?v="));
   const source = read("docs/evolution.js");
   assert.match(source, /renderIsoValue\(newValue, card\.isoAfter, change\.newValue\)/);
   assert.match(source, /renderAbilityMaterial\(newValue, change, card, awakenedSlots\)/);

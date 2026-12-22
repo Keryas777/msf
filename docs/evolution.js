@@ -440,31 +440,7 @@
   }
 
   function isoClassLabel(value) {
-    const key = String(value || "").trim().toLowerCase();
-    const labels = {
-      striker: "Striker",
-      raider: "Raider",
-      skirmisher: "Skirmisher",
-      fortifier: "Fortifier",
-      healer: "Healer",
-    };
-    if (!key) return "";
-    return labels[key] || key.charAt(0).toUpperCase() + key.slice(1);
-  }
-
-  function isoTierFromMax(isoMax) {
-    const value = Math.trunc(Number(isoMax));
-    if (!Number.isFinite(value) || value <= 0) return null;
-
-    const tiers = ["Vert", "Bleu", "Violet", "Orange"];
-    const tierIndex = Math.floor((value - 1) / 5);
-    const level = ((value - 1) % 5) + 1;
-
-    if (tierIndex < 0 || tierIndex >= tiers.length) {
-      return { color: "ISO", level: value };
-    }
-
-    return { color: tiers[tierIndex], level };
+    return window.LoSPIsoDisplay.classes[window.LoSPIsoDisplay.normalizeClass(value)] || "";
   }
 
   function isoMeta(snapshot, charKey) {
@@ -472,6 +448,7 @@
     return {
       isoClass: String(iso?.isoClass || "").trim().toLowerCase(),
       isoColor: String(iso?.isoColor || "").trim().toLowerCase(),
+      isoClassLevel: iso?.isoClassLevel ?? null,
     };
   }
 
@@ -723,7 +700,7 @@
     }
     if (visual.url) {
       const image = evolutionMaterialIcon(visual.url, visual.description,
-        "evolutionIsoIcon" + (visual.approximate ? " evolutionIsoIcon--orange" : ""));
+        "evolutionIsoIcon");
       if (image) node.appendChild(image);
     }
     node.appendChild(document.createTextNode(visual.label));

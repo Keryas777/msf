@@ -389,7 +389,7 @@
   }
 
   function normalizeIsoClass(cls) {
-    return String(cls ?? "").trim().toLowerCase();
+    return window.LoSPIsoDisplay.normalizeClass(cls);
   }
 
   function normalizeIsoColor(c) {
@@ -838,13 +838,6 @@
     return Array.from(keys);
   }
 
-  function getIsoIconUrl(isoClass, isoColor) {
-    const cls = normalizeIsoClass(isoClass);
-    const col = normalizeIsoColor(isoColor);
-
-    return state.isoIcons?.[cls]?.[col] || null;
-  }
-
   // ---------- Player keys ----------
 
   function getRosterPlayerKey(roster) {
@@ -1016,6 +1009,7 @@
       return {
         isoClass: directCls,
         isoColor: directCol,
+        isoClassLevel: rosterChar?.isoClassLevel ?? null,
       };
     }
 
@@ -1030,6 +1024,7 @@
           return {
             isoClass: cls,
             isoColor: col,
+            isoClassLevel: v?.isoClassLevel ?? null,
           };
         }
       }
@@ -1063,6 +1058,7 @@
           return {
             isoClass: cls,
             isoColor: col,
+            isoClassLevel: v?.isoClassLevel ?? null,
           };
         }
       }
@@ -1090,6 +1086,7 @@
         isoMax,
         isoClass: iso?.isoClass || "",
         isoColor: iso?.isoColor || "",
+        isoClassLevel: iso?.isoClassLevel ?? null,
         owned: !!rosterChar && power > 0,
       };
     });
