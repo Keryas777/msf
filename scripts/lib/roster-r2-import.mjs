@@ -187,17 +187,21 @@ export function reconcileRosterRecordsWithInfos(records,infoRows,aliases){
 // Require at least one explicitly reported class level before inferring ISO.
 function isoFromProviderCsv(iso8){
   if(typeof iso8!=='string')return null;
-  // Scopely uses the literal string "0" for characters with no ISO-8 assigned.
-  if(iso8==='0')return {isoMax:0,isoClass:null,explicitZero:true};
+  if(iso8==='0')return {isoMax:0,isoClass:null,isoColor:'',explicitZero:true};
   const fields=iso8.split(',');
   if(fields.length<8||fields.length>12)return null;
+  const classes=['striker','fortifier','healer','skirmisher','raider'];
   const isoClass=fields[6].trim().toLowerCase();
-  if(!['striker','fortifier','healer','skirmisher','raider'].includes(isoClass))
-    return null;
+  const classIndex=classes.indexOf(isoClass);
+  if(classIndex<0)return null;
   const levels=fields.slice(7).map(s=>s.trim());
-  if(!levels.every(s=>/^\d+$/.test(s)&&Number.isSafeInteger(Number(s))))
-    return null;
-  return {isoMax:Math.max(...levels.map(Number)),isoClass};
+  if(!levels.every(s=>/^\d+$/.test(s)&&Number.isSafeInteger(Number(s))))return null;
+  const color=fields[0].trim().toLowerCase();
+  const isoColor=['green','blue','purple','orange'].includes(color)?color:'';
+  // The provider's matrix color and active class are separate from the
+  // maximum across unlocked classes. Preserve the active class's raw level.
+  const isoClassLevel=levels[classIndex]===undefined?null:Number(levels[classIndex]);
+  return {isoMax:Math.max(...levels.map(Number)),isoClass,isoColor,isoClassLevel};
 }
 export function convertCharacter(raw,prior){
   const key=keyOf(raw.id);
@@ -229,10 +233,12 @@ export function convertCharacter(raw,prior){
   if(csvIso)value.isoMax=csvIso.explicitZero?0:num(value.isoMax)?
     Math.max(value.isoMax,csvIso.isoMax):csvIso.isoMax;
   else if(!prior&&num(raw.isoMax))value.isoMax=raw.isoMax;
-  return {key,value,isoClass:csvIso?.isoClass??
+  return {key,value,isoExplicitZero:csvIso?.explicitZero===true,
+    isoClass:csvIso?.isoClass??
     (typeof raw.iso8?.activeClass==='string'?raw.iso8.activeClass:
     typeof raw.iso8?.class==='string'?raw.iso8.class:null),
-    isoColor:typeof raw.iso8?.matrixColor==='string'?raw.iso8.matrixColor:null};
+    isoColor:csvIso?.isoColor??(typeof raw.iso8?.matrixColor==='string'?raw.iso8.matrixColor:null),
+    isoClassLevel:csvIso?.isoClassLevel??null};
 }
 export function convertAllianceRosters(alliance,records,priorRows,aliases){
   if(typeof alliance!=='string'||!keyOf(alliance)||!Array.isArray(priorRows)||
@@ -263,10 +269,13 @@ export function convertAllianceRosters(alliance,records,priorRows,aliases){
       chars[ckey]=translated.value;
       if(translated.isoClass!==null||translated.isoColor!==null){
         const priorIso=iso[ckey]||{};
-        iso[ckey]={
-          isoClass:translated.isoClass??priorIso.isoClass??'',
+        const next={...priorIso,
+          isoClass:translated.isoExplicitZero?'':translated.isoClass??priorIso.isoClass??'',
           isoColor:translated.isoColor??priorIso.isoColor??''
         };
+        if(num(translated.isoClassLevel))next.isoClassLevel=translated.isoClassLevel;
+        else if(translated.isoExplicitZero||translated.isoClass!==null)delete next.isoClassLevel;
+        iso[ckey]=next;
       }
     }
     if(Object.keys(chars).length===0)throw Error('Member has no convertible characters');

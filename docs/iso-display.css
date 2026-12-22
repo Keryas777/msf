@@ -1,0 +1,19 @@
+.isoTierFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  min-height: 1.8em;
+  padding: .12em .3em;
+  border: 1px solid currentColor;
+  border-radius: .4em;
+  color: #b7c3d6;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+.isoTierFallback--green { color: #65cf83; }
+.isoTierFallback--blue { color: #76baff; }
+.isoTierFallback--purple { color: #c4a0ff; }
+.isoTierFallback--orange { color: #ff9a54; }

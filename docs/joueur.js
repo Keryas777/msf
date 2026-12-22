@@ -393,15 +393,7 @@
   }
 
   function normalizeIsoColor(c) {
-    const x = String(c ?? "").trim().toLowerCase();
-
-    if (!x) return "green";
-    if (x === "vert") return "green";
-    if (x === "bleu") return "blue";
-    if (x === "violet") return "purple";
-    if (x === "green" || x === "blue" || x === "purple") return x;
-
-    return "green";
+    return window.LoSPIsoDisplay.normalizeColor(c);
   }
 
   function normalizeChartMode(mode) {
@@ -1643,17 +1635,8 @@
     const iso = document.createElement("div");
     iso.className = "playerCharIso";
 
-    const isoUrl = getIsoIconUrl(char.isoClass, char.isoColor);
-
-    if (char.owned && isoUrl) {
-      const isoImg = document.createElement("img");
-      isoImg.className = "playerCharIsoIcon";
-      isoImg.alt = `${char.isoClass} ${char.isoColor}`.trim();
-      isoImg.loading = "lazy";
-      isoImg.decoding = "async";
-      isoImg.referrerPolicy = "no-referrer";
-      isoImg.src = isoUrl;
-      iso.appendChild(isoImg);
+    if (char.owned && (char.isoClass || char.isoColor)) {
+      iso.appendChild(window.LoSPIsoDisplay.badge(char, state.isoIcons, "playerCharIsoIcon"));
     } else {
       const missing = document.createElement("span");
       missing.className = "playerCharIsoMissing";

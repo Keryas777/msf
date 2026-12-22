@@ -8,6 +8,7 @@ function read(path) {
 }
 
 const context = { window: {} };
+runInNewContext(read("docs/iso-display.js"), context.window);
 runInNewContext(read("docs/evolution-visuals.js"), context);
 const { abilityMaterial, isoVisual, awakenedMaterialUrl, officialAssetUrl } =
   context.window.LoSPEvolutionVisuals;
@@ -44,37 +45,20 @@ test("awakened levels are character-specific and never substituted with an ordin
   assert.equal(abilityMaterial("Puissance", 7), null);
 });
 
-test("ISO class icon and exact tier-local level use published catalog, without English class names", () => {
-  const cases = [
-    { max: 5, color: "green", level: 5 },
-    { max: 6, color: "blue", level: 1 },
-    { max: 10, color: "blue", level: 5 },
-    { max: 11, color: "purple", level: 1 },
-    { max: 15, color: "purple", level: 5 },
-  ];
-  for (const { max, color, level } of cases) {
-    const visual = isoVisual({ isoClass: "raider", isoMax: max }, icons);
+test("ISO uses the reported color and class without deriving a tier from maximum progress", () => {
+  for (const [color, tier] of [["green", 1], ["blue", 2], ["purple", 3], ["orange", 4]]) {
+    const visual = isoVisual({isoClass: "raider", isoColor: color, isoMax: 15}, icons);
     assert.equal(visual.color, color);
-    assert.equal(visual.level, level);
-    assert.equal(visual.label, "niveau " + level);
-    assert.equal(visual.url, icons.raider[color]);
-    assert.match(visual.description, /Fantassin/);
+    assert.equal(visual.url, icons.raider[color] || null);
     assert.equal(visual.approximate, false);
+    assert.equal(visual.label, "T" + tier + " · " +
+      ({green:"vert",blue:"bleu",purple:"violet",orange:"orange"})[color]);
+    assert.match(visual.description, /Fantassin/);
   }
-});
-
-test("orange uses a disclosed recolored class shape; unknown class retains French level text", () => {
-  const orange = isoVisual({ isoClass: "striker", isoMax: 18 }, icons);
-  assert.equal(orange.color, "orange");
-  assert.equal(orange.level, 3);
-  assert.equal(orange.approximate, true);
-  assert.equal(orange.url, icons.striker.purple);
-  assert.match(orange.description, /Attaquant/);
-  const missing = isoVisual({ isoClass: "unknown", isoMax: 13 }, icons);
+  assert.equal(isoVisual({isoClass: "striker", isoMax: 18}, icons), null);
+  const missing = isoVisual({isoClass: "unknown", isoColor: "orange"}, icons);
   assert.equal(missing.url, null);
-  assert.equal(missing.label, "violet · niveau 3");
-  assert.equal(isoVisual({ isoClass: "striker", isoMax: 0 }, icons), null);
-  assert.equal(isoVisual({ isoClass: "striker", isoMax: 21 }, icons), null);
+  assert.equal(missing.label, "T4 · orange");
 });
 
 test("awakened materials resolve only a matching character/type and safe official image", () => {
@@ -91,7 +75,7 @@ test("awakened materials resolve only a matching character/type and safe officia
 
 test("Evolution loads visuals before renderer and keeps snapshot comparison labels intact", () => {
   const html = read("docs/evolution.html");
-  assert.ok(html.indexOf("evolution-visuals.js?v=1") < html.indexOf("evolution.js?v="));
+  assert.ok(html.indexOf("evolution-visuals.js?v=2") < html.indexOf("evolution.js?v="));
   const source = read("docs/evolution.js");
   assert.match(source, /renderIsoValue\(newValue, card\.isoAfter, change\.newValue\)/);
   assert.match(source, /renderAbilityMaterial\(newValue, change, card, awakenedSlots\)/);

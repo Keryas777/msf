@@ -28,7 +28,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="stylesheet" href="./losp-selects.css?v=2" />
-  </head>
+    <link rel="stylesheet" href="./iso-display.css?v=1">
+</head>
 
   <body>
     <div class="app">
@@ -85,6 +86,7 @@
     </div>
 
     <script src="./roster-loader.js?v=1"></script>
+  <script src="./iso-display.js?v=1"></script>
     <script src="./alliance-data.js?v=2"></script>
     <script>
       (function () {
@@ -225,7 +227,7 @@
         alliances.defer = true;
 
         const s = document.createElement("script");
-        s.src = "./iso.js?v=3-" + Date.now();
+        s.src = "./iso.js?v=4-" + Date.now();
         s.defer = true;
         s.addEventListener("load", applyDiscordDefaults);
 

@@ -44,22 +44,13 @@
   }
 
   function isoVisual(iso, catalog) {
-    const max = Number(iso?.isoMax);
-    if (!Number.isSafeInteger(max) || max < 1 || max > 20) return null;
-    const color = ISO_COLORS[Math.floor((max - 1) / 5)];
-    const level = ((max - 1) % 5) + 1;
-    const cls = String(iso?.isoClass || "").toLowerCase();
-    const official = catalog?.[cls]?.[color];
-    // The current icon catalog has green/blue/purple, but no orange assets.
-    // Retain the correct class shape and recolor the purple icon as a fallback.
-    const fallback = color === "orange" ? catalog?.[cls]?.purple : null;
-    const url = officialAssetUrl(official) ? official :
-      (officialAssetUrl(fallback) ? fallback : null);
-    const approximate = Boolean(url && color === "orange" && url === fallback);
-    const description = [ISO_CLASS_LABELS[cls] || "", "ISO " + ISO_COLOR_LABELS[color],
-      "niveau " + level].filter(Boolean).join(" · ");
-    return { url, approximate, color, level, description,
-      label: url ? "niveau " + level : ISO_COLOR_LABELS[color] + " · niveau " + level };
+    const value = window.LoSPIsoDisplay.resolve(iso, catalog);
+    if (!value.tier) return null;
+    const url = officialAssetUrl(value.url) ? value.url : null;
+    const description = [ISO_CLASS_LABELS[value.cls] || "", "ISO " + ISO_COLOR_LABELS[value.color]]
+      .filter(Boolean).join(" · ");
+    return { url, approximate: false, color: value.color, level: null, description,
+      label: "T" + value.tier + " · " + ISO_COLOR_LABELS[value.color] };
   }
 
   function awakenedMaterialUrl(materials, characterId, type) {

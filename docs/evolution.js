@@ -478,10 +478,12 @@
   function isoDisplay(snapshot, charKey, char, includeClass = false) {
     if (!char || !hasOwn(char, "isoMax")) return null;
     const meta = isoMeta(snapshot, charKey);
-    const tier = isoTierFromMax(char.isoMax);
-    if (!tier) return null;
+    const iso = window.LoSPIsoDisplay.resolve(meta);
     const className = includeClass ? isoClassLabel(meta.isoClass) : "";
-    return [className, tier.color, tier.level].filter((value) => value !== "" && value !== null).join(" ");
+    const max = Number(char.isoMax);
+    const progress = Number.isSafeInteger(max) && max > 0 ? "max " + max : "";
+    return [className, iso.tier ? "T" + iso.tier : "ISO", progress]
+      .filter(Boolean).join(" ");
   }
 
   function buildChange(label, oldValue, newValue) {
