@@ -73,3 +73,5 @@
 .profileFilterToggle.is-losp .profileFilterStack{flex-direction:row;align-items:center;gap:4px}
 .profileFilterToggle.is-losp .profileFilterStack strong{font-size:clamp(.58rem,2.5vw,.72rem);overflow:visible;white-space:nowrap}
 .profileFilterStack>span:empty{display:none}
+
+.profileIsoIcon{width:16px;height:16px;object-fit:contain;vertical-align:middle}

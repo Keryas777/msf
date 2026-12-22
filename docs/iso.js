@@ -54,22 +54,16 @@
   }
 
   function normalizeIsoClass(cls) {
-    return (cls ?? "").toString().trim().toLowerCase();
+    return window.LoSPIsoDisplay.normalizeClass(cls);
   }
 
   function prettyIsoClass(cls) {
-    const c = normalizeIsoClass(cls);
-    if (!c) return "—";
-    return c.charAt(0).toUpperCase() + c.slice(1);
+    return window.LoSPIsoDisplay.classes[normalizeIsoClass(cls)] || "—";
   }
 
   function prettyIsoColor(col) {
-    const c = normalizeIsoColor(col);
-    if (c === "green") return "Vert";
-    if (c === "blue") return "Bleu";
-    if (c === "purple") return "Violet";
-    if (c === "orange") return "Orange";
-    return "—";
+    const value = window.LoSPIsoDisplay.resolve({isoColor: col});
+    return value.colorLabel ? value.colorLabel[0].toUpperCase() + value.colorLabel.slice(1) : "—";
   }
 
   // -------- Data --------
@@ -356,12 +350,6 @@
     }
 
     return CHAR_MAP.get(key) || null;
-  }
-
-  function getIsoIconUrl(isoClass, isoColor) {
-    const cls = normalizeIsoClass(isoClass);
-    const col = normalizeIsoColor(isoColor);
-    return ISO_ICONS?.[cls]?.[col] || null;
   }
 
   /**

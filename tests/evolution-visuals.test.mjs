@@ -49,9 +49,7 @@ test("ISO uses the reported color and class without deriving a tier from maximum
   for (const [color, tier] of [["green", 1], ["blue", 2], ["purple", 3], ["orange", 4]]) {
     const visual = isoVisual({isoClass: "raider", isoColor: color, isoMax: 15}, icons);
     assert.equal(visual.color, color);
-    const provisional = color === "orange" && !icons.raider.orange;
-    assert.equal(visual.url, icons.raider[color] || (provisional ? icons.raider.purple : null));
-    assert.equal(visual.approximate, Boolean(provisional && icons.raider.purple));
+    assert.equal(visual.url, icons.raider[color] || null);
     assert.equal(visual.label, "T" + tier + " · " +
       ({green:"vert",blue:"bleu",purple:"violet",orange:"orange"})[color]);
     assert.match(visual.description, /Fantassin/);

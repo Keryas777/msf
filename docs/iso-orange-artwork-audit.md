@@ -8,6 +8,6 @@
 - The shared `public/msf-reference/v1/iso8-abilities.json` in losp-roster-service records the class artwork returned by `/game/v1/iso8Abilities`. It contains base, green, blue and purple URLs, with no fifth entry in the checked archive.
 - [Service PR 21](https://github.com/Keryas777/losp-roster-service/pull/21) and [PR 105](https://github.com/Keryas777/losp-roster-service/pull/105) document the bounded investigation. [MSF PR 451](https://github.com/Keryas777/msf/pull/451) used CSS recoloring of the official purple artwork for orange. Those recolorings are provisional and are not original orange assets.
 
-## Remaining verification
+## Resolution
 
-Obtain the five original orange class artwork URLs from a verified source and add them to the shared catalog. The resolver prefers a cataloged orange URL when available. The provisional recoloring in this draft is explicitly marked in the DOM and must not be presented as original artwork. No new Scopely collection or Worker deployment is required for this draft.
+The owner approved five orange illustrations recolored from the purple class artwork using #E6993D. They are stored in `docs/assets/iso8/` and referenced by `docs/data/iso-icons.json`. These are owner-approved recolorings. The shared renderer uses the local PNGs without CSS recoloring. See [the ISO-8 display audit](iso8-harmonisation.md) for the current implementation.

@@ -19,13 +19,6 @@
     "Capacité Ultime": "ultimate",
     "Capacité Passive": "passive",
   });
-  const ISO_COLORS = ["green", "blue", "purple", "orange"];
-  const ISO_COLOR_LABELS = { green: "vert", blue: "bleu", purple: "violet", orange: "orange" };
-  const ISO_CLASS_LABELS = {
-    striker: "Attaquant", raider: "Fantassin", skirmisher: "Tirailleur",
-    healer: "Soigneur", fortifier: "Fortificateur",
-  };
-
   function officialAssetUrl(value) {
     return typeof value === "string" &&
       /^https:\/\/assets\.marvelstrikeforce\.com\/(?:imgs|key_art)\/[A-Za-z0-9_./%-]+\.(?:png|webp|jpg|jpeg)$/i.test(value);
@@ -46,11 +39,10 @@
   function isoVisual(iso, catalog) {
     const value = window.LoSPIsoDisplay.resolve(iso, catalog);
     if (!value.tier) return null;
-    const url = officialAssetUrl(value.url) ? value.url : null;
-    const description = [ISO_CLASS_LABELS[value.cls] || "", "ISO " + ISO_COLOR_LABELS[value.color]]
-      .filter(Boolean).join(" · ");
-    return { url, approximate: Boolean(url && value.approximate), color: value.color, level: null, description,
-      label: "T" + value.tier + " · " + ISO_COLOR_LABELS[value.color] };
+    const description = [value.classLabel, "ISO " + value.colorLabel,
+      value.level ? "Niveau ISO " + value.level : ""].filter(Boolean).join(" · ");
+    return { url: value.url || null, color: value.color, level: value.level, description,
+      label: "T" + value.tier + " · " + value.colorLabel };
   }
 
   function awakenedMaterialUrl(materials, characterId, type) {

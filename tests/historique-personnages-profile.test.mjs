@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../docs/historique-personnages-profile-data
 const window = {};
 runInNewContext(readFileSync(new URL("../docs/iso-display.js", import.meta.url), "utf8"), window);
 runInNewContext(source, { window });
-const { rankPlayers, groupTraits, decodeIsoProgress, presentIso } = window.LoSPProfileData;
+const { rankPlayers, groupTraits, presentIso } = window.LoSPProfileData;
 
 test("classe par puissance uniquement les membres des alliances actives", () => {
   const alliances = [
@@ -74,29 +74,20 @@ test("la page garde la chronologie et charge les rosters à la demande", () => {
 });
 
 
-test("convertit les paliers ISO avec les niveaux réels, y compris l'orange", () => {
-  const cases = [
-    [1, "green", 1], [5, "green", 5],
-    [6, "blue", 1], [10, "blue", 5],
-    [11, "purple", 1], [14, "purple", 4], [15, "purple", 5],
-    [16, "orange", 1], [18, "orange", 3]
-  ];
-  for (const [total, color, level] of cases) {
-    const value = decodeIsoProgress(total);
-    assert.equal(value.key, color, "couleur ISO pour " + total);
-    assert.equal(value.level, level, "niveau ISO pour " + total);
+test("ne déduit jamais le palier équipé du maximum débloqué", () => {
+  for (const max of [null, 0, 5, 14, 15, 18]) {
+    const value = presentIso("striker", "", max);
+    assert.equal(value.colorKey, "");
+    assert.equal(value.level, null);
   }
-  assert.equal(decodeIsoProgress("14").level, 4);
-  for (const invalid of [null, undefined, "", 0, -1, 2.5, 19, "inconnu"]) {
-    assert.equal(decodeIsoProgress(invalid), null);
-  }
+  assert.equal(presentIso("raider", "orange", 18, 15).level, 15);
 });
 
 test("utilise les traductions françaises officielles et la couleur du palier", () => {
   const expected = {
     striker: "Attaquant",
     raider: "Fantassin",
-    skirmisher: "Tirailleur",
+    skirmisher: "Escarmoucheur",
     healer: "Soigneur",
     fortifier: "Fortificateur"
   };
@@ -124,9 +115,10 @@ test("affiche des étoiles SVG colorées et une pastille ISO, jamais les nombres
     yellowStars: 7, redStars: 7, diamonds: 3,
     isoClass: "striker", isoColor: "purple", isoMax: 14
   };
+  const catalog = JSON.parse(readFileSync(new URL("../docs/data/iso-icons.json", import.meta.url), "utf8"));
   const html = testWindow.__testPlayerMarkup(row, 1, [
     { key: "zeus", name: "Zeus", emoji: "⚡️" }
-  ]);
+  ], catalog);
   assert.match(html, /class="profileStarBadge profileStarBadge--yellow"/);
   assert.match(html, /class="profileStarBadge profileStarBadge--red"/);
   assert.equal((html.match(/<svg /g) || []).length, 2);
@@ -134,8 +126,9 @@ test("affiche des étoiles SVG colorées et une pastille ISO, jamais les nombres
   assert.equal((html.match(/<path[^>]*fill="currentColor"[^>]*stroke="none"/g) || []).length, 2);
   assert.doesNotMatch(html, /🔴|★ 7|étoiles jaunes<\/span>|étoiles rouges<\/span>/);
   assert.match(html, /ISO : Attaquant/);
-  assert.match(html, /profileIsoDot--purple/);
-  assert.match(html, /ISO · Attaquant · Violet/);
+  assert.match(html, /class="profileIsoIcon"/);
+  assert.match(html, /ASSASSIN_3_97dbfa5d/);
+  assert.match(html, /ISO T3 · Attaquant/);
   assert.doesNotMatch(html, /purple · niveau 14|niveau 14|niveau 15/);
 
   const css = readFileSync(new URL("../docs/historique-personnages-profile.css", import.meta.url), "utf8");
@@ -175,7 +168,7 @@ test("ne masque pas les joueurs quand le module ISO reste en cache dans Safari",
 
 test("versionne ensemble les scripts de fiche après un changement de contrat ISO", () => {
   const html = readFileSync(new URL("../docs/historique-personnages.html", import.meta.url), "utf8");
-  assert.match(html, /historique-personnages-profile-data\.js\?v=3/);
+  assert.match(html, /historique-personnages-profile-data\.js\?v=4/);
   assert.match(html, /historique-personnages-profile\.js\?v=\d+/);
 });
 
@@ -224,6 +217,6 @@ test("la puissance utilise un espace visible entre les milliers sans changer la 
   assert.match(render(1000, 1234567), /class="profilePower">1\u2002234\u2002567<\/strong>/);
   assert.match(render(1, 999), /class="profilePower">999<\/strong>/);
   const html = readFileSync(new URL("../docs/historique-personnages.html", import.meta.url), "utf8");
-  assert.match(html, /historique-personnages-profile\.css\?v=5/);
+  assert.match(html, /historique-personnages-profile\.css\?v=6/);
   assert.match(html, /historique-personnages-profile\.js\?v=\d+/);
 });
