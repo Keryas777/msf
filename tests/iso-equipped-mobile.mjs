@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,"http://localhost").pathname;
   const js=body=>{res.setHeader("Content-Type","text/javascript");res.end(body);};
   if(pathname==="/auth-guard.js")return js(
-    'window.LoSP_SESSION={ok:true,role:"admin"};window.LoSPAccess={isAllianceAllowed:()=>true};');
+    'document.documentElement.classList.remove("authChecking");window.LoSP_SESSION={ok:true,role:"admin"};window.LoSPAccess={isAllianceAllowed:()=>true};');
   if(pathname==="/alliance-data.js")return js(
     'window.LoSPAllianceData={load:async()=>({infos:[],joueurs:[{player:"Example",alliance:"zeus"}],warnings:[]}),showWarnings:()=>{}}');
   const data = pathname==="/data/teams.json"?teams:
