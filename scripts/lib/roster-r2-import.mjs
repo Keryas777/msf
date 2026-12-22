@@ -187,7 +187,7 @@ export function reconcileRosterRecordsWithInfos(records,infoRows,aliases){
 // Require at least one explicitly reported class level before inferring ISO.
 function isoFromProviderCsv(iso8){
   if(typeof iso8!=='string')return null;
-  if(iso8==='0')return {isoMax:0,isoClass:'',isoColor:'',explicitZero:true};
+  if(iso8==='0')return {isoMax:0,isoClass:null,isoColor:'',explicitZero:true};
   const fields=iso8.split(',');
   if(fields.length<8||fields.length>12)return null;
   const classes=['striker','fortifier','healer','skirmisher','raider'];
@@ -233,7 +233,8 @@ export function convertCharacter(raw,prior){
   if(csvIso)value.isoMax=csvIso.explicitZero?0:num(value.isoMax)?
     Math.max(value.isoMax,csvIso.isoMax):csvIso.isoMax;
   else if(!prior&&num(raw.isoMax))value.isoMax=raw.isoMax;
-  return {key,value,isoClass:csvIso?.isoClass??
+  return {key,value,isoExplicitZero:csvIso?.explicitZero===true,
+    isoClass:csvIso?.isoClass??
     (typeof raw.iso8?.activeClass==='string'?raw.iso8.activeClass:
     typeof raw.iso8?.class==='string'?raw.iso8.class:null),
     isoColor:csvIso?.isoColor??(typeof raw.iso8?.matrixColor==='string'?raw.iso8.matrixColor:null),
@@ -269,11 +270,11 @@ export function convertAllianceRosters(alliance,records,priorRows,aliases){
       if(translated.isoClass!==null||translated.isoColor!==null){
         const priorIso=iso[ckey]||{};
         const next={...priorIso,
-          isoClass:translated.isoClass??priorIso.isoClass??'',
+          isoClass:translated.isoExplicitZero?'':translated.isoClass??priorIso.isoClass??'',
           isoColor:translated.isoColor??priorIso.isoColor??''
         };
         if(num(translated.isoClassLevel))next.isoClassLevel=translated.isoClassLevel;
-        else if(translated.isoClass!==null)delete next.isoClassLevel;
+        else if(translated.isoExplicitZero||translated.isoClass!==null)delete next.isoClassLevel;
         iso[ckey]=next;
       }
     }

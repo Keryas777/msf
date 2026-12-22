@@ -46,7 +46,7 @@ test("Scopely CSV retains matrix color and active class separately from maximum 
     assert.equal(display.resolve(result,catalog).color,color);
   }
   const none = convertCharacter({id:"Example",power:123,iso8:"0"},{});
-  assert.equal(none.isoClass,"");
+  assert.equal(none.isoClass,null);
   assert.equal(none.isoColor,"");
   assert.equal(convertCharacter({id:"Example",power:123,iso8:"invalid"},{}).isoColor,null);
 });
