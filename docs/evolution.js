@@ -723,7 +723,7 @@
     }
     if (visual.url) {
       const image = evolutionMaterialIcon(visual.url, visual.description,
-        "evolutionIsoIcon" + (visual.approximate ? " evolutionIsoIcon--orange" : ""));
+        "evolutionIsoIcon" + (visual.approximate ? " isoTierArtwork--orange" : ""));
       if (image) node.appendChild(image);
     }
     node.appendChild(document.createTextNode(visual.label));

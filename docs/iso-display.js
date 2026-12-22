@@ -23,17 +23,23 @@
     const cls = normalizeClass(meta?.isoClass);
     const color = normalizeColor(meta?.isoColor);
     const tier = tiers[color] || null;
+    const officialUrl = cls && color ? catalog?.[cls]?.[color] || "" : "";
+    // The historical orange rendering uses the purple class artwork with a
+    // CSS color adjustment until a verified orange class asset is available.
+    const provisionalUrl = !officialUrl && cls && color === "orange"
+      ? catalog?.[cls]?.purple || "" : "";
     return {
-      cls, color, tier,
+      cls, color, tier, approximate: Boolean(provisionalUrl),
       label: [tier ? "ISO T" + tier : "ISO non renseigné", classes[cls]].filter(Boolean).join(" · "),
-      url: cls && color ? catalog?.[cls]?.[color] || "" : ""
+      url: officialUrl || provisionalUrl
     };
   }
   function badge(meta, catalog, imageClass) {
     const value = resolve(meta, catalog);
     const node = document.createElement(value.url ? "img" : "span");
     if (value.url) {
-      node.className = imageClass || "";
+      node.className = [imageClass, value.approximate ? "isoTierArtwork--orange" : ""].filter(Boolean).join(" ");
+      node.setAttribute("data-iso-artwork", value.approximate ? "provisional-recolor" : "catalog");
       node.alt = value.label;
       node.loading = "lazy";
       node.decoding = "async";

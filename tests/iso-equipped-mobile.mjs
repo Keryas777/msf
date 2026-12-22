@@ -64,10 +64,12 @@ try {
         await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       }
       await page.locator('[data-mode="Raid"]').click();
-      await page.waitForSelector(".playerCharIso .isoTierFallback");
-      assert.deepEqual(await page.locator(".playerCharIso .isoTierFallback").allTextContents(),
-        ["T4","T4","T4","T4","T4"],name);
-      assert.equal(await page.locator(".playerCharIso img").count(),5,name);
+      await page.waitForSelector(".playerCharIso img.isoTierArtwork--orange");
+      assert.equal(await page.locator(".playerCharIso img.isoTierArtwork--orange").count(),5,name);
+      assert.equal(await page.locator(".playerCharIso img:not(.isoTierArtwork--orange)").count(),5,name);
+      assert.deepEqual(await page.locator(".playerCharIso img.isoTierArtwork--orange")
+        .evaluateAll(images=>images.map(img=>[img.dataset.isoArtwork,getComputedStyle(img).filter.includes("hue-rotate")])),
+        Array.from({length:5},()=>["provisional-recolor",true]),name);
       assert.deepEqual(errors,[],name);
       console.log(name+": 5 T4, 5 T3");
       await context.close();

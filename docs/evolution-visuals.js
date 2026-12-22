@@ -49,7 +49,7 @@
     const url = officialAssetUrl(value.url) ? value.url : null;
     const description = [ISO_CLASS_LABELS[value.cls] || "", "ISO " + ISO_COLOR_LABELS[value.color]]
       .filter(Boolean).join(" · ");
-    return { url, approximate: false, color: value.color, level: null, description,
+    return { url, approximate: Boolean(url && value.approximate), color: value.color, level: null, description,
       label: "T" + value.tier + " · " + ISO_COLOR_LABELS[value.color] };
   }
 

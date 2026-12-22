@@ -16,7 +16,9 @@ test("all equipped classes and tiers resolve without substituting green", () => 
     for (const [color, tier] of [["green",1],["blue",2],["purple",3],["orange",4]]) {
       const result = display.resolve({isoClass:cls,isoColor:color,isoMax:15}, catalog);
       assert.equal(result.tier,tier);
-      assert.equal(result.url,catalog[cls][color] || "");
+      const provisional = color === "orange" && !catalog[cls].orange;
+      assert.equal(result.url,catalog[cls][color] || (provisional ? catalog[cls].purple : "") || "");
+      assert.equal(result.approximate,Boolean(provisional && catalog[cls].purple));
     }
   }
   for (const color of [null,undefined,"","unknown",0,"constructor","__proto__"]) {
@@ -73,4 +75,13 @@ test("all player views load the shared resolver before their consumers", () => {
   }
   assert.doesNotMatch(read("docs/joueur.js"),/return "green";/);
   assert.doesNotMatch(read("docs/iso.js"),/return "green";/);
+});
+
+test("official orange art takes precedence over provisional recoloring", () => {
+  const result = display.resolve({isoClass:"striker",isoColor:"orange"}, {
+    striker:{orange:"verified-orange.png",purple:"purple.png"}
+  });
+  assert.equal(result.url,"verified-orange.png");
+  assert.equal(result.approximate,false);
+  assert.match(read("docs/iso-display.css"),/img\.isoTierArtwork--orange/);
 });
