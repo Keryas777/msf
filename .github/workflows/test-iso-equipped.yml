@@ -2,10 +2,17 @@ name: ISO-8 equipped display
 on:
   pull_request:
     paths:
-      - 'docs/**'
+      - 'docs/iso-display.*'
+      - 'docs/joueur.*'
+      - 'docs/iso.*'
+      - 'docs/app.js'
+      - 'docs/index.html'
+      - 'docs/evolution*'
+      - 'docs/historique-personnages*'
+      - 'docs/sw.js'
       - 'scripts/lib/roster-r2-import.mjs'
       - 'scripts/merge-rosters.mjs'
-      - 'tests/**'
+      - 'tests/iso-equipped*'
       - '.github/workflows/test-iso-equipped.yml'
   workflow_dispatch:
 permissions:
