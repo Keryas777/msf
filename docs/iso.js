@@ -49,15 +49,8 @@
     while (el.firstChild) el.removeChild(el.firstChild);
   }
 
-  // Règle : si vide => VERT
   function normalizeIsoColor(c) {
-    const x = (c ?? "").toString().trim().toLowerCase();
-    if (!x) return "green";
-    if (x === "vert") return "green";
-    if (x === "bleu") return "blue";
-    if (x === "violet") return "purple";
-    if (x === "green" || x === "blue" || x === "purple") return x;
-    return "green";
+    return window.LoSPIsoDisplay.normalizeColor(c);
   }
 
   function normalizeIsoClass(cls) {
@@ -75,7 +68,8 @@
     if (c === "green") return "Vert";
     if (c === "blue") return "Bleu";
     if (c === "purple") return "Violet";
-    return "Vert";
+    if (c === "orange") return "Orange";
+    return "—";
   }
 
   // -------- Data --------
@@ -409,23 +403,9 @@
     const badge = document.createElement("div");
     badge.className = "isoBadge";
 
-    const iconUrl = getIsoIconUrl(isoClass, isoColor);
-
-    if (iconUrl) {
-      const isoImg = document.createElement("img");
-      isoImg.className = "isoIcon";
-      isoImg.alt = `${isoClass || ""} ${isoColor || ""}`.trim();
-      isoImg.loading = "lazy";
-      isoImg.decoding = "async";
-      isoImg.referrerPolicy = "no-referrer";
-      isoImg.src = iconUrl;
-      badge.appendChild(isoImg);
-    } else {
-      const missing = document.createElement("div");
-      missing.className = "isoMissing";
-      missing.textContent = "—";
-      badge.appendChild(missing);
-    }
+    badge.appendChild(window.LoSPIsoDisplay.badge(
+      {isoClass, isoColor}, ISO_ICONS, "isoIcon"
+    ));
 
     card.appendChild(badge);
     return card;

@@ -600,7 +600,7 @@
       charName,
       `${okLevel ? "✅" : "⚠️"} Level : ${level || "—"} (≥ ${THRESH.level})`,
       `${okGear ? "✅" : "⚠️"} Gear  : ${gear || "—"} (≥ ${THRESH.gear})`,
-      `${okIso ? "✅" : "⚠️"} ${getIsoDetail({ isoMax }, null).text} (objectif : ${getIsoDetail({ isoMax: THRESH.iso }, null).text})`,
+      `${okIso ? "✅" : "⚠️"} ISO max : ${isoMax || "—"} (objectif : ≥ ${THRESH.iso})`,
     ].join("\n");
   }
 
@@ -696,26 +696,13 @@
     const max = readOptionalStat(raw, "isoMax");
     const source = isoRow && typeof isoRow === "object" ? isoRow : {};
     const cls = String(source.isoClass ?? raw?.isoClass ?? "").trim().toLowerCase();
-    const rawColor = String(source.isoColor ?? raw?.isoColor ?? "")
-      .trim().toLowerCase();
-    const colors = { vert: "green", bleu: "blue", violet: "purple" };
-    // Numeric ISO progress is authoritative; the stored color is a fallback.
-    let color = colors[rawColor] || rawColor;
-    let tier = null;
-    if (max !== null && max >= 1 && max <= 18) {
-      color = max <= 5 ? "green" : max <= 10 ? "blue" :
-        max <= 15 ? "purple" : "orange";
-      tier = max <= 5 ? max : max <= 10 ? max - 5 :
-        max <= 15 ? max - 10 : max - 15;
-    }
-    const role = ISO_CLASS_LABELS[cls] || (cls || "");
-    const icon = ISO_ICONS?.[cls]?.[color] || "";
-    const progress = tier === null ? (ISO_COLOR_LABELS[color] || "") :
-      `${ISO_COLOR_LABELS[color] || color} ${tier}`;
-    const label = [progress.toLowerCase(), role].filter(Boolean).join(" - ");
+    const resolved = window.LoSPIsoDisplay.resolve({
+      isoClass: cls, isoColor: source.isoColor ?? raw?.isoColor
+    }, ISO_ICONS);
     return {
-      max, role, color, icon,
-      text: label ? `ISO ${label}` : "ISO non renseigné",
+      max, role: ISO_CLASS_LABELS[resolved.cls] || "", color: resolved.color,
+      icon: resolved.url, tier: resolved.tier, cls: resolved.cls,
+      text: resolved.label
     };
   }
 
@@ -994,14 +981,10 @@
 
       const iso = getIsoDetail(raw, isoRaw);
       const isoBox = detailNode("div", "rankDetailIso");
-      if (iso.icon) {
-        const icon = document.createElement("img");
-        icon.src = iso.icon;
-        icon.alt = "";
-        icon.loading = "lazy";
-        icon.decoding = "async";
-        icon.referrerPolicy = "no-referrer";
-        isoBox.appendChild(icon);
+      if (iso.tier) {
+        isoBox.appendChild(window.LoSPIsoDisplay.badge(
+          {isoClass: iso.cls, isoColor: iso.color}, ISO_ICONS, ""
+        ));
       }
       isoBox.appendChild(detailNode("span", "", iso.text));
       body.appendChild(isoBox);

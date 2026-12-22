@@ -125,15 +125,14 @@
   function presentIso(isoClass, isoColor, isoMax) {
     const rawClass = String(isoClass ?? "").trim();
     const classLabel = ISO_CLASSES_FR[rawClass.toLowerCase()] || rawClass;
-    // Le palier numérique fait foi ; la couleur brute sert uniquement de repli.
-    const tier = decodeIsoProgress(isoMax);
-    const color = tier || ISO_COLORS[String(isoColor ?? "").trim().toLowerCase()] || null;
+    const key = window.LoSPIsoDisplay.normalizeColor(isoColor);
+    const color = ISO_COLORS[key] || null;
     if (!classLabel && !color) return null;
     return {
       classLabel,
       colorKey: color?.key || "",
       colorLabel: color?.label || "",
-      level: tier?.level ?? null
+      level: null
     };
   }
 

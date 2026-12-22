@@ -1,0 +1,24 @@
+name: ISO-8 equipped display
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'scripts/lib/roster-r2-import.mjs'
+      - 'scripts/merge-rosters.mjs'
+      - 'tests/**'
+      - '.github/workflows/test-iso-equipped.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/iso-equipped-display.test.mjs tests/evolution-visuals.test.mjs tests/historique-personnages-profile.test.mjs tests/merge-rosters-optional-iso.test.mjs tests/scoped-roster-pages.test.mjs
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/iso-equipped-mobile.mjs

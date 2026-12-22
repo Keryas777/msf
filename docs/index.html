@@ -29,7 +29,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="stylesheet" href="./losp-selects.css?v=2" />
-  </head>
+    <link rel="stylesheet" href="./iso-display.css?v=1">
+</head>
 
   <body>
     <div class="app">
@@ -91,6 +92,7 @@
     </div>
 
     <script src="./roster-loader.js?v=1"></script>
+  <script src="./iso-display.js?v=1"></script>
     <script src="./alliance-data.js?v=2"></script>
     <script>
       (function () {
@@ -102,7 +104,7 @@
 
         const loadApp = () => {
           const app = document.createElement("script");
-          app.src = "./app.js?v=2-" + Date.now();
+          app.src = "./app.js?v=3-" + Date.now();
           app.defer = true;
           document.body.appendChild(app);
         };

@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("../docs/historique-personnages-profile-data.js", import.meta.url), "utf8");
 const window = {};
+runInNewContext(readFileSync(new URL("../docs/iso-display.js", import.meta.url), "utf8"), window);
 runInNewContext(source, { window });
 const { rankPlayers, groupTraits, decodeIsoProgress, presentIso } = window.LoSPProfileData;
 
@@ -102,9 +103,9 @@ test("utilise les traductions françaises officielles et la couleur du palier", 
   for (const [english, french] of Object.entries(expected)) {
     assert.equal(presentIso(english, "purple", 14).classLabel, french);
   }
-  assert.equal(presentIso("Striker", "orange", 14).colorKey, "purple");
-  assert.equal(presentIso("Striker", "orange", 14).level, 4);
-  assert.equal(presentIso("striker", "", 16).colorKey, "orange");
+  assert.equal(presentIso("Striker", "orange", 14).colorKey, "orange");
+  assert.equal(presentIso("Striker", "orange", 14).level, null);
+  assert.equal(presentIso("striker", "", 16).colorKey, "");
   assert.equal(presentIso("healer", "violet", null).colorLabel, "Violet");
   assert.equal(presentIso("", "", null), null);
 });
@@ -134,7 +135,7 @@ test("affiche des étoiles SVG colorées et une pastille ISO, jamais les nombres
   assert.doesNotMatch(html, /🔴|★ 7|étoiles jaunes<\/span>|étoiles rouges<\/span>/);
   assert.match(html, /ISO : Attaquant/);
   assert.match(html, /profileIsoDot--purple/);
-  assert.match(html, /ISO · Attaquant · Violet niveau 4/);
+  assert.match(html, /ISO · Attaquant · Violet/);
   assert.doesNotMatch(html, /purple · niveau 14|niveau 14|niveau 15/);
 
   const css = readFileSync(new URL("../docs/historique-personnages-profile.css", import.meta.url), "utf8");
@@ -174,7 +175,7 @@ test("ne masque pas les joueurs quand le module ISO reste en cache dans Safari",
 
 test("versionne ensemble les scripts de fiche après un changement de contrat ISO", () => {
   const html = readFileSync(new URL("../docs/historique-personnages.html", import.meta.url), "utf8");
-  assert.match(html, /historique-personnages-profile-data\.js\?v=2/);
+  assert.match(html, /historique-personnages-profile-data\.js\?v=3/);
   assert.match(html, /historique-personnages-profile\.js\?v=\d+/);
 });
 

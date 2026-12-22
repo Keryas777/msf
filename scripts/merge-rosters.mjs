@@ -123,6 +123,9 @@ function mergePlayerEntry(target, source) {
         target.iso[charKey] = {
           isoClass: (sourceIso[charKey].isoClass ?? "").toString(),
           isoColor: (sourceIso[charKey].isoColor ?? "").toString(),
+          ...(Number.isSafeInteger(sourceIso[charKey].isoClassLevel) &&
+            sourceIso[charKey].isoClassLevel >= 0
+            ? {isoClassLevel: sourceIso[charKey].isoClassLevel} : {}),
         };
       }
 
@@ -142,6 +145,9 @@ function mergePlayerEntry(target, source) {
         target.iso[charKey] = {
           isoClass: (sourceIso[charKey].isoClass ?? "").toString(),
           isoColor: (sourceIso[charKey].isoColor ?? "").toString(),
+          ...(Number.isSafeInteger(sourceIso[charKey].isoClassLevel) &&
+            sourceIso[charKey].isoClassLevel >= 0
+            ? {isoClassLevel: sourceIso[charKey].isoClassLevel} : {}),
         };
       }
     }
