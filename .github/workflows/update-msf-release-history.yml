@@ -77,4 +77,4 @@ jobs:
             exit 0
           fi
           git commit -m "Observe MSF playable, teams and kit changes"
-          node scripts/lib/publish-main.mjs__EOF__
+          node scripts/lib/publish-main.mjs
