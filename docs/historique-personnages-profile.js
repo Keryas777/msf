@@ -52,7 +52,7 @@
       const level = iso.level !== null ? " · Niv. " + esc(iso.level) : "";
       const description = iso.label + (iso.level !== null ? " · Niveau ISO " + iso.level : "");
       stats.push('<span class="profileIsoBadge" aria-label="' + esc(description) +
-        '">' + image + 'ISO : ' + esc(iso.classLabel) + level + '</span>');
+        '">' + image + esc(iso.classLabel || "ISO-8") + level + '</span>');
     }
     return "<article class=\"profilePlayerRow\"><span class=\"profileRank\">#" + rank +
       "</span><div class=\"profilePlayerInfo\"><strong>" + esc(row.player) + "</strong><span>" +
@@ -273,3 +273,4 @@
 
   window.LoSPCharacterProfiles = Object.freeze({ attach, close });
 })();
+

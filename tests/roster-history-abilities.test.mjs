@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 function source(path) {
   return readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -75,14 +76,14 @@ for (const file of ['scripts/snapshot-rosters.mjs', 'scripts/build-roster-histor
 
 function compare(oldSnapshot, newSnapshot) {
   const script = source('docs/evolution.js');
-  const numeric = section(script, '  function hasOwn(', '  function isoClassLabel(');
+  const numeric = section(script, '  function hasOwn(', '  function isoMeta(');
   const diff = section(script, '  function buildChange(', '  function clear(');
   const diffSnapshots = new Function(
-    'formatNumber', 'isoDisplay', 'isoMeta', 'characterName', 'characterPortrait',
+    'formatNumber', 'window', 'isoMeta', 'characterName', 'characterPortrait',
     numeric + '\n' + diff + '\nreturn diffSnapshots;'
   )(
     n => String(n),
-    () => null,
+    (()=>{const window={};runInNewContext(source('docs/iso-display.js'),window);return window;})(),
     () => ({ isoClass: '' }),
     key => key,
     () => ''
@@ -112,7 +113,7 @@ test('capacity-only progression remains visible even without a power change', ()
   assert.equal(result.abilityLevels, 1);
   assert.equal(result.powerGain, 0);
   assert.equal(result.improved, 1);
-  assert.equal(result.cards[0].changes[0].label, 'Capacité Spéciale');
+  assert.equal(result.cards[0].changes[0].label, 'Capacité Spécial');
 });
 
 test('missing historical abilities never imply a fictitious upgrade from zero', () => {
@@ -134,7 +135,7 @@ test('new character shows initial abilities but does not count them as upgrades'
   assert.equal(result.abilityLevels, 0);
   assert.deepEqual(result.cards[0].changes.filter(c => c.label.startsWith('Capacité ')), [
     { label: 'Capacité Basique', oldValue: '—', newValue: '6' },
-    { label: 'Capacité Passive', oldValue: '—', newValue: '4' },
+    { label: 'Capacité Passif', oldValue: '—', newValue: '4' },
   ]);
 });
 

@@ -20,6 +20,9 @@ ids.forEach((id,i)=>{
   roster.iso[id.toLowerCase()]={isoClass:classes[i],isoColor:i<5?"orange":"purple",isoClassLevel:15};
 });
 const placeholder = fs.readFileSync(path.join(root,"assets/iso8/ICON_EXTRA_ABILITY_ISO8_ASSASSIN_4.png"));
+const swSource=fs.readFileSync(path.join(root,"sw.js"),"utf8");
+const coreBlock=swSource.split("const CORE_ASSETS = [")[1].split("];")[0];
+const corePaths=new Set([...coreBlock.matchAll(/"\.\/([^"?]*)/g)].map(m=>"/"+m[1]));
 const server=http.createServer((req,res)=>{
   const raw=new URL(req.url,"http://localhost").pathname;
   const pathname=raw.replace(/^\/msf(?=\/|$)/,"")||"/";
@@ -35,6 +38,10 @@ const server=http.createServer((req,res)=>{
   const file=path.resolve(root,"."+(pathname==="/"?"/joueur.html":pathname));
   if(!file.startsWith(root)){res.writeHead(403);return res.end();}
   if(!fs.existsSync(file)){
+    // The isolated fixture substitutes unrelated shell assets during SW installation.
+    if(corePaths.has(pathname)){
+      res.writeHead(200);return res.end("fixture");
+    }
     // Unrelated PWA shell assets are outside this isolated fixture.
     if(["/home.html","/war-choose.html","/install-banner.js",
       "/admin-renseignements-guerre.html","/admin-renseignements-guerre.css",

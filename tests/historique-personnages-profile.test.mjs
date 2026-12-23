@@ -80,7 +80,7 @@ test("ne déduit jamais le palier équipé du maximum débloqué", () => {
     assert.equal(value.colorKey, "");
     assert.equal(value.level, null);
   }
-  assert.equal(presentIso("raider", "orange", 18, 15).level, 15);
+  assert.equal(presentIso("raider", "orange", 18, 15).level, 5);
 });
 
 test("utilise les traductions françaises officielles et la couleur du palier", () => {
@@ -125,7 +125,7 @@ test("affiche des étoiles SVG colorées et une pastille ISO, jamais les nombres
   assert.equal((html.match(/<svg[^>]*fill="currentColor"[^>]*stroke="none"/g) || []).length, 2);
   assert.equal((html.match(/<path[^>]*fill="currentColor"[^>]*stroke="none"/g) || []).length, 2);
   assert.doesNotMatch(html, /🔴|★ 7|étoiles jaunes<\/span>|étoiles rouges<\/span>/);
-  assert.match(html, /ISO : Attaquant/);
+  assert.match(html, /Attaquant/);
   assert.match(html, /class="profileIsoIcon"/);
   assert.match(html, /ASSASSIN_3_97dbfa5d/);
   assert.match(html, /ISO T3 · Attaquant/);
@@ -168,7 +168,7 @@ test("ne masque pas les joueurs quand le module ISO reste en cache dans Safari",
 
 test("versionne ensemble les scripts de fiche après un changement de contrat ISO", () => {
   const html = readFileSync(new URL("../docs/historique-personnages.html", import.meta.url), "utf8");
-  assert.match(html, /historique-personnages-profile-data\.js\?v=4/);
+  assert.match(html, /historique-personnages-profile-data\.js\?v=5/);
   assert.match(html, /historique-personnages-profile\.js\?v=\d+/);
 });
 

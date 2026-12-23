@@ -15,8 +15,10 @@
   });
   const ABILITY_LABEL_TYPES = Object.freeze({
     "Capacité Basique": "basic",
+    "Capacité Spécial": "special",
     "Capacité Spéciale": "special",
     "Capacité Ultime": "ultimate",
+    "Capacité Passif": "passive",
     "Capacité Passive": "passive",
   });
   function officialAssetUrl(value) {
@@ -38,11 +40,10 @@
 
   function isoVisual(iso, catalog) {
     const value = window.LoSPIsoDisplay.resolve(iso, catalog);
-    if (!value.tier) return null;
-    const description = [value.classLabel, "ISO " + value.colorLabel,
-      value.level ? "Niveau ISO " + value.level : ""].filter(Boolean).join(" · ");
-    return { url: value.url || null, color: value.color, level: value.level, description,
-      label: "T" + value.tier + " · " + value.colorLabel };
+    if (!value.url) return null;
+    const description = window.LoSPIsoDisplay.describe(iso);
+    return { url: value.url, color: value.color, level: value.level, description,
+      label: value.level ? "Niv. " + value.level : value.classLabel };
   }
 
   function awakenedMaterialUrl(materials, characterId, type) {
@@ -57,3 +58,4 @@
     abilityMaterial, isoVisual, awakenedMaterialUrl, officialAssetUrl,
   });
 })();
+

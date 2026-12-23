@@ -103,8 +103,8 @@ test("PWA upgrades the published menus and fetches Objectives assets and data fr
   const context={
     self:{location:{origin:"https://example.test"},addEventListener:(k,v)=>handlers.set(k,v),
       skipWaiting:async()=>{skipped=true;},clients:{claim:async()=>{claimed=true;}}},
-    caches:{open:async key=>{assert.equal(key,"losp-v34");return cache;},
-      keys:async()=>["losp-v29","losp-v30","losp-v31","losp-v32","losp-v33","losp-v34","other-app-cache"],
+    caches:{open:async key=>{assert.equal(key,"losp-v35");return cache;},
+      keys:async()=>["losp-v29","losp-v30","losp-v31","losp-v32","losp-v33","losp-v35","other-app-cache"],
       delete:async key=>deleted.push(key),match:async()=>null},
     Request:class{constructor(url,init={}){this.url=url;this.cache=init.cache;}},
     URL,Date,Math,

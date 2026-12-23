@@ -36,10 +36,15 @@ jobs:
           node --test tests/awakened-material-profile.test.mjs
       - name: Exercise first-run baseline without modifying history
         run: |
-          cp docs/data/msf-release-history.json /tmp/msf-release-history-before.json
-          # Fixed pre-release timestamp: baseline cannot pre-count future announcements.
-          node --input-type=module -e "import {run} from './scripts/update-msf-release-history.mjs'; await run('2026-10-18T12:00:00Z')"
-          cmp /tmp/msf-release-history-before.json docs/data/msf-release-history.json
+          fixture="$(mktemp -d)"
+          mkdir -p "$fixture/docs/data" "$fixture/data/msf-capabilities/raw" "$fixture/data/msf-release-monitor"
+          cp docs/data/msf-characters.json docs/data/msf-release-history.json "$fixture/docs/data/"
+          cp data/msf-capabilities/raw/characters.json "$fixture/data/msf-capabilities/raw/"
+          cp data/msf-release-monitor/scheduled-events.json "$fixture/data/msf-release-monitor/"
+          cp "$fixture/docs/data/msf-release-history.json" "$fixture/history-before.json"
+          cd "$fixture"
+          node --input-type=module -e 'const {run} = await import(process.env.GITHUB_WORKSPACE + "/scripts/update-msf-release-history.mjs"); await run("2026-10-18T12:00:00Z")'
+          cmp history-before.json docs/data/msf-release-history.json
           test -s data/msf-release-monitor/state.json
 
   update:

@@ -38,3 +38,30 @@ Les quatre premières classes diffèrent de celles indiquées dans la demande. L
 Pour Éki, les lignes Crossbones et Yellowjacket contiennent Fantassin dans le roster publié, mais leur couleur est vide. Les CSV archivés le 22 décembre indiquent `orange` et `raider`, avec un niveau actif 15 et des puissances identiques aux lignes publiées. L’import antérieur à la PR #797 ne conservait pas la couleur du CSV. Le contrôle de campagne empêche de réimporter une campagne déjà publiée. La correction ciblée restaure ces deux couleurs et niveaux à partir de la capture vérifiée. Le workflow de fusion des rosters régénère l’agrégat après fusion sur main.
 
 La validation physique iPhone reste à confirmer par le propriétaire.
+
+
+## Qualification du 23 décembre
+
+Les niveaux de classe actifs issus du CSV restent distincts du maximum débloqué.
+La présentation ramène le niveau cumulatif actif à 1–5. La couleur vient du
+champ de matrice équipé. Le maximum est présenté comme un déblocage lorsqu'il
+progresse seul. Une capture incomplète ne prouve aucun changement de classe.
+
+Le classement du Codex lisait les champs du personnage avant la table ISO du
+roster. Il lit désormais la table ISO et utilise le référentiel commun. Pour les
+rosters publiés avant la correction d'import, les champs manquants de huit
+alliances ont été complétés depuis les archives R2 existantes du 22 décembre,
+uniquement lorsque le joueur, le personnage, la puissance et la classe
+concordaient. Les valeurs existantes sont conservées. Les autres captures
+restent inchangées.
+
+| Usage | Source et traitement |
+| --- | --- |
+| Joueurs, équipes et classements | Roster courant, résolution commune de la classe et de la couleur |
+| Évolution | Captures historiques, comparaison du niveau équipé et du déblocage séparés |
+| Codex, classement des joueurs | Roster sélectionné, illustration et niveau équipé si connus |
+| ISO et recommandations | Catalogue commun, classe recommandée ou équipée selon la vue |
+| Maddoxx | Ressources et coûts ISO, distincts des illustrations de classe |
+
+Le cache PWA v35 renouvelle le catalogue et les scripts concernés. Les cinq
+PNG orange restent inchangés. La validation physique iPhone relève du propriétaire.

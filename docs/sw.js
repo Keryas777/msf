@@ -1,6 +1,6 @@
 // docs/sw.js
 
-const CACHE = "losp-v34";
+const CACHE = "losp-v35";
 
 const CORE_ASSETS = [
   "./",
@@ -10,7 +10,7 @@ const CORE_ASSETS = [
   "./home.css",
   "./install-banner.js",
   "./manifest.webmanifest",
-  "./iso-display.js?v=2",
+  "./iso-display.js?v=3",
   "./iso-display.css?v=2",
   "./data/iso-icons.json",
   "./assets/iso8/ICON_EXTRA_ABILITY_ISO8_ASSASSIN_4.png",
@@ -244,3 +244,4 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 });
+
