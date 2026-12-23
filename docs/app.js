@@ -595,8 +595,8 @@
     const okLevel = level >= THRESH.level;
     const okGear = gear >= THRESH.gear;
     const okIso = isoMax >= THRESH.iso;
-    const isoProgress = window.LoSPIsoDisplay.unlocked(isoMax)?.label || "—";
-    const isoTarget = window.LoSPIsoDisplay.unlocked(THRESH.iso)?.label || "—";
+    const isoProgress = window.LoSPIsoDisplay?.unlocked(isoMax)?.label || "—";
+    const isoTarget = window.LoSPIsoDisplay?.unlocked(THRESH.iso)?.label || "—";
 
     return [
       charName,

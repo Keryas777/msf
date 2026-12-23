@@ -15,8 +15,10 @@
   });
   const ABILITY_LABEL_TYPES = Object.freeze({
     "Capacité Basique": "basic",
+    "Capacité Spécial": "special",
     "Capacité Spéciale": "special",
     "Capacité Ultime": "ultimate",
+    "Capacité Passif": "passive",
     "Capacité Passive": "passive",
   });
   function officialAssetUrl(value) {
