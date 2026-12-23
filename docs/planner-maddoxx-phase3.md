@@ -26,3 +26,13 @@ Le sujet OAuth vérifié ne prouve pas à lui seul l’unicité du joueur MSF. L
 Le candidat du service LoSP conserve les identifiants officiels des ressources et sépare récompenses d’objectif, points de phase et récompenses de palier. Le référentiel MSF reste la source commune des noms et illustrations. Les ressources absentes ne sont pas identifiées par leur couleur. Aucun nouvel identifiant ni visuel n’est ajouté sans preuve officielle.
 
 La couverture des archives, les règles de récurrence, les limites économiques et la qualification figurent dans `docs/maddoxx-v32-20261223.md` du dépôt losp-roster-service. La publication du candidat reste à qualifier.
+
+## V3.2 — qualification privée complémentaire
+
+La [PR #319](https://github.com/Keryas777/losp-roster-service/pull/319)
+reste en brouillon. Sa [qualification complémentaire](https://github.com/Keryas777/losp-roster-service/blob/work/maddoxx-v32-20261223/docs/maddoxx-v32-finalisation-20261223.md)
+décrit la couverture des archives, les limites des récompenses et des
+récurrences, le financement séquentiel et les conditions de prévisualisation.
+Aucune publication du candidat n’a été effectuée. La V408 reste en production
+au dernier contrôle. La prévisualisation privée exige une vérification des
+quotas, de l’isolation et du parcours OAuth, puis l’accord du propriétaire.
