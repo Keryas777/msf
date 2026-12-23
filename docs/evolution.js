@@ -439,28 +439,14 @@
     return newNumber > oldNumber ? newNumber - oldNumber : null;
   }
 
-  function isoClassLabel(value) {
-    return window.LoSPIsoDisplay.classes[window.LoSPIsoDisplay.normalizeClass(value)] || "";
-  }
-
   function isoMeta(snapshot, charKey) {
     const iso = snapshot?.iso?.[charKey] || {};
     return {
       isoClass: String(iso?.isoClass || "").trim().toLowerCase(),
       isoColor: String(iso?.isoColor || "").trim().toLowerCase(),
       isoClassLevel: iso?.isoClassLevel ?? null,
+      isoExplicitZero: iso?.isoExplicitZero === true,
     };
-  }
-
-  function isoDisplay(snapshot, charKey, char, includeClass = false) {
-    if (!char || !hasOwn(char, "isoMax")) return null;
-    const meta = isoMeta(snapshot, charKey);
-    const iso = window.LoSPIsoDisplay.resolve(meta);
-    const className = includeClass ? isoClassLabel(meta.isoClass) : "";
-    const max = Number(char.isoMax);
-    const progress = Number.isSafeInteger(max) && max > 0 ? "max " + max : "";
-    return [className, iso.tier ? "T" + iso.tier : "ISO", progress]
-      .filter(Boolean).join(" ");
   }
 
   function buildChange(label, oldValue, newValue) {
@@ -519,8 +505,9 @@
         if (hasOwn(current, "yellowStars")) changes.push(buildChange("Étoiles jaunes", "—", `${current.yellowStars} ★`));
         if (hasOwn(current, "redStars")) changes.push(buildChange("Étoiles rouges", "—", `${current.redStars} ★`));
         if (hasOwn(current, "diamonds")) changes.push(buildChange("Diamants", "—", `${current.diamonds} ◆`));
-        const iso = isoDisplay(newSnapshot, charKey, current, true);
-        if (iso) changes.push(buildChange("ISO", "—", iso));
+        const meta = isoMeta(newSnapshot, charKey);
+        if (window.LoSPIsoDisplay.resolve(meta).availability !== "missing")
+          changes.push(buildChange("ISO", "—", window.LoSPIsoDisplay.describe(meta)));
         appendAbilityChanges(null, current, changes, true);
         if (hasOwn(current, "power")) {
           changes.push(buildChange("Puissance", "—", formatNumber(current.power)));
@@ -552,18 +539,15 @@
           changes.push(buildChange(label, `${before[field]}${suffix}`, `${current[field]}${suffix}`));
         }
 
-        if (hasOwn(before, "isoMax") && hasOwn(current, "isoMax")) {
-          const isoGain = numericIncrease(before.isoMax, current.isoMax);
-          const oldMeta = isoMeta(oldSnapshot, charKey);
-          const newMeta = isoMeta(newSnapshot, charKey);
-          const classChanged = Boolean(oldMeta.isoClass && newMeta.isoClass && oldMeta.isoClass !== newMeta.isoClass);
-
-          if (isoGain) isoLevels += isoGain;
-          if (isoGain || classChanged) {
-            const oldIso = isoDisplay(oldSnapshot, charKey, before, classChanged);
-            const newIso = isoDisplay(newSnapshot, charKey, current, classChanged);
-            if (oldIso && newIso) changes.push(buildChange("ISO", oldIso, newIso));
-          }
+        const oldMeta = isoMeta(oldSnapshot, charKey);
+        const newMeta = isoMeta(newSnapshot, charKey);
+        const isoDiff = window.LoSPIsoDisplay.compare(oldMeta, newMeta, before.isoMax, current.isoMax);
+        const isoGain = numericIncrease(before.isoMax, current.isoMax);
+        if (isoGain) isoLevels += isoGain;
+        if (isoDiff.equippedChanged) {
+          changes.push(buildChange("ISO", isoDiff.before, isoDiff.after));
+        } else if (isoDiff.unlockChanged) {
+          changes.push(buildChange("Déblocage ISO", isoDiff.unlockBefore, isoDiff.unlockAfter));
         }
 
         abilityLevels += appendAbilityChanges(before, current, changes, false);
@@ -941,3 +925,4 @@
 
   boot();
 })();
+

@@ -595,12 +595,14 @@
     const okLevel = level >= THRESH.level;
     const okGear = gear >= THRESH.gear;
     const okIso = isoMax >= THRESH.iso;
+    const isoProgress = window.LoSPIsoDisplay.unlocked(isoMax)?.label || "—";
+    const isoTarget = window.LoSPIsoDisplay.unlocked(THRESH.iso)?.label || "—";
 
     return [
       charName,
       `${okLevel ? "✅" : "⚠️"} Level : ${level || "—"} (≥ ${THRESH.level})`,
       `${okGear ? "✅" : "⚠️"} Gear  : ${gear || "—"} (≥ ${THRESH.gear})`,
-      `${okIso ? "✅" : "⚠️"} ISO max : ${isoMax || "—"} (objectif : ≥ ${THRESH.iso})`,
+      `${okIso ? "✅" : "⚠️"} Déblocage ISO : ${isoProgress} (objectif : ≥ ${isoTarget})`,
     ].join("\n");
   }
 

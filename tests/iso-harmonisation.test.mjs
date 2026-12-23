@@ -19,7 +19,7 @@ test("twenty combinations use the shared catalogue and real local PNGs under a P
     for (const [color, tier] of [["green",1],["blue",2],["purple",3],["orange",4]]) {
       const result = display.resolve({isoClass:cls, isoColor:color, isoClassLevel:15, isoMax:19},icons);
       assert.equal(result.tier,tier);
-      assert.equal(result.level,15);
+      assert.equal(result.level,5);
       assert.equal(result.availability,"available");
       if (tier === 4) {
         const name4 = "ICON_EXTRA_ABILITY_ISO8_" + name + "_4.png";
@@ -46,7 +46,7 @@ test("unknown and partial data never inherit a color or level from maximum progr
   }
   assert.equal(display.resolve({},icons).availability,"missing");
   assert.equal(display.resolve({isoClass:"unknown",isoColor:"orange"},icons).url,"");
-  assert.equal(display.resolve({isoClass:"gambler",isoColor:"P4",isoClassLevel:"15"},icons).level,15);
+  assert.equal(display.resolve({isoClass:"gambler",isoColor:"P4",isoClassLevel:"15"},icons).level,5);
   for (const level of [null,"",false,-1,1.5,"bad"]) {
     assert.equal(display.resolve({isoClass:"raider",isoColor:"orange",isoClassLevel:level},icons).level,null);
   }
@@ -74,12 +74,12 @@ test("archived provider CSV retains active class and matrix independently of max
     const value=display.resolve(raw,icons);
     assert.equal(value.cls,cls,id);
     assert.equal(value.color,"orange",id);
-    assert.equal(value.level,level,id);
+    assert.equal(value.level,((level-1)%5)+1,id);
     assert.match(value.url,/\/_4\.png$|_4\.png$/);
   }
   const purple=convertCharacter({id:"Champion",power:100,
     iso8:"purple,4,4,4,4,4,raider,18,10,10,10,15"},{});
   assert.equal(display.resolve(purple,icons).color,"purple");
-  assert.equal(display.resolve(purple,icons).level,15);
+  assert.equal(display.resolve(purple,icons).level,5);
   assert.equal(purple.value.isoMax,18);
 });

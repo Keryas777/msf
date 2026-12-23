@@ -54,22 +54,21 @@
       }
       const power = Number(character?.power || 0);
       if (!Number.isFinite(power) || power <= 0 || (best.get(key)?.power || 0) >= power) continue;
-      let iso = character;
-      if (!iso?.isoClass && roster.iso && typeof roster.iso === "object") {
+      let iso = null;
+      if (roster.iso && typeof roster.iso === "object") {
         for (const [id, data] of Object.entries(roster.iso)) {
-          if (normal(id) === normal(sourceKey)) {
-            iso = data;
-            break;
-          }
+          if (normal(id) === normal(sourceKey)) { iso = data; break; }
         }
       }
+      iso ||= character;
       best.set(key, {
         player: member.name, alliance: member.alliance, power,
         level: character?.level, gear: character?.gear,
         yellowStars: character?.yellowStars, redStars: character?.redStars,
         diamonds: character?.diamonds, isoMax: character?.isoMax,
-        isoClass: iso?.isoClass || "", isoColor: iso?.isoColor || "",
-        isoClassLevel: iso?.isoClassLevel ?? null
+        isoClass: iso?.isoClass || character?.isoClass || "",
+        isoColor: iso?.isoColor || character?.isoColor || "",
+        isoClassLevel: iso?.isoClassLevel ?? character?.isoClassLevel ?? null
       });
     }
     return [...best.values()].sort((a, b) => b.power - a.power ||

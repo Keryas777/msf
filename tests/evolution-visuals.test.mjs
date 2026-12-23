@@ -47,17 +47,15 @@ test("awakened levels are character-specific and never substituted with an ordin
 
 test("ISO uses the reported color and class without deriving a tier from maximum progress", () => {
   for (const [color, tier] of [["green", 1], ["blue", 2], ["purple", 3], ["orange", 4]]) {
-    const visual = isoVisual({isoClass: "raider", isoColor: color, isoMax: 15}, icons);
+    const visual = isoVisual({isoClass: "raider", isoColor: color, isoClassLevel: 14, isoMax: 18}, icons);
     assert.equal(visual.color, color);
     assert.equal(visual.url, icons.raider[color] || null);
-    assert.equal(visual.label, "T" + tier + " · " +
-      ({green:"vert",blue:"bleu",purple:"violet",orange:"orange"})[color]);
+    assert.equal(visual.label, "Niv. 4");
     assert.match(visual.description, /Fantassin/);
   }
   assert.equal(isoVisual({isoClass: "striker", isoMax: 18}, icons), null);
   const missing = isoVisual({isoClass: "unknown", isoColor: "orange"}, icons);
-  assert.equal(missing.url, null);
-  assert.equal(missing.label, "T4 · orange");
+  assert.equal(missing, null);
 });
 
 test("awakened materials resolve only a matching character/type and safe official image", () => {
@@ -74,7 +72,7 @@ test("awakened materials resolve only a matching character/type and safe officia
 
 test("Evolution loads visuals before renderer and keeps snapshot comparison labels intact", () => {
   const html = read("docs/evolution.html");
-  assert.ok(html.indexOf("evolution-visuals.js?v=3") < html.indexOf("evolution.js?v="));
+  assert.ok(html.indexOf("evolution-visuals.js?v=4") < html.indexOf("evolution.js?v="));
   const source = read("docs/evolution.js");
   assert.match(source, /renderIsoValue\(newValue, card\.isoAfter, change\.newValue\)/);
   assert.match(source, /renderAbilityMaterial\(newValue, change, card, awakenedSlots\)/);

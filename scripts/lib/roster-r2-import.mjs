@@ -273,6 +273,8 @@ export function convertAllianceRosters(alliance,records,priorRows,aliases){
           isoClass:translated.isoExplicitZero?'':translated.isoClass??priorIso.isoClass??'',
           isoColor:translated.isoColor??priorIso.isoColor??''
         };
+        if(translated.isoExplicitZero)next.isoExplicitZero=true;
+        else if(translated.isoClass!==null)delete next.isoExplicitZero;
         if(num(translated.isoClassLevel))next.isoClassLevel=translated.isoClassLevel;
         else if(translated.isoExplicitZero||translated.isoClass!==null)delete next.isoClassLevel;
         iso[ckey]=next;
@@ -283,3 +285,4 @@ export function convertAllianceRosters(alliance,records,priorRows,aliases){
   }
   return rows.sort((a,b)=>a.playerKey.localeCompare(b.playerKey,'fr'));
 }
+
