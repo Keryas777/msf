@@ -110,7 +110,7 @@ function upsertYear(history, year) {
   return record;
 }
 
-function updateCounts(year) {
+export function updateCounts(year) {
   const individual = (year.individualReleases || []).map(x => x.characterId);
   const inTeams = (year.teamEvents || []).flatMap(x => x.newCharacterIds || []);
   const reworked = [
@@ -224,13 +224,24 @@ export function advance(history, previousState, current, timestamp, scheduledEve
   const reworks = [];
   const candidates = [];
   const releasedBefore = existingReleases(history);
+  const pendingReleases = { ...(previousState.pendingReleases || {}) };
+  for (const id of Object.keys(pendingReleases)) if (releasedBefore.has(id)) delete pendingReleases[id];
+  const pendingTeams = { ...(previousState.pendingTeams || {}) };
   for (const [id, now] of Object.entries(current)) {
     const before = old[id];
-    if (now.playable && (!before || !before.playable) && !releasedBefore.has(id) && !scheduledRecruits.has(id)) releases.push(id);
+    // Catalogue presence and combat availability do not establish recruitment.
+    if (now.playable && !releasedBefore.has(id) && !scheduledRecruits.has(id)) {
+      pendingReleases[id] ||= { firstObservedAt: timestamp, status: "awaiting_release_evidence" };
+    }
     if (!now.playable || !before?.playable || !now.fingerprints || !before.fingerprints || scheduledReworks.has(id)) continue;
     const keys = new Set([...Object.keys(now.fingerprints), ...Object.keys(before.fingerprints)]);
     const changed = [...keys].filter(k => now.fingerprints[k] !== before.fingerprints[k]).sort();
     if (!changed.length) continue;
+    if (previousState.deferredReworks?.[id]) {
+      candidates.push({characterId:id, observedAt:timestamp, changedFields:changed,
+        status:"announced_future_rework"});
+      continue;
+    }
     const core = changed.filter(k => CORE.test(k)).length;
     const balance = changed.filter(k => BALANCE.has(k)).length;
     const traitsChanged = JSON.stringify(now.traits) !== JSON.stringify(before.traits);
@@ -265,7 +276,11 @@ export function advance(history, previousState, current, timestamp, scheduledEve
     // One new recruit joining an old faction is not a new team.
     const newFormation = priorMembers.length < 3 && traitAdded.length >= 2;
     const existingTeamOverhaul = memberReworks.length >= 3;
-    if (!newFormation && !existingTeamOverhaul) continue;
+    if (newFormation) {
+      pendingTeams[trait] ||= { firstObservedAt: timestamp, members: [...members].sort(),
+        status: "awaiting_team_evidence" };
+    }
+    if (!existingTeamOverhaul || members.some(id => !releasedBefore.has(id))) continue;
     if (newMembers.some(id => consumedNew.has(id)) || memberReworks.some(id => consumedReworks.has(id))) continue;
     selectedTeams.push({ trait, members: members.sort(), newMembers, memberReworks });
     newMembers.forEach(id => consumedNew.add(id));
@@ -273,6 +288,10 @@ export function advance(history, previousState, current, timestamp, scheduledEve
   }
   const changed = releases.length || reworks.length || candidates.length || selectedTeams.length;
   const nextState = { ...previousState, characters: tracked };
+  if (Object.keys(pendingReleases).length || previousState.pendingReleases) nextState.pendingReleases = pendingReleases;
+  if (Object.keys(pendingTeams).length || previousState.pendingTeams) nextState.pendingTeams = pendingTeams;
+  for (const event of scheduledEvents) if (history.years[event.releaseAt.slice(0,4)]?.teamEvents?.some(
+    item => item.teamId === event.teamEvent.teamId) && event.sourceTrait) delete pendingTeams[event.sourceTrait];
   if (!changed) return { history, state: nextState, summary: { baseline: false, releases, reworks, teams: [], candidates, scheduled } };
   // Only the year of this detection may be extended. Earlier audited years remain unchanged.
   const yearKey = date.slice(0, 4);
@@ -348,3 +367,4 @@ export async function run(now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
   run().catch(error => { console.error(error); process.exitCode = 1; });
 }
+

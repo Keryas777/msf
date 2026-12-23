@@ -50,14 +50,15 @@ test("true transition is observed; false PVE/NPC and already released IDs exclud
   const next = takeSnapshot(sources.catalog, sources.combat);
   const original2025 = JSON.stringify(history.years["2025"]);
   const result = advance(history, state, next, "2026-10-19T08:00:00Z");
-  assert.deepEqual(result.summary.releases, ["Hero100"]);
-  assert.equal(history.years["2026"].individualReleases[0].characterId, "Hero100");
-  assert.equal(history.years["2026"].individualReleases[0].dateConfidence, "unverified");
+  assert.deepEqual(result.summary.releases, []);
+  assert.equal(result.state.pendingReleases.Hero100.status, "awaiting_release_evidence");
+  assert.equal(history.years["2026"].individualReleases.length, 0);
   assert.equal(history.years["2026"].auditedThrough, "2026-10-05");
   assert.equal(JSON.stringify(history.years["2025"]), original2025);
   const again = advance(history, result.state, next, "2026-10-20T08:00:00Z");
   assert.deepEqual(again.summary.releases, []);
-  assert.equal(history.years["2026"].individualReleases.length, 1);
+  assert.equal(history.years["2026"].individualReleases.length, 0);
+  assert.equal(again.state.pendingReleases.Hero100.firstObservedAt, "2026-10-19T08:00:00Z");
 });
 
 test("confirmed historical release is not imported again on new catalog transition", () => {
@@ -85,13 +86,10 @@ test("new coherent team trait creates a single team event and assigns new recrui
   for (let n = 95; n <= 100; n++) sources.combat.Data["Hero" + n].traits.push("AlphaGuard");
   sources.catalog[100].player_Character = true;
   const r = advance(history, state, takeSnapshot(sources.catalog, sources.combat), "2026-10-19T08:00:00Z");
-  assert.deepEqual(r.summary.teams, ["AlphaGuard"]);
-  assert.equal(history.years["2026"].teamEvents.length, 1);
-  const team = history.years["2026"].teamEvents[0];
-  assert.deepEqual(team.newCharacterIds, ["Hero100"]);
-  assert.equal(team.members.length, 6);
-  assert.equal(history.years["2026"].individualReleases.length, 0);
-  assert.equal(history.years["2026"].validation.distinctPlayableReleaseCount, 1);
+  assert.deepEqual(r.summary.teams, []);
+  assert.equal(history.years["2026"].teamEvents.length, 0);
+  assert.equal(r.state.pendingTeams.AlphaGuard.status, "awaiting_team_evidence");
+  assert.ok(r.state.pendingReleases.Hero100);
 });
 
 test("one recruit joining existing faction is not an invented new team", () => {
@@ -103,7 +101,8 @@ test("one recruit joining existing faction is not an invented new team", () => {
   sources.combat.Data.Hero100.traits.push("AlphaGuard");
   const r = advance(history, initial.state, takeSnapshot(sources.catalog, sources.combat), "2026-10-19T08:00:00Z");
   assert.deepEqual(r.summary.teams, []);
-  assert.deepEqual(r.summary.releases, ["Hero100"]);
+  assert.deepEqual(r.summary.releases, []);
+  assert.ok(r.state.pendingReleases.Hero100);
 });
 
 test("fail closed on suspicious catalog shrink and invalid identifiers", () => {
@@ -128,10 +127,10 @@ test("year rollover creates only future partial year", () => {
   const { sources, history, state } = bootstrap();
   sources.catalog[100].player_Character = true;
   const frozen = JSON.stringify(history.years["2026"]);
-  advance(history, state, takeSnapshot(sources.catalog, sources.combat), "2027-01-02T08:00:00Z");
+  const result=advance(history, state, takeSnapshot(sources.catalog, sources.combat), "2027-01-02T08:00:00Z");
   assert.equal(JSON.stringify(history.years["2026"]), frozen);
-  assert.equal(history.years["2027"].status, "partial");
-  assert.equal(history.years["2027"].individualReleases[0].month, "2027-01");
+  assert.equal(history.years["2027"], undefined);
+  assert.equal(result.state.pendingReleases.Hero100.firstObservedAt, "2027-01-02T08:00:00Z");
 });
 
 test("scheduled character already present at baseline is not counted early, then lands once", () => {
@@ -268,4 +267,28 @@ test("A.I. Avengers recruits are recorded exactly once with sourced first availa
       year.individualReleases.some(item => item.characterId === id) ||
       year.teamEvents.some(event => (event.newCharacterIds || []).includes(id))
     )).size);
+});
+
+
+test("late combat data and already tracked missing releases remain pending until evidenced",()=>{
+  const {sources,history,state}=bootstrap();
+  sources.catalog.push({id:"LateHero",player_Character:true});
+  let r=advance(history,state,takeSnapshot(sources.catalog,sources.combat),"2026-10-19T08:00:00Z");
+  assert.equal(r.state.pendingReleases?.LateHero,undefined);
+  sources.combat.Data.LateHero={traits:["Hero"],basic:[]};
+  r=advance(history,r.state,takeSnapshot(sources.catalog,sources.combat),"2026-10-20T08:00:00Z");
+  assert.ok(r.state.pendingReleases.LateHero);
+  const first=r.state.pendingReleases.LateHero.firstObservedAt;
+  const again=advance(history,r.state,takeSnapshot(sources.catalog,sources.combat),"2026-10-21T08:00:00Z");
+  assert.equal(again.state.pendingReleases.LateHero.firstObservedAt,first);
+  assert.equal(history.years["2026"].individualReleases.length,0);
+  assert.ok(again.state.pendingReleases.Hero0);
+});
+
+test("incomplete source retains old fingerprints and does not invent a release",()=>{
+  const {sources,history,state}=bootstrap();
+  delete sources.combat.Data.Hero1;
+  const r=advance(history,state,takeSnapshot(sources.catalog,sources.combat),"2026-10-19T08:00:00Z");
+  assert.deepEqual(r.state.characters.Hero1,state.characters.Hero1);
+  assert.equal(history.years["2026"].individualReleases.length,0);
 });

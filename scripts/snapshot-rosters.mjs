@@ -207,6 +207,9 @@ function normalizePlayerSnapshot(row, canonicalName, playerKey, allianceKey, che
     const value = {};
     copyIfPresent(value, rawIso, 'isoClass');
     copyIfPresent(value, rawIso, 'isoColor');
+    if (Number.isSafeInteger(rawIso.isoClassLevel) && rawIso.isoClassLevel >= 1 && rawIso.isoClassLevel <= 20)
+      value.isoClassLevel = rawIso.isoClassLevel;
+    if (rawIso.isoExplicitZero === true) value.isoExplicitZero = true;
     if (Object.keys(value).length) iso[charKey] = value;
   }
 

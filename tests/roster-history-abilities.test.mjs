@@ -148,3 +148,16 @@ test('decreases and unknown values are not reported as upgrades', () => {
   assert.equal(result.improved, 0);
   assert.equal(result.cards.length, 0);
 });
+
+for (const file of ['scripts/snapshot-rosters.mjs','scripts/build-roster-history.mjs']) {
+  test(file + ': preserves equipped ISO levels independently of maximum',()=>{
+    const normalize=snapshotNormalizer(file);
+    const snapshot=convert(normalize,{chars:{Hero:{power:10,isoMax:18},Empty:{power:1}},
+      iso:{Hero:{isoClass:"raider",isoColor:"purple",isoClassLevel:14},Empty:{isoExplicitZero:true},
+        Invalid:{isoClassLevel:99}}},'2026-12-20');
+    assert.equal(snapshot.iso.hero.isoClassLevel,14);
+    assert.equal(snapshot.chars.hero.isoMax,18);
+    assert.equal(snapshot.iso.empty.isoExplicitZero,true);
+    assert.equal(snapshot.iso.invalid?.isoClassLevel,undefined);
+  });
+}
