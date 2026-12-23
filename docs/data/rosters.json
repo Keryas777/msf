@@ -17977,7 +17977,7 @@
         }
       },
       "deathpool": {
-        "power": 2131556,
+        "power": 2147727,
         "level": 110,
         "gear": 20,
         "isoMax": 14,
@@ -21310,7 +21310,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "raider",
@@ -21319,7 +21320,8 @@
       },
       "lukecage": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "punisher": {
         "isoClass": "raider",
@@ -21338,20 +21340,31 @@
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
+        "isoColor": "",
+        "isoClassLevel": 2
+      },
+      "handsupportheal": {
+        "isoClass": "",
         "isoColor": ""
       },
       "ravagertanktaunt": {
         "isoClass": "skirmisher",
         "isoColor": "blue",
         "isoClassLevel": 8
+      },
+      "handtankstealth": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "wolverine": {
         "isoClass": "striker",
@@ -21370,20 +21383,31 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "ironfist": {
         "isoClass": "healer",
         "isoColor": "orange",
         "isoClassLevel": 17
       },
+      "handdmgbonus": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ravagersupportheal": {
         "isoClass": "striker",
@@ -21422,7 +21446,8 @@
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "nightnurse": {
         "isoClass": "healer",
@@ -21436,7 +21461,8 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "baronmordo": {
         "isoClass": "skirmisher",
@@ -21455,12 +21481,17 @@
       },
       "hydradmgsingle": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "vision": {
         "isoClass": "skirmisher",
         "isoColor": "orange",
         "isoClassLevel": 17
+      },
+      "handcontrolhealblock": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "yondu": {
         "isoClass": "skirmisher",
@@ -21469,7 +21500,8 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "striker",
@@ -21478,15 +21510,18 @@
       },
       "drax": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -21520,11 +21555,13 @@
       },
       "korath": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "wintersoldier": {
         "isoClass": "striker",
@@ -21548,11 +21585,13 @@
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "scientistsupreme": {
         "isoClass": "healer",
@@ -21561,7 +21600,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "warmachine": {
         "isoClass": "raider",
@@ -21570,7 +21610,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "loki": {
         "isoClass": "skirmisher",
@@ -21581,6 +21622,10 @@
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 15
+      },
+      "aimcontrolinfect": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -21599,12 +21644,17 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "minerva": {
         "isoClass": "striker",
         "isoColor": "purple",
         "isoClassLevel": 15
+      },
+      "aimsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "captainamerica": {
         "isoClass": "healer",
@@ -21623,7 +21673,8 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "killmonger": {
         "isoClass": "raider",
@@ -21642,7 +21693,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -21786,7 +21838,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ghostrider": {
         "isoClass": "raider",
@@ -21850,7 +21903,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ultron": {
         "isoClass": "striker",
@@ -21879,7 +21933,8 @@
       },
       "redskull": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
@@ -21978,7 +22033,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ultimus": {
         "isoClass": "raider",
@@ -51651,7 +51707,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "striker",
@@ -51680,15 +51737,18 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "yondu": {
         "isoClass": "striker",
@@ -51697,7 +51757,8 @@
       },
       "merctankdebuff": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "bullseye": {
         "isoClass": "raider",
@@ -51706,7 +51767,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wolverine": {
         "isoClass": "striker",
@@ -51715,19 +51777,23 @@
       },
       "mercdmggeneral": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldsupportstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgdefense": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -51736,7 +51802,8 @@
       },
       "drax": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "skirmisher",
@@ -51745,11 +51812,13 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagertanktaunt": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "jessicajones": {
         "isoClass": "skirmisher",
@@ -51763,7 +51832,8 @@
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -51782,7 +51852,8 @@
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hulk": {
         "isoClass": "healer",
@@ -51791,7 +51862,8 @@
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nightnurse": {
         "isoClass": "healer",
@@ -51810,11 +51882,13 @@
       },
       "korath": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -51828,11 +51902,13 @@
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scarletwitch": {
         "isoClass": "skirmisher",
@@ -51841,15 +51917,18 @@
       },
       "hydradmgaoe": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "msmarvel": {
         "isoClass": "skirmisher",
@@ -51863,11 +51942,13 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handcontrolhealblock": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cable": {
         "isoClass": "striker",
@@ -51891,7 +51972,8 @@
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -51900,11 +51982,13 @@
       },
       "kreecontrolassist": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ronan": {
         "isoClass": "raider",
@@ -51918,7 +52002,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "groot": {
         "isoClass": "healer",
@@ -51932,7 +52017,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "striker",
@@ -51946,11 +52032,13 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scientistsupreme": {
         "isoClass": "raider",
@@ -52019,7 +52107,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "minerva": {
         "isoClass": "healer",
@@ -52028,7 +52117,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thanos": {
         "isoClass": "raider",
@@ -52052,7 +52142,8 @@
       },
       "killmonger": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mbaku": {
         "isoClass": "fortifier",
@@ -52141,7 +52232,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "raider",
@@ -52220,11 +52312,13 @@
       },
       "crystal": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "karnak": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cyclops": {
         "isoClass": "raider",
@@ -52248,7 +52342,8 @@
       },
       "redskull": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
@@ -52347,7 +52442,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghost": {
         "isoClass": "striker",
@@ -320382,9 +320478,9 @@
         }
       },
       "wasp": {
-        "power": 2603885,
+        "power": 2895054,
         "level": 110,
-        "gear": 20,
+        "gear": 21,
         "isoMax": 13,
         "yellowStars": 7,
         "redStars": 7,
@@ -321342,9 +321438,9 @@
         }
       },
       "scientistsupreme": {
-        "power": 2601735,
+        "power": 2881168,
         "level": 110,
-        "gear": 20,
+        "gear": 21,
         "isoMax": 15,
         "yellowStars": 7,
         "redStars": 7,
@@ -323997,9 +324093,9 @@
         }
       },
       "satana": {
-        "power": 3502911,
+        "power": 3641738,
         "level": 110,
-        "gear": 20,
+        "gear": 21,
         "isoMax": 18,
         "yellowStars": 7,
         "redStars": 7,
@@ -401795,6 +401891,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "shieldsupportstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "elektra": {
         "isoClass": "striker",
         "isoColor": "purple",
@@ -401810,6 +401910,10 @@
         "isoColor": "blue",
         "isoClassLevel": 10
       },
+      "handsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "merctankdebuff": {
         "isoClass": "fortifier",
         "isoColor": "blue",
@@ -401822,7 +401926,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "wolverine": {
         "isoClass": "striker",
@@ -401846,12 +401951,17 @@
       },
       "hydradmgsingle": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "gamora": {
         "isoClass": "healer",
         "isoColor": "purple",
         "isoClassLevel": 10
+      },
+      "mercdmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "ironfist": {
         "isoClass": "healer",
@@ -401883,6 +401993,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "kreedmgspeed": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "jessicajones": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
@@ -401900,6 +402014,15 @@
       },
       "hydrasupportheal": {
         "isoClass": "healer",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "handdmgbonus": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "korath": {
+        "isoClass": "",
         "isoColor": ""
       },
       "ravagersupportheal": {
@@ -401919,6 +402042,11 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "handtankstealth": {
+        "isoClass": "",
         "isoColor": ""
       },
       "aimsupportheal": {
@@ -401938,6 +402066,11 @@
       },
       "shieldtankstun": {
         "isoClass": "healer",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "kreesupporthot": {
+        "isoClass": "",
         "isoColor": ""
       },
       "yondu": {
@@ -401949,6 +402082,10 @@
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "kreetankcounter": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "thing": {
         "isoClass": "striker",
@@ -402012,7 +402149,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "baronmordo": {
         "isoClass": "skirmisher",
@@ -402234,6 +402372,10 @@
         "isoColor": "purple",
         "isoClassLevel": 10
       },
+      "kreedmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "loki": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
@@ -402248,6 +402390,10 @@
         "isoClass": "skirmisher",
         "isoColor": "blue",
         "isoClassLevel": 10
+      },
+      "kreecontrolassist": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "scientistsupreme": {
         "isoClass": "healer",
@@ -409532,13 +409678,13 @@
         }
       },
       "cyclopsmighty": {
-        "power": 4325214,
+        "power": 4893504,
         "level": 110,
         "gear": 21,
         "isoMax": 18,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 4,
+        "diamonds": 5,
         "abilities": {
           "basic": 7,
           "special": 7,
@@ -409625,7 +409771,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "striker",
@@ -409634,11 +409781,13 @@
       },
       "lukecage": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "punisher": {
         "isoClass": "raider",
@@ -409707,7 +409856,8 @@
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "drax": {
         "isoClass": "fortifier",
@@ -409716,7 +409866,8 @@
       },
       "mercsupportbuffs": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "bullseye": {
         "isoClass": "striker",
@@ -409725,7 +409876,8 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wolverine": {
         "isoClass": "raider",
@@ -409744,7 +409896,8 @@
       },
       "yondu": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rhino": {
         "isoClass": "striker",
@@ -409753,23 +409906,28 @@
       },
       "hydradmgsingle": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "merctankdebuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hulk": {
         "isoClass": "healer",
@@ -409778,15 +409936,18 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ironman": {
         "isoClass": "skirmisher",
@@ -409800,7 +409961,8 @@
       },
       "kreetankcounter": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "loki": {
         "isoClass": "fortifier",
@@ -409819,7 +409981,8 @@
       },
       "handtankstealth": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ironfist": {
         "isoClass": "healer",
@@ -409848,11 +410011,13 @@
       },
       "ravagertanktaunt": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rescue": {
         "isoClass": "fortifier",
@@ -409861,11 +410026,13 @@
       },
       "mercdmggeneral": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgdefense": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "warmachine": {
         "isoClass": "raider",
@@ -409879,11 +410046,13 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "raider",
@@ -409912,15 +410081,18 @@
       },
       "kreesupporthot": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "korath": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmgsingle": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wasp": {
         "isoClass": "skirmisher",
@@ -409934,7 +410106,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "baronmordo": {
         "isoClass": "skirmisher",
@@ -409943,7 +410116,8 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ronan": {
         "isoClass": "raider",
@@ -409952,7 +410126,8 @@
       },
       "ravagersupportheal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hela": {
         "isoClass": "raider",
@@ -409981,7 +410156,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mrfantastic": {
         "isoClass": "raider",
@@ -410000,7 +410176,8 @@
       },
       "kreecontrolassist": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "heimdall": {
         "isoClass": "fortifier",
@@ -410034,7 +410211,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thor": {
         "isoClass": "striker",
@@ -410053,7 +410231,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "stryfe": {
         "isoClass": "striker",
@@ -410082,7 +410261,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mysterio": {
         "isoClass": "raider",
@@ -410091,7 +410271,8 @@
       },
       "aimsupportheal": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nobu": {
         "isoClass": "skirmisher",
@@ -410110,7 +410291,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -410169,15 +410351,18 @@
       },
       "aimcontrolinfect": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "crystal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "domino": {
         "isoClass": "raider",
@@ -410206,7 +410391,8 @@
       },
       "scream": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cyclops": {
         "isoClass": "raider",
@@ -410235,7 +410421,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cullobsidian": {
         "isoClass": "fortifier",
@@ -410294,7 +410481,8 @@
       },
       "redskull": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "yelena": {
         "isoClass": "striker",
@@ -410313,7 +410501,8 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "phylavell": {
         "isoClass": "striker",
@@ -410367,7 +410556,8 @@
       },
       "antivenom": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackbolt": {
         "isoClass": "raider",
@@ -410476,11 +410666,13 @@
       },
       "scarletspider": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderpunk": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ebonymaw": {
         "isoClass": "skirmisher",
@@ -410504,7 +410696,8 @@
       },
       "tchalla": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "strangesupreme": {
         "isoClass": "raider",
@@ -524600,7 +524793,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "raider",
@@ -524609,7 +524803,8 @@
       },
       "lukecage": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "punisher": {
         "isoClass": "striker",
@@ -524628,11 +524823,13 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "msmarvel": {
         "isoClass": "skirmisher",
@@ -524646,7 +524843,8 @@
       },
       "nebula": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "electro": {
         "isoClass": "raider",
@@ -524700,7 +524898,8 @@
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -524709,7 +524908,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wintersoldier": {
         "isoClass": "striker",
@@ -524738,7 +524938,8 @@
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hulk": {
         "isoClass": "striker",
@@ -524757,19 +524958,23 @@
       },
       "handdmgunbuff": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagersupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hela": {
         "isoClass": "raider",
@@ -524788,7 +524993,8 @@
       },
       "doctorvoodoo": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wong": {
         "isoClass": "healer",
@@ -524822,7 +525028,8 @@
       },
       "killmonger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "heimdall": {
         "isoClass": "raider",
@@ -524841,7 +525048,8 @@
       },
       "vivvision": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vulture": {
         "isoClass": "raider",
@@ -524860,7 +525068,8 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "taskmaster": {
         "isoClass": "skirmisher",
@@ -524874,11 +525083,13 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "strangesupreme": {
         "isoClass": "raider",
@@ -524912,19 +525123,23 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mbaku": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scarletspider": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "drax": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "valkyrie": {
         "isoClass": "striker",
@@ -524948,11 +525163,13 @@
       },
       "merctankdebuff": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "toad": {
         "isoClass": "skirmisher",
@@ -524971,7 +525188,8 @@
       },
       "yondu": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "juggernaut": {
         "isoClass": "fortifier",
@@ -525000,15 +525218,18 @@
       },
       "mistyknight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "emmafrost": {
         "isoClass": "healer",
@@ -525032,11 +525253,13 @@
       },
       "shatterstar": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "okoye": {
         "isoClass": "skirmisher",
@@ -525050,7 +525273,8 @@
       },
       "kreetankcounter": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cable": {
         "isoClass": "striker",
@@ -525059,7 +525283,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghost": {
         "isoClass": "striker",
@@ -525083,11 +525308,13 @@
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "colossus": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "sharoncarter": {
         "isoClass": "striker",
@@ -525106,7 +525333,8 @@
       },
       "captainmarvel": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "namor": {
         "isoClass": "raider",
@@ -525125,15 +525353,18 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mariahill": {
         "isoClass": "striker",
@@ -525172,11 +525403,13 @@
       },
       "spiderpunk": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "corvusglaive": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "beast": {
         "isoClass": "healer",
@@ -525190,7 +525423,8 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "doctorstrange": {
         "isoClass": "raider",
@@ -525199,11 +525433,13 @@
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "warmachine": {
         "isoClass": "raider",
@@ -525227,11 +525463,13 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "yellowjacket": {
         "isoClass": "skirmisher",
@@ -525240,7 +525478,8 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "stryfe": {
         "isoClass": "fortifier",
@@ -525249,11 +525488,13 @@
       },
       "ghostrider": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nicominoru": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "redguardian": {
         "isoClass": "healer",
@@ -525262,7 +525503,8 @@
       },
       "katebishop": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "starlord": {
         "isoClass": "skirmisher",
@@ -525271,7 +525513,8 @@
       },
       "longshot": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cyclops": {
         "isoClass": "raider",
@@ -525290,7 +525533,8 @@
       },
       "multipleman": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "squirrelgirl": {
         "isoClass": "healer",
@@ -525329,7 +525573,8 @@
       },
       "tchalla": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "morbius": {
         "isoClass": "striker",
@@ -525348,15 +525593,18 @@
       },
       "mrsinister": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderwoman": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "bishop": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "coulson": {
         "isoClass": "striker",
@@ -525390,7 +525638,8 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "usagent": {
         "isoClass": "skirmisher",
@@ -525399,15 +525648,18 @@
       },
       "crystal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "redskull": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "doctoroctopus": {
         "isoClass": "healer",
@@ -525436,7 +525688,8 @@
       },
       "absorbingman": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cloak": {
         "isoClass": "skirmisher",
@@ -525450,11 +525703,13 @@
       },
       "iceman": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "abomination": {
         "isoClass": "raider",
@@ -525463,23 +525718,28 @@
       },
       "hulkbuster": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "colleenwing": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shuri": {
         "isoClass": "healer",
@@ -525493,7 +525753,8 @@
       },
       "deathlok": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "janethor": {
         "isoClass": "raider",
@@ -525522,7 +525783,8 @@
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "captainamericaww2": {
         "isoClass": "skirmisher",
@@ -525531,7 +525793,8 @@
       },
       "titania": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "symbiotespiderman": {
         "isoClass": "striker",
@@ -525545,11 +525808,13 @@
       },
       "kreedmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackbolt": {
         "isoClass": "striker",
@@ -525688,11 +525953,13 @@
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "betaraybill": {
         "isoClass": "raider",
@@ -525706,7 +525973,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nova": {
         "isoClass": "skirmisher",
@@ -525720,7 +525988,8 @@
       },
       "moonstone": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "photon": {
         "isoClass": "striker",
@@ -534237,13 +534506,13 @@
         }
       },
       "kreesupporthot": {
-        "power": 53920,
+        "power": 58969,
         "level": 65,
         "gear": 9,
         "isoMax": 3,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 2,
+        "diamonds": 3,
         "abilities": {
           "basic": 5,
           "special": 5,
@@ -539685,7 +539954,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "spiderman": {
         "isoClass": "skirmisher",
@@ -539711,6 +539981,14 @@
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "shieldsupportstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handtankstealth": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -539749,11 +540027,25 @@
       },
       "merctankdebuff": {
         "isoClass": "fortifier",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "handsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "mercdmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "shielddmgdefense": {
+        "isoClass": "",
         "isoColor": ""
       },
       "hydradmgbuff": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "jessicajones": {
         "isoClass": "skirmisher",
@@ -539767,12 +540059,17 @@
       },
       "shieldtankstun": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
         "isoColor": "blue",
         "isoClassLevel": 7
+      },
+      "shielddmgaoe": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "ravagersupportheal": {
         "isoClass": "healer",
@@ -539781,7 +540078,8 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "ronan": {
         "isoClass": "raider",
@@ -539790,29 +540088,45 @@
       },
       "drax": {
         "isoClass": "fortifier",
+        "isoColor": "",
+        "isoClassLevel": 4
+      },
+      "handdmgbonus": {
+        "isoClass": "",
         "isoColor": ""
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ultspiderman": {
         "isoClass": "striker",
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "handcontrolhealblock": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "antman": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "captainmarvel": {
         "isoClass": "striker",
@@ -539826,7 +540140,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "vision": {
         "isoClass": "skirmisher",
@@ -539850,7 +540165,8 @@
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "mystique": {
         "isoClass": "skirmisher",
@@ -539859,6 +540175,11 @@
       },
       "pyro": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 4
+      },
+      "kreecontrolassist": {
+        "isoClass": "",
         "isoColor": ""
       },
       "warmachine": {
@@ -539876,6 +540197,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "kreedmgspeed": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "groot": {
         "isoClass": "healer",
         "isoColor": "purple",
@@ -539888,7 +540213,8 @@
       },
       "hydradmgsingle": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "quake": {
         "isoClass": "raider",
@@ -539905,9 +540231,14 @@
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "aimsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "wintersoldier": {
         "isoClass": "striker",
@@ -539949,6 +540280,10 @@
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "aimtanktaunt": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "carnage": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
@@ -539959,9 +540294,14 @@
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "kreetankcounter": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "venom": {
         "isoClass": "striker",
@@ -539975,12 +540315,21 @@
       },
       "hydratanktaunt": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "daredevil": {
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "aimcontrolinfect": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "kreedmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "blackwidow": {
         "isoClass": "striker",
@@ -539989,12 +540338,17 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "wasp": {
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "aimdmgspeed": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "nobu": {
         "isoClass": "healer",
@@ -540073,7 +540427,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "okoye": {
         "isoClass": "skirmisher",
@@ -540172,7 +540527,8 @@
       },
       "redskull": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "nickfury": {
         "isoClass": "healer",
@@ -540226,7 +540582,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "blob": {
         "isoClass": "striker",
@@ -540295,7 +540652,8 @@
       },
       "scream": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "stature": {
         "isoClass": "fortifier",
@@ -540369,7 +540727,8 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "silversurfer": {
         "isoClass": "striker",
@@ -555222,7 +555581,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "raider",
@@ -555251,19 +555611,23 @@
       },
       "shielddmgaoe": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wolverine": {
         "isoClass": "striker",
@@ -555275,25 +555639,38 @@
         "isoColor": "purple",
         "isoClassLevel": 15
       },
+      "handdmgunbuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "merctankdebuff": {
         "isoClass": "striker",
+        "isoColor": "",
+        "isoClassLevel": 3
+      },
+      "handtankstealth": {
+        "isoClass": "",
         "isoColor": ""
       },
       "hydradmgbuff": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -555305,9 +555682,14 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "handdmgbonus": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "hydradmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "striker",
@@ -555326,7 +555708,8 @@
       },
       "shielddmgdefense": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "drax": {
         "isoClass": "healer",
@@ -555350,7 +555733,8 @@
       },
       "kreetankcounter": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagersupportheal": {
         "isoClass": "fortifier",
@@ -555359,15 +555743,18 @@
       },
       "shieldtankstun": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -555379,9 +555766,14 @@
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "mercdmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thanos": {
         "isoClass": "fortifier",
@@ -555393,17 +555785,24 @@
         "isoColor": "purple",
         "isoClassLevel": 10
       },
+      "handcontrolhealblock": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydratanktaunt": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "striker",
@@ -555412,7 +555811,8 @@
       },
       "kreedmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ronan": {
         "isoClass": "healer",
@@ -555421,11 +555821,13 @@
       },
       "kreecontrolassist": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "nightnurse": {
         "isoClass": "healer",
@@ -555439,7 +555841,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "msmarvel": {
         "isoClass": "skirmisher",
@@ -555498,7 +555901,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "scientistsupreme": {
         "isoClass": "healer",
@@ -555597,7 +556001,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "okoye": {
         "isoClass": "skirmisher",
@@ -555701,7 +556106,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "striker",
@@ -555770,11 +556176,13 @@
       },
       "crystal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "karnak": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "phoenix": {
         "isoClass": "striker",
@@ -555803,7 +556211,8 @@
       },
       "redskull": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
@@ -638632,7 +639041,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "raider",
@@ -638641,7 +639051,8 @@
       },
       "lukecage": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "punisher": {
         "isoClass": "raider",
@@ -638660,7 +639071,8 @@
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "crossbones": {
         "isoClass": "fortifier",
@@ -638669,7 +639081,8 @@
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -638688,7 +639101,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "striker",
@@ -638707,7 +639121,8 @@
       },
       "drax": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wolverine": {
         "isoClass": "striker",
@@ -638746,7 +639161,8 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "jessicajones": {
         "isoClass": "skirmisher",
@@ -638760,7 +639176,8 @@
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hawkeye": {
         "isoClass": "raider",
@@ -638769,7 +639186,8 @@
       },
       "shielddmgdefense": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rhino": {
         "isoClass": "fortifier",
@@ -638783,7 +639201,8 @@
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thing": {
         "isoClass": "raider",
@@ -638827,7 +639246,8 @@
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mysterio": {
         "isoClass": "skirmisher",
@@ -638856,7 +639276,8 @@
       },
       "merctankdebuff": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scarletwitch": {
         "isoClass": "raider",
@@ -638940,7 +639361,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cable": {
         "isoClass": "striker",
@@ -638949,11 +639371,13 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "humantorch": {
         "isoClass": "striker",
@@ -638992,15 +639416,18 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "negasonic": {
         "isoClass": "raider",
@@ -639024,11 +639451,13 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cullobsidian": {
         "isoClass": "striker",
@@ -639077,7 +639506,8 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -639086,11 +639516,13 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "invisiblewoman": {
         "isoClass": "striker",
@@ -639109,7 +639541,8 @@
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blob": {
         "isoClass": "striker",
@@ -639118,7 +639551,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
@@ -639127,7 +639561,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wasp": {
         "isoClass": "raider",
@@ -639151,11 +639586,13 @@
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmggeneral": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "symbiotespiderman": {
         "isoClass": "raider",
@@ -639164,7 +639601,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "beast": {
         "isoClass": "healer",
@@ -639173,7 +639611,8 @@
       },
       "crystal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "doctorstrange": {
         "isoClass": "raider",
@@ -639192,7 +639631,8 @@
       },
       "mbaku": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "swarm": {
         "isoClass": "striker",
@@ -639201,11 +639641,13 @@
       },
       "redskull": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shuri": {
         "isoClass": "skirmisher",
@@ -639219,7 +639661,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "electro": {
         "isoClass": "raider",
@@ -639258,7 +639701,8 @@
       },
       "stature": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -639372,11 +639816,13 @@
       },
       "colleenwing": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mistyknight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "phylavell": {
         "isoClass": "striker",
@@ -639470,7 +639916,8 @@
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostspider": {
         "isoClass": "raider",
@@ -639674,7 +640121,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "darkbeast": {
         "isoClass": "skirmisher",
@@ -639763,11 +640211,13 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "firestar": {
         "isoClass": "raider",
@@ -874949,7 +875399,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "spiderman": {
         "isoClass": "raider",
@@ -874971,6 +875422,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "shielddmgaoe": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "elektra": {
         "isoClass": "striker",
         "isoColor": "purple",
@@ -874978,7 +875433,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "bullseye": {
         "isoClass": "striker",
@@ -874990,14 +875446,23 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "handdmgbonus": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "antman": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 13
+      },
+      "handsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "wolverine": {
         "isoClass": "striker",
@@ -875009,29 +875474,70 @@
         "isoColor": "blue",
         "isoClassLevel": 8
       },
+      "shieldsupportstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "ravagersupportheal": {
         "isoClass": "healer",
         "isoColor": "blue",
         "isoClassLevel": 9
       },
+      "hydratanktaunt": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handtankstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "shielddmgdefense": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "groot": {
         "isoClass": "healer",
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "hydrasupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "jessicajones": {
         "isoClass": "striker",
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "hydradmgbuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "mercdmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "daredevil": {
         "isoClass": "raider",
         "isoColor": "orange",
         "isoClassLevel": 15
+      },
+      "kreesupporthot": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "merctankdebuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "yondu": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "quake": {
         "isoClass": "raider",
@@ -875053,6 +875559,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "aimtanktaunt": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "deadpool": {
         "isoClass": "raider",
         "isoColor": "orange",
@@ -875068,6 +875578,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "kreedmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "baronmordo": {
         "isoClass": "striker",
         "isoColor": "purple",
@@ -875080,7 +875594,8 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -875104,6 +875619,11 @@
       },
       "nightnurse": {
         "isoClass": "healer",
+        "isoColor": "",
+        "isoClassLevel": 4
+      },
+      "shieldtankstun": {
+        "isoClass": "",
         "isoColor": ""
       },
       "loki": {
@@ -875126,6 +875646,18 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "kreetankcounter": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "korath": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "drax": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "thanos": {
         "isoClass": "raider",
         "isoColor": "orange",
@@ -875136,8 +875668,33 @@
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "kreecontrolassist": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "aimsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "mercsupportbuffs": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "hydradmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handcontrolhealblock": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
+        "isoColor": "",
+        "isoClassLevel": 2
+      },
+      "kreedmgspeed": {
+        "isoClass": "",
         "isoColor": ""
       },
       "ultspiderman": {
@@ -875162,12 +875719,25 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "storm": {
         "isoClass": "raider",
         "isoColor": "orange",
         "isoClassLevel": 15
+      },
+      "aimcontrolinfect": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "aimdmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "wasp": {
         "isoClass": "raider",
@@ -875216,15 +875786,18 @@
       },
       "killmonger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mbaku": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "thor": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ironman": {
         "isoClass": "raider",
@@ -875233,7 +875806,8 @@
       },
       "okoye": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "nickfury": {
         "isoClass": "healer",
@@ -875280,6 +875854,10 @@
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "aimdmgspeed": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "scientistsupreme": {
         "isoClass": "healer",
         "isoColor": "purple",
@@ -875287,7 +875865,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "mrfantastic": {
         "isoClass": "raider",
@@ -875341,11 +875920,13 @@
       },
       "heimdall": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "sif": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ghostrider": {
         "isoClass": "striker",
@@ -875359,7 +875940,8 @@
       },
       "colossus": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cyclops": {
         "isoClass": "raider",
@@ -875388,11 +875970,13 @@
       },
       "karnak": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "crystal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "redskull": {
         "isoClass": "striker",
@@ -875506,7 +876090,8 @@
       },
       "stature": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "yellowjacket": {
         "isoClass": "skirmisher",
@@ -875550,7 +876135,8 @@
       },
       "multipleman": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "redguardian": {
         "isoClass": "healer",
@@ -875702,9 +876288,14 @@
         "isoColor": "blue",
         "isoClassLevel": 8
       },
+      "tchalla": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "doctorvoodoo": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "morbius": {
         "isoClass": "striker",
@@ -875808,7 +876399,8 @@
       },
       "katebishop": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "rogue": {
         "isoClass": "striker",
@@ -875842,7 +876434,8 @@
       },
       "nakia": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "blackpantherbc": {
         "isoClass": "striker",
@@ -875868,6 +876461,10 @@
         "isoClass": "healer",
         "isoColor": "purple",
         "isoClassLevel": 13
+      },
+      "mantis": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "agentvenom": {
         "isoClass": "raider",
@@ -905353,7 +905950,8 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgaoe": {
         "isoClass": "raider",
@@ -905367,7 +905965,8 @@
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wolverine": {
         "isoClass": "striker",
@@ -905376,11 +905975,13 @@
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagersupportheal": {
         "isoClass": "healer",
@@ -905399,11 +906000,13 @@
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "drax": {
         "isoClass": "fortifier",
@@ -905417,7 +906020,8 @@
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "striker",
@@ -905451,7 +906055,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -905460,7 +906065,8 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
@@ -905474,11 +906080,13 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -905492,11 +906100,13 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scarletwitch": {
         "isoClass": "healer",
@@ -905525,7 +906135,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
@@ -905539,7 +906150,8 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -905548,7 +906160,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "baronmordo": {
         "isoClass": "skirmisher",
@@ -905557,19 +906170,23 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -905593,11 +906210,13 @@
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "storm": {
         "isoClass": "raider",
@@ -905611,7 +906230,8 @@
       },
       "nobu": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cable": {
         "isoClass": "striker",
@@ -905620,7 +906240,8 @@
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "doctorstrange": {
         "isoClass": "healer",
@@ -905679,11 +906300,13 @@
       },
       "sabretooth": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thor": {
         "isoClass": "striker",
@@ -905692,7 +906315,8 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ultspiderman": {
         "isoClass": "striker",
@@ -905706,7 +906330,8 @@
       },
       "ultgreengoblin": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ironman": {
         "isoClass": "raider",
@@ -905720,7 +906345,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "carnage": {
         "isoClass": "skirmisher",
@@ -905739,7 +906365,8 @@
       },
       "killmonger": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "magneto": {
         "isoClass": "raider",
@@ -905748,11 +906375,13 @@
       },
       "mbaku": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "okoye": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "falcon": {
         "isoClass": "raider",
@@ -905841,7 +906470,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "striker",
@@ -905880,7 +906510,8 @@
       },
       "heimdall": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "sif": {
         "isoClass": "fortifier",
@@ -906034,7 +906665,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "yellowjacket": {
         "isoClass": "skirmisher",
@@ -906158,7 +906790,8 @@
       },
       "valkyrie": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "morganlefay": {
         "isoClass": "striker",
@@ -906312,7 +906945,8 @@
       },
       "spiderwoman": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman2099": {
         "isoClass": "raider",
@@ -1023972,10 +1024606,10 @@
         }
       },
       "x23": {
-        "power": 3537964,
+        "power": 3678741,
         "level": 110,
         "gear": 20,
-        "isoMax": 15,
+        "isoMax": 16,
         "yellowStars": 7,
         "redStars": 7,
         "diamonds": 5,
@@ -1025007,10 +1025641,10 @@
         }
       },
       "rogue": {
-        "power": 3894607,
+        "power": 4045522,
         "level": 110,
         "gear": 20,
-        "isoMax": 15,
+        "isoMax": 16,
         "yellowStars": 7,
         "redStars": 7,
         "diamonds": 5,
@@ -1027767,10 +1028401,10 @@
         }
       },
       "kazar": {
-        "power": 2108684,
+        "power": 2270173,
         "level": 110,
         "gear": 21,
-        "isoMax": 15,
+        "isoMax": 16,
         "yellowStars": 6,
         "redStars": 6,
         "diamonds": 0,
@@ -1027782,10 +1028416,10 @@
         }
       },
       "cyclopsmighty": {
-        "power": 2992395,
+        "power": 3281878,
         "level": 110,
         "gear": 21,
-        "isoMax": 15,
+        "isoMax": 17,
         "yellowStars": 7,
         "redStars": 7,
         "diamonds": 2,
@@ -1027812,10 +1028446,10 @@
         }
       },
       "sauron": {
-        "power": 2045696,
+        "power": 2355451,
         "level": 110,
-        "gear": 20,
-        "isoMax": 15,
+        "gear": 21,
+        "isoMax": 17,
         "yellowStars": 5,
         "redStars": 5,
         "diamonds": 0,
@@ -1027935,11 +1028569,13 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
@@ -1027948,7 +1028584,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "captainamerica": {
         "isoClass": "healer",
@@ -1027982,11 +1028619,13 @@
       },
       "hydradmgbuff": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "hydradmgsingle": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "drax": {
         "isoClass": "fortifier",
@@ -1027995,11 +1028634,13 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "gamora": {
         "isoClass": "striker",
@@ -1028013,11 +1028654,13 @@
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ravagerdmgaoe": {
         "isoClass": "skirmisher",
@@ -1028026,7 +1028669,8 @@
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "hulk": {
         "isoClass": "striker",
@@ -1028035,15 +1028679,18 @@
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "nightnurse": {
         "isoClass": "healer",
@@ -1028072,7 +1028719,8 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -1028086,7 +1028734,8 @@
       },
       "kreecontrolassist": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "yondu": {
         "isoClass": "striker",
@@ -1028095,11 +1028744,13 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ravagersupportheal": {
         "isoClass": "healer",
@@ -1028123,7 +1028774,8 @@
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "thor": {
         "isoClass": "striker",
@@ -1028137,7 +1028789,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "deadpool": {
         "isoClass": "raider",
@@ -1028146,23 +1028799,28 @@
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "aimcontrolinfect": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "scarletwitch": {
         "isoClass": "skirmisher",
@@ -1028201,7 +1028859,8 @@
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "doctorstrange": {
         "isoClass": "raider",
@@ -1028230,7 +1028889,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -1028479,7 +1029139,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "ultron": {
         "isoClass": "striker",
@@ -1028549,7 +1029210,7 @@
       "x23": {
         "isoClass": "striker",
         "isoColor": "orange",
-        "isoClassLevel": 15
+        "isoClassLevel": 16
       },
       "cyclops": {
         "isoClass": "raider",
@@ -1028894,7 +1029555,7 @@
       "rogue": {
         "isoClass": "striker",
         "isoColor": "orange",
-        "isoClassLevel": 15
+        "isoClassLevel": 16
       },
       "janethor": {
         "isoClass": "skirmisher",
@@ -1029814,12 +1030475,12 @@
       "kazar": {
         "isoClass": "healer",
         "isoColor": "orange",
-        "isoClassLevel": 15
+        "isoClassLevel": 16
       },
       "cyclopsmighty": {
         "isoClass": "raider",
         "isoColor": "orange",
-        "isoClassLevel": 15
+        "isoClassLevel": 17
       },
       "destroyer": {
         "isoClass": "striker",
@@ -1029829,7 +1030490,7 @@
       "sauron": {
         "isoClass": "striker",
         "isoColor": "orange",
-        "isoClassLevel": 15
+        "isoClassLevel": 17
       },
       "annihilus": {
         "isoClass": "raider",
@@ -1035791,7 +1036452,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "spiderman": {
         "isoClass": "raider",
@@ -1035818,9 +1036480,14 @@
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "shielddmgaoe": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "shocker": {
         "isoClass": "raider",
@@ -1035839,7 +1036506,8 @@
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -1035858,6 +1036526,19 @@
       },
       "kreecontrolassist": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 3
+      },
+      "handsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handdmgbonus": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
         "isoColor": ""
       },
       "scarletwitch": {
@@ -1035885,10 +1036566,26 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "shieldsupportstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "hydratanktaunt": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "shieldtankstun": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "msmarvel": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "redskull": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "quake": {
         "isoClass": "skirmisher",
@@ -1035899,6 +1036596,10 @@
         "isoClass": "striker",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "handcontrolhealblock": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "americachavez": {
         "isoClass": "striker",
@@ -1035927,15 +1036628,22 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "drax": {
         "isoClass": "fortifier",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "shielddmgdefense": {
+        "isoClass": "",
         "isoColor": ""
       },
       "mercdmggeneral": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hela": {
         "isoClass": "skirmisher",
@@ -1035957,9 +1036665,14 @@
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "yondu": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "merctankdebuff": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wasp": {
         "isoClass": "raider",
@@ -1035983,7 +1036696,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "electro": {
         "isoClass": "raider",
@@ -1036002,7 +1036716,8 @@
       },
       "sif": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "loki": {
         "isoClass": "skirmisher",
@@ -1036016,12 +1036731,17 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "taskmaster": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "handtankstealth": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "x23": {
         "isoClass": "striker",
@@ -1036030,7 +1036750,8 @@
       },
       "heimdall": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "stryfe": {
         "isoClass": "fortifier",
@@ -1036039,7 +1036760,8 @@
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "mysterio": {
         "isoClass": "striker",
@@ -1036078,16 +1036800,22 @@
       },
       "shatterstar": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "minerva": {
         "isoClass": "healer",
         "isoColor": "orange",
         "isoClassLevel": 15
+      },
+      "aimsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "sabretooth": {
         "isoClass": "raider",
@@ -1036104,19 +1036832,36 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "mbaku": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "mrsinister": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "pyro": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "aimtanktaunt": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "rescue": {
         "isoClass": "fortifier",
         "isoColor": "purple",
         "isoClassLevel": 10
+      },
+      "korath": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "killmonger": {
         "isoClass": "striker",
@@ -1036125,7 +1036870,8 @@
       },
       "corvusglaive": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -1036136,6 +1036882,10 @@
         "isoClass": "raider",
         "isoColor": "blue",
         "isoClassLevel": 8
+      },
+      "hydrasupportheal": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -1036152,9 +1036902,14 @@
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "stature": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "hydradmgsingle": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vulture": {
         "isoClass": "raider",
@@ -1036168,7 +1036923,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "yoyo": {
         "isoClass": "raider",
@@ -1036197,6 +1036953,11 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
+        "isoColor": "",
+        "isoClassLevel": 4
+      },
+      "graviton": {
+        "isoClass": "",
         "isoColor": ""
       },
       "phylavell": {
@@ -1036211,7 +1036972,8 @@
       },
       "scream": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mistyknight": {
         "isoClass": "skirmisher",
@@ -1036220,7 +1036982,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "kittypryde": {
         "isoClass": "skirmisher",
@@ -1036229,7 +1036992,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "captainmarvel": {
         "isoClass": "striker",
@@ -1036255,6 +1037019,10 @@
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 13
+      },
+      "aimcontrolinfect": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "colleenwing": {
         "isoClass": "striker",
@@ -1036293,15 +1037061,18 @@
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmgsingle": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "doctorstrange": {
         "isoClass": "skirmisher",
@@ -1036323,6 +1037094,10 @@
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "aimdmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "nobu": {
         "isoClass": "striker",
         "isoColor": "purple",
@@ -1036335,7 +1037110,8 @@
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "sharoncarter": {
         "isoClass": "striker",
@@ -1036354,7 +1037130,8 @@
       },
       "ghostrider": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "yellowjacket": {
         "isoClass": "skirmisher",
@@ -1036363,7 +1037140,8 @@
       },
       "longshot": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "silversurfer": {
         "isoClass": "skirmisher",
@@ -1036405,6 +1037183,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "crystal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "bishop": {
         "isoClass": "striker",
         "isoColor": "blue",
@@ -1036425,10 +1037207,18 @@
         "isoColor": "orange",
         "isoClassLevel": 16
       },
+      "colossus": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "deathpool": {
         "isoClass": "striker",
         "isoColor": "purple",
         "isoClassLevel": 13
+      },
+      "whitetiger": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "magneto": {
         "isoClass": "raider",
@@ -1036452,7 +1037242,8 @@
       },
       "multipleman": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cloak": {
         "isoClass": "skirmisher",
@@ -1036554,6 +1037345,14 @@
         "isoColor": "blue",
         "isoClassLevel": 8
       },
+      "echo": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "katebishop": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "omegared": {
         "isoClass": "striker",
         "isoColor": "orange",
@@ -1036561,7 +1037360,8 @@
       },
       "doctorvoodoo": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "doom": {
         "isoClass": "striker",
@@ -1036640,7 +1037440,8 @@
       },
       "janethor": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "valkyrie": {
         "isoClass": "raider",
@@ -1036749,11 +1037550,13 @@
       },
       "absorbingman": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "titania": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kangtheconqueror": {
         "isoClass": "striker",
@@ -1583535,7 +1584338,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "striker",
@@ -1583564,6 +1584368,11 @@
       },
       "shielddmgdefense": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "handsupportheal": {
+        "isoClass": "",
         "isoColor": ""
       },
       "mercdmggeneral": {
@@ -1583583,11 +1584392,13 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -1583596,19 +1584407,27 @@
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "shielddmgaoe": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "handdmgbonus": {
+        "isoClass": "",
         "isoColor": ""
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
@@ -1583617,16 +1584436,22 @@
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "merctankdebuff": {
         "isoClass": "fortifier",
         "isoColor": "blue",
         "isoClassLevel": 8
+      },
+      "handtankstealth": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -1583635,19 +1584460,31 @@
       },
       "ravagersupportheal": {
         "isoClass": "healer",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
         "isoColor": ""
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "shieldtankstun": {
         "isoClass": "striker",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "handcontrolhealblock": {
+        "isoClass": "",
         "isoColor": ""
       },
       "drax": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "quake": {
         "isoClass": "raider",
@@ -1583666,7 +1584503,8 @@
       },
       "kreetankcounter": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "ronan": {
         "isoClass": "healer",
@@ -1583680,6 +1584518,11 @@
       },
       "hydradmgaoe": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 1
+      },
+      "aimsupportheal": {
+        "isoClass": "",
         "isoColor": ""
       },
       "mercsupportbuffs": {
@@ -1583689,7 +1584532,8 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "wintersoldier": {
         "isoClass": "striker",
@@ -1583698,11 +1584542,13 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "yondu": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "raider",
@@ -1583711,15 +1584557,18 @@
       },
       "kreedmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "hydratanktaunt": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "jessicajones": {
         "isoClass": "skirmisher",
@@ -1583738,7 +1584587,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "ironfist": {
         "isoClass": "healer",
@@ -1583747,7 +1584597,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -1583786,7 +1584637,8 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "scientistsupreme": {
         "isoClass": "healer",
@@ -1583810,7 +1584662,8 @@
       },
       "mystique": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "blackpanther": {
         "isoClass": "raider",
@@ -1583864,7 +1584717,8 @@
       },
       "mantis": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "psylocke": {
         "isoClass": "raider",
@@ -1583938,7 +1584792,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "juggernaut": {
         "isoClass": "fortifier",
@@ -1583947,7 +1584802,8 @@
       },
       "mbaku": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "carnage": {
         "isoClass": "skirmisher",
@@ -1583956,7 +1584812,8 @@
       },
       "killmonger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ghostrider": {
         "isoClass": "striker",
@@ -1584040,11 +1584897,13 @@
       },
       "crystal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "yoyo": {
         "isoClass": "skirmisher",
@@ -1584083,7 +1584942,8 @@
       },
       "redskull": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
@@ -1584197,7 +1585057,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "ghost": {
         "isoClass": "striker",
@@ -1584256,7 +1585117,8 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "moonknight": {
         "isoClass": "raider",
@@ -1584410,7 +1585272,8 @@
       },
       "katebishop": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "morbius": {
         "isoClass": "striker",
@@ -1606353,7 +1607216,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "raider",
@@ -1606382,7 +1607246,8 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "merctankdebuff": {
         "isoClass": "healer",
@@ -1606391,7 +1607256,8 @@
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
@@ -1606405,7 +1607271,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -1606414,11 +1607281,13 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgdefense": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagersupportheal": {
         "isoClass": "healer",
@@ -1606432,7 +1607301,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ironfist": {
         "isoClass": "healer",
@@ -1606461,11 +1607331,13 @@
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "daredevil": {
         "isoClass": "raider",
@@ -1606474,7 +1607346,8 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "jessicajones": {
         "isoClass": "skirmisher",
@@ -1606498,15 +1607371,18 @@
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -1606515,15 +1607391,18 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "quake": {
         "isoClass": "raider",
@@ -1606542,7 +1607421,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "storm": {
         "isoClass": "raider",
@@ -1606556,15 +1607436,18 @@
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -1606593,7 +1607476,8 @@
       },
       "korath": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
@@ -1606617,7 +1607501,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thanos": {
         "isoClass": "fortifier",
@@ -1606631,7 +1607516,8 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -1606650,7 +1607536,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nobu": {
         "isoClass": "healer",
@@ -1606679,7 +1607566,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "warmachine": {
         "isoClass": "raider",
@@ -1606693,7 +1607581,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -1606717,11 +1607606,13 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "killmonger": {
         "isoClass": "raider",
@@ -1606745,7 +1607636,8 @@
       },
       "mbaku": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackwidow": {
         "isoClass": "striker",
@@ -1606764,7 +1607656,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rescue": {
         "isoClass": "healer",
@@ -1606863,7 +1607756,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "striker",
@@ -1606922,7 +1607816,8 @@
       },
       "crystal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "yoyo": {
         "isoClass": "skirmisher",
@@ -1606931,7 +1607826,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cyclops": {
         "isoClass": "raider",
@@ -1607070,7 +1607966,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shatterstar": {
         "isoClass": "raider",
@@ -1796408,12 +1797305,12 @@
         }
       },
       "modok": {
-        "power": 1267116,
+        "power": 1438010,
         "level": 110,
         "gear": 20,
         "isoMax": 14,
-        "yellowStars": 3,
-        "redStars": 3,
+        "yellowStars": 4,
+        "redStars": 4,
         "diamonds": 0,
         "abilities": {
           "basic": 6,
@@ -1796441,7 +1797338,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "spiderman": {
         "isoClass": "striker",
@@ -1796475,15 +1797373,18 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "merctankdebuff": {
         "isoClass": "healer",
@@ -1796492,6 +1797393,11 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "ravagertanktaunt": {
+        "isoClass": "",
         "isoColor": ""
       },
       "wolverine": {
@@ -1796511,7 +1797417,8 @@
       },
       "yondu": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "jessicajones": {
         "isoClass": "skirmisher",
@@ -1796520,31 +1797427,38 @@
       },
       "drax": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "shieldtankstun": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "quake": {
         "isoClass": "skirmisher",
@@ -1796553,7 +1797467,8 @@
       },
       "shielddmgdefense": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "striker",
@@ -1796562,7 +1797477,8 @@
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hulk": {
         "isoClass": "striker",
@@ -1796571,7 +1797487,8 @@
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "hawkeye": {
         "isoClass": "raider",
@@ -1796580,15 +1797497,22 @@
       },
       "kreetankcounter": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "hydratanktaunt": {
         "isoClass": "striker",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "handtankstealth": {
+        "isoClass": "",
         "isoColor": ""
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -1796597,11 +1797521,13 @@
       },
       "ravagersupportheal": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cable": {
         "isoClass": "raider",
@@ -1796610,15 +1797536,18 @@
       },
       "kreedmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "ronan": {
         "isoClass": "skirmisher",
@@ -1796627,7 +1797556,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -1796638,6 +1797568,10 @@
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "kreesupporthot": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "deadpool": {
         "isoClass": "striker",
@@ -1796651,12 +1797585,17 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "baronmordo": {
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "kreecontrolassist": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "ironfist": {
         "isoClass": "healer",
@@ -1796690,7 +1797629,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "venom": {
         "isoClass": "striker",
@@ -1796704,7 +1797644,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "daredevil": {
         "isoClass": "raider",
@@ -1796728,7 +1797669,8 @@
       },
       "pyro": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "aimtanktaunt": {
         "isoClass": "skirmisher",
@@ -1796742,7 +1797684,8 @@
       },
       "mystique": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "wasp": {
         "isoClass": "raider",
@@ -1796811,7 +1797754,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "starlord": {
         "isoClass": "skirmisher",
@@ -1796940,7 +1797884,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "invisiblewoman": {
         "isoClass": "fortifier",
@@ -1797004,11 +1797949,13 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "crystal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "symbiotespiderman": {
         "isoClass": "striker",
@@ -1797027,7 +1797974,8 @@
       },
       "redskull": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "proximamidnight": {
         "isoClass": "striker",
@@ -1797116,7 +1798064,8 @@
       },
       "stature": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghost": {
         "isoClass": "striker",
@@ -1797320,7 +1798269,8 @@
       },
       "tchalla": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "echo": {
         "isoClass": "striker",
@@ -1808578,9 +1809528,9 @@
         }
       },
       "silversurfer": {
-        "power": 1358183,
-        "level": 105,
-        "gear": 19,
+        "power": 1969006,
+        "level": 110,
+        "gear": 20,
         "isoMax": 13,
         "yellowStars": 7,
         "redStars": 7,
@@ -1809973,9 +1810923,9 @@
         }
       },
       "tigra": {
-        "power": 3546853,
+        "power": 4004838,
         "level": 110,
-        "gear": 20,
+        "gear": 21,
         "isoMax": 15,
         "yellowStars": 7,
         "redStars": 7,
@@ -1810633,9 +1811583,9 @@
         }
       },
       "manthing": {
-        "power": 1284784,
-        "level": 105,
-        "gear": 19,
+        "power": 1861285,
+        "level": 110,
+        "gear": 20,
         "isoMax": 13,
         "yellowStars": 7,
         "redStars": 7,
@@ -1812151,11 +1813101,13 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "handcontrolhealblock": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "hydradmgaoe": {
         "isoClass": "raider",
@@ -1812239,7 +1813191,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgsingle": {
         "isoClass": "striker",
@@ -1812286,6 +1813239,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "mercdmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "shielddmgdefense": {
         "isoClass": "raider",
         "isoColor": "blue",
@@ -1812306,6 +1813263,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "aimsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "ravagertanktaunt": {
         "isoClass": "skirmisher",
         "isoColor": "blue",
@@ -1812321,6 +1813282,10 @@
         "isoColor": "blue",
         "isoClassLevel": 10
       },
+      "kreecontrolassist": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "shieldtankstun": {
         "isoClass": "striker",
         "isoColor": "blue",
@@ -1812330,6 +1813295,14 @@
         "isoClass": "raider",
         "isoColor": "purple",
         "isoClassLevel": 13
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "kreetankcounter": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "scarletwitch": {
         "isoClass": "skirmisher",
@@ -1812341,10 +1813314,22 @@
         "isoColor": "blue",
         "isoClassLevel": 10
       },
+      "kreesupporthot": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "msmarvel": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
         "isoClassLevel": 14
+      },
+      "kreedmgspeed": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "kreedmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -1812363,7 +1813348,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "venom": {
         "isoClass": "striker",
@@ -1812372,7 +1813358,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "storm": {
         "isoClass": "raider",
@@ -1812424,6 +1813411,10 @@
         "isoColor": "purple",
         "isoClassLevel": 15
       },
+      "aimcontrolinfect": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "ultspiderman": {
         "isoClass": "striker",
         "isoColor": "purple",
@@ -1812456,7 +1813447,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "warmachine": {
         "isoClass": "raider",
@@ -1850439,7 +1851431,8 @@
       },
       "hydradmgsingle": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgaoe": {
         "isoClass": "raider",
@@ -1850498,7 +1851491,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "raider",
@@ -1850522,7 +1851516,8 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nightnurse": {
         "isoClass": "healer",
@@ -1850546,11 +1851541,13 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -1850559,19 +1851556,23 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgoffense": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgspeed": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreecontrolassist": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagersupportheal": {
         "isoClass": "healer",
@@ -1850580,11 +1851581,13 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
@@ -1850613,7 +1851616,8 @@
       },
       "mercdmgsingle": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handtankstealth": {
         "isoClass": "fortifier",
@@ -1850647,7 +1851651,8 @@
       },
       "kreesupporthot": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "sabretooth": {
         "isoClass": "raider",
@@ -1850721,11 +1851726,13 @@
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mystique": {
         "isoClass": "raider",
@@ -1851094,7 +1852101,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghost": {
         "isoClass": "skirmisher",
@@ -1952342,13 +1953350,13 @@
         }
       },
       "hydradmgsingle": {
-        "power": 42193,
+        "power": 45410,
         "level": 50,
         "gear": 9,
         "isoMax": 5,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 1,
+        "diamonds": 2,
         "abilities": {
           "basic": 5,
           "special": 5,
@@ -1952612,12 +1953620,12 @@
         }
       },
       "kreedmgspeed": {
-        "power": 91443,
+        "power": 100288,
         "level": 72,
         "gear": 12,
         "yellowStars": 7,
         "redStars": 7,
-        "diamonds": 2,
+        "diamonds": 3,
         "abilities": {
           "basic": 6,
           "special": 6,
@@ -1958012,10 +1959020,22 @@
         "isoColor": "orange",
         "isoClassLevel": 15
       },
+      "shieldsupportstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "handdmgunbuff": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "venom": {
         "isoClass": "striker",
         "isoColor": "orange",
         "isoClassLevel": 15
+      },
+      "handdmgbonus": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "wolverine": {
         "isoClass": "striker",
@@ -1958032,6 +1959052,10 @@
         "isoColor": "blue",
         "isoClassLevel": 8
       },
+      "handtankstealth": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "jessicajones": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
@@ -1958044,7 +1959068,8 @@
       },
       "ravagerdmgaoe": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ironfist": {
         "isoClass": "healer",
@@ -1958053,7 +1959078,8 @@
       },
       "hydradmgsingle": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -1958077,7 +1959103,8 @@
       },
       "merctankdebuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "captainmarvel": {
         "isoClass": "striker",
@@ -1958089,6 +1959116,10 @@
         "isoColor": "purple",
         "isoClassLevel": 14
       },
+      "handcontrolhealblock": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "antman": {
         "isoClass": "skirmisher",
         "isoColor": "purple",
@@ -1958096,7 +1959127,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nightnurse": {
         "isoClass": "healer",
@@ -1958105,7 +1959137,8 @@
       },
       "mercdmggeneral": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "loki": {
         "isoClass": "skirmisher",
@@ -1958124,7 +1959157,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "quake": {
         "isoClass": "raider",
@@ -1958151,6 +1959185,10 @@
         "isoColor": "purple",
         "isoClassLevel": 13
       },
+      "shielddmgaoe": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "thanos": {
         "isoClass": "raider",
         "isoColor": "purple",
@@ -1958168,7 +1959206,8 @@
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "deadpool": {
         "isoClass": "raider",
@@ -1958190,8 +1959229,17 @@
         "isoColor": "blue",
         "isoClassLevel": 5
       },
+      "kreecontrolassist": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "kreesupporthot": {
         "isoClass": "raider",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "kreetankcounter": {
+        "isoClass": "",
         "isoColor": ""
       },
       "mystique": {
@@ -1958214,6 +1959262,14 @@
         "isoColor": "blue",
         "isoClassLevel": 9
       },
+      "kreedmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "mercsupportbuffs": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "bullseye": {
         "isoClass": "striker",
         "isoColor": "purple",
@@ -1958221,6 +1959277,11 @@
       },
       "hydrasupportheal": {
         "isoClass": "healer",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "shielddmgdefense": {
+        "isoClass": "",
         "isoColor": ""
       },
       "thing": {
@@ -1958235,7 +1959296,8 @@
       },
       "killmonger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mysterio": {
         "isoClass": "skirmisher",
@@ -1958259,7 +1959321,8 @@
       },
       "pyro": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "rhino": {
         "isoClass": "fortifier",
@@ -1958280,6 +1959343,10 @@
         "isoClass": "striker",
         "isoColor": "purple",
         "isoClassLevel": 10
+      },
+      "aimdmgoffense": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "colossus": {
         "isoClass": "fortifier",
@@ -1958305,6 +1959372,14 @@
         "isoClass": "healer",
         "isoColor": "purple",
         "isoClassLevel": 10
+      },
+      "aimdmgspeed": {
+        "isoClass": "",
+        "isoColor": ""
+      },
+      "aimsupportheal": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "sabretooth": {
         "isoClass": "raider",
@@ -1958368,7 +1959443,8 @@
       },
       "mbaku": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mrfantastic": {
         "isoClass": "skirmisher",
@@ -1958400,6 +1959476,10 @@
         "isoColor": "blue",
         "isoClassLevel": 8
       },
+      "aimtanktaunt": {
+        "isoClass": "",
+        "isoColor": ""
+      },
       "toad": {
         "isoClass": "skirmisher",
         "isoColor": "orange",
@@ -1958427,6 +1959507,11 @@
       },
       "hydradmgaoe": {
         "isoClass": "striker",
+        "isoColor": "",
+        "isoClassLevel": 5
+      },
+      "mercdmgsingle": {
+        "isoClass": "",
         "isoColor": ""
       },
       "shocker": {
@@ -1958458,6 +1959543,10 @@
         "isoClass": "healer",
         "isoColor": "blue",
         "isoClassLevel": 7
+      },
+      "aimcontrolinfect": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "magneto": {
         "isoClass": "skirmisher",
@@ -1958571,7 +1959660,8 @@
       },
       "karnak": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "ghost": {
         "isoClass": "striker",
@@ -1958872,6 +1959962,10 @@
         "isoClass": "healer",
         "isoColor": "blue",
         "isoClassLevel": 10
+      },
+      "whitetiger": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "sunfire": {
         "isoClass": "striker",
@@ -1973438,7 +1974532,7 @@
         }
       },
       "annihilus": {
-        "power": 2191281,
+        "power": 2194460,
         "level": 110,
         "gear": 20,
         "isoMax": 14,
@@ -1973456,7 +1974550,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "raider",
@@ -1973490,7 +1974585,8 @@
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmggeneral": {
         "isoClass": "striker",
@@ -1973504,19 +1974600,23 @@
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgunbuff": {
         "isoClass": "raider",
@@ -1973555,7 +1974655,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "merctankdebuff": {
         "isoClass": "fortifier",
@@ -1973579,11 +1974680,13 @@
       },
       "yondu": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -1973597,23 +1974700,28 @@
       },
       "kreedmgoffense": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgsingle": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
@@ -1973622,7 +1974730,8 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "raider",
@@ -1973646,11 +1974755,13 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "drax": {
         "isoClass": "fortifier",
@@ -1973664,11 +1974775,13 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nobu": {
         "isoClass": "healer",
@@ -1973682,11 +1974795,13 @@
       },
       "mercdmgsingle": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreecontrolassist": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vision": {
         "isoClass": "skirmisher",
@@ -1973695,7 +1974810,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "antman": {
         "isoClass": "skirmisher",
@@ -1973714,11 +1974830,13 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "cable": {
         "isoClass": "striker",
@@ -1973737,7 +1974855,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -1973791,7 +1974910,8 @@
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "groot": {
         "isoClass": "healer",
@@ -1973800,7 +1974920,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "juggernaut": {
         "isoClass": "fortifier",
@@ -1973959,7 +1975080,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "magneto": {
         "isoClass": "raider",
@@ -1974218,7 +1975340,8 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "moonknight": {
         "isoClass": "raider",
@@ -2027622,7 +2028745,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "striker",
@@ -2027631,7 +2028755,8 @@
       },
       "lukecage": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "punisher": {
         "isoClass": "raider",
@@ -2027640,7 +2028765,8 @@
       },
       "shieldsupportstealth": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "elektra": {
         "isoClass": "raider",
@@ -2027664,7 +2028790,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "shangchi": {
         "isoClass": "raider",
@@ -2027693,7 +2028820,8 @@
       },
       "scream": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "domino": {
         "isoClass": "raider",
@@ -2027707,7 +2028835,8 @@
       },
       "merctankdebuff": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shocker": {
         "isoClass": "striker",
@@ -2027716,11 +2028845,13 @@
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shieldtankstun": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mysterio": {
         "isoClass": "raider",
@@ -2027729,7 +2028860,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "rhino": {
         "isoClass": "fortifier",
@@ -2027768,7 +2028900,8 @@
       },
       "kreecontrolassist": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "beast": {
         "isoClass": "healer",
@@ -2027777,11 +2028910,13 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nebula": {
         "isoClass": "skirmisher",
@@ -2027790,7 +2028925,8 @@
       },
       "corvusglaive": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "gamora": {
         "isoClass": "striker",
@@ -2027804,7 +2028940,8 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ironheart": {
         "isoClass": "raider",
@@ -2027813,11 +2028950,13 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "swarm": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "stryfe": {
         "isoClass": "fortifier",
@@ -2027826,7 +2028965,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "captainmarvel": {
         "isoClass": "striker",
@@ -2027840,7 +2028980,8 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "shatterstar": {
         "isoClass": "raider",
@@ -2027854,7 +2028995,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ironman": {
         "isoClass": "raider",
@@ -2027863,7 +2029005,8 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "bullseye": {
         "isoClass": "striker",
@@ -2027877,7 +2029020,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "ultspiderman": {
         "isoClass": "striker",
@@ -2027891,15 +2029035,18 @@
       },
       "redskull": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "hydrasupportheal": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "wasp": {
         "isoClass": "raider",
@@ -2027908,7 +2029055,8 @@
       },
       "mercsupportbuffs": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "juggernaut": {
         "isoClass": "raider",
@@ -2027987,7 +2029135,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "elsabloodstone": {
         "isoClass": "raider",
@@ -2028006,7 +2029155,8 @@
       },
       "kreetankcounter": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -2028025,7 +2029175,8 @@
       },
       "ravagersupportheal": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vision": {
         "isoClass": "raider",
@@ -2028044,19 +2029195,23 @@
       },
       "mbaku": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "heimdall": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "colossus": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "moonknight": {
         "isoClass": "skirmisher",
@@ -2028070,7 +2029225,8 @@
       },
       "drax": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "coulson": {
         "isoClass": "skirmisher",
@@ -2028094,7 +2029250,8 @@
       },
       "killmonger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "vulture": {
         "isoClass": "raider",
@@ -2028103,7 +2029260,8 @@
       },
       "yondu": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "sharoncarter": {
         "isoClass": "striker",
@@ -2028112,7 +2029270,8 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "namor": {
         "isoClass": "raider",
@@ -2028141,7 +2029300,8 @@
       },
       "ravagertanktaunt": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "redguardian": {
         "isoClass": "fortifier",
@@ -2028160,7 +2029320,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "carnage": {
         "isoClass": "healer",
@@ -2028169,11 +2029330,13 @@
       },
       "zemo": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mistyknight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "okoye": {
         "isoClass": "skirmisher",
@@ -2028187,11 +2029350,13 @@
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "sif": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "longshot": {
         "isoClass": "raider",
@@ -2028215,7 +2029380,8 @@
       },
       "antivenom": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "psylocke": {
         "isoClass": "striker",
@@ -2028224,11 +2029390,13 @@
       },
       "mrsinister": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "symbiotespiderman": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "emmafrost": {
         "isoClass": "fortifier",
@@ -2028242,7 +2029410,8 @@
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "groot": {
         "isoClass": "skirmisher",
@@ -2028311,7 +2029480,8 @@
       },
       "crystal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -2028320,7 +2029490,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "doctorstrange": {
         "isoClass": "healer",
@@ -2028329,7 +2029500,8 @@
       },
       "aimsupportheal": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "bishop": {
         "isoClass": "striker",
@@ -2028338,7 +2029510,8 @@
       },
       "colleenwing": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "striker",
@@ -2028347,7 +2029520,8 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "magik": {
         "isoClass": "striker",
@@ -2028356,11 +2029530,13 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 2
       },
       "ultgreengoblin": {
         "isoClass": "raider",
@@ -2028369,7 +2029545,8 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 3
       },
       "nobu": {
         "isoClass": "healer",
@@ -2028383,7 +2029560,8 @@
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ronan": {
         "isoClass": "raider",
@@ -2028442,7 +2029620,8 @@
       },
       "tchalla": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "negasonic": {
         "isoClass": "raider",
@@ -2028461,7 +2029640,8 @@
       },
       "handdmgunbuff": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "agathaharkness": {
         "isoClass": "skirmisher",
@@ -2028470,7 +2029650,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 4
       },
       "nickfury": {
         "isoClass": "raider",
@@ -2028479,7 +2029660,8 @@
       },
       "aimdmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "starlord": {
         "isoClass": "skirmisher",
@@ -2028568,7 +2029750,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 1
       },
       "valkyrie": {
         "isoClass": "raider",
@@ -2066202,7 +2067385,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "striker",
@@ -2066211,7 +2067395,8 @@
       },
       "lukecage": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "punisher": {
         "isoClass": "raider",
@@ -2066230,7 +2067415,8 @@
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "deadpool": {
         "isoClass": "striker",
@@ -2066239,15 +2067425,18 @@
       },
       "ravagertanktaunt": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hawkeye": {
         "isoClass": "skirmisher",
@@ -2066261,7 +2067450,8 @@
       },
       "thor": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rhino": {
         "isoClass": "raider",
@@ -2066280,7 +2067470,8 @@
       },
       "shieldtankstun": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wolverine": {
         "isoClass": "striker",
@@ -2066289,7 +2067480,8 @@
       },
       "shieldsupportstealth": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "electro": {
         "isoClass": "raider",
@@ -2066298,11 +2067490,13 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "bullseye": {
         "isoClass": "raider",
@@ -2066311,7 +2067505,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shocker": {
         "isoClass": "striker",
@@ -2066320,7 +2067515,8 @@
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hulk": {
         "isoClass": "striker",
@@ -2066329,19 +2067525,23 @@
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "merctankdebuff": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "jessicajones": {
         "isoClass": "striker",
@@ -2066355,7 +2067555,8 @@
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "phylavell": {
         "isoClass": "raider",
@@ -2066369,11 +2067570,13 @@
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mercdmgsingle": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "silversurfer": {
         "isoClass": "striker",
@@ -2066397,7 +2067600,8 @@
       },
       "mercsupportbuffs": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ronan": {
         "isoClass": "raider",
@@ -2066421,7 +2067625,8 @@
       },
       "stature": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -2066440,7 +2067645,8 @@
       },
       "captainmarvel": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "silversamurai": {
         "isoClass": "striker",
@@ -2066449,7 +2067655,8 @@
       },
       "colleenwing": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "sybil": {
         "isoClass": "striker",
@@ -2066473,15 +2067680,18 @@
       },
       "scream": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "drax": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreedmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "squirrelgirl": {
         "isoClass": "healer",
@@ -2066495,7 +2067705,8 @@
       },
       "swarm": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ultspiderman": {
         "isoClass": "striker",
@@ -2066524,7 +2067735,8 @@
       },
       "antman": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scarletspider": {
         "isoClass": "raider",
@@ -2066533,19 +2067745,23 @@
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mistyknight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "yondu": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagersupportheal": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackpanther": {
         "isoClass": "striker",
@@ -2066559,11 +2067775,13 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgaoe": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ironheart": {
         "isoClass": "raider",
@@ -2066572,7 +2067790,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostspider": {
         "isoClass": "raider",
@@ -2066596,7 +2067815,8 @@
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "baronmordo": {
         "isoClass": "striker",
@@ -2066605,7 +2067825,8 @@
       },
       "mercdmggeneral": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blob": {
         "isoClass": "striker",
@@ -2066649,23 +2067870,28 @@
       },
       "iceman": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydradmgsingle": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimtanktaunt": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vision": {
         "isoClass": "raider",
@@ -2066684,7 +2067910,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "magik": {
         "isoClass": "raider",
@@ -2066693,7 +2067920,8 @@
       },
       "mystique": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "quake": {
         "isoClass": "raider",
@@ -2066702,7 +2067930,8 @@
       },
       "ultgreengoblin": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "venom": {
         "isoClass": "striker",
@@ -2066721,7 +2067950,8 @@
       },
       "corvusglaive": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "samwilson": {
         "isoClass": "raider",
@@ -2066730,15 +2067960,18 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "sabretooth": {
         "isoClass": "raider",
@@ -2066782,7 +2068015,8 @@
       },
       "colossus": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "loki": {
         "isoClass": "skirmisher",
@@ -2066801,7 +2068035,8 @@
       },
       "antivenom": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "juggernaut": {
         "isoClass": "raider",
@@ -2066815,7 +2068050,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "moonknight": {
         "isoClass": "raider",
@@ -2066834,7 +2068070,8 @@
       },
       "proximamidnight": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shangchi": {
         "isoClass": "raider",
@@ -2066858,15 +2068095,18 @@
       },
       "sif": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "heimdall": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "dagger": {
         "isoClass": "striker",
@@ -2066910,7 +2068150,8 @@
       },
       "crystal": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "zemo": {
         "isoClass": "raider",
@@ -2066919,7 +2068160,8 @@
       },
       "doctorvoodoo": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "x23": {
         "isoClass": "striker",
@@ -2066943,7 +2068185,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mrfantastic": {
         "isoClass": "skirmisher",
@@ -2066952,11 +2068195,13 @@
       },
       "pyro": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "bishop": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scientistsupreme": {
         "isoClass": "healer",
@@ -2066985,11 +2068230,13 @@
       },
       "nobu": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "tchalla": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "starlord": {
         "isoClass": "skirmisher",
@@ -2067013,11 +2068260,13 @@
       },
       "mrsinister": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "thanos": {
         "isoClass": "raider",
@@ -2067051,11 +2068300,13 @@
       },
       "redskull": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "symbiotespiderman": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "magneto": {
         "isoClass": "striker",
@@ -2067069,7 +2068320,8 @@
       },
       "spiderwoman": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nicominoru": {
         "isoClass": "skirmisher",
@@ -2067108,7 +2068360,8 @@
       },
       "janethor": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rogue": {
         "isoClass": "striker",
@@ -2067122,7 +2068375,8 @@
       },
       "valkyrie": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "blackbolt": {
         "isoClass": "striker",
@@ -2112304,7 +2113558,8 @@
     "iso": {
       "shieldsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "spiderman": {
         "isoClass": "skirmisher",
@@ -2112328,7 +2113583,8 @@
       },
       "shieldsupportstealth": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "elektra": {
         "isoClass": "striker",
@@ -2112402,7 +2113658,8 @@
       },
       "handsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "polaris": {
         "isoClass": "raider",
@@ -2112426,7 +2113683,8 @@
       },
       "hydradmgbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "samwilson": {
         "isoClass": "skirmisher",
@@ -2112435,7 +2113693,8 @@
       },
       "shieldtankstun": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "hydrasupportheal": {
         "isoClass": "healer",
@@ -2112454,7 +2113713,8 @@
       },
       "shielddmgdefense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "juggernaut": {
         "isoClass": "raider",
@@ -2112498,19 +2113758,23 @@
       },
       "drax": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "nightnurse": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ravagerdmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreecontrolassist": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "daredevil": {
         "isoClass": "striker",
@@ -2112521,6 +2113785,10 @@
         "isoClass": "fortifier",
         "isoColor": "blue",
         "isoClassLevel": 10
+      },
+      "mercdmgsingle": {
+        "isoClass": "",
+        "isoColor": ""
       },
       "wasp": {
         "isoClass": "raider",
@@ -2112534,7 +2113802,8 @@
       },
       "hydradmgaoe": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kingpin": {
         "isoClass": "fortifier",
@@ -2112543,7 +2113812,8 @@
       },
       "stature": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vision": {
         "isoClass": "skirmisher",
@@ -2112607,7 +2113877,8 @@
       },
       "handdmgbonus": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wintersoldier": {
         "isoClass": "striker",
@@ -2112631,7 +2113902,8 @@
       },
       "korath": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "gamora": {
         "isoClass": "striker",
@@ -2112675,7 +2113947,8 @@
       },
       "kreedmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "loki": {
         "isoClass": "skirmisher",
@@ -2112689,7 +2113962,8 @@
       },
       "handcontrolhealblock": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "multipleman": {
         "isoClass": "healer",
@@ -2112728,7 +2114002,8 @@
       },
       "mantis": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "magneto": {
         "isoClass": "raider",
@@ -2112737,7 +2114012,8 @@
       },
       "karnak": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "emmafrost": {
         "isoClass": "healer",
@@ -2112756,7 +2114032,8 @@
       },
       "whitetiger": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "silversamurai": {
         "isoClass": "skirmisher",
@@ -2112770,7 +2114047,8 @@
       },
       "handtankstealth": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "okoye": {
         "isoClass": "skirmisher",
@@ -2112824,7 +2114102,8 @@
       },
       "killmonger": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "minerva": {
         "isoClass": "striker",
@@ -2112893,11 +2114172,13 @@
       },
       "aimdmgspeed": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mbaku": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "rocketraccoon": {
         "isoClass": "raider",
@@ -2112921,11 +2114202,13 @@
       },
       "yondu": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mrsinister": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "scarletwitch": {
         "isoClass": "healer",
@@ -2112954,15 +2114237,18 @@
       },
       "aimdmgoffense": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimtanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "shielddmgaoe": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "iceman": {
         "isoClass": "skirmisher",
@@ -2112991,11 +2114277,13 @@
       },
       "ravagersupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "kreetankcounter": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "vulture": {
         "isoClass": "raider",
@@ -2113004,7 +2114292,8 @@
       },
       "graviton": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "phylavell": {
         "isoClass": "striker",
@@ -2113033,11 +2114322,13 @@
       },
       "handdmgunbuff": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "aimsupportheal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "moondragon": {
         "isoClass": "healer",
@@ -2113051,7 +2114342,8 @@
       },
       "crystal": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "heimdall": {
         "isoClass": "raider",
@@ -2113060,11 +2114352,13 @@
       },
       "symbiotespiderman": {
         "isoClass": "raider",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostrider": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "phoenix": {
         "isoClass": "striker",
@@ -2113078,7 +2114372,8 @@
       },
       "ravagertanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "katebishop": {
         "isoClass": "striker",
@@ -2113097,7 +2114392,8 @@
       },
       "hydratanktaunt": {
         "isoClass": "fortifier",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "ghostspider": {
         "isoClass": "raider",
@@ -2113106,7 +2114402,8 @@
       },
       "doctorvoodoo": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "starlord": {
         "isoClass": "skirmisher",
@@ -2113120,7 +2114417,8 @@
       },
       "kreesupporthot": {
         "isoClass": "healer",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "mariahill": {
         "isoClass": "healer",
@@ -2113129,7 +2114427,8 @@
       },
       "aimcontrolinfect": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "morbius": {
         "isoClass": "striker",
@@ -2113143,7 +2114442,8 @@
       },
       "kreedmgspeed": {
         "isoClass": "striker",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "wong": {
         "isoClass": "fortifier",
@@ -2113162,7 +2114462,8 @@
       },
       "tchalla": {
         "isoClass": "skirmisher",
-        "isoColor": ""
+        "isoColor": "",
+        "isoClassLevel": 5
       },
       "agathaharkness": {
         "isoClass": "raider",
