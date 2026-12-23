@@ -59,3 +59,20 @@ recrutement de Dracula : 2026-10-19 à 21:00 UTC (14:00 PDT).
 Les reworks de Morbius et Oath sont documentés pour octobre, sans leur
 attribuer une date d'activation exacte non prouvée.
 Les deux places restantes de l'équipe ne sont pas fixes.
+
+
+## Réconciliation de décembre 2026
+
+Le suivi compare aussi les identifiants jouables à la chronologie, y compris
+ceux déjà présents dans le registre. Une présence dans les données, même avec
+un kit complet, alimente `pendingReleases` et ne prouve pas une sortie.
+Les formations sans preuve sont conservées dans `pendingTeams`. Les événements
+sourcés et datés restent promus par la file existante. Les observations
+incomplètes ne remplacent pas les empreintes des personnages absents.
+
+La migration du 23 décembre conserve les anciennes et nouvelles empreintes
+dans `fingerprint-migration-2026-12.json`. Le script de migration est réservé
+aux deux versions exactes des sources indiquées dans l'audit et refuse une
+seconde exécution. Les écarts non expliqués restent dans
+`unclassifiedChanges`. Les reworks annoncés pour 2027 restent différés jusqu'à
+une vérification explicite. Les fichiers sources sont disponibles dans Git.

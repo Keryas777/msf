@@ -14505,6 +14505,19 @@
             "blog-update-9-21-26",
             "blog-update-9-25-26"
           ]
+        },
+        {
+          "characterId": "Destroyer",
+          "month": "2026-11",
+          "observedAt": "2026-11-29",
+          "releaseMethod": "roster_ownership_observation",
+          "dateConfidence": "observed_by",
+          "confidence": "medium",
+          "label": "Présence en roster constatée, date de sortie inconnue",
+          "notes": [
+            "Présent dans une archive de roster du 29 novembre. Cette date est une borne d'observation, pas la première disponibilité.",
+            "Le blog du 23 octobre confirme des fragments disponibles dès le 27 octobre."
+          ]
         }
       ],
       "teamEvents": [
@@ -16166,6 +16179,97 @@
             "Composition deduite des traits du jeu, non necessairement une annonce officielle.",
             "La date est celle de l'observation, pas une preuve de sortie effective."
           ]
+        },
+        {
+          "date": "2026-12-11",
+          "month": "2026-12",
+          "teamId": "acolytes-of-doom-2026-12",
+          "label": "Acolytes of Doom",
+          "kind": "team",
+          "formationStatus": "official",
+          "teamSize": 5,
+          "members": [
+            "Bastion",
+            "MODOK",
+            "MoleMan",
+            "Doom",
+            "KangTheConqueror"
+          ],
+          "core": [
+            "Bastion",
+            "MODOK",
+            "MoleMan",
+            "Doom",
+            "KangTheConqueror"
+          ],
+          "pool": [],
+          "newCharacterIds": [
+            "Bastion",
+            "MODOK",
+            "MoleMan"
+          ],
+          "existingCharacterIds": [
+            "Doom",
+            "KangTheConqueror"
+          ],
+          "reworkedCharacterIds": [
+            "Doom",
+            "KangTheConqueror"
+          ],
+          "announcedNext": [],
+          "characterReleases": [
+            {
+              "characterId": "Bastion",
+              "date": "2026-12-11",
+              "releaseMethod": "official_unlock_window",
+              "dateConfidence": "official",
+              "confidence": "official",
+              "notes": [
+                "Début des offres et voies de recrutement annoncé par Scopely."
+              ]
+            },
+            {
+              "characterId": "MODOK",
+              "date": "2026-12-11",
+              "releaseMethod": "official_unlock_window",
+              "dateConfidence": "official",
+              "confidence": "official",
+              "notes": [
+                "Début des offres et voies de recrutement annoncé par Scopely."
+              ]
+            },
+            {
+              "characterId": "MoleMan",
+              "date": "2026-12-11",
+              "releaseMethod": "official_unlock_window",
+              "dateConfidence": "official",
+              "confidence": "official",
+              "notes": [
+                "Début des offres et voies de recrutement annoncé par Scopely."
+              ]
+            }
+          ],
+          "reworks": [
+            {
+              "characterId": "Doom",
+              "month": "2026-12",
+              "confidence": "official_announcement",
+              "notes": [
+                "Rework annoncé avec les Acolytes de Doom. Date exacte d'activation non confirmée."
+              ]
+            },
+            {
+              "characterId": "KangTheConqueror",
+              "month": "2026-12",
+              "confidence": "official_announcement",
+              "notes": [
+                "Rework annoncé avec les Acolytes de Doom. Date exacte d'activation non confirmée."
+              ]
+            }
+          ],
+          "notes": [
+            "Équipe et modifications des vétérans annoncées par Scopely le 30 novembre."
+          ]
         }
       ],
       "excludedFrom2026PlayableCount": [
@@ -16691,16 +16795,43 @@
           "url": "https://marvelstrikeforce.com/en/updates/blog-update-10-23-26",
           "publicationDate": "2026-10-23",
           "type": "official"
+        },
+        {
+          "id": "roster-destroyer-2026-11-29",
+          "title": "Observation du Destructeur dans un roster publié",
+          "url": "https://github.com/Keryas777/msf/blob/6a020f4e85af10fab77b16257f95fc56a5a2a740/docs/data/roster-history/players/defelgar/2026-11-29.json",
+          "type": "roster_observation"
+        },
+        {
+          "id": "blog-update-12-8-26",
+          "title": "Welcome to Doom Strike",
+          "url": "https://marvelstrikeforce.com/en/updates/blog-update-12-8-26",
+          "publicationDate": "2026-12-08",
+          "type": "official"
+        },
+        {
+          "id": "blog-update-12-4-26",
+          "title": "Doom Strike Approaches",
+          "url": "https://marvelstrikeforce.com/en/updates/blog-update-12-4-26",
+          "publicationDate": "2026-12-04",
+          "type": "official"
+        },
+        {
+          "id": "blog-update-11-30-26",
+          "title": "Doctor Doom's Chosen",
+          "url": "https://marvelstrikeforce.com/en/updates/blog-update-11-30-26",
+          "publicationDate": "2026-11-30",
+          "type": "official"
         }
       ],
       "validation": {
         "auditedPeriod": "2026-01-01/2026-10-05",
-        "individualReleaseCount": 2,
-        "teamEventNewCharacterCount": 39,
-        "distinctPlayableReleaseCount": 41,
-        "distinctReworkedCharacterCount": 46,
+        "individualReleaseCount": 3,
+        "teamEventNewCharacterCount": 42,
+        "distinctPlayableReleaseCount": 45,
+        "distinctReworkedCharacterCount": 48,
         "duplicatesAcrossReleaseBuckets": [],
-        "annualTotalsStatus": "partial: audited through 2026-10-05; includes officially announced Dracula/Nightreavers release dated 2026-10-19"
+        "annualTotalsStatus": "partial: audited through 2026-10-05; later entries include sourced unlock windows and explicitly marked roster observations"
       },
       "individualReworks": [
         {
@@ -16719,7 +16850,7 @@
       ],
       "automatedMonitoring": {
         "firstTrackedAt": "2026-10-18T23:35:49Z",
-        "lastChangeObservedAt": "2026-11-07T01:17:28Z",
+        "lastChangeObservedAt": "2026-12-23T00:30:00Z",
         "dateSemantics": "first_seen_in_sources_not_first_playable_date"
       }
     }

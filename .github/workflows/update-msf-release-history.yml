@@ -9,6 +9,8 @@ on:
       - "scripts/update-msf-release-history.mjs"
       - "data/msf-release-monitor/scheduled-events.json"
       - "tests/msf-release-monitor.test.mjs"
+      - "tests/msf-release-fingerprint-migration.test.mjs"
+      - "scripts/migrate-msf-release-fingerprints-202612.mjs"
       - ".github/workflows/update-msf-release-history.yml"
       - "docs/historique-personnages.html"
 
@@ -31,7 +33,7 @@ jobs:
           node-version: "20"
       - name: Verify observation and timeline regression tests
         run: |
-          node --test tests/msf-release-monitor.test.mjs
+          node --test tests/msf-release-monitor.test.mjs tests/msf-release-fingerprint-migration.test.mjs
           node --test tests/historique-personnages-profile.test.mjs
           node --test tests/awakened-material-profile.test.mjs
       - name: Exercise first-run baseline without modifying history
@@ -62,7 +64,7 @@ jobs:
         with:
           node-version: "20"
       - name: Verify detector before publishing
-        run: node --test tests/msf-release-monitor.test.mjs
+        run: node --test tests/msf-release-monitor.test.mjs tests/msf-release-fingerprint-migration.test.mjs
       - name: Detect playable recruits, team traits and substantial reworks
         run: node scripts/update-msf-release-history.mjs
       - name: Commit only monitoring state and release history
@@ -75,4 +77,4 @@ jobs:
             exit 0
           fi
           git commit -m "Observe MSF playable, teams and kit changes"
-          node scripts/lib/publish-main.mjs
+          node scripts/lib/publish-main.mjs__EOF__

@@ -1,4 +1,123 @@
 {
   "schemaVersion": 1,
-  "events": []
+  "events": [
+    {
+      "releaseAt": "2026-12-11T21:00:00Z",
+      "sourceTrait": "AcolyteOfDoom",
+      "teamEvent": {
+        "date": "2026-12-11",
+        "month": "2026-12",
+        "teamId": "acolytes-of-doom-2026-12",
+        "label": "Acolytes of Doom",
+        "kind": "team",
+        "formationStatus": "official",
+        "teamSize": 5,
+        "members": [
+          "Bastion",
+          "MODOK",
+          "MoleMan",
+          "Doom",
+          "KangTheConqueror"
+        ],
+        "core": [
+          "Bastion",
+          "MODOK",
+          "MoleMan",
+          "Doom",
+          "KangTheConqueror"
+        ],
+        "pool": [],
+        "newCharacterIds": [
+          "Bastion",
+          "MODOK",
+          "MoleMan"
+        ],
+        "existingCharacterIds": [
+          "Doom",
+          "KangTheConqueror"
+        ],
+        "reworkedCharacterIds": [
+          "Doom",
+          "KangTheConqueror"
+        ],
+        "announcedNext": [],
+        "characterReleases": [
+          {
+            "characterId": "Bastion",
+            "date": "2026-12-11",
+            "releaseMethod": "official_unlock_window",
+            "dateConfidence": "official",
+            "confidence": "official",
+            "notes": [
+              "Début des offres et voies de recrutement annoncé par Scopely."
+            ]
+          },
+          {
+            "characterId": "MODOK",
+            "date": "2026-12-11",
+            "releaseMethod": "official_unlock_window",
+            "dateConfidence": "official",
+            "confidence": "official",
+            "notes": [
+              "Début des offres et voies de recrutement annoncé par Scopely."
+            ]
+          },
+          {
+            "characterId": "MoleMan",
+            "date": "2026-12-11",
+            "releaseMethod": "official_unlock_window",
+            "dateConfidence": "official",
+            "confidence": "official",
+            "notes": [
+              "Début des offres et voies de recrutement annoncé par Scopely."
+            ]
+          }
+        ],
+        "reworks": [
+          {
+            "characterId": "Doom",
+            "month": "2026-12",
+            "confidence": "official_announcement",
+            "notes": [
+              "Rework annoncé avec les Acolytes de Doom. Date exacte d'activation non confirmée."
+            ]
+          },
+          {
+            "characterId": "KangTheConqueror",
+            "month": "2026-12",
+            "confidence": "official_announcement",
+            "notes": [
+              "Rework annoncé avec les Acolytes de Doom. Date exacte d'activation non confirmée."
+            ]
+          }
+        ],
+        "notes": [
+          "Équipe et modifications des vétérans annoncées par Scopely le 30 novembre."
+        ]
+      },
+      "sources": [
+        {
+          "id": "blog-update-12-8-26",
+          "title": "Welcome to Doom Strike",
+          "url": "https://marvelstrikeforce.com/en/updates/blog-update-12-8-26",
+          "publicationDate": "2026-12-08",
+          "type": "official"
+        },
+        {
+          "id": "blog-update-12-4-26",
+          "title": "Doom Strike Approaches",
+          "url": "https://marvelstrikeforce.com/en/updates/blog-update-12-4-26",
+          "publicationDate": "2026-12-04",
+          "type": "official"
+        },
+        {
+          "id": "blog-update-11-30-26",
+          "title": "Doctor Doom's Chosen",
+          "url": "https://marvelstrikeforce.com/en/updates/blog-update-11-30-26",
+          "publicationDate": "2026-11-30",
+          "type": "official"
+        }
+      ]
+    }
+  ]
 }

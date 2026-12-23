@@ -1339,7 +1339,9 @@
             blitz: "Blitz",
             limited_offer: "Offre limitée",
             event_orb: "Orbe d’événement",
-            limited_orb: "Orbe limitée"
+            limited_orb: "Orbe limitée",
+            official_unlock_window: "Recrutement annoncé",
+            roster_ownership_observation: "Présence en roster"
           };
           return known[method] || method;
         }
@@ -1440,7 +1442,7 @@
                 temporal: parseTemporal(rawDate),
                 method: item.releaseMethod || "",
                 eventLabel: item.label || (item.dateConfidence === "unverified" ? "Détecté dans les données, date non confirmée" : "Sortie individuelle"),
-                automatic: item.releaseMethod === "automated_catalog_observation"
+                automatic: ["automated_catalog_observation", "roster_ownership_observation"].includes(item.releaseMethod)
               });
             }
 
@@ -2103,7 +2105,7 @@
             <div class="detailGrid">
               <div class="detailFact">
                 <span>Sortie jouable</span>
-                <strong>${escapeHtml(release?.temporal?.label || "Date non encore auditée")}</strong>
+                <strong>${escapeHtml(release?.method === "roster_ownership_observation" ? "Date non confirmée" : release?.temporal?.label || "Date non encore auditée")}</strong>
               </div>
               <div class="detailFact">
                 <span>Type</span>
