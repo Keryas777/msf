@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-22T22:12:12.446Z",
-  "revision": "90032a5c19b8ebb44db1",
+  "updatedAt": "2026-12-23T01:01:27.135Z",
+  "revision": "18451c590bed20880f05",
   "total": 170,
   "count": 170,
   "pages": 2,
@@ -159,22 +159,22 @@
       }
     },
     {
-      "id": "6b285df09af4460cb1c52c80",
-      "type": "donation",
-      "startTime": 1797811200,
-      "endTime": 1797897600
-    },
-    {
       "id": "6b29af70ef2f52abeb9619f5",
       "type": "donation",
       "startTime": 1797897600,
       "endTime": 1797984000
     },
     {
-      "id": "6b270c709af4460cb1c52558",
+      "id": "6b2b00f0673e3566cac9d097",
       "type": "donation",
-      "startTime": 1797724800,
-      "endTime": 1797811200
+      "startTime": 1797984000,
+      "endTime": 1798070400
+    },
+    {
+      "id": "6b285df09af4460cb1c52c80",
+      "type": "donation",
+      "startTime": 1797811200,
+      "endTime": 1797897600
     },
     {
       "id": "6b2833c09af4460cb1c52b6c",
@@ -4675,6 +4675,23 @@
       }
     },
     {
+      "id": "6b2841d09af4460cb1c52bb4",
+      "type": "episodic",
+      "startTime": 1797886800,
+      "endTime": 1797973200,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Thena",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_THENA"
+        ]
+      }
+    },
+    {
       "id": "6b298fccef2f52abeb9614e2",
       "type": "milestone",
       "startTime": 1797886800,
@@ -4775,23 +4792,6 @@
           {
             "id": "default"
           }
-        ]
-      }
-    },
-    {
-      "id": "6b2841d09af4460cb1c52bb4",
-      "type": "episodic",
-      "startTime": 1797886800,
-      "endTime": 1797973200,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Thena",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_THENA"
         ]
       }
     },
@@ -5505,11 +5505,11 @@
   "locale": "fr",
   "localizationStatus": "verified",
   "localizedFields": 734,
-  "localizedAt": "2026-12-22T22:12:12.446Z",
+  "localizedAt": "2026-12-23T01:01:27.135Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-22T22:12:12.446Z",
+    "observedAt": "2026-12-23T01:01:27.135Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -5536,8 +5536,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-22T22:12:12.446Z",
-    "catalogUpdatedAt": "2026-12-22T22:12:12.446Z",
+    "observedAt": "2026-12-23T01:01:27.135Z",
+    "catalogUpdatedAt": "2026-12-23T01:01:27.135Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -5611,7 +5611,6 @@
       "6b259b4e9af4460cb1c51c08",
       "6b259b4e9af4460cb1c51c09",
       "6b26eccd9af4460cb1c5242d",
-      "6b270c709af4460cb1c52558",
       "6b2825b09af4460cb1c52b37",
       "6b2833c09af4460cb1c52b6a",
       "6b2833c09af4460cb1c52b6b",
@@ -5650,8 +5649,9 @@
       "6b2ae14d673e3566cac9cf76",
       "6b2ae14d673e3566cac9cf77",
       "6b2ae14d673e3566cac9cf78",
-      "6b2ae4d0673e3566cac9cf7e"
+      "6b2ae4d0673e3566cac9cf7e",
+      "6b2b00f0673e3566cac9d097"
     ]
   },
-  "lastChangedAt": "2026-12-22T22:12:12.446Z"
+  "lastChangedAt": "2026-12-23T01:01:27.135Z"
 }
