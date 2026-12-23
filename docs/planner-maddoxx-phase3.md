@@ -27,6 +27,15 @@ Le candidat du service LoSP conserve les identifiants officiels des ressources e
 
 La couverture des archives, les règles de récurrence, les limites économiques et la qualification figurent dans `docs/maddoxx-v32-20261223.md` du dépôt losp-roster-service. La publication du candidat reste à qualifier.
 
+## V3.2 — qualification privée complémentaire
+
+La [PR #319](https://github.com/Keryas777/losp-roster-service/pull/319)
+reste en brouillon. Sa [qualification complémentaire](https://github.com/Keryas777/losp-roster-service/blob/work/maddoxx-v32-20261223/docs/maddoxx-v32-finalisation-20261223.md)
+décrit la couverture des archives, les limites des récompenses et des
+récurrences, le financement séquentiel et les conditions de prévisualisation.
+Aucune publication du candidat n’a été effectuée. La V408 était active au contrôle initial. La prévisualisation privée exige une vérification des
+quotas, de l’isolation et du parcours OAuth, puis l’accord du propriétaire.
+
 ## V3.2 — dernier contrôle de production
 
 La V410 est active à 100 % lors du dernier contrôle du 23 décembre,
