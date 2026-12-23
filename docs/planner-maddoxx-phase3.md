@@ -20,3 +20,9 @@ La [documentation de continuité du service](https://github.com/Keryas777/losp-r
 La [PR technique #314](https://github.com/Keryas777/losp-roster-service/pull/314) apporte l’individualisation des actions, la reconnaissance des équipes et rôles, le classement par échéance, le halo à moins de 24 heures et les vues exclusives. La progression collective inconnue reste masquée. Les détails et limites figurent dans la [continuité du service](https://github.com/Keryas777/losp-roster-service/blob/main/docs/maddoxx-v31-20261223.md).
 
 Le sujet OAuth vérifié ne prouve pas à lui seul l’unicité du joueur MSF. La validation physique iPhone reste nécessaire. La PR #739 demeure en brouillon.
+
+## V3.2 — objectifs et récompenses directes
+
+Le candidat du service LoSP conserve les identifiants officiels des ressources et sépare récompenses d’objectif, points de phase et récompenses de palier. Le référentiel MSF reste la source commune des noms et illustrations. Les ressources absentes ne sont pas identifiées par leur couleur. Aucun nouvel identifiant ni visuel n’est ajouté sans preuve officielle.
+
+La couverture des archives, les règles de récurrence, les limites économiques et la qualification figurent dans `docs/maddoxx-v32-20261223.md` du dépôt losp-roster-service. La publication du candidat reste à qualifier.
