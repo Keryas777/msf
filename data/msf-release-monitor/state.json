@@ -2606,7 +2606,7 @@
         "basic": "490df3710822bb3354e9e6db6ad27c243009c506ed8ca77992134526aa10a030",
         "dynamic_stats": "34280b4ad17ff1fd29086d7256b4eeb70a475d2a38e394a25398100f4c2dde73",
         "global_stats": "f72ed8aaa609abc38b95112cd2b39d4fe063f280b8b8ce233455ebd0792dfb4d",
-        "passive": "0aa687ba27d254b3fa3de8dbf039e4e9af57c21e7f08527f57ea4bf3ab4b2360",
+        "passive": "983fd7904734f41f4defe45615028a9c12246a63a2e2bc3ed50a9cd1e9364006",
         "passive_power_mul": "bdaf5c81bfab66ef2b31411df3bdd68b58b7c85d1f9767bbc198200f222b35d0",
         "passive_stats": "ad403729bf71b1bb0190c3ddb3fc60af0cc62c21815f1644db42711ff3d65ac3",
         "special": "5cab3d403387d25d1bcb5b07cb7f75dbaee62a85feb3445c052ccdf86873eb70",
@@ -10502,6 +10502,14 @@
       "observedAt": "2026-12-23T00:42:32Z",
       "changedFields": [
         "global_stats"
+      ],
+      "status": "kit_change_not_classified_as_rework"
+    },
+    {
+      "characterId": "Hela",
+      "observedAt": "2026-12-23T10:51:19Z",
+      "changedFields": [
+        "passive"
       ],
       "status": "kit_change_not_classified_as_rework"
     }
