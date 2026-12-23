@@ -65,3 +65,14 @@ restent inchangées.
 
 Le cache PWA v35 renouvelle le catalogue et les scripts concernés. Les cinq
 PNG orange restent inchangés. La validation physique iPhone relève du propriétaire.
+
+### Comparaisons mobiles dans Évolution
+
+Le rendu d'Évolution utilisait le filtre d'URL des matériaux de capacités
+pour les classes ISO. Ce filtre rejetait les fichiers orange locaux. Les
+illustrations ISO utilisent désormais les URL déjà validées par le référentiel
+commun. Le filtre des matériaux reste inchangé. Le cache PWA passe à v36.
+
+Le test mobile de bout en bout couvre les comparaisons ISO et le classement
+du Codex sous Chromium et WebKit aux quatre largeurs, avec des données de test.
+La validation physique iPhone reste à effectuer par le propriétaire.

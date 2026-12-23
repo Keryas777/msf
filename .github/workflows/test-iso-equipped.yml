@@ -16,6 +16,7 @@ on:
       - 'scripts/lib/roster-r2-import.mjs'
       - 'scripts/merge-rosters.mjs'
       - 'tests/iso-equipped*'
+      - 'tests/iso-profile-evolution-mobile.mjs'
       - 'tests/iso-harmonisation*'
       - 'tests/iso-final.test.mjs'
       - 'tests/evolution-iso-history.test.mjs'
@@ -36,3 +37,4 @@ jobs:
       - run: node --test tests/iso-final.test.mjs tests/evolution-iso-history.test.mjs tests/iso-harmonisation.test.mjs tests/iso-equipped-display.test.mjs tests/evolution-visuals.test.mjs tests/historique-personnages-profile.test.mjs tests/merge-rosters-optional-iso.test.mjs tests/roster-r2-import.test.mjs tests/scoped-roster-pages.test.mjs
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/iso-equipped-mobile.mjs
+      - run: node tests/iso-profile-evolution-mobile.mjs

@@ -659,8 +659,7 @@
     return awakenedMaterialsPromise;
   }
 
-  function evolutionMaterialIcon(url, label, className = "evolutionMaterialIcon") {
-    if (!window.LoSPEvolutionVisuals?.officialAssetUrl(url)) return null;
+  function evolutionImage(url, label, className) {
     const image = document.createElement("img");
     image.className = className;
     image.src = url;
@@ -670,6 +669,11 @@
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
     return image;
+  }
+
+  function evolutionMaterialIcon(url, label, className = "evolutionMaterialIcon") {
+    if (!window.LoSPEvolutionVisuals?.officialAssetUrl(url)) return null;
+    return evolutionImage(url, label, className);
   }
 
   function renderIsoValue(node, iso, originalValue) {
@@ -683,7 +687,7 @@
       return;
     }
     if (visual.url) {
-      const image = evolutionMaterialIcon(visual.url, visual.description,
+      const image = evolutionImage(visual.url, visual.description,
         "evolutionIsoIcon");
       if (image) node.appendChild(image);
     }
