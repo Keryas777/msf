@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-23T21:05:16.519Z",
-  "revision": "a6369a68b01d930262e3",
-  "total": 165,
-  "count": 165,
+  "updatedAt": "2026-12-24T17:18:43.954Z",
+  "revision": "78ad05d2aa5e1a21b47d",
+  "total": 163,
+  "count": 163,
   "pages": 2,
   "events": [
     {
@@ -159,22 +159,22 @@
       }
     },
     {
-      "id": "6b29af70ef2f52abeb9619f5",
-      "type": "donation",
-      "startTime": 1797897600,
-      "endTime": 1797984000
-    },
-    {
       "id": "6b2b00f0673e3566cac9d097",
       "type": "donation",
       "startTime": 1797984000,
       "endTime": 1798070400
     },
     {
-      "id": "6b285df09af4460cb1c52c80",
+      "id": "6b2c5270673e3566cac9db7f",
       "type": "donation",
-      "startTime": 1797811200,
-      "endTime": 1797897600
+      "startTime": 1798070400,
+      "endTime": 1798156800
+    },
+    {
+      "id": "6b29af70ef2f52abeb9619f5",
+      "type": "donation",
+      "startTime": 1797897600,
+      "endTime": 1797984000
     },
     {
       "id": "6b2833c09af4460cb1c52b6c",
@@ -838,36 +838,6 @@
       "type": "milestone",
       "startTime": 1798059600,
       "endTime": 1798146000,
-      "name": "Sauvez le monde !",
-      "subName": "Dépensez de l’énergie de campagne",
-      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
-          "methods": [
-            {
-              "description": "Dépensez 1 point d’énergie de campagne",
-              "points": 5
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf6e",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
       "name": "Sauvez le monde !",
       "subName": "Dépensez de l’énergie de campagne",
       "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
@@ -1824,6 +1794,335 @@
       }
     },
     {
+      "id": "6b2ae14d673e3566cac9cf78",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Incursion dimensionnelle",
+      "subName": "Plongez dans la toute nouvelle arène dimensionnelle !",
+      "details": "Plongez dans la toute nouvelle arène dimensionnelle !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Plongez dans la toute nouvelle arène dimensionnelle !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Combattre dans l'arène dimensionnelle",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf77",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Plan de bataille de l’Assaut de Fatalis",
+      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Jouer la campagne L'attaque des Acolytes",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf76",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Plan de bataille de l’Assaut de Fatalis",
+      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Jouer à la campagne Sauvez New York",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf74",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Jouer des combats d’arène",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf72",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Ultron",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Yellowjacket",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages Incroyable Avenger",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf71",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf70",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "6b2c32cc673e3566cac9d9c0",
       "type": "milestone",
       "startTime": 1798059600,
@@ -2246,335 +2545,6 @@
                 }
               ],
               "rewardTier": 3
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf74",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf72",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Ultron",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Yellowjacket",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Incroyable Avenger",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf71",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf70",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf76",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Plan de bataille de l’Assaut de Fatalis",
-      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer à la campagne Sauvez New York",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf77",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Plan de bataille de l’Assaut de Fatalis",
-      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer la campagne L'attaque des Acolytes",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf78",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Incursion dimensionnelle",
-      "subName": "Plongez dans la toute nouvelle arène dimensionnelle !",
-      "details": "Plongez dans la toute nouvelle arène dimensionnelle !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Plongez dans la toute nouvelle arène dimensionnelle !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Combattre dans l'arène dimensionnelle",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
             }
           ]
         },
@@ -4545,6 +4515,153 @@
       }
     },
     {
+      "id": "6b299350ef2f52abeb961519",
+      "type": "episodic",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Ulysses Klaue",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_ULYSSESKLAUE"
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf6f",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Phases quotidiennes exclusives du web",
+      "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Banner_6863ae980459d9fd89c3f2b77fc64851b9e6_6aecb738ef88d351ed5dfef467e049f14186.jpg",
+      "locationHints": [
+        "web_exclusive"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Récoltez une offre gratuite.",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Effectuez un achat dans la boutique du web.",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 6
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Effectuez un achat sur la boutique du Strike",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Dépensez des noyaux d’énergie",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 5
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14c673e3566cac9cf6d",
+      "type": "milestone",
+      "startTime": 1797973200,
+      "endTime": 1798059600,
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b22f84ca49acc825ca19f41",
+      "type": "raid",
+      "startTime": 1797973200,
+      "endTime": 1798059300,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b2c3650673e3566cac9d9de",
+      "type": "episodic",
+      "startTime": 1798146000,
+      "endTime": 1798232400,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Iron Monger",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_IRONMONGER"
+        ]
+      }
+    },
+    {
       "id": "6b2ae4d0673e3566cac9cf7e",
       "type": "episodic",
       "startTime": 1798059600,
@@ -4569,23 +4686,6 @@
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b2c3650673e3566cac9d9de",
-      "type": "episodic",
-      "startTime": 1798146000,
-      "endTime": 1798232400,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Iron Monger",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_IRONMONGER"
-        ]
-      }
     },
     {
       "id": "6b2c32cc673e3566cac9d9c3",
@@ -4701,51 +4801,6 @@
       }
     },
     {
-      "id": "6b22f84ca49acc825ca19f41",
-      "type": "raid",
-      "startTime": 1797973200,
-      "endTime": 1798059300,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b298fccef2f52abeb9614e0",
-      "type": "milestone",
-      "startTime": 1797886800,
-      "endTime": 1797973200,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6b2ae14d673e3566cac9cf75",
       "type": "raid",
       "startTime": 1798491600,
@@ -4753,127 +4808,6 @@
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf6f",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Phases quotidiennes exclusives du web",
-      "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Banner_6863ae980459d9fd89c3f2b77fc64851b9e6_6aecb738ef88d351ed5dfef467e049f14186.jpg",
-      "locationHints": [
-        "web_exclusive"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Récoltez une offre gratuite.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Effectuez un achat dans la boutique du web.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Effectuez un achat sur la boutique du Strike",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Dépensez des noyaux d’énergie",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14c673e3566cac9cf6d",
-      "type": "milestone",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b299350ef2f52abeb961519",
-      "type": "episodic",
-      "startTime": 1797973200,
-      "endTime": 1798059600,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Ulysses Klaue",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_ULYSSESKLAUE"
-        ]
-      }
     },
     {
       "id": "6b2abaa0673e3566cac9cce6",
@@ -5410,12 +5344,12 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 728,
-  "localizedAt": "2026-12-23T21:05:16.519Z",
+  "localizedFields": 719,
+  "localizedAt": "2026-12-24T17:18:43.954Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-23T21:05:16.519Z",
+    "observedAt": "2026-12-24T17:18:43.954Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -5443,8 +5377,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-23T21:05:16.519Z",
-    "catalogUpdatedAt": "2026-12-23T21:05:16.519Z",
+    "observedAt": "2026-12-24T17:18:43.954Z",
+    "catalogUpdatedAt": "2026-12-24T17:18:43.954Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -5521,12 +5455,10 @@
       "6b283e4c9af4460cb1c52b9f",
       "6b283e4c9af4460cb1c52ba2",
       "6b2841d09af4460cb1c52bb3",
-      "6b285df09af4460cb1c52c80",
       "6b2985409af4460cb1c531db",
       "6b298c48ef2f52abeb9614b7",
       "6b298c48ef2f52abeb9614b8",
       "6b298c48ef2f52abeb9614b9",
-      "6b298fccef2f52abeb9614e0",
       "6b298fccef2f52abeb9614e8",
       "6b298fcdef2f52abeb9614ec",
       "6b298fcdef2f52abeb9614f3",
@@ -5537,7 +5469,6 @@
       "6b29af70ef2f52abeb9619f5",
       "6b2abaa0673e3566cac9cce6",
       "6b2ae14c673e3566cac9cf6d",
-      "6b2ae14d673e3566cac9cf6e",
       "6b2ae14d673e3566cac9cf6f",
       "6b2ae14d673e3566cac9cf72",
       "6b2ae14d673e3566cac9cf75",
@@ -5556,8 +5487,9 @@
       "6b2c32cc673e3566cac9d9c5",
       "6b2c32cc673e3566cac9d9c6",
       "6b2c32cd673e3566cac9d9d6",
-      "6b2c3650673e3566cac9d9de"
+      "6b2c3650673e3566cac9d9de",
+      "6b2c5270673e3566cac9db7f"
     ]
   },
-  "lastChangedAt": "2026-12-23T21:05:16.519Z"
+  "lastChangedAt": "2026-12-24T17:18:43.954Z"
 }
