@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-24T22:59:21.793Z",
-  "revision": "bef045b4634d333ee943",
+  "updatedAt": "2026-12-25T00:26:44.327Z",
+  "revision": "8a78c307702c7c3fcf09",
   "total": 166,
   "count": 166,
   "pages": 2,
@@ -159,10 +159,10 @@
       }
     },
     {
-      "id": "6b2b00f0673e3566cac9d097",
+      "id": "6b2da3f0673e3566cac9e462",
       "type": "donation",
-      "startTime": 1797984000,
-      "endTime": 1798070400
+      "startTime": 1798156800,
+      "endTime": 1798243200
     },
     {
       "id": "6b2c5270673e3566cac9db7f",
@@ -171,10 +171,10 @@
       "endTime": 1798156800
     },
     {
-      "id": "6b29af70ef2f52abeb9619f5",
+      "id": "6b2b00f0673e3566cac9d097",
       "type": "donation",
-      "startTime": 1797897600,
-      "endTime": 1797984000
+      "startTime": 1797984000,
+      "endTime": 1798070400
     },
     {
       "id": "6b2833c09af4460cb1c52b6c",
@@ -4585,6 +4585,23 @@
       }
     },
     {
+      "id": "6b2ae4d0673e3566cac9cf7e",
+      "type": "episodic",
+      "startTime": 1798059600,
+      "endTime": 1798146000,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Whiplash",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_WHIPLASH"
+        ]
+      }
+    },
+    {
       "id": "6b2c32cc673e3566cac9d9bc",
       "type": "milestone",
       "startTime": 1798059600,
@@ -4685,23 +4702,6 @@
           {
             "id": "default"
           }
-        ]
-      }
-    },
-    {
-      "id": "6b2ae4d0673e3566cac9cf7e",
-      "type": "episodic",
-      "startTime": 1798059600,
-      "endTime": 1798146000,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Whiplash",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_WHIPLASH"
         ]
       }
     },
@@ -5415,11 +5415,11 @@
   "locale": "fr",
   "localizationStatus": "verified",
   "localizedFields": 732,
-  "localizedAt": "2026-12-24T22:59:21.793Z",
+  "localizedAt": "2026-12-25T00:26:44.327Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-24T22:59:21.793Z",
+    "observedAt": "2026-12-25T00:26:44.327Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -5447,8 +5447,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-24T22:59:21.793Z",
-    "catalogUpdatedAt": "2026-12-24T22:59:21.793Z",
+    "observedAt": "2026-12-25T00:26:44.327Z",
+    "catalogUpdatedAt": "2026-12-25T00:26:44.327Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -5533,7 +5533,6 @@
       "6b298fcdef2f52abeb9614f4",
       "6b298fcdef2f52abeb9614f6",
       "6b299350ef2f52abeb961517",
-      "6b29af70ef2f52abeb9619f5",
       "6b2abaa0673e3566cac9cce6",
       "6b2ae14d673e3566cac9cf75",
       "6b2ae4d0673e3566cac9cf7e",
@@ -5558,8 +5557,9 @@
       "6b2d844d673e3566cac9e392",
       "6b2d844d673e3566cac9e393",
       "6b2d844d673e3566cac9e398",
-      "6b2d87d0673e3566cac9e3a0"
+      "6b2d87d0673e3566cac9e3a0",
+      "6b2da3f0673e3566cac9e462"
     ]
   },
-  "lastChangedAt": "2026-12-24T21:38:04.695Z"
+  "lastChangedAt": "2026-12-25T00:26:44.327Z"
 }
