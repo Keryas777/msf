@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-26T21:57:28.899Z",
+  "updatedAt": "2026-12-26T22:27:55.624Z",
   "revision": "94f24d03111d7d0a0955",
   "total": 183,
   "count": 183,
@@ -5325,23 +5325,6 @@
       }
     },
     {
-      "id": "6b2d87d0673e3566cac9e3a0",
-      "type": "episodic",
-      "startTime": 1798232400,
-      "endTime": 1798318800,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Guêpe (Janet)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_WASPJANET"
-        ]
-      }
-    },
-    {
       "id": "6b2ed5cd673e3566cac9ec14",
       "type": "milestone",
       "startTime": 1798232400,
@@ -5442,6 +5425,23 @@
           {
             "id": "default"
           }
+        ]
+      }
+    },
+    {
+      "id": "6b2d87d0673e3566cac9e3a0",
+      "type": "episodic",
+      "startTime": 1798232400,
+      "endTime": 1798318800,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Guêpe (Janet)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_WASPJANET"
         ]
       }
     },
@@ -6145,11 +6145,11 @@
   "locale": "fr",
   "localizationStatus": "verified",
   "localizedFields": 838,
-  "localizedAt": "2026-12-26T21:57:28.899Z",
+  "localizedAt": "2026-12-26T22:27:55.624Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-26T21:57:28.899Z",
+    "observedAt": "2026-12-26T22:27:55.624Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -6177,8 +6177,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-26T21:57:28.899Z",
-    "catalogUpdatedAt": "2026-12-26T21:57:28.899Z",
+    "observedAt": "2026-12-26T22:27:55.624Z",
+    "catalogUpdatedAt": "2026-12-26T22:27:55.624Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -6295,5 +6295,5 @@
       "6b302ad0673e3566cac9f1e3"
     ]
   },
-  "lastChangedAt": "2026-12-26T21:57:28.899Z"
+  "lastChangedAt": "2026-12-26T22:27:55.624Z"
 }
