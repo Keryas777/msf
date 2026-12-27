@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-26T22:43:51.015Z",
-  "revision": "94f24d03111d7d0a0955",
+  "updatedAt": "2026-12-27T00:03:48.604Z",
+  "revision": "91efcb23343879cc9e66",
   "total": 183,
   "count": 183,
   "pages": 2,
@@ -159,6 +159,12 @@
       }
     },
     {
+      "id": "6b3046f0673e3566cac9f2b6",
+      "type": "donation",
+      "startTime": 1798329600,
+      "endTime": 1798416000
+    },
+    {
       "id": "6b2da3f0673e3566cac9e462",
       "type": "donation",
       "startTime": 1798156800,
@@ -169,12 +175,6 @@
       "type": "donation",
       "startTime": 1798243200,
       "endTime": 1798329600
-    },
-    {
-      "id": "6b2c5270673e3566cac9db7f",
-      "type": "donation",
-      "startTime": 1798070400,
-      "endTime": 1798156800
     },
     {
       "id": "6b2833c09af4460cb1c52b6c",
@@ -6146,11 +6146,11 @@
   "locale": "fr",
   "localizationStatus": "verified",
   "localizedFields": 838,
-  "localizedAt": "2026-12-26T22:43:51.015Z",
+  "localizedAt": "2026-12-27T00:03:48.604Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-26T22:43:51.015Z",
+    "observedAt": "2026-12-27T00:03:48.604Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -6178,8 +6178,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-26T22:43:51.015Z",
-    "catalogUpdatedAt": "2026-12-26T22:43:51.015Z",
+    "observedAt": "2026-12-27T00:03:48.604Z",
+    "catalogUpdatedAt": "2026-12-27T00:03:48.604Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -6263,7 +6263,6 @@
       "6b2ae14d673e3566cac9cf75",
       "6b2c32cc673e3566cac9d9c3",
       "6b2c32cc673e3566cac9d9c4",
-      "6b2c5270673e3566cac9db7f",
       "6b2d844d673e3566cac9e391",
       "6b2d87d0673e3566cac9e3a0",
       "6b2da3f0673e3566cac9e462",
@@ -6293,8 +6292,9 @@
       "6b30274c673e3566cac9f1ca",
       "6b30274c673e3566cac9f1cd",
       "6b302ad0673e3566cac9f1e2",
-      "6b302ad0673e3566cac9f1e3"
+      "6b302ad0673e3566cac9f1e3",
+      "6b3046f0673e3566cac9f2b6"
     ]
   },
-  "lastChangedAt": "2026-12-26T22:43:51.015Z"
+  "lastChangedAt": "2026-12-27T00:03:48.604Z"
 }
