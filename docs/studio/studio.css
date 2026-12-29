@@ -70,3 +70,27 @@
   .dialog-head p{font-size:12px}
   .export-option{min-height:68px}
 }
+
+.group-card-tower{padding:10px;border-color:rgba(216,185,120,.2)}
+.group-card-tower .group-card-top input{font-size:12px;min-height:40px}
+.tower-fields{display:grid;grid-template-columns:0.72fr 1fr;gap:8px;margin-top:8px}
+.tower-fields label{display:flex;flex-direction:column;gap:5px;color:#91a2b1;font-size:10px;font-weight:700;letter-spacing:.04em}
+.tower-fields label:last-child{grid-column:1/-1}
+.tower-fields input{width:100%;min-width:0;min-height:38px;border:1px solid rgba(198,214,224,.13);border-radius:8px;background:#0d1b29;color:#edf2f5;padding:7px 9px;font:inherit;font-size:13px;letter-spacing:normal}
+.tower-fields input:focus,.group-card-top input:focus,.group-note:focus{outline:2px solid rgba(216,185,120,.75);outline-offset:1px}
+.alt-toggle{display:flex;align-items:center;gap:10px;min-height:42px;margin-top:5px;color:#d6e1e8;font-size:11px;cursor:pointer}
+.alt-toggle input{width:19px;height:19px;accent-color:#d8b978}
+@media(max-width:720px){
+  .canvas-scroll{height:62vh;height:62dvh;min-height:380px;max-height:720px;padding-bottom:22px}
+  .group-card-tower{padding:11px}
+  .group-card-tower .group-card-top{gap:7px}
+  .group-card-tower .group-card-top input{font-size:15px;min-height:46px}
+  .group-card-actions{gap:5px}
+  .group-card-actions button{width:40px;height:42px;min-height:42px;font-size:15px}
+  .tower-fields{gap:9px}
+  .tower-fields label{font-size:12px}
+  .tower-fields input{min-height:46px;font-size:16px;padding:8px 11px}
+  .alt-toggle{min-height:48px;font-size:13px}
+  .alt-toggle input{width:21px;height:21px}
+  .group-note{min-height:48px;font-size:15px;line-height:1.4;padding:9px}
+}
