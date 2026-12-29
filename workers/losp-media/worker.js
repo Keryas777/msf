@@ -57,7 +57,7 @@ function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'zip'];
   const videos = ['mp4', 'm4v', 'webm'];
-  const audio = ['m4a', 'mp3'];
+  const audio = ['m4a', 'mp3', 'wav'];
   const subtitles = ['vtt'];
   const thumbnails = ['jpg', 'jpeg', 'png', 'webp'];
   return kind === 'comic' ? comics.includes(ext) :
