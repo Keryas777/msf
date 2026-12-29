@@ -1,0 +1,23 @@
+name: LoSP Media checks
+on:
+  pull_request:
+    paths:
+      - 'workers/losp-media/**'
+      - 'tests/losp-media-zip.test.mjs'
+      - '.github/workflows/test-losp-media.yml'
+  push:
+    branches:
+      - 'work/losp-media-*'
+    paths:
+      - 'workers/losp-media/**'
+      - 'tests/losp-media-zip.test.mjs'
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/losp-media-zip.test.mjs
+      - run: node --check workers/losp-media/zip-index.js
