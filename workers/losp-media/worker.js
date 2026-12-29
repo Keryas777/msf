@@ -132,7 +132,7 @@ async function listCatalog(bucket, url, isAdmin) {
     if (!object) return null;
     try { return await object.json(); } catch { return null; }
   }));
-  const items = records.filter(record => record && canView(record, isAdmin) && (!kind || record.kind === kind))
+  const items = records.filter(record => record && canView(record, isAdmin) && (kind ? record.kind === kind : record.kind === 'comic' || record.kind === 'video'))
     .map(publicRecord);
   return json({ items, cursor: page.truncated ? page.cursor : null, truncated: page.truncated });
 }
@@ -351,6 +351,13 @@ async function mediaObject(request, env, record) {
   return new Response(object.body, { headers });
 }
 
+async function canViewMedia(bucket, record, isAdmin) {
+  if (!canView(record, isAdmin)) return false;
+  if (!record.parentId) return true;
+  const parent = await readRecord(bucket, record.parentId);
+  return Boolean(parent && parent.kind === 'video' && canView(parent, isAdmin));
+}
+
 async function syncAssetVisibility(bucket, record) {
   const tracks = [...(record.audioTracks || []), ...(record.subtitles || [])];
   for (const track of tracks) {
@@ -414,7 +421,7 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       const mediaMatch = url.pathname.match(/^\/api\/media\/([a-f0-9-]{36})$/i);
       if (mediaMatch && (request.method === 'GET' || request.method === 'HEAD')) {
         const record = await readRecord(env.MEDIA_BUCKET, mediaMatch[1]);
-        if (!canView(record, isAdmin)) return json({ error: 'media-not-found' }, 404);
+        if (!await canViewMedia(env.MEDIA_BUCKET, record, isAdmin)) return json({ error: 'media-not-found' }, 404);
         return mediaObject(request, env, record);
       }
       if (url.pathname === '/api/admin/uploads' && request.method === 'POST') {
