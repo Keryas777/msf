@@ -192,6 +192,7 @@ test('owner can complete a multipart upload and video supports byte-range playba
       language: 'fr',
       contentType: 'video/mp4',
       visibility: 'group',
+      chapters: [{ time: 12, label: 'Combat' }, { time: 0, label: 'Introduction' }],
       size: 6
     })
   });
@@ -216,6 +217,9 @@ test('owner can complete a multipart upload and video supports byte-range playba
   assert.equal(media.headers.get('Content-Range'), 'bytes 1-3/6');
   assert.equal(await media.text(), 'bcd');
   assert.equal(media.headers.get('Content-Type'), 'video/mp4');
+  const catalogResponse = await call('/api/catalog?kind=video');
+  const catalog = await catalogResponse.json();
+  assert.deepEqual(catalog.items[0].chapters, [{ time: 0, label: 'Introduction' }, { time: 12, label: 'Combat' }]);
 });
 
 test('reports storage usage and rejects uploads above the free-capacity guard', async () => {
