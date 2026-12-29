@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'workers/losp-media/**'
+      - 'docs/losp-media/**'
       - 'tests/losp-media-*.test.mjs'
       - '.github/workflows/test-losp-media.yml'
   push:
@@ -24,4 +25,9 @@ jobs:
       - run: node --check workers/losp-media/access.js
       - run: node --check workers/losp-media/zip-index.js
       - run: node --check workers/losp-media/worker.js
+      - run: node --check docs/losp-media/home.js
+      - run: node --check docs/losp-media/shared.js
+      - run: node --check docs/losp-media/comics/comics.js
+      - run: node --check docs/losp-media/videos/videos.js
+      - run: node --check docs/losp-media/admin/admin.js
       - run: node -e "JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc', 'utf8'))"
