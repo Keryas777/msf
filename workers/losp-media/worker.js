@@ -190,7 +190,7 @@ async function listCatalog(bucket, url, isAdmin) {
 
 async function createUpload(request, env, email) {
   const body = await readJson(request);
-  const kind = ['comic', 'video', 'audio', 'subtitle'].includes(body.kind) ? body.kind : '';
+  const kind = ['comic', 'video', 'audio', 'subtitle', 'thumbnail'].includes(body.kind) ? body.kind : '';
   const filename = safeText(body.filename, 240);
   const title = safeText(body.title, 160);
   const size = Number(body.size);
