@@ -25,7 +25,7 @@
     kronos:{name:"Kronos",bg:"#241416",bg2:"#4a2026",accent:"#df6268",ink:"#fff0ed",glow:"#cf3544",symbol:"⏳"},
     cosmic:{name:"Cosmique",bg:"#10132b",bg2:"#35275d",accent:"#a7a5ff",ink:"#f4f1ff",glow:"#766bda",symbol:"✧"},
     arctic:{name:"Arctique",bg:"#10212a",bg2:"#28505a",accent:"#9de1d6",ink:"#effffb",glow:"#60bdb4",symbol:"◇"},
-    strike:{name:"Frontline",bg:"#04130e",bg2:"#0b2a1c",accent:"#f5cf55",ink:"#f7f8ec",glow:"#43ef82",symbol:"ϟ"},
+    strike:{name:"Assaut",bg:"#04130e",bg2:"#0b2a1c",accent:"#f5cf55",ink:"#f7f8ec",glow:"#43ef82",symbol:"ϟ"},
     scarlet:{name:"Écarlate",bg:"#240f19",bg2:"#51212e",accent:"#ff7b82",ink:"#fff1f0",glow:"#ef405d",symbol:"✦"}
   };
 
@@ -101,11 +101,11 @@
 
   function templateById(id) { return TEMPLATES.find(item => item.id === id) || TEMPLATES[0]; }
   function newDocument(templateId) {
-    const def = templateById(templateId);
+    const def=templateById(templateId);
     return {
       version:1,id:"studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),
-      template:def.id,title:def.title,subtitle:def.subtitle,note:"",theme:def.id==="tower"?"strike":"night",themeOverride:null,
-      backgroundStyle:def.id==="tower"?"energy":"cosmic",bannerStyle:"hero",frameStyle:"neon",format:def.format,
+      template:def.id,title:def.title,subtitle:def.subtitle,note:"",theme:"strike",themeOverride:null,
+      backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",format:def.format,
       font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",align:"left",titleSize:def.id==="tower"?72:54,
       spacing:"normal",showPower:false,showStars:false,showIso:false,
       compositionType:"Composition personnalisée",profileStats:null,
@@ -298,7 +298,7 @@
     const floor=Number(group.floorNumber)||index+1;
     const header=counter?(index===0?"01  ·  PLAN D’ATTAQUE":"02  ·  DÉFENSE CIBLE"):(tower?String(floor).padStart(2,"0")+"  ·  "+(group.label||("Étage "+floor)):group.label);
     const headerY=baseY-(counter?33:20);
-    const plate=tower?'<rect x="48" y="'+(baseY-34)+'" width="984" height="243" rx="17" fill="'+theme.bg+'" fill-opacity=".72" stroke="'+theme.glow+'" stroke-opacity=".42" stroke-width="2"/><path d="M 68 '+(baseY-18)+' H 222 M 68 '+(baseY-13)+' H 158" stroke="'+theme.accent+'" stroke-opacity=".7" stroke-width="3"/>':"";
+    const plate=counter?"":'<rect x="48" y="'+(baseY-34)+'" width="984" height="237" rx="17" fill="'+theme.bg+'" fill-opacity="'+(tower?".72":".38")+'" stroke="'+theme.glow+'" stroke-opacity="'+(tower?".42":".24")+'" stroke-width="'+(tower?2:1.5)+'"/><path d="M 68 '+(baseY-18)+' H 222 M 68 '+(baseY-13)+' H 158" stroke="'+theme.accent+'" stroke-opacity="'+(tower?".7":".35")+'" stroke-width="3"/>';
     let out=plate+'<g class="group-heading"><text x="'+x+'" y="'+headerY+'" class="group-label" fill="'+theme.accent+'">'+escapeText(header).toUpperCase()+'</text><path d="M '+(x+Math.min(330,groupWidth*.62))+' '+(headerY-4)+' H '+(dimensions.w-x)+'" stroke="'+theme.glow+'" stroke-opacity=".34" stroke-width="2"/></g>';
     if(tower&&group.altEnabled){
       const columnW=453,columnGap=30,cardW=82,cardGap=8,cardH=132;
@@ -321,7 +321,7 @@
     if(tower){
       const meta=[Number(group.power)>0?"⚡ "+compactPower(group.power)+" puissance":"",String(group.restriction||"").trim()?"⛔ "+String(group.restriction).slice(0,64):""].filter(Boolean).join("  ·  ");
       if(meta)out+='<text x="'+x+'" y="'+(baseY+slotH+18)+'" class="group-note-svg" fill="'+theme.accent+'">'+escapeText(meta.slice(0,96))+'</text>';
-      if(group.note)out+='<text x="'+x+'" y="'+(baseY+slotH+35)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,96))+'</text>';
+      if(group.note)out+='<text x="'+x+'" y="'+(baseY+slotH+31)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,96))+'</text>';
     }
     return out;
   }
