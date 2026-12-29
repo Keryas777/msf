@@ -218,6 +218,25 @@ test('owner can complete a multipart upload and video supports byte-range playba
   assert.equal(media.headers.get('Content-Type'), 'video/mp4');
 });
 
+test('rejects media formats that the current readers cannot open', async () => {
+  const { call } = harness();
+  for (const [kind, filename] of [
+    ['comic', 'issue.cbr'],
+    ['comic', 'issue.pdf'],
+    ['comic', 'issue.epub'],
+    ['video', 'guide.mkv'],
+    ['video', 'guide.mov'],
+    ['audio', 'guide.aac']
+  ]) {
+    const response = await call('/api/admin/uploads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, filename, title: 'Unsupported test', size: 12 })
+    });
+    assert.equal(response.status, 400, filename);
+  }
+});
+
 test('comic index reads the CBZ directory through R2 byte ranges', async () => {
   const { bucket, call } = harness();
   const id = '12345678-1234-1234-1234-123456789abc';
