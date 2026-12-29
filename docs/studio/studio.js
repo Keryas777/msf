@@ -653,23 +653,21 @@
   }
 
   function applyReferenceTeam() {
-    const key=$("teamFilter").value;
-    const team=teams.find(item=>item.team===key);
-    if(!team) return toast("Choisissez une équipe du référentiel.");
-    const group=currentGroup();
-    if(!group) return toast("Choisissez une section à remplir.");
+    const key=$("teamFilter").value,team=teams.find(item=>item.team===key);
+    if(!team)return toast("Choisissez une équipe du référentiel.");
+    const group=currentGroup();if(!group)return toast("Choisissez une section à remplir.");
     const valid=(team.characters||[]).filter(id=>characterById.has(id)).slice(0,5);
-    if(!valid.length) return toast("Les personnages de cette équipe ne sont pas disponibles.");
+    if(!valid.length)return toast("Les personnages de cette équipe ne sont pas disponibles.");
+    const targetKey=selectedSlot&&selectedSlot.groupId===group.id&&selectedSlot.track==="alternate"?"altSlots":"slots";
     mutate(current=>{
       const target=current.groups.find(item=>item.id===group.id);
-      target.slots=[...valid,...Array(Math.max(0,5-valid.length)).fill(null)];
-      target.label=target.label||team.team;
-      current.compositionType="Référentiel MSF · proposition éditoriale";
+      if(targetKey==="altSlots"){target.altEnabled=true;target.altSlots=[...valid,...Array(Math.max(0,5-valid.length)).fill(null)];}
+      else target.slots=[...valid,...Array(Math.max(0,5-valid.length)).fill(null)];
+      target.label=target.label||team.team;current.compositionType="Référentiel MSF · proposition éditoriale";
     });
-    $("teamSourceLabel").textContent="Référentiel MSF · proposition";
+    selectedSlot=null;$("teamSourceLabel").textContent="Référentiel MSF · "+team.team;
     toast("Équipe placée · proposition du référentiel");
   }
-
   function getIso(row,id,character,isoById) {
     const direct=character && (character.isoClass||character.iso_class||character.isoRole||character.iso_role);
     if(direct) return direct;
@@ -840,7 +838,7 @@
       const covered=profiles.filter(profile=>choice.characters.some(id=>profile.stats[id]&&profile.stats[id].power>0)).length;
       groups.push({
         id:"g"+(groups.length+1),label:choice.team.team||item.label,
-        note:item.label+" · "+covered+"/"+profiles.length+" joueurs concernés · puissance cumulée "+compactPower(choice.totalPower),
+        note:item.label+" · présence dans "+covered+"/"+profiles.length+" rosters · puissance cumulée "+compactPower(choice.totalPower),
         slots:choice.characters.slice(0,5),floorNumber:groups.length+1,power:"",restriction:"",
         altEnabled:false,altSlots:[null,null,null,null,null]
       });
