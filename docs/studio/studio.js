@@ -110,6 +110,9 @@
       note:"",
       theme:"night",
       themeOverride:null,
+      backgroundStyle:"cosmic",
+      bannerStyle:"hero",
+      frameStyle:"neon",
       format:def.format,
       font:"Inter, Arial, sans-serif",
       align:"left",
@@ -274,7 +277,12 @@
     const pad = 7;
     const portraitHeight = height - 33;
     const isSelected = selectedSlot && selectedSlot.groupId === group.id && selectedSlot.index === slotIndex;
-    const border = isSelected ? theme.accent : "rgba(220,230,238,.3)";
+    const frameStyle=doc.frameStyle||"neon";
+    const radius=frameStyle==="comic"?4:frameStyle==="steel"?7:12;
+    const border=isSelected?theme.accent:frameStyle==="neon"?theme.glow:"rgba(220,230,238,.3)";
+    const frameWidth=isSelected?2:frameStyle==="neon"?1.5:1;
+    const outer=frameStyle==="neon"?'<rect x="'+(x-2)+'" y="'+(y-2)+'" width="'+(width+4)+'" height="'+(height+4)+'" rx="14" fill="none" stroke="'+theme.accent+'" stroke-opacity=".18" stroke-width="4"/>':"";
+    const corner=frameStyle==="comic"?'<path d="M '+(x+width-30)+' '+(y+2)+' H '+(x+width-2)+' V '+(y+13)+' H '+(x+width-17)+' Z" fill="'+theme.accent+'" opacity=".9"/>':"";
     let details = "";
     const stats = doc.profileStats && doc.profileStats.stats ? doc.profileStats.stats[id] : null;
     const statParts=[];
@@ -288,8 +296,9 @@
       portrait = '<clipPath id="clip-'+safeId+'"><rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8"/></clipPath><image data-character="'+escapeText(id)+'" href="'+escapeText(image)+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" preserveAspectRatio="xMidYMin slice" clip-path="url(#clip-'+safeId+')" />';
     }
     const label = character ? (character.nameFr || character.nameKey || character.nameEn || character.id) : "Choisir un héros";
+    const labelFontSize=label.length>17?11:label.length>13?13:15;
     const placeholder = character ? "" : '<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.18)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+portraitHeight/2+13)+'" text-anchor="middle" fill="rgba(219,228,235,.35)" font-size="31">＋</text>';
-    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" class="character-slot" style="cursor:pointer"><rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="11" fill="rgba(4,11,18,.56)" stroke="'+border+'" stroke-width="'+(isSelected?2:1)+'"/>'+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-27)+'" class="slot-name" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
+    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" class="character-slot" style="cursor:pointer">'+outer+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.72)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+corner+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-27)+'" class="slot-name" font-size="'+labelFontSize+'px" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
   }
 
   function groupMarkup(group, index, dimensions, theme) {
@@ -313,6 +322,29 @@
     return out;
   }
 
+  function backgroundDecor(dim,theme) {
+    const style=doc.backgroundStyle||"cosmic";
+    if(style==="comic") return '<rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-dots)" opacity=".34"/><path d="M 0 640 L '+dim.w+' 300 M 0 '+Math.round(dim.h*.72)+' L '+dim.w+' '+Math.round(dim.h*.43)+'" stroke="'+theme.accent+'" stroke-opacity=".1" stroke-width="46"/><path d="M 0 302 H '+dim.w+' M 0 306 H '+dim.w+'" stroke="'+theme.ink+'" stroke-opacity=".05" stroke-width="2"/>';
+    if(style==="tactical") return '<path d="M 0 340 H '+dim.w+' M 0 344 H '+dim.w+' M 0 '+(dim.h-190)+' H '+dim.w+' M 0 '+(dim.h-186)+' H '+dim.w+'" stroke="'+theme.glow+'" stroke-opacity=".13"/><path d="M 72 0 V '+dim.h+' M 76 0 V '+dim.h+' M '+(dim.w-72)+' 0 V '+dim.h+'" stroke="'+theme.accent+'" stroke-opacity=".045"/>';
+    if(style==="energy") return '<path d="M -90 680 L '+dim.w+' 210 M -90 '+Math.round(dim.h*.72)+' L '+dim.w+' '+Math.round(dim.h*.27)+'" stroke="'+theme.glow+'" stroke-opacity=".09" stroke-width="72"/><path d="M 0 748 L '+dim.w+' 284 M 0 '+Math.round(dim.h*.84)+' L '+dim.w+' '+Math.round(dim.h*.46)+'" stroke="'+theme.accent+'" stroke-opacity=".1" stroke-width="4"/>';
+    return '<g fill="'+theme.ink+'" opacity=".22"><circle cx="'+(dim.w-110)+'" cy="374" r="3"/><circle cx="'+(dim.w-245)+'" cy="520" r="2"/><circle cx="142" cy="'+Math.round(dim.h*.67)+'" r="3"/><circle cx="'+(dim.w-172)+'" cy="'+Math.round(dim.h*.79)+'" r="2"/></g>';
+  }
+
+  function bannerMarkup(dim,theme) {
+    const style=doc.bannerStyle||"hero";
+    if(style==="minimal") return "";
+    const w=dim.w;
+    const band=style==="comic"
+      ? '<path d="M 0 0 H '+w+' V 254 L '+(w-188)+' 310 H 0 Z" fill="'+theme.bg2+'" opacity=".86"/><path d="M 0 264 L '+w+' 222 L '+w+' 244 L 0 286 Z" fill="'+theme.accent+'" opacity=".8"/><path d="M 0 290 H '+(w-188)+' L '+(w-250)+' 310 H 0 Z" fill="'+theme.glow+'" opacity=".35"/>'
+      : '<path d="M 0 0 H '+w+' V 252 L '+(w-170)+' 306 H 0 Z" fill="'+theme.bg2+'" opacity=".76"/><path d="M 0 272 C 340 226 700 300 '+w+' 224" fill="none" stroke="'+theme.accent+'" stroke-width="4" stroke-opacity=".72"/><path d="M 0 286 C 340 240 700 314 '+w+' 238" fill="none" stroke="'+theme.glow+'" stroke-width="2" stroke-opacity=".45"/>';
+    const featuredId=(doc.groups||[]).flatMap(group=>Array.isArray(group.slots)?group.slots:[]).find(id=>characterById.has(id));
+    const character=featuredId&&characterById.get(featuredId);
+    const portrait=style==="hero"&&character&&safePortrait(character)
+      ? '<image data-character="'+escapeText(featuredId)+'" href="'+escapeText(safePortrait(character))+'" x="'+(w-460)+'" y="0" width="430" height="318" preserveAspectRatio="xMidYMin slice" opacity=".27"/>'
+      : "";
+    return band+portrait;
+  }
+
   function artboardMarkup() {
     const dim = getDimensions();
     const theme = getTheme();
@@ -332,8 +364,8 @@
     const groups = doc.groups.map((group,index) => groupMarkup(group,index,dim,theme)).join("");
     const towerConnector = tower ? '<path d="M 39 473 V '+Math.max(474,groupTop+(doc.groups.length-1)*246+180)+'" stroke="'+theme.accent+'" stroke-opacity=".4" stroke-width="2"/>'+doc.groups.map((group,index)=>'<circle cx="39" cy="'+(488+index*246)+'" r="4" fill="'+theme.accent+'"/>').join("") : "";
     const arrow = isCounter ? '<g transform="translate('+(dim.w/2-38)+' 660)"><path d="M 0 0 H 76 M 54 -18 L 76 0 54 18" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>' : "";
-    const logo = '<image data-losp-logo="true" href="'+escapeText(LOGO_SRC)+'" x="'+(dim.w-121)+'" y="'+(footerY-24)+'" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoClip)"/>';
-    const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><clipPath id="logoClip"><rect x="'+(dim.w-121)+'" y="'+(footerY-24)+'" width="38" height="38" rx="9"/></clipPath>'+grid+'</defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/><circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text><text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text><text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text><rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+groups+arrow+towerConnector+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="'+(dim.w-72)+'" y="'+(footerY+22)+'" text-anchor="end" class="footer-sub" fill="rgba(239,243,245,.58)">'+escapeText(doc.compositionType || "Création personnalisée").toUpperCase()+'</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:800 '+(doc.titleSize || 54)+'px '+doc.font+';letter-spacing:-1.4px}.art-subtitle{font:600 16px '+doc.font+';letter-spacing:3px}.brand-kicker{font:700 12px '+doc.font+';letter-spacing:3px}.slot-name{font:650 12px '+doc.font+'}.slot-stat{font:700 10px '+doc.font+'}.slot-stat-mini{font:650 8px '+doc.font+';letter-spacing:.7px}.group-label{font:750 13px '+doc.font+';letter-spacing:2px}.group-note-svg{font:500 10px '+doc.font+'}.art-note{font:500 13px '+doc.font+'}.stats-label{font:700 10px '+doc.font+';letter-spacing:2px}.stats-value{font:800 24px '+doc.font+'}.stats-side{font:700 15px '+doc.font+'}.stats-foot{font:500 9px '+doc.font+'}.brand-footer{font:800 13px '+doc.font+';letter-spacing:2px}.footer-sub{font:600 8px '+doc.font+';letter-spacing:1px}</style></svg>';
+    const logo = '<image data-losp-logo="true" href="'+escapeText(LOGO_SRC)+'" x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoClip)"/>';
+    const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><clipPath id="logoClip"><rect x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" rx="12"/></clipPath>'+grid+'<pattern id="studio-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="'+theme.accent+'" fill-opacity=".55"/></pattern></defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text><text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text><text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text><rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+groups+arrow+towerConnector+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="'+(dim.w-72)+'" y="'+(footerY+22)+'" text-anchor="end" class="footer-sub" fill="rgba(239,243,245,.58)">'+escapeText(doc.compositionType || "Création personnalisée").toUpperCase()+'</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize || 60)+'px '+doc.font+';letter-spacing:-1.2px}.art-subtitle{font:700 18px '+doc.font+';letter-spacing:3px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:850 18px '+doc.font+';letter-spacing:2px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:600 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 28px '+doc.font+'}.stats-side{font:750 16px '+doc.font+'}.stats-foot{font:600 11px '+doc.font+'}.brand-footer{font:900 15px '+doc.font+';letter-spacing:2px}.footer-sub{font:650 10px '+doc.font+';letter-spacing:1px}</style></svg>';
     return {markup:markup,dim:dim};
   }
 
@@ -459,6 +491,9 @@
   function renderAll() {
     renderArtboard();
     renderThemeGrid();
+    $("backgroundStyleSelect").value=doc.backgroundStyle||"cosmic";
+    $("bannerStyleSelect").value=doc.bannerStyle||"hero";
+    $("frameStyleSelect").value=doc.frameStyle||"neon";
     renderGroupEditor();
     renderCharacterResults();
     $("titleInput").value=doc.title||"";
@@ -996,6 +1031,9 @@
     result.subtitle=text(raw.subtitle,100);
     result.note=text(raw.note,220);
     result.theme=THEMES[raw.theme]?raw.theme:"night";
+    result.backgroundStyle=["cosmic","energy","tactical","comic"].includes(raw.backgroundStyle)?raw.backgroundStyle:"cosmic";
+    result.bannerStyle=["hero","comic","minimal"].includes(raw.bannerStyle)?raw.bannerStyle:"hero";
+    result.frameStyle=["neon","steel","comic"].includes(raw.frameStyle)?raw.frameStyle:"neon";
     result.format=FORMAT_SIZES[raw.format]?raw.format:result.format;
     const allowedFonts=["Inter, Arial, sans-serif","Avenir Next, Arial, sans-serif","Georgia, serif","Trebuchet MS, Arial, sans-serif"];
     result.font=allowedFonts.includes(raw.font)?raw.font:result.font;
@@ -1147,6 +1185,9 @@
     $("titleSizeInput").addEventListener("change",finishFieldEdit);
     $("titleSizeInput").addEventListener("blur",()=>{if(editingSnapshot)finishFieldEdit();});
     $("spacingSelect").addEventListener("change",()=>mutate(current=>{current.spacing=$("spacingSelect").value;}));
+    $("backgroundStyleSelect").addEventListener("change",()=>mutate(current=>{current.backgroundStyle=$("backgroundStyleSelect").value;}));
+    $("bannerStyleSelect").addEventListener("change",()=>mutate(current=>{current.bannerStyle=$("bannerStyleSelect").value;}));
+    $("frameStyleSelect").addEventListener("change",()=>mutate(current=>{current.frameStyle=$("frameStyleSelect").value;}));
     $("showPowerInput").addEventListener("change",()=>mutate(current=>{current.showPower=$("showPowerInput").checked;}));
     $("showStarsInput").addEventListener("change",()=>mutate(current=>{current.showStars=$("showStarsInput").checked;}));
     $("showIsoInput").addEventListener("change",()=>mutate(current=>{current.showIso=$("showIsoInput").checked;}));
