@@ -524,6 +524,7 @@
     const clearButton=$("clearSlotButton");
     const selectedGroup=selectedSlot?groupById(selectedSlot.groupId):null;
     clearButton.hidden=!selectedSlot;
+    $("selectedSlotActions").hidden=!selectedSlot;
     const selectedSlots=selectedGroup?(selectedSlot.track==="alternate"?(selectedGroup.altSlots||[]):selectedGroup.slots):[];
     clearButton.disabled=!selectedGroup||!selectedSlots[selectedSlot.index];
     $("moveSlotLeftButton").hidden=!selectedSlot;
