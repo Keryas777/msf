@@ -3,14 +3,15 @@ on:
   pull_request:
     paths:
       - 'workers/losp-media/**'
-      - 'tests/losp-media-zip.test.mjs'
+      - 'tests/losp-media-*.test.mjs'
       - '.github/workflows/test-losp-media.yml'
   push:
     branches:
       - 'work/losp-media-*'
     paths:
       - 'workers/losp-media/**'
-      - 'tests/losp-media-zip.test.mjs'
+      - 'tests/losp-media-*.test.mjs'
+      - '.github/workflows/test-losp-media.yml'
 jobs:
   node-tests:
     runs-on: ubuntu-latest
@@ -19,5 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/losp-media-zip.test.mjs
+      - run: node --test tests/losp-media-*.test.mjs
+      - run: node --check workers/losp-media/access.js
       - run: node --check workers/losp-media/zip-index.js
+      - run: node --check workers/losp-media/worker.js
+      - run: node -e "JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc', 'utf8'))"

@@ -1,0 +1,353 @@
+import { verifiedAccessIdentity } from './access.js';
+
+const MAX_CATALOG_PAGE = 100;
+const MAX_UPLOAD_BYTES = 5 * 1024 ** 4;
+const MAX_PART_BYTES = 64 * 1024 * 1024;
+const MAX_PARTS = 10000;
+const decoder = new TextDecoder();
+
+function json(value, status = 200) {
+  return new Response(JSON.stringify(value), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  });
+}
+
+function adminEmails(env) {
+  return new Set(String(env.MEDIA_ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean));
+}
+
+function validId(value) {
+  return /^[a-f0-9-]{36}$/i.test(value);
+}
+
+function safeText(value, maxLength) {
+  return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
+}
+
+function fileKind(filename, kind) {
+  const ext = filename.toLowerCase().split('.').pop();
+  const comics = ['cbz', 'cbr', 'cb7', 'pdf', 'epub', 'zip'];
+  const videos = ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'avi'];
+  return kind === 'comic' ? comics.includes(ext) : kind === 'video' && videos.includes(ext);
+}
+
+function contentType(value, kind) {
+  const candidate = safeText(value, 120).toLowerCase();
+  if (/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(candidate)) return candidate;
+  return kind === 'video' ? 'application/octet-stream' : 'application/octet-stream';
+}
+
+async function readJson(request, maxBytes = 16000) {
+  const length = Number(request.headers.get('Content-Length') || 0);
+  if (length > maxBytes) throw Object.assign(new Error('body-too-large'), { status: 413 });
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > maxBytes) {
+    throw Object.assign(new Error('body-too-large'), { status: 413 });
+  }
+  try { return JSON.parse(text); }
+  catch { throw Object.assign(new Error('invalid-json'), { status: 400 }); }
+}
+
+function recordKey(id) {
+  return 'catalog/' + id + '.json';
+}
+
+function uploadKey(id) {
+  return 'uploads/' + id + '.json';
+}
+
+async function readRecord(bucket, id) {
+  const object = await bucket.get(recordKey(id));
+  if (!object) return null;
+  try { return await object.json(); }
+  catch { return null; }
+}
+
+async function writeRecord(bucket, record) {
+  await bucket.put(recordKey(record.id), JSON.stringify(record), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
+  });
+}
+
+function publicRecord(record) {
+  return {
+    id: record.id,
+    kind: record.kind,
+    title: record.title,
+    description: record.description,
+    filename: record.filename,
+    contentType: record.contentType,
+    size: record.size,
+    language: record.language,
+    visibility: record.visibility,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt
+  };
+}
+
+function canView(record, isAdmin) {
+  return record && (record.visibility !== 'admins' || isAdmin);
+}
+
+async function listCatalog(bucket, url, isAdmin) {
+  const requested = Number(url.searchParams.get('limit') || 40);
+  const limit = Number.isInteger(requested) ? Math.min(MAX_CATALOG_PAGE, Math.max(1, requested)) : 40;
+  const cursor = url.searchParams.get('cursor') || undefined;
+  const kind = url.searchParams.get('kind');
+  if (kind && kind !== 'comic' && kind !== 'video') {
+    return json({ error: 'invalid-kind' }, 400);
+  }
+  const page = await bucket.list({ prefix: 'catalog/', limit, cursor });
+  const records = await Promise.all(page.objects.map(async item => {
+    const object = await bucket.get(item.key);
+    if (!object) return null;
+    try { return await object.json(); } catch { return null; }
+  }));
+  const items = records.filter(record => record && canView(record, isAdmin) && (!kind || record.kind === kind))
+    .map(publicRecord);
+  return json({ items, cursor: page.truncated ? page.cursor : null, truncated: page.truncated });
+}
+
+async function createUpload(request, env, email) {
+  const body = await readJson(request);
+  const kind = body.kind === 'comic' || body.kind === 'video' ? body.kind : '';
+  const filename = safeText(body.filename, 240);
+  const title = safeText(body.title, 160);
+  const size = Number(body.size);
+  if (!kind || !filename || !title || !fileKind(filename, kind) ||
+      !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES) {
+    return json({ error: 'invalid-media-metadata' }, 400);
+  }
+  const id = crypto.randomUUID();
+  const key = 'media/' + id + '/original';
+  const record = {
+    id,
+    key,
+    kind,
+    title,
+    description: safeText(body.description, 2000),
+    filename,
+    contentType: contentType(body.contentType, kind),
+    size,
+    language: safeText(body.language, 16) || 'und',
+    visibility: body.visibility === 'admins' ? 'admins' : 'group',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  const upload = await env.MEDIA_BUCKET.createMultipartUpload(key, {
+    httpMetadata: { contentType: record.contentType, contentDisposition: 'inline' }
+  });
+  const session = {
+    id,
+    key,
+    uploadId: upload.uploadId,
+    ownerEmail: email,
+    expectedSize: size,
+    record,
+    expiresAt: Date.now() + 24 * 60 * 60 * 1000
+  };
+  try {
+    await env.MEDIA_BUCKET.put(uploadKey(id), JSON.stringify(session), {
+      httpMetadata: { contentType: 'application/json; charset=utf-8' }
+    });
+  } catch (error) {
+    await upload.abort();
+    throw error;
+  }
+  return json({ id, uploadId: upload.uploadId, partSize: 8 * 1024 * 1024, maxPartSize: MAX_PART_BYTES }, 201);
+}
+
+async function getUploadSession(bucket, id, email) {
+  const object = await bucket.get(uploadKey(id));
+  if (!object) return null;
+  let session;
+  try { session = await object.json(); } catch { return null; }
+  if (session.ownerEmail !== email || session.expiresAt <= Date.now()) return null;
+  return session;
+}
+
+async function uploadPart(request, env, id, partNumber, email) {
+  if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > MAX_PARTS || !request.body) {
+    return json({ error: 'invalid-part' }, 400);
+  }
+  const length = Number(request.headers.get('Content-Length'));
+  if (!Number.isSafeInteger(length) || length <= 0 || length > MAX_PART_BYTES) {
+    return json({ error: 'invalid-part-size' }, 413);
+  }
+  const session = await getUploadSession(env.MEDIA_BUCKET, id, email);
+  if (!session) return json({ error: 'upload-not-found-or-expired' }, 404);
+  const upload = env.MEDIA_BUCKET.resumeMultipartUpload(session.key, session.uploadId);
+  try {
+    const part = await upload.uploadPart(partNumber, request.body);
+    return json({ partNumber: part.partNumber, etag: part.etag });
+  } catch {
+    return json({ error: 'part-upload-failed' }, 400);
+  }
+}
+
+async function completeUpload(request, env, id, email) {
+  const session = await getUploadSession(env.MEDIA_BUCKET, id, email);
+  if (!session) return json({ error: 'upload-not-found-or-expired' }, 404);
+  const body = await readJson(request, 128 * 1024);
+  if (!Array.isArray(body.parts) || body.parts.length < 1 || body.parts.length > MAX_PARTS) {
+    return json({ error: 'invalid-parts' }, 400);
+  }
+  const seen = new Set();
+  const parts = [];
+  for (const row of body.parts) {
+    const partNumber = Number(row?.partNumber);
+    const etag = safeText(row?.etag, 256);
+    if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > MAX_PARTS ||
+        !etag || seen.has(partNumber)) return json({ error: 'invalid-parts' }, 400);
+    seen.add(partNumber);
+    parts.push({ partNumber, etag });
+  }
+  parts.sort((a, b) => a.partNumber - b.partNumber);
+  const upload = env.MEDIA_BUCKET.resumeMultipartUpload(session.key, session.uploadId);
+  let object;
+  try { object = await upload.complete(parts); }
+  catch { return json({ error: 'upload-completion-failed' }, 400); }
+  if (object.size !== session.expectedSize) {
+    await env.MEDIA_BUCKET.delete(session.key);
+    await env.MEDIA_BUCKET.delete(uploadKey(id));
+    return json({ error: 'uploaded-size-mismatch' }, 400);
+  }
+  session.record.size = object.size;
+  session.record.etag = object.httpEtag;
+  session.record.updatedAt = new Date().toISOString();
+  try {
+    await writeRecord(env.MEDIA_BUCKET, session.record);
+    await env.MEDIA_BUCKET.delete(uploadKey(id));
+  } catch {
+    await env.MEDIA_BUCKET.delete(session.key);
+    await env.MEDIA_BUCKET.delete(uploadKey(id));
+    return json({ error: 'catalog-write-failed' }, 503);
+  }
+  return json({ item: publicRecord(session.record) }, 201);
+}
+
+async function abortUpload(env, id, email) {
+  const session = await getUploadSession(env.MEDIA_BUCKET, id, email);
+  if (!session) return json({ error: 'upload-not-found-or-expired' }, 404);
+  try {
+    await env.MEDIA_BUCKET.resumeMultipartUpload(session.key, session.uploadId).abort();
+  } catch {}
+  await env.MEDIA_BUCKET.delete(uploadKey(id));
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
+}
+
+async function mediaObject(request, env, record) {
+  const range = request.headers.has('If-Range') ? undefined : request.headers;
+  let object;
+  try { object = await env.MEDIA_BUCKET.get(record.key, range ? { range } : undefined); }
+  catch (error) {
+    if (error instanceof Error && error.message.endsWith('(10039)')) {
+      const head = await env.MEDIA_BUCKET.head(record.key);
+      if (!head) return new Response('Not found', { status: 404 });
+      return new Response('Range not satisfiable', {
+        status: 416,
+        headers: { 'Content-Range': 'bytes */' + head.size, 'Cache-Control': 'private, no-store' }
+      });
+    }
+    throw error;
+  }
+  if (!object) return new Response('Not found', { status: 404 });
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('Content-Type', record.contentType || 'application/octet-stream');
+  headers.set('Content-Disposition', 'inline');
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Cache-Control', 'private, no-store');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('ETag', object.httpEtag);
+  const byteRange = object.range;
+  if (byteRange && typeof byteRange.offset === 'number' &&
+      typeof byteRange.length === 'number' && byteRange.length > 0 && byteRange.length < object.size) {
+    headers.set('Content-Range', 'bytes ' + byteRange.offset + '-' +
+      (byteRange.offset + byteRange.length - 1) + '/' + object.size);
+    if (request.method === 'HEAD') return new Response(null, { status: 206, headers });
+    return new Response(object.body, { status: 206, headers });
+  }
+  headers.set('Content-Length', String(object.size));
+  if (request.method === 'HEAD') return new Response(null, { headers });
+  return new Response(object.body, { headers });
+}
+
+export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = {}) {
+  return {
+    async fetch(request, env) {
+      const url = new URL(request.url);
+      const isApi = url.pathname.startsWith('/api/');
+      let email;
+      try { email = await verifyIdentity(request, env); } catch { email = null; }
+      if (!email) return isApi ? json({ error: 'authentication-required' }, 401) :
+        new Response('Authentication required', { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
+      email = String(email).trim().toLowerCase();
+      const isAdmin = adminEmails(env).has(email);
+
+      if (!isApi) {
+        if ((request.method === 'GET' || request.method === 'HEAD') && env.ASSETS) return env.ASSETS.fetch(request);
+        return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+      }
+      if (request.method === 'GET' && url.pathname === '/api/health') {
+        return json({ service: 'losp-media', status: 'ready', apiVersion: 1 });
+      }
+      if (request.method === 'GET' && url.pathname === '/api/catalog') {
+        return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
+      }
+      const mediaMatch = url.pathname.match(/^\/api\/media\/([a-f0-9-]{36})$/i);
+      if (mediaMatch && (request.method === 'GET' || request.method === 'HEAD')) {
+        const record = await readRecord(env.MEDIA_BUCKET, mediaMatch[1]);
+        if (!canView(record, isAdmin)) return json({ error: 'media-not-found' }, 404);
+        return mediaObject(request, env, record);
+      }
+      if (url.pathname === '/api/admin/uploads' && request.method === 'POST') {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        return createUpload(request, env, email);
+      }
+      const partMatch = url.pathname.match(/^\/api\/admin\/uploads\/([a-f0-9-]{36})\/parts\/([0-9]+)$/i);
+      if (partMatch && request.method === 'PUT') {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        return uploadPart(request, env, partMatch[1], Number(partMatch[2]), email);
+      }
+      const completeMatch = url.pathname.match(/^\/api\/admin\/uploads\/([a-f0-9-]{36})\/complete$/i);
+      if (completeMatch && request.method === 'POST') {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        return completeUpload(request, env, completeMatch[1], email);
+      }
+      const abortMatch = url.pathname.match(/^\/api\/admin\/uploads\/([a-f0-9-]{36})$/i);
+      if (abortMatch && request.method === 'DELETE') {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        return abortUpload(env, abortMatch[1], email);
+      }
+      const adminMediaMatch = url.pathname.match(/^\/api\/admin\/media\/([a-f0-9-]{36})$/i);
+      if (adminMediaMatch && (request.method === 'PATCH' || request.method === 'DELETE')) {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        const record = await readRecord(env.MEDIA_BUCKET, adminMediaMatch[1]);
+        if (!record) return json({ error: 'media-not-found' }, 404);
+        if (request.method === 'DELETE') {
+          await env.MEDIA_BUCKET.delete(record.key);
+          await env.MEDIA_BUCKET.delete(recordKey(record.id));
+          return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
+        }
+        const body = await readJson(request);
+        if (body.title !== undefined) record.title = safeText(body.title, 160);
+        if (body.description !== undefined) record.description = safeText(body.description, 2000);
+        if (body.language !== undefined) record.language = safeText(body.language, 16) || 'und';
+        if (body.visibility !== undefined) record.visibility = body.visibility === 'admins' ? 'admins' : 'group';
+        if (!record.title) return json({ error: 'title-required' }, 400);
+        record.updatedAt = new Date().toISOString();
+        await writeRecord(env.MEDIA_BUCKET, record);
+        return json({ item: publicRecord(record) });
+      }
+      return json({ error: 'not-found' }, 404);
+    }
+  };
+}
+
+export default createMediaWorker();

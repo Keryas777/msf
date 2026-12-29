@@ -16,11 +16,10 @@ function tokenFromRequest(request) {
   return values.length === 1 ? values[0].slice('CF_Authorization='.length) : '';
 }
 
-export async function verifiedAccessEmail(request, env) {
+export async function verifiedAccessIdentity(request, env) {
   const domain = String(env.CF_ACCESS_TEAM_DOMAIN || '');
   const audience = String(env.CF_ACCESS_AUD || '');
-  const admins = String(env.MEDIA_ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
-  if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(domain) || !audience || !admins.length) return null;
+  if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(domain) || !audience) return null;
   const token = tokenFromRequest(request);
   if (!token || token.length > 10000) return null;
   const parts = token.split('.');
@@ -33,7 +32,7 @@ export async function verifiedAccessEmail(request, env) {
       claims.exp <= now || claims.iat > now + 60 || (typeof claims.nbf === 'number' && claims.nbf > now) ||
       claims.iss !== 'https://' + domain || !Array.isArray(claims.aud) || !claims.aud.includes(audience)) return null;
   const email = typeof claims.email === 'string' ? claims.email.trim().toLowerCase() : '';
-  if (!admins.includes(email)) return null;
+  if (!email) return null;
   if (jwksCache.domain !== domain || jwksCache.until <= Date.now()) {
     try {
       const response = await fetch('https://' + domain + '/cdn-cgi/access/certs', {
@@ -58,4 +57,11 @@ export async function verifiedAccessEmail(request, env) {
       new TextEncoder().encode(parts[0] + '.' + parts[1]));
     return valid ? email : null;
   } catch { return null; }
+}
+
+export async function verifiedAccessEmail(request, env) {
+  const email = await verifiedAccessIdentity(request, env);
+  if (!email) return null;
+  const admins = String(env.MEDIA_ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  return admins.includes(email) ? email : null;
 }
