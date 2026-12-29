@@ -261,7 +261,7 @@
     const slotTrack=track==="alternate"?"alternate":"primary";
     const slots=slotTrack==="alternate"&&Array.isArray(group.altSlots)?group.altSlots:group.slots;
     const id=slots[slotIndex]||"",character=characterById.get(id),image=character?safePortrait(character):"";
-    const pad=slotTrack==="alternate"?5:7,portraitHeight=height-(slotTrack==="alternate"?29:33);
+    const compact=height<=140,pad=compact?5:7,portraitHeight=height-(compact?29:33);
     const isSelected=selectedSlot&&selectedSlot.groupId===group.id&&selectedSlot.index===slotIndex&&(selectedSlot.track||"primary")===slotTrack;
     const frameStyle=doc.frameStyle||"neon",radius=frameStyle==="comic"?4:frameStyle==="steel"?7:12;
     const border=isSelected?theme.accent:frameStyle==="neon"?theme.glow:"rgba(220,230,238,.3)";
@@ -273,7 +273,7 @@
     if(stats&&doc.showPower&&compactPower(stats.power)) statParts.push("⚡ "+compactPower(stats.power));
     if(stats&&doc.showStars&&starsLabel(stats)) statParts.push(starsLabel(stats));
     let details="";
-    if(statParts.length) details+='<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(statParts.join(" · "))+'</text>';
+    if(statParts.length) details+='<text x="'+(x+width/2)+'" y="'+(y+height-(height<=140?4:21))+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(statParts.join(" · "))+'</text>';
     if(stats&&doc.showIso&&stats.isoClass) details+='<text x="'+(x+width/2)+'" y="'+(y+height-7)+'" class="slot-stat-mini" text-anchor="middle" fill="'+theme.glow+'">ISO · '+escapeText(stats.isoClass)+'</text>';
     let portrait="";
     if(image){
@@ -281,9 +281,9 @@
       portrait='<clipPath id="clip-'+safeId+'"><rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8"/></clipPath><image data-character="'+escapeText(id)+'" href="'+escapeText(image)+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" preserveAspectRatio="xMidYMin slice" clip-path="url(#clip-'+safeId+')" />';
     }
     const label=character?(character.nameFr||character.nameKey||character.nameEn||character.id):"Choisir un héros";
-    const labelFontSize=slotTrack==="alternate"?(label.length>14?7:9):(label.length>17?11:label.length>13?13:15);
-    const placeholder=character?"":'<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.18)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+portraitHeight/2+13)+'" text-anchor="middle" fill="rgba(219,228,235,.35)" font-size="'+(slotTrack==="alternate"?24:31)+'">＋</text>';
-    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" data-track="'+slotTrack+'" class="character-slot" style="cursor:pointer">'+outer+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.72)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+corner+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-(slotTrack==="alternate"?18:27))+'" class="slot-name" font-size="'+labelFontSize+'px" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
+    const labelFontSize=compact?(label.length>14?7:9):(label.length>17?11:label.length>13?13:15);
+    const placeholder=character?"":'<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.18)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+portraitHeight/2+13)+'" text-anchor="middle" fill="rgba(219,228,235,.35)" font-size="'+(compact?24:31)+'">＋</text>';
+    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" data-track="'+slotTrack+'" class="character-slot" style="cursor:pointer">'+outer+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.72)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+corner+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-(compact?18:27))+'" class="slot-name" font-size="'+labelFontSize+'px" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
   }
   function groupMarkup(group,index,dimensions,theme) {
     const tower=doc.template==="tower",counter=doc.template==="counter";
@@ -315,10 +315,11 @@
       return out;
     }
     for(let i=0;i<slotCount;i++) out+=slotMarkup(group,i,left+i*(slotW+gap),baseY,slotW,slotH,theme,"primary");
-    if(group.note) out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
+    if(group.note&&!tower) out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
     if(tower){
       const meta=[Number(group.power)>0?"⚡ "+compactPower(group.power)+" puissance":"",String(group.restriction||"").trim()?"⛔ "+String(group.restriction).slice(0,64):""].filter(Boolean).join("  ·  ");
-      if(meta) out+='<text x="'+x+'" y="'+(baseY+slotH+18)+'" class="group-note-svg" fill="'+theme.accent+'">'+escapeText(meta)+'</text>';
+      if(meta) out+='<text x="'+x+'" y="'+(baseY+slotH+18)+'" class="group-note-svg" fill="'+theme.accent+'">'+escapeText(meta.slice(0,96))+'</text>';
+      if(group.note) out+='<text x="'+x+'" y="'+(baseY+slotH+35)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,96))+'</text>';
     }
     return out;
   }
