@@ -37,6 +37,10 @@ export default {
       const upstream = await fetch(APP_BASE + appFile[0], {cf:{cacheTtl:0,cacheEverything:false}});
       return responseFrom(upstream, appFile[1], "no-store");
     }
+    if (url.pathname === "/icon-192.png") {
+      const upstream = await fetch(PUBLIC_BASE + "icon-192.png", {cf:{cacheTtl:86400,cacheEverything:false}});
+      return responseFrom(upstream, "image/png", "public, max-age=86400");
+    }
     if (url.pathname.startsWith("/api/data/")) {
       const file = decodeURIComponent(url.pathname.slice("/api/data/".length));
       if (!DATA_FILES.has(file)) return new Response("Not found.", {status:404,headers:{"Cache-Control":"no-store"}});

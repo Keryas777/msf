@@ -87,6 +87,7 @@
       format:def.format,
       font:"Inter, Arial, sans-serif",
       align:"left",
+      titleSize:54,
       spacing:"normal",
       showPower:false,
       showStars:false,
@@ -205,7 +206,11 @@
   function getDimensions() {
     if (doc.template === "tower") return {w:1080,h:Math.max(1450,580 + doc.groups.length * 246),label:"TOUR VERTICALE"};
     const size = FORMAT_SIZES[doc.format] || FORMAT_SIZES.portrait;
-    return {w:size.w,h:size.h,label:size.label};
+    if (doc.template === "counter") return {w:size.w,h:size.h,label:size.label};
+    const stride = doc.spacing === "compact" ? 205 : doc.spacing === "airy" ? 252 : 225;
+    const contentBottom = 435 + Math.max(0,doc.groups.length-1)*stride + 193 + 25;
+    const height = Math.max(size.h,contentBottom+105);
+    return {w:size.w,h:height,label:height>size.h ? size.label+" LONG" : size.label};
   }
 
   function safePortrait(character) {
@@ -330,6 +335,7 @@
   }
 
   function renderGroupEditor() {
+    $("addGroupButton").hidden=doc.template==="counter";
     const list=$("groupEditor");
     if (!doc.groups.length) {
       list.innerHTML='<div class="status-message">Ajoutez une section pour continuer.</div>';
@@ -379,6 +385,8 @@
     $("fontSelect").value=doc.font;
     $("alignSelect").value=doc.align;
     $("spacingSelect").value=doc.spacing;
+    $("titleSizeInput").value=String(Math.min(76,Math.max(36,Number(doc.titleSize)||54)));
+    $("titleSizeValue").textContent=String(Math.min(76,Math.max(36,Number(doc.titleSize)||54)))+" px";
     $("showPowerInput").checked=!!doc.showPower;
     $("showStarsInput").checked=!!doc.showStars;
     $("showIsoInput").checked=!!doc.showIso;
@@ -437,6 +445,7 @@
   }
 
   function addGroup(copyFrom) {
+    if(doc.template==="counter") return toast("Le War Counter conserve ses deux colonnes attaque et défense.");
     if (doc.groups.length>=12) return toast("12 sections maximum pour garder l’infographie lisible.");
     const before=clone(doc);
     const source=copyFrom?groupById(copyFrom):null;
@@ -462,7 +471,8 @@
   }
 
   function removeGroup(id) {
-    if(doc.groups.length<=1) return toast("Conservez au moins une section.");
+    const minimum=doc.template==="counter"?2:1;
+    if(doc.groups.length<=minimum) return toast(doc.template==="counter"?"Le War Counter conserve ses sections attaque et défense.":"Conservez au moins une section.");
     const before=clone(doc);
     doc.groups=doc.groups.filter(group=>group.id!==id);
     selectedGroupId=doc.groups[0].id;
@@ -783,13 +793,83 @@
     toast("Projet rééditable exporté.");
   }
 
+  function sanitizeImportedProject(raw) {
+    if (!raw || typeof raw !== "object" || raw.version !== 1 || !TEMPLATES.some(item=>item.id===raw.template)) throw new Error("Format projet invalide.");
+    if (!Array.isArray(raw.groups) || raw.groups.length < 1 || raw.groups.length > 12) throw new Error("Structure de projet invalide.");
+    if (raw.template === "counter" && raw.groups.length !== 2) throw new Error("Un War Counter doit conserver deux sections.");
+    const text=(value,max)=>typeof value==="string"?value.slice(0,max):"";
+    const number=(value,fallback=0,max=1000000000)=>{
+      const parsed=Number(value);
+      return Number.isFinite(parsed)?Math.min(max,Math.max(0,parsed)):fallback;
+    };
+    const safeCharacterId=value=>typeof value==="string"&&/^[A-Za-z0-9_.-]{1,140}$/.test(value)?value:null;
+    const result=newDocument(raw.template);
+    result.id=typeof raw.id==="string"&&/^[A-Za-z0-9_-]{1,100}$/.test(raw.id)?raw.id:result.id;
+    result.title=text(raw.title,70);
+    result.subtitle=text(raw.subtitle,100);
+    result.note=text(raw.note,220);
+    result.theme=THEMES[raw.theme]?raw.theme:"night";
+    result.format=FORMAT_SIZES[raw.format]?raw.format:result.format;
+    const allowedFonts=["Inter, Arial, sans-serif","Avenir Next, Arial, sans-serif","Georgia, serif","Trebuchet MS, Arial, sans-serif"];
+    result.font=allowedFonts.includes(raw.font)?raw.font:result.font;
+    result.align=raw.align==="center"?"center":"left";
+    result.spacing=["compact","normal","airy"].includes(raw.spacing)?raw.spacing:"normal";
+    result.titleSize=Math.min(76,Math.max(36,number(raw.titleSize,54,76)||54));
+    result.themeOverride=null;
+    if(raw.themeOverride&&typeof raw.themeOverride==="object"&&!Array.isArray(raw.themeOverride)) {
+      const colors={};
+      ["bg","accent"].forEach(key=>{
+        const color=raw.themeOverride[key];
+        if(typeof color==="string"&&/^#[0-9a-f]{6}$/i.test(color)) colors[key]=color;
+      });
+      if(Object.keys(colors).length) result.themeOverride=colors;
+    }
+    result.showPower=!!raw.showPower;
+    result.showStars=!!raw.showStars;
+    result.showIso=!!raw.showIso;
+    result.compositionType=text(raw.compositionType,120)||"Création personnalisée";
+    result.groups=raw.groups.map((group,index)=>{
+      const item=group&&typeof group==="object"?group:{};
+      const slots=Array.isArray(item.slots)?item.slots:[];
+      return {
+        id:"g"+(index+1),
+        label:text(item.label,48)||(raw.template==="tower"?"Étage "+(index+1):"Section "+(index+1)),
+        note:text(item.note,100),
+        slots:Array.from({length:5},(_,slotIndex)=>safeCharacterId(slots[slotIndex]))
+      };
+    });
+    if(raw.profileStats&&typeof raw.profileStats==="object"&&!Array.isArray(raw.profileStats)) {
+      const profile=raw.profileStats;
+      const stats={};
+      const entries=profile.stats&&typeof profile.stats==="object"&&!Array.isArray(profile.stats)?Object.entries(profile.stats).slice(0,600):[];
+      entries.forEach(([id,value])=>{
+        const safeId=safeCharacterId(id);
+        if(!safeId||!value||typeof value!=="object"||Array.isArray(value)) return;
+        stats[safeId]={
+          power:number(value.power,0),level:number(value.level,0,100),gear:number(value.gear,0,30),
+          isoMax:number(value.isoMax,0,20),yellowStars:number(value.yellowStars,0,7),redStars:number(value.redStars,0,7),
+          diamonds:number(value.diamonds,0,3),isoClass:text(value.isoClass,32)
+        };
+      });
+      result.profileStats={
+        name:text(profile.name,80)||"Joueur",
+        alliance:text(profile.alliance,80),
+        source:text(profile.source,120),
+        count:number(profile.count,0,600),
+        totalPower:number(profile.totalPower),
+        stats:stats,
+        top:Array.isArray(profile.top)?profile.top.slice(0,8).map(safeCharacterId).filter(Boolean):[]
+      };
+    }
+    return result;
+  }
+
   function importProjectFile(file) {
     if(!file) return;
     const reader=new FileReader();
     reader.onload=()=>{
       try {
-        const next=JSON.parse(String(reader.result||""));
-        if(!next || next.version!==1 || !TEMPLATES.some(item=>item.id===next.template) || !Array.isArray(next.groups)) throw new Error("Format projet invalide.");
+        const next=sanitizeImportedProject(JSON.parse(String(reader.result||"")));
         doc=next;selectedSlot=null;selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";
         undoStack.length=0;redoStack.length=0;saveProject();renderAll();openPanel("design");
         toast("Projet rééditable ouvert.");
@@ -825,6 +905,7 @@
       teams=loaded[1].filter(item=>item&&Array.isArray(item.characters));
       alliances=loaded[2].filter(item=>item&&item.key);
       buildTeams();initSelects();
+      $("characterCatalogCount").textContent=characters.length+" personnages jouables dans le référentiel partagé.";
       $("canvasStatus").textContent=characters.length+" personnages disponibles";
     } catch(error) {
       $("canvasStatus").textContent="Catalogue indisponible";
@@ -866,6 +947,10 @@
     $("formatSelect").addEventListener("change",()=>mutate(current=>{current.format=$("formatSelect").value;}));
     $("fontSelect").addEventListener("change",()=>mutate(current=>{current.font=$("fontSelect").value;}));
     $("alignSelect").addEventListener("change",()=>mutate(current=>{current.align=$("alignSelect").value;}));
+    $("titleSizeInput").addEventListener("focus",startFieldEdit);
+    $("titleSizeInput").addEventListener("input",()=>{doc.titleSize=Number($("titleSizeInput").value);$("titleSizeValue").textContent=doc.titleSize+" px";renderArtboard();saveSoon();});
+    $("titleSizeInput").addEventListener("change",finishFieldEdit);
+    $("titleSizeInput").addEventListener("blur",()=>{if(editingSnapshot)finishFieldEdit();});
     $("spacingSelect").addEventListener("change",()=>mutate(current=>{current.spacing=$("spacingSelect").value;}));
     $("showPowerInput").addEventListener("change",()=>mutate(current=>{current.showPower=$("showPowerInput").checked;}));
     $("showStarsInput").addEventListener("change",()=>mutate(current=>{current.showStars=$("showStarsInput").checked;}));
@@ -874,8 +959,14 @@
       const button=event.target.closest("[data-theme]");
       if(button) mutate(current=>{current.theme=button.getAttribute("data-theme");current.themeOverride=null;});
     });
+    $("backgroundColorInput").addEventListener("focus",startFieldEdit);
     $("backgroundColorInput").addEventListener("input",()=>{doc.themeOverride=Object.assign({},getTheme(),{bg:$("backgroundColorInput").value});renderArtboard();saveSoon();});
+    $("backgroundColorInput").addEventListener("change",finishFieldEdit);
+    $("backgroundColorInput").addEventListener("blur",()=>{if(editingSnapshot)finishFieldEdit();});
+    $("accentColorInput").addEventListener("focus",startFieldEdit);
     $("accentColorInput").addEventListener("input",()=>{doc.themeOverride=Object.assign({},getTheme(),{accent:$("accentColorInput").value});renderArtboard();saveSoon();});
+    $("accentColorInput").addEventListener("change",finishFieldEdit);
+    $("accentColorInput").addEventListener("blur",()=>{if(editingSnapshot)finishFieldEdit();});
     $("addGroupButton").addEventListener("click",()=>addGroup());
     $("groupEditor").addEventListener("focusin",event=>{
       if(event.target.matches("[data-group-label],[data-group-note]")) startFieldEdit();

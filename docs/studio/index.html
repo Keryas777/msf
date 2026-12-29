@@ -89,7 +89,7 @@
           <div class="section-rule"></div>
           <div class="setting-row"><div><label class="field-label" for="formatSelect">Format</label><small>La mise en page s’adapte automatiquement.</small></div><select id="formatSelect" class="select-field"><option value="portrait">Portrait</option><option value="story">Story longue</option><option value="square">Carré</option><option value="landscape">Paysage</option></select></div>
           <div class="setting-row"><div><label class="field-label" for="fontSelect">Typographie</label><small>Polices intégrées à l’appareil.</small></div><select id="fontSelect" class="select-field"><option value="Inter, Arial, sans-serif">Inter</option><option value="Avenir Next, Arial, sans-serif">Avenir</option><option value="Georgia, serif">Georgia</option><option value="Trebuchet MS, Arial, sans-serif">Trebuchet</option></select></div>
-          <div class="setting-row"><div><label class="field-label" for="alignSelect">Alignement du titre</label><small>Choisissez l’équilibre de l’en-tête.</small></div><select id="alignSelect" class="select-field"><option value="left">Gauche</option><option value="center">Centré</option></select></div>
+          <div class="setting-row"><div><label class="field-label" for="alignSelect">Alignement du titre</label><small>Choisissez l’équilibre de l’en-tête.</small></div><select id="alignSelect" class="select-field"><option value="left">Gauche</option><option value="center">Centré</option></select></div><div class="setting-row"><div><label class="field-label" for="titleSizeInput">Taille du titre</label><small id="titleSizeValue">54 px</small></div><input id="titleSizeInput" class="range-field" type="range" min="36" max="76" step="2" value="54"></div>
           <div class="setting-row"><div><label class="field-label" for="spacingSelect">Espacement</label><small>Réglez le rythme entre les cartes.</small></div><select id="spacingSelect" class="select-field"><option value="normal">Confortable</option><option value="compact">Compact</option><option value="airy">Aéré</option></select></div>
 
           <div class="section-rule"></div>
@@ -112,7 +112,7 @@
         </section>
 
         <section class="inspector-panel" id="panel-characters" hidden>
-          <div class="panel-intro"><span class="step-index">02</span><div><h3>Bibliothèque MSF</h3><p>542 portraits issus du référentiel partagé.</p></div></div>
+          <div class="panel-intro"><span class="step-index">02</span><div><h3>Bibliothèque MSF</h3><p id="characterCatalogCount">Personnages issus du référentiel partagé.</p></div></div>
           <label class="search-wrap"><span>⌕</span><input id="characterSearch" type="search" placeholder="Rechercher un personnage…" autocomplete="off"></label>
           <label class="field-label" for="teamFilter">Équipe du référentiel</label>
           <select id="teamFilter" class="select-field"><option value="">Toutes les équipes</option></select>
