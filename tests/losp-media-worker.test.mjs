@@ -126,7 +126,7 @@ class FakeBucket {
 
 function zipOneImage() {
   const name = Buffer.from('Page 1.jpg');
-  const payload = Buffer.from([1, 2, 3, 4]);
+  const payload = Buffer.alloc(70 * 1024, 7);
   const local = Buffer.alloc(30 + name.length + payload.length);
   local.writeUInt32LE(0x04034b50, 0);
   local.writeUInt16LE(20, 4);
@@ -252,6 +252,51 @@ test('invalid range requests return 416 with the full object size', async () => 
   });
   assert.equal(response.status, 416);
   assert.equal(response.headers.get('Content-Range'), 'bytes */3');
+});
+
+test('video audio and subtitle assets follow the parent visibility', async () => {
+  const { bucket, call } = harness();
+  const id = '12345678-1234-1234-1234-123456789abc';
+  await bucket.put('media/' + id + '/original', 'video-bytes');
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'video', filename: 'guide.mp4',
+    title: 'Guide', visibility: 'group', size: 11, audioTracks: [], subtitles: []
+  }));
+  async function attach(kind, filename, title, language, bytes) {
+    const created = await call('/api/admin/uploads', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind, parentId: id, filename, title, language, size: bytes.length })
+    });
+    assert.equal(created.status, 201);
+    const uploadId = (await created.json()).id;
+    const part = await call('/api/admin/uploads/' + uploadId + '/parts/1', {
+      method: 'PUT', headers: { 'Content-Length': String(bytes.length) }, body: bytes
+    });
+    assert.equal(part.status, 200);
+    const { etag } = await part.json();
+    const completed = await call('/api/admin/uploads/' + uploadId + '/complete', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parts: [{ partNumber: 1, etag }] })
+    });
+    assert.equal(completed.status, 201);
+    return uploadId;
+  }
+  const audioId = await attach('audio', 'guide-en.m4a', 'English', 'en', 'aud');
+  const subtitleId = await attach('subtitle', 'guide-en.vtt', 'English', 'en', 'WEBVTT');
+  const parent = await (await bucket.get('catalog/' + id + '.json')).json();
+  assert.equal(parent.audioTracks[0].id, audioId);
+  assert.equal(parent.subtitles[0].id, subtitleId);
+  const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
+  const viewerCall = path => viewerWorker.fetch(new Request('https://media.example' + path), {
+    MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
+  });
+  assert.equal((await viewerCall('/api/media/' + audioId)).status, 200);
+  const privateParent = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'admins' })
+  });
+  assert.equal(privateParent.status, 200);
+  assert.equal((await viewerCall('/api/media/' + audioId)).status, 404);
 });
 
 test('admin-only media is hidden from viewers and metadata can be edited by an owner', async () => {
