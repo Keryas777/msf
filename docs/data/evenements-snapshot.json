@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-29T21:28:35.705Z",
-  "revision": "e5d480552cc1073bca3d",
-  "total": 174,
-  "count": 174,
+  "updatedAt": "2026-12-29T23:48:52.975Z",
+  "revision": "3ef81820d8f78377f760",
+  "total": 175,
+  "count": 175,
   "pages": 2,
   "events": [
     {
@@ -157,6 +157,12 @@
         "id": "BLACKBOLT_EVENT",
         "ids": []
       }
+    },
+    {
+      "id": "6b343b70c08e198cb109ef03",
+      "type": "donation",
+      "startTime": 1798588800,
+      "endTime": 1798675200
     },
     {
       "id": "6b319870673e3566cac9f919",
@@ -5131,6 +5137,23 @@
       }
     },
     {
+      "id": "6b317c50673e3566cac9f81b",
+      "type": "episodic",
+      "startTime": 1798491600,
+      "endTime": 1798578000,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Jocaste",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_JOCASTA"
+        ]
+      }
+    },
+    {
       "id": "6b32ca4e673e3566cac9fd6a",
       "type": "milestone",
       "startTime": 1798491600,
@@ -5231,23 +5254,6 @@
           {
             "id": "default"
           }
-        ]
-      }
-    },
-    {
-      "id": "6b317c50673e3566cac9f81b",
-      "type": "episodic",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Jocaste",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_JOCASTA"
         ]
       }
     },
@@ -5978,11 +5984,11 @@
   "locale": "fr",
   "localizationStatus": "verified",
   "localizedFields": 785,
-  "localizedAt": "2026-12-29T21:28:35.705Z",
+  "localizedAt": "2026-12-29T23:48:52.975Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-29T21:28:35.705Z",
+    "observedAt": "2026-12-29T23:48:52.975Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -6010,8 +6016,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-29T21:28:35.705Z",
-    "catalogUpdatedAt": "2026-12-29T21:28:35.705Z",
+    "observedAt": "2026-12-29T23:48:52.975Z",
+    "catalogUpdatedAt": "2026-12-29T23:48:52.975Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -6129,8 +6135,9 @@
       "6b341bcdc08e198cb109edf5",
       "6b341bcdc08e198cb109edf6",
       "6b341bcdc08e198cb109edf7",
-      "6b341f50c08e198cb109edfe"
+      "6b341f50c08e198cb109edfe",
+      "6b343b70c08e198cb109ef03"
     ]
   },
-  "lastChangedAt": "2026-12-29T21:28:35.705Z"
+  "lastChangedAt": "2026-12-29T23:48:52.975Z"
 }
