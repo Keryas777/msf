@@ -28,6 +28,7 @@ class FakeBucket {
     this.objects = new Map();
     this.uploads = new Map();
     this.nextUpload = 0;
+    this.rangeReads = [];
   }
   async put(key, value, options = {}) {
     const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
@@ -39,6 +40,13 @@ class FakeBucket {
     const record = this.objects.get(key);
     if (!record) return null;
     const rangeHeaders = options.range instanceof Headers ? options.range : null;
+    if (options.range && typeof options.range.offset === 'number' && typeof options.range.length === 'number') {
+      const start = options.range.offset;
+      const bytes = record.bytes.slice(start, start + options.range.length);
+      this.rangeReads.push({ key, offset: start, length: bytes.length });
+      if (!bytes.length) throw new Error('invalid range (10039)');
+      return { ...r2Object(record, bytes), range: { offset: start, length: bytes.length } };
+    }
     if (rangeHeaders?.has('Range')) {
       const match = rangeHeaders.get('Range').match(/^bytes=(\d+)-(\d*)$/);
       if (match) {
@@ -115,6 +123,34 @@ class FakeBucket {
   }
 }
 
+function zipOneImage() {
+  const name = Buffer.from('Page 1.jpg');
+  const payload = Buffer.from([1, 2, 3, 4]);
+  const local = Buffer.alloc(30 + name.length + payload.length);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt32LE(payload.length, 18);
+  local.writeUInt32LE(payload.length, 22);
+  local.writeUInt16LE(name.length, 26);
+  name.copy(local, 30);
+  payload.copy(local, 30 + name.length);
+  const central = Buffer.alloc(46 + name.length);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt32LE(payload.length, 20);
+  central.writeUInt32LE(payload.length, 24);
+  central.writeUInt16LE(name.length, 28);
+  name.copy(central, 46);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(1, 8);
+  end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(central.length, 12);
+  end.writeUInt32LE(local.length, 16);
+  return Buffer.concat([local, central, end]);
+}
+
 function harness({ identity = owner } = {}) {
   const bucket = new FakeBucket();
   const worker = createMediaWorker({ verifyIdentity: async () => identity });
@@ -179,6 +215,24 @@ test('owner can complete a multipart upload and video supports byte-range playba
   assert.equal(media.headers.get('Content-Range'), 'bytes 1-3/6');
   assert.equal(await media.text(), 'bcd');
   assert.equal(media.headers.get('Content-Type'), 'video/mp4');
+});
+
+test('comic index reads the CBZ directory through R2 byte ranges', async () => {
+  const { bucket, call } = harness();
+  const id = '12345678-1234-1234-1234-123456789abc';
+  const bytes = zipOneImage();
+  await bucket.put('media/' + id + '/original', new Uint8Array(bytes));
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'comic', filename: 'sample.cbz',
+    title: 'Sample', visibility: 'group', size: bytes.length
+  }));
+  const response = await call('/api/comics/' + id + '/index');
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.pages.length, 1);
+  assert.equal(body.pages[0].name, 'Page 1.jpg');
+  assert.ok(bucket.rangeReads.length >= 3);
+  assert.ok(bucket.rangeReads.every(range => range.length < bytes.length));
 });
 
 test('invalid range requests return 416 with the full object size', async () => {
