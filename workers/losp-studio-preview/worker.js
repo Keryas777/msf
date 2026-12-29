@@ -5,6 +5,8 @@ const DATA_FILES = new Set([
   "alliances.json",
   "teams.json",
   "msf-characters.json",
+  "dd-character-traits.json",
+  "dd-official-traits.json",
   "iso-icons.json",
   "rosters_zeus.json",
   "rosters_athena.json",
