@@ -108,7 +108,7 @@
       backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",format:def.format,
       font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",align:"left",titleSize:def.id==="tower"?72:54,
       spacing:"normal",showPower:false,showStars:false,showIso:false,
-      compositionType:"Composition personnalisée",profileStats:null,
+      compositionType:"Composition personnalisée",profileStats:null,showSubtitle:true,showNote:true,showAnnotations:true,
       groups:def.groups.map((label,index)=>({
         id:"g"+(index+1),label:label,floorNumber:index+1,note:"",power:"",restriction:"",
         altEnabled:false,slots:[null,null,null,null,null],altSlots:[null,null,null,null,null]
@@ -312,16 +312,16 @@
         Number(group.power)>0?"⚡ "+escapeText(compactPower(group.power))+" puissance":"",
         String(group.restriction||"").trim()?"⛔ "+escapeText(String(group.restriction).slice(0,64)):""
       ].filter(Boolean).join("  ·  ");
-      const lines=[teamMeta,String(group.note||"").trim()?escapeText(String(group.note).slice(0,84)):""].filter(Boolean);
+      const lines=[doc.showAnnotations===false?"":teamMeta,doc.showAnnotations===false?"":String(group.note||"").trim()?escapeText(String(group.note).slice(0,84)):""].filter(Boolean);
       lines.slice(0,2).forEach((line,i)=>{out+='<text x="'+x+'" y="'+(baseY+174+i*17)+'" class="group-note-svg" fill="'+(i===0?theme.accent:"rgba(237,241,244,.68)")+'">'+line+'</text>';});
       return out;
     }
     for(let i=0;i<slotCount;i++)out+=slotMarkup(group,i,left+i*(slotW+gap),baseY,slotW,slotH,theme,"primary");
-    if(group.note&&!tower)out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
+    if(group.note&&!tower&&doc.showAnnotations!==false)out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
     if(tower){
-      const meta=[Number(group.power)>0?"⚡ "+compactPower(group.power)+" puissance":"",String(group.restriction||"").trim()?"⛔ "+String(group.restriction).slice(0,64):""].filter(Boolean).join("  ·  ");
+      const meta=(doc.showAnnotations===false?[]:[Number(group.power)>0?"⚡ "+compactPower(group.power)+" puissance":"",String(group.restriction||"").trim()?"⛔ "+String(group.restriction).slice(0,64):""]).filter(Boolean).join("  ·  ");
       if(meta)out+='<text x="'+x+'" y="'+(baseY+slotH+18)+'" class="group-note-svg" fill="'+theme.accent+'">'+escapeText(meta.slice(0,96))+'</text>';
-      if(group.note)out+='<text x="'+x+'" y="'+(baseY+slotH+31)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,96))+'</text>';
+      if(group.note&&doc.showAnnotations!==false)out+='<text x="'+x+'" y="'+(baseY+slotH+31)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,96))+'</text>';
     }
     return out;
   }
@@ -358,8 +358,8 @@
     const titleAnchor = doc.align === "center" ? "middle" : "start";
     const titleX = doc.align === "center" ? dim.w/2 : 72;
     const title = escapeText(doc.title || "VOTRE TITRE");
-    const subtitle = escapeText(doc.subtitle || "MARVEL STRIKE FORCE · LOSP");
-    const note = escapeText(doc.note || "");
+    const subtitle=doc.showSubtitle===false?"":escapeText(doc.subtitle||"MARVEL STRIKE FORCE · LOSP");
+    const note=doc.showNote===false?"":escapeText(doc.note||"");
     const tower = doc.template === "tower";
     const profile = doc.template === "profile" || (doc.template === "alliance" && !!doc.profileStats);
     const isCounter = doc.template === "counter";
@@ -374,7 +374,7 @@
     const towerConnector = tower ? '<path d="M 39 473 V '+Math.max(474,groupTop+(doc.groups.length-1)*246+180)+'" stroke="'+theme.accent+'" stroke-opacity=".4" stroke-width="2"/>'+doc.groups.map((group,index)=>'<circle cx="39" cy="'+(488+index*246)+'" r="4" fill="'+theme.accent+'"/>').join("") : "";
     const arrow = isCounter ? '<g transform="translate('+(dim.w/2-38)+' 660)"><path d="M 0 0 H 76 M 54 -18 L 76 0 54 18" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>' : "";
     const logo = '<image data-losp-logo="true" href="'+escapeText(LOGO_SRC)+'" x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoClip)"/>';
-    const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><clipPath id="logoClip"><rect x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" rx="12"/></clipPath>'+grid+'<pattern id="studio-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="'+theme.accent+'" fill-opacity=".55"/></pattern></defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text><text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text><text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text><rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+groups+arrow+towerConnector+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="'+(dim.w-72)+'" y="'+(footerY+22)+'" text-anchor="end" class="footer-sub" fill="rgba(239,243,245,.58)">'+escapeText(doc.compositionType || "Création personnalisée").toUpperCase()+'</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize || 60)+'px '+doc.font+';letter-spacing:-1.2px;paint-order:stroke;stroke:rgba(2,8,7,.82);stroke-width:5px}.art-subtitle{font:700 18px '+doc.font+';letter-spacing:3px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:850 18px '+doc.font+';letter-spacing:2px}.group-sub-label{font:850 11px '+doc.font+';letter-spacing:1.5px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:600 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 28px '+doc.font+'}.stats-side{font:750 16px '+doc.font+'}.stats-foot{font:600 11px '+doc.font+'}.brand-footer{font:900 15px '+doc.font+';letter-spacing:2px}.footer-sub{font:650 10px '+doc.font+';letter-spacing:1px}</style></svg>';
+    const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><clipPath id="logoClip"><rect x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" rx="12"/></clipPath>'+grid+'<pattern id="studio-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="'+theme.accent+'" fill-opacity=".55"/></pattern></defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text><text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text>'+(doc.showSubtitle===false?"":'<text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text>')+'<rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+groups+arrow+towerConnector+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="'+(dim.w-72)+'" y="'+(footerY+22)+'" text-anchor="end" class="footer-sub" fill="rgba(239,243,245,.58)">'+escapeText(doc.compositionType || "Création personnalisée").toUpperCase()+'</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize || 60)+'px '+doc.font+';letter-spacing:-1.2px;paint-order:stroke;stroke:rgba(2,8,7,.82);stroke-width:5px}.art-subtitle{font:700 18px '+doc.font+';letter-spacing:3px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:850 18px '+doc.font+';letter-spacing:2px}.group-sub-label{font:850 11px '+doc.font+';letter-spacing:1.5px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:600 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 28px '+doc.font+'}.stats-side{font:750 16px '+doc.font+'}.stats-foot{font:600 11px '+doc.font+'}.brand-footer{font:900 15px '+doc.font+';letter-spacing:2px}.footer-sub{font:650 10px '+doc.font+';letter-spacing:1px}</style></svg>';
     return {markup:markup,dim:dim};
   }
 
@@ -518,6 +518,9 @@
     $("showPowerInput").checked=!!doc.showPower;
     $("showStarsInput").checked=!!doc.showStars;
     $("showIsoInput").checked=!!doc.showIso;
+    $("showSubtitleInput").checked=doc.showSubtitle!==false;
+    $("showNoteInput").checked=doc.showNote!==false;
+    $("showAnnotationsInput").checked=doc.showAnnotations!==false;
     $("inspectorHeading").textContent=selectedSlot?"Choisir un personnage":"Style & mise en page";
     $("pickerHint").textContent=selectedSlot?"Place sélectionnée : touchez un portrait pour l’insérer.":"Touchez une place sur l’infographie, puis choisissez un personnage.";
     const clearButton=$("clearSlotButton");
@@ -1085,6 +1088,9 @@
     result.showPower=!!raw.showPower;
     result.showStars=!!raw.showStars;
     result.showIso=!!raw.showIso;
+    result.showSubtitle=raw.showSubtitle!==false;
+    result.showNote=raw.showNote!==false;
+    result.showAnnotations=raw.showAnnotations!==false;
     result.compositionType=text(raw.compositionType,120)||"Création personnalisée";
     result.groups=raw.groups.map((group,index)=>{
       const item=group&&typeof group==="object"?group:{};
@@ -1226,6 +1232,9 @@
     $("showPowerInput").addEventListener("change",()=>mutate(current=>{current.showPower=$("showPowerInput").checked;}));
     $("showStarsInput").addEventListener("change",()=>mutate(current=>{current.showStars=$("showStarsInput").checked;}));
     $("showIsoInput").addEventListener("change",()=>mutate(current=>{current.showIso=$("showIsoInput").checked;}));
+    $("showSubtitleInput").addEventListener("change",()=>mutate(current=>{current.showSubtitle=$("showSubtitleInput").checked;}));
+    $("showNoteInput").addEventListener("change",()=>mutate(current=>{current.showNote=$("showNoteInput").checked;}));
+    $("showAnnotationsInput").addEventListener("change",()=>mutate(current=>{current.showAnnotations=$("showAnnotationsInput").checked;}));
     $("themeGrid").addEventListener("click",event=>{
       const button=event.target.closest("[data-theme]");
       if(button) mutate(current=>{current.theme=button.getAttribute("data-theme");current.themeOverride=null;});
