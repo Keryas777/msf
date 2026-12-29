@@ -306,11 +306,11 @@
         out+=slotMarkup(group,i,leftA+i*(cardW+cardGap),cardsY,cardW,cardH,theme,"primary");
         out+=slotMarkup(group,i,leftB+i*(cardW+cardGap),cardsY,cardW,cardH,theme,"alternate");
       }
-      const lines=[
+      const teamMeta=[
         Number(group.power)>0?"⚡ "+escapeText(compactPower(group.power))+" puissance":"",
-        String(group.restriction||"").trim()?"⛔ "+escapeText(String(group.restriction).slice(0,64)):"",
-        String(group.note||"").trim()?escapeText(String(group.note).slice(0,84)):""
-      ].filter(Boolean);
+        String(group.restriction||"").trim()?"⛔ "+escapeText(String(group.restriction).slice(0,64)):""
+      ].filter(Boolean).join("  ·  ");
+      const lines=[teamMeta,String(group.note||"").trim()?escapeText(String(group.note).slice(0,84)):""].filter(Boolean);
       lines.slice(0,2).forEach((line,i)=>{out+='<text x="'+x+'" y="'+(baseY+174+i*17)+'" class="group-note-svg" fill="'+(i===0?theme.accent:"rgba(237,241,244,.68)")+'">'+line+'</text>';});
       return out;
     }
