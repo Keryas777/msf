@@ -94,3 +94,6 @@
   .alt-toggle input{width:21px;height:21px}
   .group-note{min-height:48px;font-size:15px;line-height:1.4;padding:9px}
 }
+
+.canvas-scroll.zoomed{justify-content:flex-start}
+.artboard{flex:0 0 auto;touch-action:pan-x pan-y}
