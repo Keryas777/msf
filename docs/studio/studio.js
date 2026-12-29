@@ -49,6 +49,7 @@
 
   let characters = [];
   let characterById = new Map();
+  let characterByNormalizedId = new Map();
   let teams = [];
   let traits = [];
   let traitNameById = new Map();
@@ -73,6 +74,27 @@
     const response = await fetch(dataUrl(file), {cache:"no-store"});
     if (!response.ok) throw new Error(file + " : HTTP " + response.status);
     return response.json();
+  }
+
+  function normalizedCharacterId(value) {
+    return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  }
+
+  function buildCharacterIndexes(items) {
+    characterById=new Map(items.map(item=>[item.id,item]));
+    characterByNormalizedId=new Map();
+    items.forEach(item=>{
+      const key=normalizedCharacterId(item.id);
+      if(!key) return;
+      if(!characterByNormalizedId.has(key)) characterByNormalizedId.set(key,item.id);
+      else if(characterByNormalizedId.get(key)!==item.id) characterByNormalizedId.set(key,"");
+    });
+  }
+
+  function resolveCharacterId(value) {
+    const direct=String(value||"");
+    if(characterById.has(direct)) return direct;
+    return characterByNormalizedId.get(normalizedCharacterId(direct))||"";
   }
 
   function templateById(id) { return TEMPLATES.find(item => item.id === id) || TEMPLATES[0]; }
@@ -585,17 +607,30 @@
     toast("Équipe placée · proposition du référentiel");
   }
 
-  function getIso(row,id,character) {
+  function getIso(row,id,character,isoById) {
     const direct=character && (character.isoClass||character.iso_class||character.isoRole||character.iso_role);
     if(direct) return direct;
-    const entry=row && row.iso && row.iso[id];
+    const entry=isoById&&isoById.get(id);
     return entry && (entry.isoClass||entry.class||entry.iso_class||entry.role) || "";
   }
 
   function rowToProfile(row, source) {
     const chars=row && row.chars && typeof row.chars==="object"?row.chars:{};
-    const entries=Object.entries(chars).map(([id,stats])=>({id:id,stats:stats||{}})).filter(entry=>characterById.has(entry.id)&&Number(entry.stats.power||0)>0);
-    entries.sort((a,b)=>Number(b.stats.power||0)-Number(a.stats.power||0));
+    const isoSource=row && row.iso && typeof row.iso==="object"?row.iso:{};
+    const isoById=new Map();
+    Object.entries(isoSource).forEach(([rawId,value])=>{
+      const id=resolveCharacterId(rawId);
+      if(id&&!isoById.has(id)) isoById.set(id,value);
+    });
+    const byId=new Map();
+    Object.entries(chars).forEach(([rawId,rawStats])=>{
+      const id=resolveCharacterId(rawId);
+      const stats=rawStats||{};
+      if(!id||Number(stats.power||0)<=0) return;
+      const previous=byId.get(id);
+      if(!previous||Number(stats.power||0)>Number(previous.stats.power||0)) byId.set(id,{id:id,stats:stats});
+    });
+    const entries=Array.from(byId.values()).sort((a,b)=>Number(b.stats.power||0)-Number(a.stats.power||0));
     const stats={};
     entries.forEach(entry=>{
       const s=entry.stats;
@@ -607,7 +642,7 @@
         yellowStars:Number(s.yellowStars||0),
         redStars:Number(s.redStars||0),
         diamonds:Number(s.diamonds||0),
-        isoClass:getIso(row,entry.id,s)
+        isoClass:getIso(row,entry.id,s,isoById)
       };
     });
     const totalPower=entries.reduce((sum,item)=>sum+Number(item.stats.power||0),0);
@@ -1004,7 +1039,7 @@
     try {
       const loaded=await Promise.all([loadJson("msf-characters.json"),loadJson("teams.json"),loadJson("alliances.json")]);
       characters=loaded[0].filter(item=>item&&item.player_Character!==false&&item.id);
-      characterById=new Map(characters.map(item=>[item.id,item]));
+      buildCharacterIndexes(characters);
       teams=loaded[1].filter(item=>item&&Array.isArray(item.characters));
       alliances=loaded[2].filter(item=>item&&item.key);
       buildTeams();initSelects();
