@@ -170,7 +170,8 @@ test('owner can complete a multipart upload and video supports byte-range playba
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ parts: [{ partNumber: 1, etag }] })
   });
-  assert.equal(completed.status, 201);
+  const completedText = await completed.text();
+  assert.equal(completed.status, 201, completedText);
   const media = await call('/api/media/' + id, { headers: { Range: 'bytes=1-3' } });
   assert.equal(media.status, 206);
   assert.equal(media.headers.get('Content-Range'), 'bytes 1-3/6');
@@ -208,8 +209,11 @@ test('admin-only media is hidden from viewers and metadata can be edited by an o
     MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
   });
   assert.equal(hidden.status, 404);
-  const { call } = harness();
-  const updated = await call('/api/admin/media/' + id, {
+  const ownerWorker = createMediaWorker({ verifyIdentity: async () => owner });
+  const ownerCall = (path, init = {}) => ownerWorker.fetch(new Request('https://media.example' + path, init), {
+    MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
+  });
+  const updated = await ownerCall('/api/admin/media/' + id, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title: 'Updated', visibility: 'group' })
