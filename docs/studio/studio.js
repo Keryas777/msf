@@ -526,6 +526,10 @@
     clearButton.hidden=!selectedSlot;
     const selectedSlots=selectedGroup?(selectedSlot.track==="alternate"?(selectedGroup.altSlots||[]):selectedGroup.slots):[];
     clearButton.disabled=!selectedGroup||!selectedSlots[selectedSlot.index];
+    $("moveSlotLeftButton").hidden=!selectedSlot;
+    $("moveSlotRightButton").hidden=!selectedSlot;
+    $("moveSlotLeftButton").disabled=!selectedGroup||selectedSlot.index<=0;
+    $("moveSlotRightButton").disabled=!selectedGroup||selectedSlot.index>=selectedSlots.length-1;
     updateHistoryButtons();
   }
 
@@ -608,6 +612,20 @@
     selectedSlot={groupId:groupId,index:Number(index),track:track==="alternate"?"alternate":"primary"};
     selectedGroupId=groupId;renderAll();openPanel("characters");
   }
+  function moveSelectedSlot(direction) {
+    if(!selectedSlot)return;
+    const group=groupById(selectedSlot.groupId);
+    if(!group)return;
+    const slots=selectedSlot.track==="alternate"?group.altSlots:group.slots;
+    const target=selectedSlot.index+(direction==="left"?-1:1);
+    if(!Array.isArray(slots)||target<0||target>=slots.length)return;
+    const before=clone(doc),current=slots[selectedSlot.index];
+    slots[selectedSlot.index]=slots[target];slots[target]=current;
+    selectedSlot.index=target;
+    recordBefore(before);saveSoon();renderAll();
+    toast("Personnage déplacé");
+  }
+
   function clearSelectedSlot() {
     if(!selectedSlot) return;
     const group=groupById(selectedSlot.groupId);
@@ -1283,6 +1301,8 @@
     });
     $("applyTeamButton").addEventListener("click",applyReferenceTeam);
     $("clearSlotButton").addEventListener("click",clearSelectedSlot);
+    $("moveSlotLeftButton").addEventListener("click",()=>moveSelectedSlot("left"));
+    $("moveSlotRightButton").addEventListener("click",()=>moveSelectedSlot("right"));
     $("loadRosterButton").addEventListener("click",loadAllianceRoster);
     $("generatePlayerCardButton").addEventListener("click",()=>usePlayerRoster(true));
     $("fillRosterButton").addEventListener("click",()=>usePlayerRoster(false));
