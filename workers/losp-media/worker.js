@@ -2,7 +2,8 @@ import { verifiedAccessIdentity } from './access.js';
 import { inspectZipFile } from './zip-index.js';
 
 const MAX_CATALOG_PAGE = 100;
-const MAX_UPLOAD_BYTES = 5 * 1024 ** 4;
+const MAX_MEDIA_STORAGE_BYTES = 3900000000;
+const MAX_UPLOAD_BYTES = MAX_MEDIA_STORAGE_BYTES;
 const MAX_PART_BYTES = 64 * 1024 * 1024;
 const MAX_PARTS = 10000;
 const decoder = new TextDecoder();
@@ -93,6 +94,32 @@ async function readRecord(bucket, id) {
   catch { return null; }
 }
 
+async function storageUsage(bucket) {
+  let usedBytes = 0;
+  let cursor;
+  do {
+    const page = await bucket.list({ prefix: 'media/', limit: 1000, cursor });
+    usedBytes += page.objects.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  let reservedBytes = 0;
+  cursor = undefined;
+  do {
+    const page = await bucket.list({ prefix: 'uploads/', limit: 1000, cursor });
+    const sessions = await Promise.all(page.objects.map(async item => {
+      const object = await bucket.get(item.key);
+      if (!object) return 0;
+      try {
+        const session = await object.json();
+        return session.expiresAt > Date.now() ? Number(session.expectedSize) || 0 : 0;
+      } catch { return 0; }
+    }));
+    reservedBytes += sessions.reduce((sum, size) => sum + size, 0);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return { usedBytes, reservedBytes, limitBytes: MAX_MEDIA_STORAGE_BYTES };
+}
+
 async function writeRecord(bucket, record) {
   await bucket.put(recordKey(record.id), JSON.stringify(record), {
     httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
@@ -169,6 +196,11 @@ async function createUpload(request, env, email) {
       !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES ||
       ((kind === 'audio' || kind === 'subtitle') && (!parent || parent.kind !== 'video'))) {
     return json({ error: 'invalid-media-metadata' }, 400);
+  }
+  const usage = await storageUsage(env.MEDIA_BUCKET);
+  const remainingBytes = Math.max(0, usage.limitBytes - usage.usedBytes - usage.reservedBytes);
+  if (size > remainingBytes) {
+    return json({ error: 'media-storage-quota-exceeded', remainingBytes, limitBytes: usage.limitBytes }, 507);
   }
   const id = crypto.randomUUID();
   const key = 'media/' + id + '/original';
@@ -441,6 +473,10 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       }
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/admin/storage') {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        return json(await storageUsage(env.MEDIA_BUCKET));
       }
       const comicIndexMatch = url.pathname.match(/^\/api\/comics\/([a-f0-9-]{36})\/index$/i);
       if (comicIndexMatch && request.method === 'GET') {
