@@ -11,6 +11,7 @@ on:
       - 'work/losp-media-*'
     paths:
       - 'workers/losp-media/**'
+      - 'docs/losp-media/**'
       - 'tests/losp-media-*.test.mjs'
       - '.github/workflows/test-losp-media.yml'
 jobs:
