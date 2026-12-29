@@ -360,7 +360,10 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
     body: JSON.stringify({ visibility: 'admins' })
   });
   assert.equal(privateParent.status, 200);
-  assert.equal((await viewerCall('/api/media/' + audioId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + frenchAudioId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + englishAudioId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + frenchSubtitleId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + englishSubtitleId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 404);
 });
 
