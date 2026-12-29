@@ -331,18 +331,29 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
     assert.equal(completed.status, 201);
     return uploadId;
   }
-  const audioId = await attach('audio', 'guide-en.m4a', 'English', 'en', 'aud');
-  const subtitleId = await attach('subtitle', 'guide-en.vtt', 'English', 'en', 'WEBVTT');
+  const frenchAudioId = await attach('audio', 'guide-fr.m4a', 'Français', 'fr', 'audio-fr');
+  const englishAudioId = await attach('audio', 'guide-en.wav', 'English', 'en', 'audio-en');
+  const frenchSubtitleId = await attach('subtitle', 'guide-fr.vtt', 'Français', 'fr', 'WEBVTT');
+  const englishSubtitleId = await attach('subtitle', 'guide-en.vtt', 'English', 'en', 'WEBVTT');
   const thumbnailId = await attach('thumbnail', 'guide-cover.webp', 'Cover', 'und', 'image');
   const parent = await (await bucket.get('catalog/' + id + '.json')).json();
-  assert.equal(parent.audioTracks[0].id, audioId);
-  assert.equal(parent.subtitles[0].id, subtitleId);
+  assert.deepEqual(parent.audioTracks.map(track => track.language), ['fr', 'en']);
+  assert.deepEqual(parent.subtitles.map(track => track.language), ['fr', 'en']);
+  assert.equal(parent.audioTracks[0].id, frenchAudioId);
+  assert.equal(parent.audioTracks[1].id, englishAudioId);
+  assert.equal(parent.subtitles[0].id, frenchSubtitleId);
+  assert.equal(parent.subtitles[1].id, englishSubtitleId);
   assert.equal(parent.thumbnailId, thumbnailId);
   const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
   const viewerCall = path => viewerWorker.fetch(new Request('https://media.example' + path), {
     MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
   });
-  assert.equal((await viewerCall('/api/media/' + audioId)).status, 200);
+  const frenchAudio = await viewerCall('/api/media/' + frenchAudioId);
+  const englishAudio = await viewerCall('/api/media/' + englishAudioId);
+  assert.equal(frenchAudio.status, 200);
+  assert.equal(frenchAudio.headers.get('Content-Type'), 'audio/mp4');
+  assert.equal(englishAudio.status, 200);
+  assert.equal(englishAudio.headers.get('Content-Type'), 'audio/wav');
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 200);
   const privateParent = await call('/api/admin/media/' + id, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
