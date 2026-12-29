@@ -405,8 +405,24 @@
     $("templateDialog").showModal();
   }
 
+  function seedReferenceExample(target) {
+    if (!target || target.template === "profile" || !teams.length) return;
+    const candidates=teams.filter(team=>Array.isArray(team.characters)&&team.characters.length>=3&&team.characters.every(id=>characterById.has(id)));
+    if (!candidates.length) return;
+    const used=new Set();
+    target.groups.forEach((group,index)=>{
+      const team=candidates.find(item=>!used.has(item.team))||candidates[index%candidates.length];
+      used.add(team.team);
+      group.slots=(team.characters||[]).filter(id=>characterById.has(id)).slice(0,5);
+      while(group.slots.length<5) group.slots.push(null);
+      group.note="Proposition éditoriale · "+team.team;
+    });
+    target.compositionType="Référentiel MSF · exemple éditorial";
+  }
+
   function setTemplate(id) {
     doc=newDocument(id);
+    seedReferenceExample(doc);
     selectedSlot=null;
     selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";
     undoStack.length=0;redoStack.length=0;
@@ -932,12 +948,14 @@
   }
 
   async function start() {
-    doc=newDocument("tower");
-    selectedGroupId=doc.groups[0].id;
+    const saved=readProjects();
+    doc=saved.length?clone(saved[0]):newDocument("tower");
+    selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";
     bindEvents();
     renderAll();
     renderProjects();
     await initData();
+    if (!saved.length) seedReferenceExample(doc);
     renderAll();
   }
 
