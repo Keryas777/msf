@@ -206,11 +206,15 @@
   }
 
   function groupById(id) { return doc.groups.find(item => item.id === id) || null; }
+  function groupStride() {
+    return doc.spacing === "compact" ? 240 : doc.spacing === "airy" ? 275 : 255;
+  }
+
   function getDimensions() {
     if (doc.template === "tower") return {w:1080,h:Math.max(1450,580 + doc.groups.length * 246),label:"TOUR VERTICALE"};
     const size = FORMAT_SIZES[doc.format] || FORMAT_SIZES.portrait;
     if (doc.template === "counter") return {w:size.w,h:size.h,label:size.label};
-    const stride = doc.spacing === "compact" ? 205 : doc.spacing === "airy" ? 252 : 225;
+    const stride = groupStride();
     const contentBottom = 435 + Math.max(0,doc.groups.length-1)*stride + 193 + 25;
     const height = Math.max(size.h,contentBottom+105);
     return {w:size.w,h:height,label:height>size.h ? size.label+" LONG" : size.label};
@@ -268,7 +272,7 @@
   function groupMarkup(group, index, dimensions, theme) {
     const tower = doc.template === "tower";
     const counter = doc.template === "counter";
-    const baseY = counter ? 560 : (tower ? 438 + index * 246 : 435 + index * (doc.spacing === "compact" ? 205 : doc.spacing === "airy" ? 252 : 225));
+    const baseY = counter ? 560 : (tower ? 438 + index * 246 : 435 + index * groupStride());
     const x = counter ? 70 + index * 800 : (tower ? 72 : 68);
     const groupWidth = counter ? 700 : dimensions.w - x*2;
     const slotCount = Math.max(1,Math.min(5,group.slots.length || 1));
