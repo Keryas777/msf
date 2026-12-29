@@ -5,4 +5,12 @@
 <div class="field"><label for="title">Titre</label><input id="title" maxlength="160" required></div><div class="field"><label for="description">Description</label><textarea id="description" maxlength="2000"></textarea></div>
 <div class="field"><label for="language">Langue principale (code ISO 639-1)</label><input id="language" maxlength="16" value="fr"></div><div class="field"><label for="visibility">Accès</label><select id="visibility"><option value="group">Membres du groupement</option><option value="admins">Administrateurs uniquement</option></select></div>
 <button class="primary-button" id="submit" type="submit">Importer et publier</button><div class="upload-progress" id="upload-status" hidden><span id="upload-text"></span><div class="progress-track"><i id="progress"></i></div></div></form></section>
+<section class="panel"><h2>Ajouter audio ou sous-titres</h2><form id="asset-form">
+<div class="field"><label for="parent">Vidéo associée</label><select id="parent" required><option value="">Choisir une vidéo</option></select></div>
+<div class="field"><label for="asset-kind">Type de piste</label><select id="asset-kind"><option value="audio">Piste audio</option><option value="subtitle">Sous-titres</option></select></div>
+<div class="field"><label for="asset-label">Nom affiché</label><input id="asset-label" maxlength="160" placeholder="English, Français…"></div>
+<div class="field"><label for="asset-language">Langue (code ISO 639-1)</label><input id="asset-language" maxlength="16" value="en" placeholder="en"></div>
+<label class="upload-drop">Choisir un fichier audio, VTT ou SRT<input id="asset-file" type="file" accept=".m4a,.mp3,.aac,.ogg,.opus,.wav,.vtt,.srt" required></label>
+<button class="primary-button" id="asset-submit" type="submit">Ajouter à la vidéo</button>
+<div class="upload-progress" id="asset-status" hidden><span id="asset-text"></span><div class="progress-track"><i id="asset-progress"></i></div></div></form></section>
 <section class="panel"><h2>Médias publiés</h2><div class="admin-list" id="admin-list"></div></section></div></main><footer class="footer"><span>LOSP MEDIA · ADMIN</span><a href="../">Retour à LoSP Media ↗</a></footer></body></html>
