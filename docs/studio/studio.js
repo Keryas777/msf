@@ -731,7 +731,7 @@
       undoStack.length=0;redoStack.length=0;
       openPanel("design");
       renderAll();saveSoon();
-      toast("Carte créée · sélection triée par puissance");
+      toast("Carte créée · roster et équipes conseillées");
       return;
     }
     const group=currentGroup();
