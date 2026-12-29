@@ -64,6 +64,7 @@
   let selectedSlot = null;
   let selectedGroupId = "";
   let zoomFactor = 1;
+  let pinchState = null;
   let saveTimer = null;
   let editingSnapshot = null;
   let imageDataCache = new Map();
@@ -343,16 +344,63 @@
     svg.setAttribute("width",String(result.dim.w));
     svg.setAttribute("height",String(result.dim.h));
     svg.innerHTML = result.markup.replace(/^<svg[^>]*>|<\/svg>$/g,"");
-    if (zoomFactor === 1) {
+    if (Math.abs(zoomFactor-1)<0.001) {
       svg.style.width = "";
       svg.style.maxWidth = "";
     } else {
+      const viewport=$("canvas-scroll");
+      const style=window.getComputedStyle(viewport);
+      const padding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+      const fitWidth=Math.min(result.dim.w,720,Math.max(160,viewport.clientWidth-padding));
       svg.style.maxWidth = "none";
-      svg.style.width = (result.dim.w * zoomFactor) + "px";
+      svg.style.width = (fitWidth * zoomFactor) + "px";
     }
     $("formatLabel").textContent = result.dim.label + " · " + result.dim.w + " × " + result.dim.h;
     $("workspaceTitle").textContent = templateById(doc.template).name;
     $("workspaceDescription").textContent = templateById(doc.template).description;
+  }
+
+  function setZoom(value) {
+    zoomFactor=Math.max(0.65,Math.min(2.2,Number(value)||1));
+    renderArtboard();
+    $("zoomLabel").textContent=Math.round(zoomFactor*100)+"%";
+  }
+
+  function bindCanvasGestures() {
+    const viewport=$("canvas-scroll");
+    viewport.addEventListener("touchstart",event=>{
+      if(event.touches.length!==2) return;
+      event.preventDefault();
+      const a=event.touches[0],b=event.touches[1];
+      const centerX=(a.clientX+b.clientX)/2,centerY=(a.clientY+b.clientY)/2;
+      const viewRect=viewport.getBoundingClientRect(),artRect=$("artboard").getBoundingClientRect();
+      pinchState={
+        distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),
+        zoom:zoomFactor,
+        anchorX:artRect.width?(centerX-artRect.left)/artRect.width:0.5,
+        anchorY:artRect.height?(centerY-artRect.top)/artRect.height:0.5,
+        originX:artRect.left-viewRect.left+viewport.scrollLeft,
+        originY:artRect.top-viewRect.top+viewport.scrollTop
+      };
+    },{passive:false});
+    viewport.addEventListener("touchmove",event=>{
+      if(!pinchState||event.touches.length!==2) return;
+      event.preventDefault();
+      const a=event.touches[0],b=event.touches[1];
+      const distance=Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+      const centerX=(a.clientX+b.clientX)/2,centerY=(a.clientY+b.clientY)/2;
+      const state=pinchState;
+      setZoom(state.zoom*distance/Math.max(1,state.distance));
+      requestAnimationFrame(()=>{
+        if(pinchState!==state) return;
+        const viewRect=viewport.getBoundingClientRect(),artRect=$("artboard").getBoundingClientRect();
+        viewport.scrollLeft=state.originX+state.anchorX*artRect.width-(centerX-viewRect.left);
+        viewport.scrollTop=state.originY+state.anchorY*artRect.height-(centerY-viewRect.top);
+      });
+    },{passive:false});
+    const resetPinch=event=>{if(event.touches.length<2) pinchState=null;};
+    viewport.addEventListener("touchend",resetPinch,{passive:true});
+    viewport.addEventListener("touchcancel",()=>{pinchState=null;},{passive:true});
   }
 
   function renderThemeGrid() {
@@ -444,6 +492,7 @@
     document.querySelectorAll("[data-panel]").forEach(button=>button.classList.toggle("active",button.getAttribute("data-panel")===name));
     $("inspectorHeading").textContent=name==="design"?"Style & mise en page":name==="characters"?"Bibliothèque MSF":name==="data"?"Données de joueur":"Mes créations";
     $("inspector").classList.add("open");
+    $("inspectorBackdrop").hidden=false;
     if(name==="projects") renderProjects();
   }
 
@@ -1082,7 +1131,8 @@
     $("exportButton").addEventListener("click",()=>$("exportDialog").showModal());
     $("saveProjectButton").addEventListener("click",()=>{saveProject();toast("Création enregistrée sur cet appareil.");});
     $("projectsButton").addEventListener("click",()=>openPanel("projects"));
-    $("closeInspectorButton").addEventListener("click",()=>$("inspector").classList.remove("open"));
+    $("closeInspectorButton").addEventListener("click",()=>{$("inspector").classList.remove("open");$("inspectorBackdrop").hidden=true;});
+    $("inspectorBackdrop").addEventListener("click",()=>{$("inspector").classList.remove("open");$("inspectorBackdrop").hidden=true;});
     $("titleInput").addEventListener("focus",startFieldEdit);
     $("titleInput").addEventListener("input",()=>{doc.title=$("titleInput").value;renderArtboard();saveSoon();});
     $("titleInput").addEventListener("change",finishFieldEdit);
@@ -1180,9 +1230,10 @@
       else if(kind==="share") exportRaster("png",true);
       else if(kind==="pdf") window.print();
     });
-    $("zoomInButton").addEventListener("click",()=>{zoomFactor=Math.min(1.55,zoomFactor+.1);renderArtboard();$("zoomLabel").textContent=Math.round(zoomFactor*100)+"%";});
-    $("zoomOutButton").addEventListener("click",()=>{zoomFactor=Math.max(.65,zoomFactor-.1);renderArtboard();$("zoomLabel").textContent=Math.round(zoomFactor*100)+"%";});
+    $("zoomInButton").addEventListener("click",()=>setZoom(zoomFactor+.1));
+    $("zoomOutButton").addEventListener("click",()=>setZoom(zoomFactor-.1));
     $("zoomLabel").addEventListener("click",()=>{zoomFactor=1;renderArtboard();$("zoomLabel").textContent="Ajuster";});
+    bindCanvasGestures();
   }
 
   async function start() {
