@@ -97,3 +97,8 @@
 
 .canvas-scroll.zoomed{justify-content:flex-start}
 .artboard{flex:0 0 auto;touch-action:pan-x pan-y}
+
+.selected-slot-actions{display:flex;align-items:center;gap:8px;margin:9px 0}
+.selected-slot-actions .button{flex:1;min-width:0}
+.selected-slot-actions .button-small{padding:9px 10px}
+@media(max-width:720px){.selected-slot-actions{gap:7px}.selected-slot-actions .button{min-height:48px;font-size:13px}}
