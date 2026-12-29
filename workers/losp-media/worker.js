@@ -42,9 +42,9 @@ function safeDate(value) {
 
 function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
-  const comics = ['cbz', 'cbr', 'cb7', 'pdf', 'epub', 'zip'];
-  const videos = ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'avi'];
-  const audio = ['m4a', 'mp3', 'aac', 'ogg', 'opus', 'wav'];
+  const comics = ['cbz', 'zip'];
+  const videos = ['mp4', 'm4v', 'webm'];
+  const audio = ['m4a', 'mp3'];
   const subtitles = ['vtt'];
   return kind === 'comic' ? comics.includes(ext) :
     kind === 'video' ? videos.includes(ext) :
