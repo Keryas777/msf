@@ -4,7 +4,7 @@
 <div class="admin-layout"><section class="panel"><h2>Ajouter un média</h2><form id="upload-form"><label class="upload-drop">Choisir un fichier CBZ, MP4, M4V ou WebM<input id="file" type="file" accept=".cbz,.zip,.mp4,.m4v,.webm" required></label>
 <div class="field"><label for="title">Titre</label><input id="title" maxlength="160" required></div><div class="field"><label for="description">Description</label><textarea id="description" maxlength="2000"></textarea></div>
 <div class="field"><label for="language">Langue principale (code ISO 639-1)</label><input id="language" maxlength="16" value="fr"></div><p class="field-hint">Pour la lecture dans Safari et Chrome : MP4/M4V H.264 + AAC, ou WebM compatible. Les fichiers ne sont pas convertis automatiquement.</p>
-<div class="field"><label for="collection">Collection / playlist</label><input id="collection" maxlength="120"></div>
+<div class="field"><label for="collection">Collection / playlist</label><input id="collection" maxlength="120"></div><div class="field" id="chapter-field" hidden><label for="chapters">Chapitres vidéo (optionnel)</label><textarea id="chapters" placeholder="00:00 Introduction&#10;01:30 Stratégie"></textarea><p class="field-hint">Une ligne par chapitre : minutes:secondes puis son titre.</p></div>
 <div class="field"><label for="category">Catégorie</label><input id="category" maxlength="80" placeholder="Tutoriel, saga…"></div>
 <div class="field"><label for="series">Série</label><input id="series" maxlength="120"></div>
 <div class="field-row"><div class="field"><label for="volume">Volume</label><input id="volume" maxlength="32"></div><div class="field"><label for="issue">Numéro</label><input id="issue" maxlength="32"></div></div>
@@ -32,6 +32,6 @@
 <div class="field-row"><div class="field"><label for="edit-volume">Volume</label><input id="edit-volume" maxlength="32"></div><div class="field"><label for="edit-issue">Numéro</label><input id="edit-issue" maxlength="32"></div></div>
 <div class="field"><label for="edit-authors">Auteurs / intervenants</label><input id="edit-authors"></div><div class="field"><label for="edit-characters">Personnages / équipes MSF</label><input id="edit-characters"></div>
 <div class="field-row"><div class="field"><label for="edit-universe">Univers</label><input id="edit-universe"></div><div class="field"><label for="edit-date">Date de publication</label><input id="edit-date" type="date"></div></div>
-<div class="field"><label for="edit-order">Ordre de lecture / chapitre</label><input id="edit-order"></div>
+<div class="field"><label for="edit-order">Ordre de lecture / chapitre</label><input id="edit-order"></div><div class="field"><label for="edit-chapters">Chapitres vidéo (optionnel)</label><textarea id="edit-chapters" placeholder="00:00 Introduction&#10;01:30 Stratégie"></textarea><p class="field-hint">Une ligne par chapitre : minutes:secondes puis son titre.</p></div>
 <div class="editor-actions"><button class="primary-button" type="submit">Enregistrer</button><button class="secondary-button" id="editor-cancel" type="button">Annuler</button></div></form></dialog>
 <footer class="footer"><span>LOSP MEDIA · ADMIN</span><a href="../">Retour à LoSP Media ↗</a></footer></body></html>
