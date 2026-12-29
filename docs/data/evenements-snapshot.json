@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-29T04:04:48.266Z",
-  "revision": "77f1a1ecdc7549183173",
-  "total": 189,
-  "count": 189,
+  "updatedAt": "2026-12-29T21:28:35.705Z",
+  "revision": "e5d480552cc1073bca3d",
+  "total": 174,
+  "count": 174,
   "pages": 2,
   "events": [
     {
@@ -159,16 +159,16 @@
       }
     },
     {
-      "id": "6b32e9f0673e3566cac9ff1b",
-      "type": "donation",
-      "startTime": 1798502400,
-      "endTime": 1798588800
-    },
-    {
       "id": "6b319870673e3566cac9f919",
       "type": "donation",
       "startTime": 1798416000,
       "endTime": 1798502400
+    },
+    {
+      "id": "6b32e9f0673e3566cac9ff1b",
+      "type": "donation",
+      "startTime": 1798502400,
+      "endTime": 1798588800
     },
     {
       "id": "6b3046f0673e3566cac9f2b6",
@@ -942,36 +942,6 @@
       }
     },
     {
-      "id": "6b3178cc673e3566cac9f800",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Sauvez le monde !",
-      "subName": "Dépensez de l’énergie de campagne",
-      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
-          "methods": [
-            {
-              "description": "Dépensez 1 point d’énergie de campagne",
-              "points": 5
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6b32ca4c673e3566cac9fd56",
       "type": "milestone",
       "startTime": 1798491600,
@@ -1002,10 +972,40 @@
       }
     },
     {
-      "id": "6b317c50673e3566cac9f81a",
+      "id": "6b341bccc08e198cb109eded",
       "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1799096400,
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Sauvez le monde !",
+      "subName": "Dépensez de l’énergie de campagne",
+      "details": "Dépensez de l’énergie de campagne pour obtenir des récompenses de phase.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Card_02_68630e9fa33fa5d5d348e5833f385a00da32.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Event_7DLS_Banner_02_68630ec0a33fa5d5d348e584c275c86c25ed.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépenser de l'ÉNERGIE DE CAMPAGNE.",
+          "methods": [
+            {
+              "description": "Dépensez 1 point d’énergie de campagne",
+              "points": 5
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b2841d09af4460cb1c52bb3",
+      "type": "milestone",
+      "startTime": 1797886800,
+      "endTime": 1798491600,
       "name": "Zone de guerre du raid",
       "subName": "Gagnez des marques d’effroi et plus encore !",
       "details": "Phase <color=#fff568>Zone de guerre de raid</color>Progressez dans cet événement en obtenant des jetons de guerre, en faisant des dons à votre alliance, en combattant en raid et en guerre, et en gagnant des fragments d’orbe de ravitaillement allié XIII et des cadeaux quotidiens du web. Gagnez des récompenses fantastiques, notamment des <color=#fff568>marques d’effroi, des fragments d’orbe d’armurerie 21 et des fragments d’orbe d’armurerie 20</color>.Orbe de ravitaillement allié XIIIContient des ions P4 niveau 1, de l’or et des modules d’entraînement N4.",
@@ -1074,10 +1074,10 @@
       }
     },
     {
-      "id": "6b2841d09af4460cb1c52bb3",
+      "id": "6b317c50673e3566cac9f81a",
       "type": "milestone",
-      "startTime": 1797886800,
-      "endTime": 1798491600,
+      "startTime": 1798491600,
+      "endTime": 1799096400,
       "name": "Zone de guerre du raid",
       "subName": "Gagnez des marques d’effroi et plus encore !",
       "details": "Phase <color=#fff568>Zone de guerre de raid</color>Progressez dans cet événement en obtenant des jetons de guerre, en faisant des dons à votre alliance, en combattant en raid et en guerre, et en gagnant des fragments d’orbe de ravitaillement allié XIII et des cadeaux quotidiens du web. Gagnez des récompenses fantastiques, notamment des <color=#fff568>marques d’effroi, des fragments d’orbe d’armurerie 21 et des fragments d’orbe d’armurerie 20</color>.Orbe de ravitaillement allié XIIIContient des ions P4 niveau 1, de l’or et des modules d’entraînement N4.",
@@ -1494,468 +1494,6 @@
       "cardArt": "https://assets.marvelstrikeforce.com/key_art/OldManLogan_Scourge_Card_6644f655bebf84d2f982ee73c9c8092919fa.jpg",
       "pickYourPoison": {
         "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec1c",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Green_Gear_EventCard_6a680a4b7ae476eb3a433ad9ebd64617709d.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Green_Gear_Event_Banner_6a68751babc5d636ff93cde4a2b5e64fc166.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 3",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 3",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 4",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 4",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec1f",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : II",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blue_Gear_EventCard_6a680a8b7ae476eb3a433adb2ca50bc659d5.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Bue_Gear_Event_Banner_6a68750aabc5d636ff93cde330cb6bd926c0.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 4",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 4",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 5",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 5",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec1d",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : III",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blue_Gear_EventCard_6a680a937ae476eb3a433adceb1cc47764e3.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Bue_Gear_Event_Banner_6a68750aabc5d636ff93cde330cb6bd926c0.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 5",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 5",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 6",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 6",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec1e",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : IV",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blue_Gear_EventCard_6a680aa87ae476eb3a433add03b6395be973.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Bue_Gear_Event_Banner_6a68750aabc5d636ff93cde330cb6bd926c0.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 6",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 6",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 7",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 7",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec1b",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : V",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Blue_Gear_EventCard_6a680ab17ae476eb3a433adeb177af8587f8.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Bue_Gear_Event_Banner_6a68750aabc5d636ff93cde330cb6bd926c0.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 7",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 7",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 8",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 8",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec18",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : VI",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_EventCard_6a680ac97ae476eb3a433adfb3639ad5f780.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_Event_Banner_6a68754fabc5d636ff93cde64b2db5ffb62d.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 8",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 8",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 9",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 9",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec17",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : VII",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_EventCard_6a680ad17ae476eb3a433ae0fe3e816a1f37.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_Event_Banner_6a68754fabc5d636ff93cde64b2db5ffb62d.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 9",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 9",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 10",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 10",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec15",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : VIII",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_EventCard_6a680adc7ae476eb3a433ae15705f8997152.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_Event_Banner_6a68754fabc5d636ff93cde64b2db5ffb62d.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 10",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 10",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 11",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 11",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec16",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : IX",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_EventCard_6a680ae47ae476eb3a433ae24089ce140d24.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Purple_Gear_Event_Banner_6a68754fabc5d636ff93cde64b2db5ffb62d.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 11",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 11",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 12",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 12",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec19",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : X",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Orange_Gear_EventCard_6a680af27ae476eb3a433ae3a95885400ab5.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Orange_Gear_Event_Banner_6a687530abc5d636ff93cde51ac450fc0849.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 12",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 12",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 13",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 13",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b2ed5cd673e3566cac9ec1a",
-      "type": "milestone",
-      "startTime": 1798232400,
-      "endTime": 1798578000,
-      "name": "Fête de l’équipement : XI",
-      "subName": "Équipez votre effectif dès aujourd’hui !",
-      "details": "Phase Fête de l'équipementMaximisez la puissance de votre effectif en augmentant son palier d’équipement !Gagnez des points de phase en montant un personnage à son palier d'équipement maximum ! Chaque phase rapporte des orbes d'équipement, de l'or et de l'EXP pour continuer à faire progresser votre effectif et votre niveau de joueur afin de dominer plus de contenu !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Orange_Gear_EventCard_6a680afc7ae476eb3a433ae4646cbf80585c.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Orange_Gear_Event_Banner_6a687530abc5d636ff93cde51ac450fc0849.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Gagnez des points de phase Fête de l'équipement",
-          "methods": [
-            {
-              "description": "Monter un personnage héros au palier d’équipement 13",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 13",
-              "points": 50
-            },
-            {
-              "description": "Monter un personnage héros au palier d’équipement 14",
-              "points": 100
-            },
-            {
-              "description": "Monter un personnage super-vilain au palier d’équipement 14",
-              "points": 100
-            }
-          ],
-          "cappedScorings": []
-        },
         "brackets": [
           {
             "id": "default"
@@ -2438,67 +1976,10 @@
       }
     },
     {
-      "id": "6b32ca4c673e3566cac9fd57",
+      "id": "6b32ca4d673e3566cac9fd69",
       "type": "milestone",
       "startTime": 1798491600,
       "endTime": 1798578000,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Vision",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Crossbones",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Force Phénix",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b3178cc673e3566cac9f80b",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
       "name": "Incursion dimensionnelle",
       "subName": "Plongez dans la toute nouvelle arène dimensionnelle !",
       "details": "Plongez dans la toute nouvelle arène dimensionnelle !",
@@ -2532,10 +2013,10 @@
       }
     },
     {
-      "id": "6b3178cc673e3566cac9f809",
+      "id": "6b32ca4c673e3566cac9fd61",
       "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
+      "startTime": 1798491600,
+      "endTime": 1798578000,
       "name": "Plan de bataille de l’Assaut de Fatalis",
       "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
       "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
@@ -2569,10 +2050,10 @@
       }
     },
     {
-      "id": "6b3178cc673e3566cac9f808",
+      "id": "6b32ca4c673e3566cac9fd60",
       "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
+      "startTime": 1798491600,
+      "endTime": 1798578000,
       "name": "Plan de bataille de l’Assaut de Fatalis",
       "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
       "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
@@ -2616,616 +2097,10 @@
       }
     },
     {
-      "id": "6b3178cc673e3566cac9f806",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b3178cc673e3566cac9f804",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Doombringer",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b3178cc673e3566cac9f803",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b3178cc673e3566cac9f802",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Se connecter",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer n’importe quel combat",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b3178cc673e3566cac9f801",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Fantassin de fer",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec des personnages Avenger I.A.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b298fccef2f52abeb9614ea",
-      "type": "milestone",
-      "startTime": 1797886800,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 2,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 4,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 5,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 7,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7
-            },
-            {
-              "cap": 9,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 8
-            },
-            {
-              "cap": 12,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 9
-            },
-            {
-              "cap": 15,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 10
-            },
-            {
-              "cap": 18,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 11
-            },
-            {
-              "cap": 22,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 12
-            },
-            {
-              "cap": 28,
-              "methods": [
-                {
-                  "description": "Jouer des combats d’arène",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 13,
-              "isPremium": true
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b298fccef2f52abeb9614e8",
-      "type": "milestone",
-      "startTime": 1797886800,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Éliminer des vagues sur Battleworld",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Jouer au Compte à rebours de Groël",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot) au palier d'équipement 19",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger au palier d’équipement 19",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot) au palier d'équipement 20",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger au palier d’équipement 20",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 7
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Hawkeye (Robot) au palier d'équipement 21",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 8,
-              "isPremium": true
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre avec Iron Monger au palier d’équipement 21",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 9,
-              "isPremium": true
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b298fccef2f52abeb9614e7",
-      "type": "milestone",
-      "startTime": 1797886800,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 50,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie de campagne",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 6,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 14,
-              "methods": [
-                {
-                  "description": "Combattre en choc",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b298fccef2f52abeb9614e5",
-      "type": "milestone",
-      "startTime": 1797886800,
-      "endTime": 1798491600,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 24,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 5,
-              "methods": [
-                {
-                  "description": "Combattre en guerre",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Combattre dans l'Épreuve",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b32ca4c673e3566cac9fd5b",
+      "id": "6b32ca4c673e3566cac9fd5d",
       "type": "milestone",
       "startTime": 1798491600,
-      "endTime": 1799096400,
+      "endTime": 1798578000,
       "name": "Briseur de volontés - Plan de bataille du mois 2",
       "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
       "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
@@ -3236,11 +2111,11 @@
         "type": "solo",
         "typeName": "Solo",
         "scoring": {
-          "description": "",
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
           "methods": [],
           "cappedScorings": [
             {
-              "cap": 50,
+              "cap": 10,
               "methods": [
                 {
                   "description": "Dépenser de l'énergie de campagne",
@@ -3248,26 +2123,6 @@
                 }
               ],
               "rewardTier": 2
-            },
-            {
-              "cap": 6,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 14,
-              "methods": [
-                {
-                  "description": "Combattre en choc",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
             }
           ]
         },
@@ -3336,63 +2191,6 @@
       }
     },
     {
-      "id": "6b32ca4c673e3566cac9fd59",
-      "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1799096400,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 24,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 5,
-              "methods": [
-                {
-                  "description": "Combattre en guerre",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Combattre dans l'Épreuve",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6b32ca4c673e3566cac9fd58",
       "type": "milestone",
       "startTime": 1798491600,
@@ -3435,6 +2233,573 @@
               "methods": [
                 {
                   "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b32ca4c673e3566cac9fd57",
+      "type": "milestone",
+      "startTime": 1798491600,
+      "endTime": 1798578000,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Vision",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Crossbones",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages Force Phénix",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bcdc08e198cb109edf5",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Battle Pass du chapitre : Objectifs quotidiens",
+      "subName": "Obtenez de l’iso-8 orange et une tonne de ressources précieuses !",
+      "details": "Obtenez de l’iso-8 orange et une tonne de ressources précieuses !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 20000,
+              "methods": [
+                {
+                  "description": "Récupérer des marques d’effroi",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 200,
+              "methods": [
+                {
+                  "description": "Dépenser de l’énergie (campagne, iso ou incursion)",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouez des combats de raid",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer dans l’arène, en guerre, en arène en temps réel ou dans l’Épreuve",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 5
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bccc08e198cb109edee",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bccc08e198cb109edf0",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Ultron",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec Yellowjacket",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre avec des personnages Incroyable Avenger",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bccc08e198cb109edef",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Se connecter",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Jouer n’importe quel combat",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bccc08e198cb109edf1",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 10,
+              "methods": [
+                {
+                  "description": "Dépenser de l'énergie de campagne",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bccc08e198cb109edf3",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Plan de bataille de l’Assaut de Fatalis",
+      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Jouer à la campagne Sauvez New York",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bcdc08e198cb109edf4",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Plan de bataille de l’Assaut de Fatalis",
+      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Jouer la campagne L'attaque des Acolytes",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bcdc08e198cb109edf6",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Incursion dimensionnelle",
+      "subName": "Plongez dans la toute nouvelle arène dimensionnelle !",
+      "details": "Plongez dans la toute nouvelle arène dimensionnelle !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Plongez dans la toute nouvelle arène dimensionnelle !",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Combattre dans l'arène dimensionnelle",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b32ca4c673e3566cac9fd5b",
+      "type": "milestone",
+      "startTime": 1798491600,
+      "endTime": 1799096400,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 50,
+              "methods": [
+                {
+                  "description": "Dépenser de l'énergie de campagne",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 6,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 14,
+              "methods": [
+                {
+                  "description": "Combattre en choc",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 4
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b32ca4c673e3566cac9fd59",
+      "type": "milestone",
+      "startTime": 1798491600,
+      "endTime": 1799096400,
+      "name": "Briseur de volontés - Plan de bataille du mois 2",
+      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
+      "locationHints": [
+        "lohub_feeder"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 24,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 5,
+              "methods": [
+                {
+                  "description": "Combattre en guerre",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 3,
+              "methods": [
+                {
+                  "description": "Combattre dans l'Épreuve",
                   "points": 1
                 }
               ],
@@ -3586,43 +2951,6 @@
                 }
               ],
               "rewardTier": 13
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b32ca4c673e3566cac9fd5d",
-      "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Briseur de volontés - Plan de bataille du mois 2",
-      "subName": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "details": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcez vos équipes pour Dents-de-sabre (Briseur) et M.O.D.O.K. !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 10,
-              "methods": [
-                {
-                  "description": "Dépenser de l'énergie de campagne",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
             }
           ]
         },
@@ -3809,194 +3137,6 @@
                 }
               ],
               "rewardTier": 5
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b32ca4d673e3566cac9fd67",
-      "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Battle Pass du chapitre : Objectifs quotidiens",
-      "subName": "Obtenez de l’iso-8 orange et une tonne de ressources précieuses !",
-      "details": "Obtenez de l’iso-8 orange et une tonne de ressources précieuses !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 20000,
-              "methods": [
-                {
-                  "description": "Récupérer des marques d’effroi",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 200,
-              "methods": [
-                {
-                  "description": "Dépenser de l’énergie (campagne, iso ou incursion)",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouez des combats de raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 4
-            },
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Jouer dans l’arène, en guerre, en arène en temps réel ou dans l’Épreuve",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b32ca4c673e3566cac9fd61",
-      "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Plan de bataille de l’Assaut de Fatalis",
-      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer la campagne L'attaque des Acolytes",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b32ca4c673e3566cac9fd60",
-      "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Plan de bataille de l’Assaut de Fatalis",
-      "subName": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "details": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Renforcer vos équipes pour affronter Fatalis sur tous les fronts !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Jouer à la campagne Sauvez New York",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Combattre en raid",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b32ca4d673e3566cac9fd69",
-      "type": "milestone",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Incursion dimensionnelle",
-      "subName": "Plongez dans la toute nouvelle arène dimensionnelle !",
-      "details": "Plongez dans la toute nouvelle arène dimensionnelle !",
-      "locationHints": [
-        "lohub_feeder"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Plongez dans la toute nouvelle arène dimensionnelle !",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 3,
-              "methods": [
-                {
-                  "description": "Combattre dans l'arène dimensionnelle",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
             }
           ]
         },
@@ -5098,6 +4238,394 @@
       }
     },
     {
+      "id": "6b32bfc0673e3566cac9fd2b",
+      "type": "pickYourPoison",
+      "startTime": 1798578000,
+      "endTime": 1798923600,
+      "name": "ÉCHOS DE LA VILLE DE SENTRY",
+      "subName": "Faites face à Sentry !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Card_Sentry_6a1e04005d5679dcc33938fcd80a61d13994.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b316e40673e3566cac9f7da",
+      "type": "milestone",
+      "startTime": 1798405200,
+      "endTime": 1799355600,
+      "name": "Tyrannie d’émeraude",
+      "subName": "Maestro à 5 losanges",
+      "details": "Phase <color=#fff568>Tyrannie d’émeraude</color>Progressez dans cet événement en :- Vous connectant chaque jour.- Dépensant des noyaux d'énergie.- Jouant avec Maestro, Blue Marvel, des personnages Présage et des personnages des Exalted X-Men au palier d'équipement 21 ou à l’iso-8 P4 niveau 3.- Jouant en choc avec Maestro, Blue Marvel, des personnages Présage et des personnages des Exalted X-Men à 7 étoiles jaunes.- Gagnant des points de phase Tyrannie d’émeraude grâce aux offres et aux cadeaux quotidiens du web.Obtenez des récompenses fantastiques, dont Maestro à 2 losanges, Blue Marvel à 2 losanges, de l'iso-8 orange et des noyaux d'énergie.Faites-vous une place dans le classement pour avoir une chance de gagner <color=#fff568>Maestro, Blue Marvel, Tornade (Puissante) et Surfer d'argent (Briseur) à 5 losanges</color> !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Leaderboard_EmeraldTyranny_EventCard_6b29f4ab3babe9e92332c24422224abfb242.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Leaderboard_EmeraldTyranny_Banner_6b29f49d3babe9e92332c2436c81e7c82dde.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Maestro à 5 losanges",
+          "methods": [
+            {
+              "description": "Gagner des points de phase Tyrannie d’émeraude dans des offres sélectionnées",
+              "points": 1
+            },
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 20
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 20000,
+              "methods": [
+                {
+                  "description": "Se connecter quotidiennement",
+                  "points": 2000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Maestro à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Maestro à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Maestro au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Blue Marvel à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Blue Marvel à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Blue Marvel au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Tornade (Puissante) à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Tornade (Puissante) à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Tornade (Puissante) au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Morph à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Morph à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Morph au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Angel à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Angel à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Angel au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Wolverine à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Wolverine à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Wolverine au palier d'équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Jubilé à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Jubilé à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Jubilé au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec le Surfer d'argent (Briseur) à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec le Surfer d'argent (Briseur) à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec le Surfer d'argent (Briseur) au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Ronan l’Accusateur à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Ronan l’Accusateur à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Ronan l’Accusateur au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Minn-Erva à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Minn-Erva à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Minn-Erva au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Cull Obsidian à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Cull Obsidian à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Cull Obsidian au palier d’équipement 21",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Combattre en choc avec Ebony Maw à 7 étoiles jaunes",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Ebony Maw à l’iso-8 P4 niveau 3",
+                  "points": 6000
+                }
+              ]
+            },
+            {
+              "cap": 24000,
+              "methods": [
+                {
+                  "description": "Jouer avec Ebony Maw au palier d'équipement 21",
+                  "points": 6000
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "loa_bracket"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "6b1b12d19272de128ff6e299",
       "type": "milestone",
       "startTime": 1797022800,
@@ -5501,390 +5029,6 @@
       ]
     },
     {
-      "id": "6b32bfc0673e3566cac9fd2b",
-      "type": "pickYourPoison",
-      "startTime": 1798578000,
-      "endTime": 1798923600,
-      "name": "ÉCHOS DE LA VILLE DE SENTRY",
-      "subName": "Faites face à Sentry !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Card_Sentry_6a1e04005d5679dcc33938fcd80a61d13994.jpg",
-      "pickYourPoison": {
-        "typeName": "Fléau",
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b316e40673e3566cac9f7da",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1799355600,
-      "name": "Tyrannie d’émeraude",
-      "subName": "Maestro à 5 losanges",
-      "details": "Phase <color=#fff568>Tyrannie d’émeraude</color>Progressez dans cet événement en :- Vous connectant chaque jour.- Dépensant des noyaux d'énergie.- Jouant avec Maestro, Blue Marvel, des personnages Présage et des personnages des Exalted X-Men au palier d'équipement 21 ou à l’iso-8 P4 niveau 3.- Jouant en choc avec Maestro, Blue Marvel, des personnages Présage et des personnages des Exalted X-Men à 7 étoiles jaunes.- Gagnant des points de phase Tyrannie d’émeraude grâce aux offres et aux cadeaux quotidiens du web.Obtenez des récompenses fantastiques, dont Maestro à 2 losanges, Blue Marvel à 2 losanges, de l'iso-8 orange et des noyaux d'énergie.Faites-vous une place dans le classement pour avoir une chance de gagner <color=#fff568>Maestro, Blue Marvel, Tornade (Puissante) et Surfer d'argent (Briseur) à 5 losanges</color> !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Leaderboard_EmeraldTyranny_EventCard_6b29f4ab3babe9e92332c24422224abfb242.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Leaderboard_EmeraldTyranny_Banner_6b29f49d3babe9e92332c2436c81e7c82dde.jpg",
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Maestro à 5 losanges",
-          "methods": [
-            {
-              "description": "Gagner des points de phase Tyrannie d’émeraude dans des offres sélectionnées",
-              "points": 1
-            }
-          ],
-          "cappedScorings": [
-            {
-              "cap": 20000,
-              "methods": [
-                {
-                  "description": "Se connecter quotidiennement",
-                  "points": 2000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Maestro à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Maestro à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Maestro au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Blue Marvel à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Blue Marvel à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Blue Marvel au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Tornade (Puissante) à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Tornade (Puissante) à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Tornade (Puissante) au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Morph à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Morph à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Morph au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Angel à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Angel à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Angel au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Wolverine à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Wolverine à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Wolverine au palier d'équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Jubilé à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Jubilé à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Jubilé au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec le Surfer d'argent (Briseur) à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec le Surfer d'argent (Briseur) à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec le Surfer d'argent (Briseur) au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Ronan l’Accusateur à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Ronan l’Accusateur à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Ronan l’Accusateur au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Minn-Erva à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Minn-Erva à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Minn-Erva au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Cull Obsidian à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Cull Obsidian à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Cull Obsidian au palier d’équipement 21",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Combattre en choc avec Ebony Maw à 7 étoiles jaunes",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Ebony Maw à l’iso-8 P4 niveau 3",
-                  "points": 6000
-                }
-              ]
-            },
-            {
-              "cap": 24000,
-              "methods": [
-                {
-                  "description": "Jouer avec Ebony Maw au palier d'équipement 21",
-                  "points": 6000
-                }
-              ]
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "loa_bracket"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
       "id": "6afcc17cfb365c004bfbd4d9",
       "type": "episodic",
       "startTime": 1795640700,
@@ -5987,179 +5131,6 @@
       }
     },
     {
-      "id": "6b3178cc673e3566cac9f80c",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Phases quotidiennes exclusives du web",
-      "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Banner_6863ae980459d9fd89c3f2b77fc64851b9e6_6aecb738ef88d351ed5dfef467e049f14186.jpg",
-      "locationHints": [
-        "web_exclusive"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "",
-          "methods": [],
-          "cappedScorings": [
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Récoltez une offre gratuite.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 2
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Effectuez un achat dans la boutique du web.",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 6
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Effectuez un achat sur la boutique du Strike",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 3
-            },
-            {
-              "cap": 1,
-              "methods": [
-                {
-                  "description": "Dépensez des noyaux d’énergie",
-                  "points": 1
-                }
-              ],
-              "rewardTier": 5
-            }
-          ]
-        },
-        "brackets": [
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b302ad0673e3566cac9f1e2",
-      "type": "episodic",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec la Torche humaine (Jim)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_HUMANTORCHJIM"
-        ]
-      }
-    },
-    {
-      "id": "6b3178cc673e3566cac9f7ff",
-      "type": "milestone",
-      "startTime": 1798405200,
-      "endTime": 1798491600,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
-    },
-    {
-      "id": "6b298fcdef2f52abeb9614ec",
-      "type": "raid",
-      "startTime": 1798405200,
-      "endTime": 1798491300,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b32cdd0673e3566cac9fd77",
-      "type": "episodic",
-      "startTime": 1798578000,
-      "endTime": 1798664400,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Hawkeye (Robot)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_HAWKEYEROBOT"
-        ]
-      }
-    },
-    {
-      "id": "6b317c50673e3566cac9f81b",
-      "type": "episodic",
-      "startTime": 1798491600,
-      "endTime": 1798578000,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Jocaste",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_JOCASTA"
-        ]
-      }
-    },
-    {
-      "id": "6b2ae14d673e3566cac9cf75",
-      "type": "raid",
-      "startTime": 1798491600,
-      "endTime": 1798577700,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
       "id": "6b32ca4e673e3566cac9fd6a",
       "type": "milestone",
       "startTime": 1798491600,
@@ -6228,15 +5199,6 @@
       }
     },
     {
-      "id": "6b32ca4c673e3566cac9fd5f",
-      "type": "raid",
-      "startTime": 1799010000,
-      "endTime": 1799096100,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
       "id": "6b32ca4c673e3566cac9fd55",
       "type": "milestone",
       "startTime": 1798491600,
@@ -6271,6 +5233,214 @@
           }
         ]
       }
+    },
+    {
+      "id": "6b317c50673e3566cac9f81b",
+      "type": "episodic",
+      "startTime": 1798491600,
+      "endTime": 1798578000,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Jocaste",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_JOCASTA"
+        ]
+      }
+    },
+    {
+      "id": "6b2ae14d673e3566cac9cf75",
+      "type": "raid",
+      "startTime": 1798491600,
+      "endTime": 1798577700,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b341f50c08e198cb109edfe",
+      "type": "episodic",
+      "startTime": 1798664400,
+      "endTime": 1798750800,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Dents-de-sabre (Briseur)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_SABRETOOTHBREAKER"
+        ]
+      }
+    },
+    {
+      "id": "6b341140c08e198cb109eda4",
+      "type": "pickYourPoison",
+      "startTime": 1798578000,
+      "endTime": 1799787600,
+      "name": "SALLE DES DANGERS",
+      "subName": "La salle des dangers est ouverte.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Event_December_DangerRoom_EventCard_6b234006bad264598d68417518a5d37cf4f0.jpg",
+      "pickYourPoison": {
+        "typeName": "Fléau",
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b32cdd0673e3566cac9fd77",
+      "type": "episodic",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Hawkeye (Robot)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_HAWKEYEROBOT"
+        ]
+      }
+    },
+    {
+      "id": "6b2c32cc673e3566cac9d9c3",
+      "type": "raid",
+      "startTime": 1798578000,
+      "endTime": 1798664100,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b341bcdc08e198cb109edf7",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Phases quotidiennes exclusives du web",
+      "details": "Gagnez des récompenses en interagissant avec MSF sur le web, en exclusivité sur MarvelStrikeForce.com ! Jouez à la version web de MSF, récupérez vos cadeaux quotidiens et effectuez des achats dans la boutique web ou la boutique du Strike pour progresser.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Card_6863aeca0459d9fd89c3f2b8a4e170b2ffd4_6aecb6c7ef88d351ed5dfef244d14ed24c44.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_Generic_Banner_6863ae980459d9fd89c3f2b77fc64851b9e6_6aecb738ef88d351ed5dfef467e049f14186.jpg",
+      "locationHints": [
+        "web_exclusive"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Récoltez une offre gratuite.",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 2
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Effectuez un achat dans la boutique du web.",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 6
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Effectuez un achat sur la boutique du Strike",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 3
+            },
+            {
+              "cap": 1,
+              "methods": [
+                {
+                  "description": "Dépensez des noyaux d’énergie",
+                  "points": 1
+                }
+              ],
+              "rewardTier": 5
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b341bccc08e198cb109edf2",
+      "type": "raid",
+      "startTime": 1799096400,
+      "endTime": 1799182500,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
+    },
+    {
+      "id": "6b341bccc08e198cb109edec",
+      "type": "milestone",
+      "startTime": 1798578000,
+      "endTime": 1798664400,
+      "name": "Récomp. quot. du web",
+      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
+      "locationHints": [
+        "portal_featured",
+        "portal_standard"
+      ],
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Dépensez des noyaux d’énergie",
+          "methods": [
+            {
+              "description": "Dépenser 1 noyau d'énergie",
+              "points": 1
+            }
+          ],
+          "cappedScorings": []
+        },
+        "brackets": [
+          {
+            "id": "levels_1_55"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b32ca4c673e3566cac9fd5f",
+      "type": "raid",
+      "startTime": 1799010000,
+      "endTime": 1799096100,
+      "name": "Raids d'appréhension",
+      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
+      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
     },
     {
       "id": "6b32bfc0673e3566cac9fd2c",
@@ -6347,15 +5517,6 @@
       "type": "raid",
       "startTime": 1798664400,
       "endTime": 1798750500,
-      "name": "Raids d'appréhension",
-      "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
-      "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b2c32cc673e3566cac9d9c3",
-      "type": "raid",
-      "startTime": 1798578000,
-      "endTime": 1798664100,
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
@@ -6816,12 +5977,12 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 912,
-  "localizedAt": "2026-12-29T04:04:48.266Z",
+  "localizedFields": 785,
+  "localizedAt": "2026-12-29T21:28:35.705Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-29T04:04:48.266Z",
+    "observedAt": "2026-12-29T21:28:35.705Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -6835,13 +5996,13 @@
       "6b2c32cc673e3566cac9d9c4",
       "6b2ed5ce673e3566cac9ec29",
       "6b2ed5ce673e3566cac9ec2a",
-      "6b32ca4c673e3566cac9fd57",
       "6b32ca4c673e3566cac9fd5c",
-      "6b32ca4c673e3566cac9fd60",
-      "6b32ca4c673e3566cac9fd61",
-      "6b32ca4d673e3566cac9fd67",
       "6b32ca4d673e3566cac9fd68",
-      "6b32ca4d673e3566cac9fd69"
+      "6b341bccc08e198cb109edf0",
+      "6b341bccc08e198cb109edf3",
+      "6b341bcdc08e198cb109edf4",
+      "6b341bcdc08e198cb109edf5",
+      "6b341bcdc08e198cb109edf6"
     ]
   },
   "eventEligibility": {
@@ -6849,8 +6010,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-29T04:04:48.266Z",
-    "catalogUpdatedAt": "2026-12-29T04:04:48.266Z",
+    "observedAt": "2026-12-29T21:28:35.705Z",
+    "catalogUpdatedAt": "2026-12-29T21:28:35.705Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -6919,8 +6080,6 @@
       "6b298c48ef2f52abeb9614b7",
       "6b298c48ef2f52abeb9614b8",
       "6b298c48ef2f52abeb9614b9",
-      "6b298fccef2f52abeb9614e8",
-      "6b298fcdef2f52abeb9614ec",
       "6b298fcdef2f52abeb9614f4",
       "6b298fcdef2f52abeb9614f6",
       "6b299350ef2f52abeb961517",
@@ -6935,22 +6094,13 @@
       "6b2ed5ce673e3566cac9ec2a",
       "6b301cc0673e3566cac9f196",
       "6b30274c673e3566cac9f1c8",
-      "6b302ad0673e3566cac9f1e2",
       "6b302ad0673e3566cac9f1e3",
       "6b3046f0673e3566cac9f2b6",
       "6b316e40673e3566cac9f7d5",
       "6b316e40673e3566cac9f7d6",
       "6b316e40673e3566cac9f7da",
-      "6b3178cc673e3566cac9f7ff",
-      "6b3178cc673e3566cac9f800",
-      "6b3178cc673e3566cac9f801",
-      "6b3178cc673e3566cac9f804",
       "6b3178cc673e3566cac9f807",
-      "6b3178cc673e3566cac9f808",
-      "6b3178cc673e3566cac9f809",
       "6b3178cc673e3566cac9f80a",
-      "6b3178cc673e3566cac9f80b",
-      "6b3178cc673e3566cac9f80c",
       "6b317c50673e3566cac9f81a",
       "6b317c50673e3566cac9f81b",
       "6b319870673e3566cac9f919",
@@ -6964,13 +6114,23 @@
       "6b32ca4c673e3566cac9fd60",
       "6b32ca4c673e3566cac9fd61",
       "6b32ca4d673e3566cac9fd66",
-      "6b32ca4d673e3566cac9fd67",
       "6b32ca4d673e3566cac9fd68",
       "6b32ca4d673e3566cac9fd69",
       "6b32ca4e673e3566cac9fd6a",
       "6b32cdd0673e3566cac9fd77",
-      "6b32e9f0673e3566cac9ff1b"
+      "6b32e9f0673e3566cac9ff1b",
+      "6b341140c08e198cb109eda4",
+      "6b341bccc08e198cb109edec",
+      "6b341bccc08e198cb109eded",
+      "6b341bccc08e198cb109edf0",
+      "6b341bccc08e198cb109edf2",
+      "6b341bccc08e198cb109edf3",
+      "6b341bcdc08e198cb109edf4",
+      "6b341bcdc08e198cb109edf5",
+      "6b341bcdc08e198cb109edf6",
+      "6b341bcdc08e198cb109edf7",
+      "6b341f50c08e198cb109edfe"
     ]
   },
-  "lastChangedAt": "2026-12-29T04:04:48.266Z"
+  "lastChangedAt": "2026-12-29T21:28:35.705Z"
 }
