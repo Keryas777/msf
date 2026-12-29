@@ -269,7 +269,7 @@ function remoteArchive(bucket, key, size) {
 }
 
 async function comicIndex(env, record) {
-  if (record.kind !== 'comic' || !/\\.(cbz|zip)$/i.test(record.filename)) {
+  if (record.kind !== 'comic' || !/\.(cbz|zip)$/i.test(record.filename)) {
     return json({ error: 'cbz-index-unavailable' }, 415);
   }
   try {
@@ -339,7 +339,7 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
       }
-      const comicIndexMatch = url.pathname.match(/^\\/api\\/comics\\/([a-f0-9-]{36})\\/index$/i);
+      const comicIndexMatch = url.pathname.match(/^\/api\/comics\/([a-f0-9-]{36})\/index$/i);
       if (comicIndexMatch && request.method === 'GET') {
         const record = await readRecord(env.MEDIA_BUCKET, comicIndexMatch[1]);
         if (!canView(record, isAdmin)) return json({ error: 'media-not-found' }, 404);
