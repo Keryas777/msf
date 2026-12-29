@@ -31,4 +31,4 @@ jobs:
       - run: node --check docs/losp-media/comics/comics.js
       - run: node --check docs/losp-media/videos/videos.js
       - run: node --check docs/losp-media/admin/admin.js
-      - run: node -e "JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc', 'utf8'))"
+      - run: node -e "const c=JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc','utf8')); if(c.assets.run_worker_first!==true) throw new Error('All LoSP Media assets must pass through the Access-gated Worker')"
