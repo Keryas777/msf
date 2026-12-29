@@ -1,0 +1,945 @@
+(() => {
+  "use strict";
+
+  const IS_PRIVATE_PREVIEW = /\.workers\.dev$/i.test(location.hostname);
+  const DATA_BASE = IS_PRIVATE_PREVIEW ? "/api/data/" : "../data/";
+  const LOGO_SRC = IS_PRIVATE_PREVIEW ? "/api/logo" : "../icon-192.png";
+  const STORAGE_KEY = "losp-studio:projects:v1";
+  const MAX_HISTORY = 40;
+  const $ = id => document.getElementById(id);
+  const escapeText = value => String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const toast = message => {
+    const node = $("toast");
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => node.classList.remove("show"), 2600);
+  };
+
+  const THEMES = {
+    night:{name:"Nocturne",bg:"#091522",bg2:"#152b40",accent:"#d8b978",ink:"#f4f1e8",glow:"#57a3c4",symbol:"✦"},
+    zeus:{name:"Zeus",bg:"#101725",bg2:"#272839",accent:"#f0d846",ink:"#fff9df",glow:"#ead849",symbol:"ϟ"},
+    dionysos:{name:"Dionysos",bg:"#21162b",bg2:"#42243f",accent:"#d38acb",ink:"#fff0fb",glow:"#9c59b4",symbol:"✺"},
+    poseidon:{name:"Poséidon",bg:"#071f2b",bg2:"#12425a",accent:"#4ec9da",ink:"#e8fbff",glow:"#218db9",symbol:"⌁"},
+    kronos:{name:"Kronos",bg:"#241416",bg2:"#4a2026",accent:"#df6268",ink:"#fff0ed",glow:"#cf3544",symbol:"⏳"},
+    cosmic:{name:"Cosmique",bg:"#10132b",bg2:"#35275d",accent:"#a7a5ff",ink:"#f4f1ff",glow:"#766bda",symbol:"✧"},
+    arctic:{name:"Arctique",bg:"#10212a",bg2:"#28505a",accent:"#9de1d6",ink:"#effffb",glow:"#60bdb4",symbol:"◇"},
+    scarlet:{name:"Écarlate",bg:"#240f19",bg2:"#51212e",accent:"#ff7b82",ink:"#fff1f0",glow:"#ef405d",symbol:"✦"}
+  };
+
+  const TEMPLATES = [
+    {id:"tower",name:"Tour Stark",category:"Stratégie",symbol:"⌂",description:"Étages modulables et places d’équipe.",layout:"tower",format:"portrait",groups:["Étage 1","Étage 2","Étage 3","Étage 4","Étage 5","Étage 6"],title:"TOUR STARK",subtitle:"GUIDE DES ÉTAGES"},
+    {id:"team",name:"Composition d’équipe",category:"Équipe",symbol:"◉",description:"Présentez une composition et ses rôles.",layout:"rows",format:"landscape",groups:["Équipe recommandée"],title:"COMPOSITION D’ÉQUIPE",subtitle:"PERSONNAGES & PLACEMENT"},
+    {id:"counter",name:"War Counter",category:"Guerre",symbol:"⚔",description:"Comparez l’attaque et la défense.",layout:"counter",format:"landscape",groups:["ATTAQUE","DÉFENSE"],title:"WAR COUNTER",subtitle:"PLAN DE COMBAT"},
+    {id:"raid",name:"Guide de raid",category:"Raid",symbol:"⌁",description:"Trois équipes et des consignes par section.",layout:"rows",format:"portrait",groups:["Équipe 1 · Couloir","Équipe 2 · Boss","Équipe 3 · Remplaçants"],title:"GUIDE DE RAID",subtitle:"STRATÉGIE D’ALLIANCE"},
+    {id:"tier",name:"Tier list",category:"Classement",symbol:"S",description:"Classez les héros par niveau de priorité.",layout:"rows",format:"portrait",groups:["TIER S","TIER A","TIER B"],title:"TIER LIST",subtitle:"CLASSEMENT PERSONNALISÉ"},
+    {id:"iso",name:"Guide ISO-8",category:"Progression",symbol:"◈",description:"Affichez les choix ISO par équipe.",layout:"rows",format:"portrait",groups:["Strikers","Raids","Remplaçants"],title:"GUIDE ISO-8",subtitle:"CLASSES & PRIORITÉS"},
+    {id:"profile",name:"Carte de joueur",category:"Joueur",symbol:"✦",description:"Générez une carte depuis un roster chargé.",layout:"profile",format:"portrait",groups:["Personnages les plus puissants"],title:"CARTE DE JOUEUR",subtitle:"ROSTER & PROGRESSION"},
+    {id:"alliance",name:"Présentation d’alliance",category:"Alliance",symbol:"♜",description:"Mettez en avant les membres et objectifs.",layout:"rows",format:"square",groups:["Membres à l’honneur","Nos priorités"],title:"PRÉSENTATION D’ALLIANCE",subtitle:"ESPRIT D’ÉQUIPE"},
+    {id:"event",name:"Guide d’événement",category:"Événement",symbol:"✧",description:"Étapes, compositions et recommandations.",layout:"rows",format:"portrait",groups:["Objectifs","Équipe conseillée","À retenir"],title:"GUIDE D’ÉVÉNEMENT",subtitle:"OBJECTIFS & CONSEILS"}
+  ];
+
+  const FORMAT_SIZES = {
+    portrait:{w:1080,h:1350,label:"PORTRAIT"},
+    story:{w:1080,h:1920,label:"STORY"},
+    square:{w:1080,h:1080,label:"CARRÉ"},
+    landscape:{w:1600,h:900,label:"PAYSAGE"}
+  };
+
+  let characters = [];
+  let characterById = new Map();
+  let teams = [];
+  let alliances = [];
+  let teamByCharacter = new Map();
+  let rosterRows = [];
+  let rosterSource = "";
+  let doc = null;
+  let undoStack = [];
+  let redoStack = [];
+  let selectedSlot = null;
+  let selectedGroupId = "";
+  let zoomFactor = 1;
+  let saveTimer = null;
+  let editingSnapshot = null;
+  let imageDataCache = new Map();
+  let logoDataCache = null;
+
+  function dataUrl(file) { return DATA_BASE + encodeURIComponent(file); }
+  async function loadJson(file) {
+    const response = await fetch(dataUrl(file), {cache:"no-store"});
+    if (!response.ok) throw new Error(file + " : HTTP " + response.status);
+    return response.json();
+  }
+
+  function templateById(id) { return TEMPLATES.find(item => item.id === id) || TEMPLATES[0]; }
+  function newDocument(templateId) {
+    const def = templateById(templateId);
+    return {
+      version:1,
+      id:"studio-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7),
+      template:def.id,
+      title:def.title,
+      subtitle:def.subtitle,
+      note:"",
+      theme:"night",
+      themeOverride:null,
+      format:def.format,
+      font:"Inter, Arial, sans-serif",
+      align:"left",
+      spacing:"normal",
+      showPower:false,
+      showStars:false,
+      showIso:false,
+      compositionType:"Composition personnalisée",
+      profileStats:null,
+      groups:def.groups.map((label,index) => ({id:"g"+(index+1),label:label,note:"",slots:[null,null,null,null,null]}))
+    };
+  }
+
+  function getTheme() {
+    const base = THEMES[doc.theme] || THEMES.night;
+    return Object.assign({}, base, doc.themeOverride || {});
+  }
+
+  function recordBefore(before) {
+    if (!before) return;
+    undoStack.push(before);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack.length = 0;
+    updateHistoryButtons();
+  }
+
+  function mutate(change) {
+    const before = clone(doc);
+    change(doc);
+    recordBefore(before);
+    saveSoon();
+    renderAll();
+  }
+
+  function startFieldEdit() {
+    if (!editingSnapshot) editingSnapshot = clone(doc);
+  }
+
+  function finishFieldEdit() {
+    if (editingSnapshot) recordBefore(editingSnapshot);
+    editingSnapshot = null;
+    saveSoon();
+    renderAll();
+  }
+
+  function updateHistoryButtons() {
+    $("undoButton").disabled = undoStack.length === 0;
+    $("redoButton").disabled = redoStack.length === 0;
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(clone(doc));
+    doc = undoStack.pop();
+    selectedSlot = null;
+    saveSoon();
+    renderAll();
+    updateHistoryButtons();
+    toast("Modification annulée");
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(clone(doc));
+    doc = redoStack.pop();
+    selectedSlot = null;
+    saveSoon();
+    renderAll();
+    updateHistoryButtons();
+    toast("Modification rétablie");
+  }
+
+  function readProjects() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (_) { return []; }
+  }
+
+  function saveProject() {
+    try {
+      const items = readProjects();
+      doc.updatedAt = new Date().toISOString();
+      const index = items.findIndex(item => item && item.id === doc.id);
+      if (index >= 0) items[index] = clone(doc);
+      else items.unshift(clone(doc));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0,30)));
+      $("saveStatus").textContent = "Enregistré sur cet appareil";
+      $("canvasStatus").textContent = "Modifications enregistrées";
+      renderProjects();
+    } catch (_) {
+      $("saveStatus").textContent = "Stockage local indisponible";
+      toast("Le navigateur ne permet pas la sauvegarde locale.");
+    }
+  }
+
+  function saveSoon() {
+    $("saveStatus").textContent = "Enregistrement…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveProject, 280);
+  }
+
+  function renderProjects() {
+    const list = $("projectList");
+    if (!list) return;
+    const items = readProjects();
+    if (!items.length) {
+      list.innerHTML = '<div class="status-message">Vos créations apparaîtront ici après le premier enregistrement.</div>';
+      return;
+    }
+    list.innerHTML = items.map(item => {
+      const def = templateById(item.template);
+      const date = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString("fr-FR") : "Création locale";
+      return '<div class="project-item"><button class="project-open" type="button" data-open-project="'+escapeText(item.id)+'"><strong>'+escapeText(item.title || def.name)+'</strong><small>'+escapeText(def.name)+' · '+escapeText(date)+'</small></button><button class="project-copy" type="button" data-copy-project="'+escapeText(item.id)+'" aria-label="Dupliquer">⧉</button><button class="project-delete" type="button" data-delete-project="'+escapeText(item.id)+'" aria-label="Supprimer">×</button></div>';
+    }).join("");
+  }
+
+  function groupById(id) { return doc.groups.find(item => item.id === id) || null; }
+  function getDimensions() {
+    if (doc.template === "tower") return {w:1080,h:Math.max(1450,580 + doc.groups.length * 246),label:"TOUR VERTICALE"};
+    const size = FORMAT_SIZES[doc.format] || FORMAT_SIZES.portrait;
+    return {w:size.w,h:size.h,label:size.label};
+  }
+
+  function safePortrait(character) {
+    const raw = String(character && character.portraitUrl || "");
+    if (!/^https:\/\/assets\.marvelstrikeforce\.com\/imgs\/Portrait_[A-Za-z0-9_-]+\.png$/i.test(raw)) return "";
+    const name = raw.split("/").pop();
+    return IS_PRIVATE_PREVIEW ? "/api/portrait?name=" + encodeURIComponent(name) : raw;
+  }
+
+  function compactPower(value) {
+    const n = Number(value || 0);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    if (n >= 1000000) return (n/1000000).toFixed(n >= 10000000 ? 1 : 2).replace(/0+$/,"").replace(/\.$/,"") + " M";
+    if (n >= 1000) return Math.round(n/1000) + " k";
+    return String(Math.round(n));
+  }
+
+  function starsLabel(stats) {
+    if (!stats) return "";
+    const gold = Number(stats.yellowStars || 0);
+    const red = Number(stats.redStars || 0);
+    const diamonds = Number(stats.diamonds || 0);
+    if (!gold && !red && !diamonds) return "";
+    return (diamonds ? "◆" + diamonds : "") + (gold ? "★" + gold : "") + (red ? "✦" + red : "");
+  }
+
+  function slotMarkup(group, slotIndex, x, y, width, height, theme) {
+    const id = group.slots[slotIndex] || "";
+    const character = characterById.get(id);
+    const image = character ? safePortrait(character) : "";
+    const pad = 7;
+    const portraitHeight = height - 33;
+    const isSelected = selectedSlot && selectedSlot.groupId === group.id && selectedSlot.index === slotIndex;
+    const border = isSelected ? theme.accent : "rgba(220,230,238,.3)";
+    let details = "";
+    const stats = doc.profileStats && doc.profileStats.stats ? doc.profileStats.stats[id] : null;
+    if (stats && doc.showPower && compactPower(stats.power)) details += '<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">⚡ '+escapeText(compactPower(stats.power))+'</text>';
+    else if (stats && doc.showStars && starsLabel(stats)) details += '<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.accent+'">'+escapeText(starsLabel(stats))+'</text>';
+    if (stats && doc.showIso && stats.isoClass) details += '<text x="'+(x+width/2)+'" y="'+(y+height-7)+'" class="slot-stat-mini" text-anchor="middle" fill="'+theme.glow+'">ISO · '+escapeText(stats.isoClass)+'</text>';
+    let portrait = "";
+    if (image) {
+      const safeId = group.id.replace(/[^A-Za-z0-9_-]/g,"") + "-" + slotIndex;
+      portrait = '<clipPath id="clip-'+safeId+'"><rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8"/></clipPath><image data-character="'+escapeText(id)+'" href="'+escapeText(image)+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" preserveAspectRatio="xMidYMin slice" clip-path="url(#clip-'+safeId+')" />';
+    }
+    const label = character ? (character.nameFr || character.nameKey || character.nameEn || character.id) : "Choisir un héros";
+    const placeholder = character ? "" : '<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.18)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+portraitHeight/2+13)+'" text-anchor="middle" fill="rgba(219,228,235,.35)" font-size="31">＋</text>';
+    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" class="character-slot" style="cursor:pointer"><rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="11" fill="rgba(4,11,18,.56)" stroke="'+border+'" stroke-width="'+(isSelected?2:1)+'"/>'+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-27)+'" class="slot-name" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
+  }
+
+  function groupMarkup(group, index, dimensions, theme) {
+    const tower = doc.template === "tower";
+    const counter = doc.template === "counter";
+    const baseY = counter ? 560 : (tower ? 438 + index * 246 : 435 + index * (doc.spacing === "compact" ? 205 : doc.spacing === "airy" ? 252 : 225));
+    const x = counter ? 70 + index * 800 : (tower ? 72 : 68);
+    const groupWidth = counter ? 700 : dimensions.w - x*2;
+    const slotCount = Math.max(1,Math.min(5,group.slots.length || 1));
+    const gap = tower ? 18 : (counter ? 8 : (doc.spacing === "compact" ? 13 : 17));
+    const slotW = counter ? Math.min(132, (groupWidth - (slotCount-1)*gap) / slotCount) : Math.min(tower ? 160 : 158, (groupWidth - (slotCount-1)*gap) / slotCount);
+    const slotH = tower ? 174 : (counter ? 198 : 193);
+    const total = slotW*slotCount + gap*(slotCount-1);
+    const left = counter ? x : (dimensions.w-total)/2;
+    let out = "";
+    const header = counter ? (index===0 ? "01  ·  PLAN D’ATTAQUE" : "02  ·  DÉFENSE CIBLE") : (tower ? String(index+1).padStart(2,"0")+"  ·  "+(group.label || ("Étage "+(index+1))) : group.label);
+    const headerY = baseY - (counter ? 33 : 20);
+    out += '<g class="group-heading"><text x="'+x+'" y="'+headerY+'" class="group-label" fill="'+theme.accent+'">'+escapeText(header).toUpperCase()+'</text><path d="M '+(x+Math.min(330,groupWidth*.62))+' '+(headerY-4)+' H '+(dimensions.w-x)+'" stroke="rgba(222,202,157,.2)" stroke-width="1"/></g>';
+    for (let i=0;i<slotCount;i++) out += slotMarkup(group,i,left+i*(slotW+gap),baseY,slotW,slotH,theme);
+    if (group.note) out += '<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
+    return out;
+  }
+
+  function artboardMarkup() {
+    const dim = getDimensions();
+    const theme = getTheme();
+    const titleAnchor = doc.align === "center" ? "middle" : "start";
+    const titleX = doc.align === "center" ? dim.w/2 : 72;
+    const title = escapeText(doc.title || "VOTRE TITRE");
+    const subtitle = escapeText(doc.subtitle || "MARVEL STRIKE FORCE · LOSP");
+    const note = escapeText(doc.note || "");
+    const tower = doc.template === "tower";
+    const profile = doc.template === "profile";
+    const isCounter = doc.template === "counter";
+    const groupTop = tower ? 432 : 428;
+    const footerY = dim.h - 72;
+    const motifId = "studio-motif";
+    const grid = '<pattern id="'+motifId+'" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M 56 0 L 0 0 0 56" fill="none" stroke="'+theme.glow+'" stroke-opacity=".12" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="'+theme.accent+'" fill-opacity=".26"/></pattern>';
+    const profileStats = profile && doc.profileStats ? '<g><rect x="72" y="278" width="'+(dim.w-144)+'" height="82" rx="10" fill="rgba(4,11,18,.5)" stroke="rgba(218,190,126,.25)"/><text x="96" y="310" class="stats-label" fill="'+theme.accent+'">PUISSANCE CUMULÉE</text><text x="96" y="341" class="stats-value" fill="'+theme.ink+'">'+escapeText(compactPower(doc.profileStats.totalPower) || "—")+'</text><text x="'+(dim.w-96)+'" y="323" text-anchor="end" class="stats-side" fill="'+theme.ink+'">'+escapeText(String(doc.profileStats.count || 0))+' personnages collectés</text><text x="'+(dim.w-96)+'" y="341" text-anchor="end" class="stats-foot" fill="rgba(239,243,245,.56)">Somme des puissances affichées</text></g>' : "";
+    const groups = doc.groups.map((group,index) => groupMarkup(group,index,dim,theme)).join("");
+    const towerConnector = tower ? '<path d="M 39 473 V '+Math.max(474,groupTop+(doc.groups.length-1)*246+180)+'" stroke="'+theme.accent+'" stroke-opacity=".4" stroke-width="2"/>'+doc.groups.map((group,index)=>'<circle cx="39" cy="'+(488+index*246)+'" r="4" fill="'+theme.accent+'"/>').join("") : "";
+    const arrow = isCounter ? '<g transform="translate('+(dim.w/2-38)+' 660)"><path d="M 0 0 H 76 M 54 -18 L 76 0 54 18" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>' : "";
+    const logo = '<image data-losp-logo="true" href="'+escapeText(LOGO_SRC)+'" x="'+(dim.w-121)+'" y="'+(footerY-24)+'" width="38" height="38" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoClip)"/>';
+    const markup = '<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><clipPath id="logoClip"><rect x="'+(dim.w-121)+'" y="'+(footerY-24)+'" width="38" height="38" rx="9"/></clipPath>'+grid+'</defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/><circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text><text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text><text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text><rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+groups+arrow+towerConnector+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="'+(dim.w-72)+'" y="'+(footerY+22)+'" text-anchor="end" class="footer-sub" fill="rgba(239,243,245,.58)">'+escapeText(doc.compositionType || "Création personnalisée").toUpperCase()+'</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:800 '+(doc.titleSize || 54)+'px '+doc.font+';letter-spacing:-1.4px}.art-subtitle{font:600 16px '+doc.font+';letter-spacing:3px}.brand-kicker{font:700 12px '+doc.font+';letter-spacing:3px}.slot-name{font:650 12px '+doc.font+'}.slot-stat{font:700 10px '+doc.font+'}.slot-stat-mini{font:650 8px '+doc.font+';letter-spacing:.7px}.group-label{font:750 13px '+doc.font+';letter-spacing:2px}.group-note-svg{font:500 10px '+doc.font+'}.art-note{font:500 13px '+doc.font+'}.stats-label{font:700 10px '+doc.font+';letter-spacing:2px}.stats-value{font:800 24px '+doc.font+'}.stats-side{font:700 15px '+doc.font+'}.stats-foot{font:500 9px '+doc.font+'}.brand-footer{font:800 13px '+doc.font+';letter-spacing:2px}.footer-sub{font:600 8px '+doc.font+';letter-spacing:1px}</style></svg>';
+    return {markup:markup,dim:dim};
+  }
+
+  function renderArtboard() {
+    const svg = $("artboard");
+    const result = artboardMarkup();
+    svg.setAttribute("viewBox","0 0 "+result.dim.w+" "+result.dim.h);
+    svg.setAttribute("width",String(result.dim.w));
+    svg.setAttribute("height",String(result.dim.h));
+    svg.innerHTML = result.markup.replace(/^<svg[^>]*>|<\/svg>$/g,"");
+    if (zoomFactor === 1) {
+      svg.style.width = "";
+      svg.style.maxWidth = "";
+    } else {
+      svg.style.maxWidth = "none";
+      svg.style.width = (result.dim.w * zoomFactor) + "px";
+    }
+    $("formatLabel").textContent = result.dim.label + " · " + result.dim.w + " × " + result.dim.h;
+    $("workspaceTitle").textContent = templateById(doc.template).name;
+    $("workspaceDescription").textContent = templateById(doc.template).description;
+  }
+
+  function renderThemeGrid() {
+    $("themeGrid").innerHTML = Object.keys(THEMES).map(key => {
+      const t=THEMES[key];
+      return '<button type="button" class="theme-chip '+(doc.theme===key?"active":"")+'" data-theme="'+key+'" aria-pressed="'+(doc.theme===key)+'"><span class="theme-swatch" style="background:linear-gradient(135deg,'+t.bg+','+t.bg2+');--swatch-accent:'+t.accent+'"></span><small>'+escapeText(t.name)+'</small></button>';
+    }).join("");
+    const t=getTheme();
+    $("backgroundColorInput").value=t.bg;
+    $("accentColorInput").value=t.accent;
+  }
+
+  function renderGroupEditor() {
+    const list=$("groupEditor");
+    if (!doc.groups.length) {
+      list.innerHTML='<div class="status-message">Ajoutez une section pour continuer.</div>';
+      return;
+    }
+    list.innerHTML=doc.groups.map((group,index) => '<div class="group-card" data-group-card="'+escapeText(group.id)+'"><div class="group-card-top"><input maxlength="48" aria-label="Nom de section" data-group-label="'+escapeText(group.id)+'" value="'+escapeText(group.label)+'"><div class="group-card-actions"><button type="button" data-group-move="up" data-id="'+escapeText(group.id)+'" aria-label="Monter" '+(index===0?'disabled':'')+'>↑</button><button type="button" data-group-move="down" data-id="'+escapeText(group.id)+'" aria-label="Descendre" '+(index===doc.groups.length-1?'disabled':'')+'>↓</button><button type="button" data-group-copy="'+escapeText(group.id)+'" aria-label="Dupliquer">⧉</button><button type="button" data-group-delete="'+escapeText(group.id)+'" aria-label="Supprimer">×</button></div></div><textarea class="group-note" maxlength="100" data-group-note="'+escapeText(group.id)+'" rows="1" placeholder="Note pour cette section">'+escapeText(group.note||"")+'</textarea></div>').join("");
+  }
+
+  function renderTemplateGrid() {
+    $("templateGrid").innerHTML=TEMPLATES.map(def => '<button class="template-card" type="button" data-template="'+def.id+'"><span class="template-category">'+escapeText(def.category)+'</span><span class="template-art" data-symbol="'+escapeText(def.symbol)+'" style="--card-a:'+THEMES.cosmic.bg+';--card-b:'+THEMES.night.bg2+'"></span><span class="template-meta"><strong>'+escapeText(def.name)+'</strong><small>'+escapeText(def.description)+'</small></span></button>').join("");
+  }
+
+  function renderCharacterResults() {
+    const target=$("characterResults");
+    if (!characters.length) {
+      target.innerHTML='<div class="status-message">Le catalogue de personnages n’a pas pu être chargé.</div>';
+      return;
+    }
+    const query=$("characterSearch").value.trim().toLocaleLowerCase("fr");
+    const teamKey=$("teamFilter").value;
+    const team=teams.find(item=>item.team===teamKey);
+    const ids=team ? new Set(team.characters||[]) : null;
+    const filtered=characters.filter(character=>{
+      if (ids && !ids.has(character.id)) return false;
+      if (!query) return true;
+      const aliases=teamByCharacter.get(character.id)||[];
+      const hay=[character.id,character.nameKey,character.nameFr,character.nameEn,...aliases].join(" ").toLocaleLowerCase("fr");
+      return hay.includes(query);
+    }).slice(0,120);
+    target.innerHTML=filtered.map(character=>{
+      const assigned=doc.groups.some(group=>group.slots.includes(character.id));
+      const name=character.nameFr||character.nameKey||character.nameEn||character.id;
+      const src=safePortrait(character);
+      return '<button type="button" class="character-card" data-character="'+escapeText(character.id)+'" title="'+escapeText(name)+'">'+(src?'<img loading="lazy" src="'+escapeText(src)+'" alt="">':'<span class="character-fallback">◇</span>')+(assigned?'<span class="selected-mark">✓</span>':"")+'<strong>'+escapeText(name)+'</strong></button>';
+    }).join("") || '<div class="status-message">Aucun personnage ne correspond à cette recherche.</div>';
+  }
+
+  function renderAll() {
+    renderArtboard();
+    renderThemeGrid();
+    renderGroupEditor();
+    renderCharacterResults();
+    $("titleInput").value=doc.title||"";
+    $("subtitleInput").value=doc.subtitle||"";
+    $("noteInput").value=doc.note||"";
+    $("formatSelect").value=doc.format;
+    $("fontSelect").value=doc.font;
+    $("alignSelect").value=doc.align;
+    $("spacingSelect").value=doc.spacing;
+    $("showPowerInput").checked=!!doc.showPower;
+    $("showStarsInput").checked=!!doc.showStars;
+    $("showIsoInput").checked=!!doc.showIso;
+    $("inspectorHeading").textContent=selectedSlot?"Choisir un personnage":"Style & mise en page";
+    $("pickerHint").textContent=selectedSlot?"Place sélectionnée : touchez un portrait pour l’insérer.":"Touchez une place sur l’infographie, puis choisissez un personnage.";
+    updateHistoryButtons();
+  }
+
+  function openPanel(name) {
+    const valid=["design","characters","data","projects"];
+    if (!valid.includes(name)) return;
+    valid.forEach(key=>{
+      const panel=$("panel-"+key);
+      if (panel) panel.hidden=key!==name;
+    });
+    document.querySelectorAll("[data-panel]").forEach(button=>button.classList.toggle("active",button.getAttribute("data-panel")===name));
+    $("inspectorHeading").textContent=name==="design"?"Style & mise en page":name==="characters"?"Bibliothèque MSF":name==="data"?"Données de joueur":"Mes créations";
+    $("inspector").classList.add("open");
+    if(name==="projects") renderProjects();
+  }
+
+  function openTemplateDialog() {
+    renderTemplateGrid();
+    $("templateDialog").showModal();
+  }
+
+  function setTemplate(id) {
+    doc=newDocument(id);
+    selectedSlot=null;
+    selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";
+    undoStack.length=0;redoStack.length=0;
+    $("templateDialog").close();
+    renderAll();
+    saveSoon();
+    toast(templateById(id).name+" prêt à personnaliser");
+  }
+
+  function currentGroup() {
+    return groupById(selectedGroupId) || doc.groups[0] || null;
+  }
+
+  function addGroup(copyFrom) {
+    if (doc.groups.length>=12) return toast("12 sections maximum pour garder l’infographie lisible.");
+    const before=clone(doc);
+    const source=copyFrom?groupById(copyFrom):null;
+    const nextIndex=doc.groups.length+1;
+    const group=source?clone(source):{id:"g"+Date.now().toString(36),label:doc.template==="tower"?"Étage "+nextIndex:"Nouvelle section",note:"",slots:[null,null,null,null,null]};
+    group.id="g"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,4);
+    if(doc.template==="tower"&&!source) group.label="Étage "+nextIndex;
+    doc.groups.push(group);
+    selectedGroupId=group.id;
+    recordBefore(before);
+    renderAll();saveSoon();
+  }
+
+  function moveGroup(id, direction) {
+    const index=doc.groups.findIndex(group=>group.id===id);
+    const target=index+(direction==="up"?-1:1);
+    if(index<0||target<0||target>=doc.groups.length) return;
+    const before=clone(doc);
+    const item=doc.groups.splice(index,1)[0];
+    doc.groups.splice(target,0,item);
+    if(doc.template==="tower") doc.groups.forEach((g,i)=>{g.label="Étage "+(i+1);});
+    recordBefore(before);renderAll();saveSoon();
+  }
+
+  function removeGroup(id) {
+    if(doc.groups.length<=1) return toast("Conservez au moins une section.");
+    const before=clone(doc);
+    doc.groups=doc.groups.filter(group=>group.id!==id);
+    selectedGroupId=doc.groups[0].id;
+    if(doc.template==="tower") doc.groups.forEach((g,i)=>{g.label="Étage "+(i+1);});
+    recordBefore(before);renderAll();saveSoon();
+  }
+
+  function selectSlot(groupId,index) {
+    selectedSlot={groupId:groupId,index:Number(index)};
+    selectedGroupId=groupId;
+    renderAll();
+    openPanel("characters");
+  }
+
+  function assignCharacter(id) {
+    const character=characterById.get(id);
+    if (!character) return;
+    if (selectedSlot) {
+      const group=groupById(selectedSlot.groupId);
+      if (!group) return;
+      const before=clone(doc);
+      group.slots[selectedSlot.index]=id;
+      if (doc.profileStats && doc.profileStats.stats && doc.profileStats.stats[id]) {}
+      doc.compositionType="Composition personnalisée";
+      recordBefore(before);
+      selectedSlot=null;
+    } else {
+      const group=currentGroup();
+      if(!group) return;
+      const empty=group.slots.findIndex(item=>!item);
+      const before=clone(doc);
+      if(empty<0) return toast("Touchez une place pour remplacer un personnage.");
+      group.slots[empty]=id;
+      doc.compositionType="Composition personnalisée";
+      recordBefore(before);
+    }
+    saveSoon();renderAll();toast((character.nameFr||character.nameKey||character.id)+" ajouté");
+  }
+
+  function buildTeams() {
+    teams.forEach(team=>{
+      (team.characters||[]).forEach(id=>{
+        const values=teamByCharacter.get(id)||[];
+        values.push(team.team);
+        teamByCharacter.set(id,values);
+      });
+    });
+    $("teamFilter").innerHTML='<option value="">Toutes les équipes</option>'+teams.map(team=>'<option value="'+escapeText(team.team)+'">'+escapeText(team.team)+' · '+escapeText(team.mode||"")+'</option>').join("");
+  }
+
+  function applyReferenceTeam() {
+    const key=$("teamFilter").value;
+    const team=teams.find(item=>item.team===key);
+    if(!team) return toast("Choisissez une équipe du référentiel.");
+    const group=currentGroup();
+    if(!group) return toast("Choisissez une section à remplir.");
+    const valid=(team.characters||[]).filter(id=>characterById.has(id)).slice(0,5);
+    if(!valid.length) return toast("Les personnages de cette équipe ne sont pas disponibles.");
+    mutate(current=>{
+      const target=current.groups.find(item=>item.id===group.id);
+      target.slots=[...valid,...Array(Math.max(0,5-valid.length)).fill(null)];
+      target.label=target.label||team.team;
+      current.compositionType="Référentiel MSF · proposition éditoriale";
+    });
+    $("teamSourceLabel").textContent="Référentiel MSF · proposition";
+    toast("Équipe placée · proposition du référentiel");
+  }
+
+  function getIso(row,id,character) {
+    const direct=character && (character.isoClass||character.iso_class||character.isoRole||character.iso_role);
+    if(direct) return direct;
+    const entry=row && row.iso && row.iso[id];
+    return entry && (entry.isoClass||entry.class||entry.iso_class||entry.role) || "";
+  }
+
+  function rowToProfile(row, source) {
+    const chars=row && row.chars && typeof row.chars==="object"?row.chars:{};
+    const entries=Object.entries(chars).map(([id,stats])=>({id:id,stats:stats||{}})).filter(entry=>characterById.has(entry.id)&&Number(entry.stats.power||0)>0);
+    entries.sort((a,b)=>Number(b.stats.power||0)-Number(a.stats.power||0));
+    const stats={};
+    entries.forEach(entry=>{
+      const s=entry.stats;
+      stats[entry.id]={
+        power:Number(s.power||0),
+        level:Number(s.level||0),
+        gear:Number(s.gear||0),
+        isoMax:Number(s.isoMax||0),
+        yellowStars:Number(s.yellowStars||0),
+        redStars:Number(s.redStars||0),
+        diamonds:Number(s.diamonds||0),
+        isoClass:getIso(row,entry.id,s)
+      };
+    });
+    const totalPower=entries.reduce((sum,item)=>sum+Number(item.stats.power||0),0);
+    return {name:String(row.player||"Joueur"),alliance:String(row.alliance||""),source:source,count:entries.length,totalPower:totalPower,stats:stats,top:entries.slice(0,8).map(item=>item.id)};
+  }
+
+  function selectedRoster() {
+    const index=Number($("playerSelect").value);
+    return Number.isInteger(index)?rosterRows[index]||null:null;
+  }
+
+  function usePlayerRoster(makeCard) {
+    const row=selectedRoster();
+    if(!row) return toast("Sélectionnez un joueur dans le roster chargé.");
+    const profile=rowToProfile(row,rosterSource);
+    if(makeCard) {
+      doc=newDocument("profile");
+      doc.id="studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+      doc.title=profile.name;
+      doc.subtitle=(profile.alliance?profile.alliance+" · ":"")+"CARTE DE JOUEUR";
+      doc.note="Puissance cumulée des personnages collectés · "+profile.count+" personnages";
+      doc.profileStats=profile;
+      doc.showPower=true;
+      doc.groups[0].slots=profile.top.slice(0,5);
+      doc.compositionType="Sélection automatique par puissance · proposition";
+      selectedGroupId=doc.groups[0].id;
+      selectedSlot=null;
+      undoStack.length=0;redoStack.length=0;
+      openPanel("design");
+      renderAll();saveSoon();
+      toast("Carte créée · sélection triée par puissance");
+      return;
+    }
+    const group=currentGroup();
+    if(!group) return;
+    mutate(current=>{
+      const target=current.groups.find(item=>item.id===group.id);
+      target.slots=profile.top.slice(0,5);
+      current.profileStats=profile;
+      current.compositionType="Sélection automatique par puissance · proposition";
+      current.showPower=true;
+    });
+    renderPlayerSummary(profile);
+    toast("Top puissance placé · proposition automatique");
+  }
+
+  function renderPlayerSummary(profile) {
+    $("playerSummary").hidden=false;
+    $("playerSummary").innerHTML='<strong>'+escapeText(profile.name)+'</strong><br>'+escapeText(profile.alliance||"Alliance non renseignée")+' · '+profile.count+' personnages<br>Puissance cumulée : '+escapeText(compactPower(profile.totalPower)||"—")+'<br><span style="color:#9bcfb2">Suggestion calculée localement. Elle ne décrit pas une équipe réellement utilisée.</span>';
+  }
+
+  function installRosterRows(rows,source,allianceName) {
+    rosterRows=rows.filter(row=>row && typeof row.player==="string" && row.chars && typeof row.chars==="object");
+    rosterSource=source;
+    const player=$("playerSelect");
+    player.disabled=!rosterRows.length;
+    $("generatePlayerCardButton").disabled=!rosterRows.length;
+    $("fillRosterButton").disabled=!rosterRows.length;
+    player.innerHTML=rosterRows.length?'<option value="">Choisir un joueur · '+rosterRows.length+' profils</option>'+rosterRows.map((row,index)=>'<option value="'+index+'">'+escapeText(row.player)+(row.alliance?" · "+escapeText(row.alliance):"")+'</option>').join(""):'<option value="">Aucun joueur trouvé</option>';
+    $("rosterMessage").textContent=rosterRows.length?rosterRows.length+" profils chargés · "+allianceName+" · données consultées uniquement dans ce navigateur.": "Aucun profil exploitable dans ce fichier.";
+    $("playerSummary").hidden=true;
+  }
+
+  async function loadAllianceRoster() {
+    const key=$("allianceSelect").value;
+    if(!key) return toast("Choisissez une alliance.");
+    const button=$("loadRosterButton");
+    button.disabled=true;button.textContent="Chargement du roster…";
+    $("rosterMessage").textContent="Lecture de la dernière collecte disponible…";
+    try {
+      const rows=await loadJson("rosters_"+key+".json");
+      if(!Array.isArray(rows)) throw new Error("Le roster reçu n’est pas une liste.");
+      const alliance=alliances.find(item=>item.key===key);
+      installRosterRows(rows,"Collecte LoSP",alliance?alliance.name:key);
+    } catch(error) {
+      $("rosterMessage").textContent="Roster indisponible : "+String(error.message||error);
+      toast("Impossible de charger cette collecte.");
+    } finally {
+      button.disabled=false;button.innerHTML='Charger le roster de l’alliance <span>→</span>';
+    }
+  }
+
+  function importRosterFile(file) {
+    if(!file) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try {
+        const data=JSON.parse(String(reader.result||""));
+        const rows=Array.isArray(data)?data:(Array.isArray(data.rosters)?data.rosters:[data]);
+        installRosterRows(rows,"Import local",file.name);
+      } catch(_) {
+        $("rosterMessage").textContent="Ce fichier JSON ne contient pas un roster reconnu.";
+        toast("Le fichier JSON n’a pas pu être lu.");
+      }
+    };
+    reader.onerror=()=>toast("Lecture du fichier impossible.");
+    reader.readAsText(file);
+  }
+
+  function blobToDataUri(blob) {
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(String(reader.result||""));
+      reader.onerror=()=>reject(new Error("Lecture image impossible."));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function embeddedPortrait(id) {
+    if(imageDataCache.has(id)) return imageDataCache.get(id);
+    const character=characterById.get(id);
+    const source=character&&safePortrait(character);
+    if(!source) throw new Error("Portrait indisponible.");
+    const promise=fetch(source,{mode:"cors",cache:"force-cache"}).then(response=>{
+      if(!response.ok) throw new Error("Portrait HTTP "+response.status);
+      return response.blob();
+    }).then(blobToDataUri);
+    imageDataCache.set(id,promise);
+    return promise;
+  }
+
+  async function embeddedLogo() {
+    if(logoDataCache) return logoDataCache;
+    logoDataCache=fetch(LOGO_SRC,{mode:"cors",cache:"force-cache"}).then(response=>{
+      if(!response.ok) throw new Error("Logo HTTP "+response.status);
+      return response.blob();
+    }).then(blobToDataUri);
+    return logoDataCache;
+  }
+
+  async function exportSvgMarkup() {
+    const rendered=artboardMarkup();
+    const holder=document.createElement("div");
+    holder.innerHTML=rendered.markup;
+    const svg=holder.querySelector("svg");
+    const images=Array.from(svg.querySelectorAll("image[data-character]"));
+    await Promise.all(images.map(async image=>{
+      const data=await embeddedPortrait(image.getAttribute("data-character"));
+      image.setAttribute("href",data);
+    }));
+    const logo=svg.querySelector("image[data-losp-logo]");
+    if(logo) logo.setAttribute("href",await embeddedLogo());
+    return new XMLSerializer().serializeToString(svg);
+  }
+
+  function filename(ext) {
+    const value=(doc.title||"losp-studio").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,55);
+    return (value||"infographie-losp")+"."+ext;
+  }
+
+  function downloadBlob(blob,name) {
+    const link=document.createElement("a");
+    const url=URL.createObjectURL(blob);
+    link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }
+
+  async function exportVector() {
+    try {
+      $("canvasStatus").textContent="Préparation du fichier vectoriel…";
+      const markup=await exportSvgMarkup();
+      downloadBlob(new Blob([markup],{type:"image/svg+xml;charset=utf-8"}),filename("svg"));
+      $("canvasStatus").textContent="SVG exporté";
+      toast("Infographie SVG exportée.");
+    } catch(error) {
+      $("canvasStatus").textContent="Export interrompu";
+      toast("Un portrait n’a pas pu être intégré. Vérifiez la connexion puis réessayez.");
+    }
+  }
+
+  async function rasterBlob(format) {
+    const markup=await exportSvgMarkup();
+    const blob=new Blob([markup],{type:"image/svg+xml;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const image=new Image();
+    const scale=Number($("exportScaleSelect").value||2);
+    const dim=getDimensions();
+    const factor=(dim.w*dim.h*scale*scale>26000000)?2:scale;
+    return new Promise((resolve,reject)=>{
+      image.onload=()=>{
+        try {
+          const canvas=document.createElement("canvas");
+          canvas.width=dim.w*factor;canvas.height=dim.h*factor;
+          const ctx=canvas.getContext("2d",{alpha:false});
+          ctx.fillStyle=getTheme().bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          canvas.toBlob(result=>{
+            URL.revokeObjectURL(url);
+            if(result) resolve(result); else reject(new Error("Export image impossible."));
+          },format==="jpg"?"image/jpeg":"image/png",format==="jpg" ? .93 : undefined);
+        } catch(error) {URL.revokeObjectURL(url);reject(error);}
+      };
+      image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Rendu SVG impossible."));};
+      image.src=url;
+    });
+  }
+
+  async function exportRaster(format,share) {
+    try {
+      $("canvasStatus").textContent="Rendu haute résolution…";
+      const blob=await rasterBlob(format);
+      const ext=format==="jpg"?"jpg":"png";
+      const name=filename(ext);
+      if(share && navigator.share) {
+        try {
+          const file=new File([blob],name,{type:blob.type});
+          if(!navigator.canShare || navigator.canShare({files:[file]})) {
+            await navigator.share({files:[file],title:doc.title||"Infographie LoSP"});
+            $("canvasStatus").textContent="Image partagée";
+            return;
+          }
+        } catch(error) {
+          if(error && error.name==="AbortError") return;
+        }
+      }
+      downloadBlob(blob,name);
+      $("canvasStatus").textContent="Image exportée";
+      toast(format==="jpg"?"Image JPEG exportée.":"Image PNG haute résolution exportée.");
+    } catch(error) {
+      $("canvasStatus").textContent="Export interrompu";
+      toast("Le rendu image a échoué. Exportez en SVG ou vérifiez les portraits.");
+    }
+  }
+
+  function exportProjectFile() {
+    downloadBlob(new Blob([JSON.stringify(doc,null,2)],{type:"application/json;charset=utf-8"}),filename("lospstudio.json"));
+    toast("Projet rééditable exporté.");
+  }
+
+  function importProjectFile(file) {
+    if(!file) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try {
+        const next=JSON.parse(String(reader.result||""));
+        if(!next || next.version!==1 || !TEMPLATES.some(item=>item.id===next.template) || !Array.isArray(next.groups)) throw new Error("Format projet invalide.");
+        doc=next;selectedSlot=null;selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";
+        undoStack.length=0;redoStack.length=0;saveProject();renderAll();openPanel("design");
+        toast("Projet rééditable ouvert.");
+      } catch(_) {toast("Ce fichier n’est pas un projet LoSP Studio valide.");}
+    };
+    reader.readAsText(file);
+  }
+
+  function duplicateProject(id) {
+    const source=readProjects().find(item=>item.id===id);
+    if(!source) return;
+    doc=clone(source);doc.id="studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);doc.title=(doc.title||"Infographie")+" — copie";
+    undoStack.length=0;redoStack.length=0;selectedSlot=null;selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";
+    saveProject();renderAll();openPanel("design");toast("Copie prête à modifier.");
+  }
+
+  function deleteProject(id) {
+    const list=readProjects().filter(item=>item.id!==id);
+    try {localStorage.setItem(STORAGE_KEY,JSON.stringify(list));} catch(_){}
+    renderProjects();
+    toast("Création supprimée de cet appareil.");
+  }
+
+  function initSelects() {
+    $("allianceSelect").innerHTML=alliances.filter(item=>item.group==="losp").map(item=>'<option value="'+escapeText(item.key)+'">'+escapeText(item.emoji||"")+" "+escapeText(item.name)+'</option>').join("");
+  }
+
+  async function initData() {
+    try {
+      const loaded=await Promise.all([loadJson("msf-characters.json"),loadJson("teams.json"),loadJson("alliances.json")]);
+      characters=loaded[0].filter(item=>item&&item.player_Character!==false&&item.id);
+      characterById=new Map(characters.map(item=>[item.id,item]));
+      teams=loaded[1].filter(item=>item&&Array.isArray(item.characters));
+      alliances=loaded[2].filter(item=>item&&item.key);
+      buildTeams();initSelects();
+      $("canvasStatus").textContent=characters.length+" personnages disponibles";
+    } catch(error) {
+      $("canvasStatus").textContent="Catalogue indisponible";
+      $("rosterMessage").textContent="Les sources MSF partagées n’ont pas pu être chargées.";
+      toast("Chargement des données MSF impossible.");
+    }
+  }
+
+  function bindInput(id, key, transform) {
+    const node=$(id);
+    node.addEventListener("focus",startFieldEdit);
+    node.addEventListener("input",()=>{
+      doc[key]=transform?transform(node.value):node.value;
+      if(key==="title") $("workspaceTitle").textContent=templateById(doc.template).name;
+      renderArtboard();saveSoon();
+    });
+    node.addEventListener("change",finishFieldEdit);
+    node.addEventListener("blur",()=>{if(editingSnapshot) finishFieldEdit();});
+  }
+
+  function bindEvents() {
+    $("undoButton").addEventListener("click",undo);
+    $("redoButton").addEventListener("click",redo);
+    $("chooseTemplateButton").addEventListener("click",openTemplateDialog);
+    $("newDocumentButton").addEventListener("click",openTemplateDialog);
+    $("newFromProjectsButton").addEventListener("click",openTemplateDialog);
+    $("closeTemplateDialog").addEventListener("click",()=>$("templateDialog").close());
+    $("closeExportDialog").addEventListener("click",()=>$("exportDialog").close());
+    $("exportButton").addEventListener("click",()=>$("exportDialog").showModal());
+    $("saveProjectButton").addEventListener("click",()=>{saveProject();toast("Création enregistrée sur cet appareil.");});
+    $("projectsButton").addEventListener("click",()=>openPanel("projects"));
+    $("closeInspectorButton").addEventListener("click",()=>$("inspector").classList.remove("open"));
+    $("titleInput").addEventListener("focus",startFieldEdit);
+    $("titleInput").addEventListener("input",()=>{doc.title=$("titleInput").value;renderArtboard();saveSoon();});
+    $("titleInput").addEventListener("change",finishFieldEdit);
+    $("titleInput").addEventListener("blur",()=>{if(editingSnapshot)finishFieldEdit();});
+    bindInput("subtitleInput","subtitle");
+    bindInput("noteInput","note");
+    $("formatSelect").addEventListener("change",()=>mutate(current=>{current.format=$("formatSelect").value;}));
+    $("fontSelect").addEventListener("change",()=>mutate(current=>{current.font=$("fontSelect").value;}));
+    $("alignSelect").addEventListener("change",()=>mutate(current=>{current.align=$("alignSelect").value;}));
+    $("spacingSelect").addEventListener("change",()=>mutate(current=>{current.spacing=$("spacingSelect").value;}));
+    $("showPowerInput").addEventListener("change",()=>mutate(current=>{current.showPower=$("showPowerInput").checked;}));
+    $("showStarsInput").addEventListener("change",()=>mutate(current=>{current.showStars=$("showStarsInput").checked;}));
+    $("showIsoInput").addEventListener("change",()=>mutate(current=>{current.showIso=$("showIsoInput").checked;}));
+    $("themeGrid").addEventListener("click",event=>{
+      const button=event.target.closest("[data-theme]");
+      if(button) mutate(current=>{current.theme=button.getAttribute("data-theme");current.themeOverride=null;});
+    });
+    $("backgroundColorInput").addEventListener("input",()=>{doc.themeOverride=Object.assign({},getTheme(),{bg:$("backgroundColorInput").value});renderArtboard();saveSoon();});
+    $("accentColorInput").addEventListener("input",()=>{doc.themeOverride=Object.assign({},getTheme(),{accent:$("accentColorInput").value});renderArtboard();saveSoon();});
+    $("addGroupButton").addEventListener("click",()=>addGroup());
+    $("groupEditor").addEventListener("focusin",event=>{
+      if(event.target.matches("[data-group-label],[data-group-note]")) startFieldEdit();
+    });
+    $("groupEditor").addEventListener("input",event=>{
+      const id=event.target.getAttribute("data-group-label")||event.target.getAttribute("data-group-note");
+      if(!id) return;
+      const group=groupById(id);
+      if(!group) return;
+      if(event.target.hasAttribute("data-group-label")) group.label=event.target.value;
+      if(event.target.hasAttribute("data-group-note")) group.note=event.target.value;
+      renderArtboard();saveSoon();
+    });
+    $("groupEditor").addEventListener("change",finishFieldEdit);
+    $("groupEditor").addEventListener("click",event=>{
+      const move=event.target.closest("[data-group-move]");
+      const copy=event.target.closest("[data-group-copy]");
+      const del=event.target.closest("[data-group-delete]");
+      if(move) moveGroup(move.getAttribute("data-id"),move.getAttribute("data-group-move"));
+      if(copy) addGroup(copy.getAttribute("data-group-copy"));
+      if(del) removeGroup(del.getAttribute("data-group-delete"));
+    });
+    $("characterSearch").addEventListener("input",renderCharacterResults);
+    $("teamFilter").addEventListener("change",()=>{renderCharacterResults();$("teamSourceLabel").textContent=$("teamFilter").value?"Référentiel MSF · "+$("teamFilter").value:"Composition de référence";});
+    $("characterResults").addEventListener("click",event=>{
+      const button=event.target.closest("[data-character]");
+      if(button) assignCharacter(button.getAttribute("data-character"));
+    });
+    $("artboard").addEventListener("click",event=>{
+      const target=event.target.closest("[data-group][data-slot]");
+      if(target) selectSlot(target.getAttribute("data-group"),target.getAttribute("data-slot"));
+    });
+    $("applyTeamButton").addEventListener("click",applyReferenceTeam);
+    $("loadRosterButton").addEventListener("click",loadAllianceRoster);
+    $("generatePlayerCardButton").addEventListener("click",()=>usePlayerRoster(true));
+    $("fillRosterButton").addEventListener("click",()=>usePlayerRoster(false));
+    $("rosterFileInput").addEventListener("change",event=>importRosterFile(event.target.files&&event.target.files[0]));
+    $("projectFileInput").addEventListener("change",event=>importProjectFile(event.target.files&&event.target.files[0]));
+    $("downloadProjectButton").addEventListener("click",exportProjectFile);
+    $("projectList").addEventListener("click",event=>{
+      const open=event.target.closest("[data-open-project]");
+      const copy=event.target.closest("[data-copy-project]");
+      const del=event.target.closest("[data-delete-project]");
+      if(open) {
+        const next=readProjects().find(item=>item.id===open.getAttribute("data-open-project"));
+        if(next) {doc=clone(next);selectedSlot=null;selectedGroupId=doc.groups[0]&&doc.groups[0].id||"";undoStack.length=0;redoStack.length=0;renderAll();openPanel("design");}
+      }
+      if(copy) duplicateProject(copy.getAttribute("data-copy-project"));
+      if(del) deleteProject(del.getAttribute("data-delete-project"));
+    });
+    $("templateGrid").addEventListener("click",event=>{
+      const button=event.target.closest("[data-template]");
+      if(button) setTemplate(button.getAttribute("data-template"));
+    });
+    document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListener("click",()=>openPanel(button.getAttribute("data-panel"))));
+    $("exportDialog").addEventListener("click",event=>{
+      const button=event.target.closest("[data-export]");
+      if(!button) return;
+      const kind=button.getAttribute("data-export");
+      $("exportDialog").close();
+      if(kind==="svg") exportVector();
+      else if(kind==="png") exportRaster("png",false);
+      else if(kind==="jpg") exportRaster("jpg",false);
+      else if(kind==="share") exportRaster("png",true);
+      else if(kind==="pdf") window.print();
+    });
+    $("zoomInButton").addEventListener("click",()=>{zoomFactor=Math.min(1.55,zoomFactor+.1);renderArtboard();$("zoomLabel").textContent=Math.round(zoomFactor*100)+"%";});
+    $("zoomOutButton").addEventListener("click",()=>{zoomFactor=Math.max(.65,zoomFactor-.1);renderArtboard();$("zoomLabel").textContent=Math.round(zoomFactor*100)+"%";});
+    $("zoomLabel").addEventListener("click",()=>{zoomFactor=1;renderArtboard();$("zoomLabel").textContent="Ajuster";});
+  }
+
+  async function start() {
+    doc=newDocument("tower");
+    selectedGroupId=doc.groups[0].id;
+    bindEvents();
+    renderAll();
+    renderProjects();
+    await initData();
+    renderAll();
+  }
+
+  start();
+})();

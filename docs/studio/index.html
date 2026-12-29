@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091522">
+  <meta name="description" content="Créez des infographies Marvel Strike Force avec les données et personnages du référentiel LoSP.">
+  <title>LoSP Studio — Infographies MSF</title>
+  <link rel="icon" href="../icon-192.png">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <div class="studio-app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="LoSP Studio">
+        <img src="../icon-192.png" alt="" class="brand-mark" width="42" height="42">
+        <span class="brand-word"><strong>LoSP <em>STUDIO</em></strong><small>MARVEL STRIKE FORCE</small></span>
+      </a>
+      <div class="topbar-center"><span class="live-dot"></span><span id="saveStatus">Enregistré sur cet appareil</span></div>
+      <div class="topbar-actions">
+        <button class="icon-button" id="undoButton" type="button" aria-label="Annuler" title="Annuler">↶</button>
+        <button class="icon-button" id="redoButton" type="button" aria-label="Rétablir" title="Rétablir">↷</button>
+        <span class="topbar-divider"></span>
+        <button class="button button-quiet" id="projectsButton" type="button">Mes créations</button>
+        <button class="button button-gold" id="exportButton" type="button"><span>Exporter</span><b>↗</b></button>
+      </div>
+    </header>
+
+    <main class="studio-shell">
+      <nav class="tool-rail" aria-label="Outils">
+        <button class="rail-button active" type="button" data-panel="design" aria-label="Mise en page" title="Mise en page"><span>✦</span><small>Design</small></button>
+        <button class="rail-button" type="button" data-panel="characters" aria-label="Personnages" title="Personnages"><span>◉</span><small>Héros</small></button>
+        <button class="rail-button" type="button" data-panel="data" aria-label="Données de joueur" title="Données de joueur"><span>⌁</span><small>Données</small></button>
+        <button class="rail-button rail-bottom" type="button" id="newDocumentButton" aria-label="Nouvelle création" title="Nouvelle création"><span>＋</span><small>Créer</small></button>
+      </nav>
+
+      <section class="work-area" aria-label="Éditeur d’infographie">
+        <div class="work-heading">
+          <div>
+            <div class="eyebrow">ATELIER DE CRÉATION <span>•</span> VOTRE ESPACE</div>
+            <h1 id="workspaceTitle">Tour Stark</h1>
+            <p id="workspaceDescription">Composez vos étages, placez les personnages et partagez votre stratégie.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button button-outline" id="chooseTemplateButton" type="button"><span>▦</span> Changer de modèle</button>
+            <button class="button button-outline" id="saveProjectButton" type="button"><span>⌑</span> Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="canvas-surround">
+          <div class="canvas-caption">
+            <span id="formatLabel">PORTRAIT · 1080 × 1800</span>
+            <span class="canvas-caption-right"><span id="canvasStatus">Prêt à créer</span><span class="caption-separator">/</span><span>Signature LoSP intégrée</span></span>
+          </div>
+          <div class="canvas-scroll">
+            <svg id="artboard" class="artboard" role="img" aria-label="Aperçu de votre infographie"></svg>
+          </div>
+          <div class="canvas-foot">
+            <span>La création reste sur cet appareil.</span>
+            <div class="zoom-controls"><button type="button" id="zoomOutButton" aria-label="Réduire">−</button><span id="zoomLabel">Ajuster</span><button type="button" id="zoomInButton" aria-label="Agrandir">＋</button></div>
+          </div>
+        </div>
+
+        <div class="mobile-shortcuts" aria-label="Outils rapides">
+          <button type="button" data-panel="design"><span>✦</span> Style</button>
+          <button type="button" data-panel="characters"><span>◉</span> Personnages</button>
+          <button type="button" data-panel="data"><span>⌁</span> Mon roster</button>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector" aria-label="Réglages de création">
+        <div class="inspector-head"><div><span class="eyebrow">RÉGLAGES</span><h2 id="inspectorHeading">Style & mise en page</h2></div><button id="closeInspectorButton" class="icon-button close-inspector" type="button" aria-label="Fermer">×</button></div>
+        <div class="inspector-tabs">
+          <button type="button" class="inspector-tab active" data-panel="design">Design</button>
+          <button type="button" class="inspector-tab" data-panel="characters">Héros</button>
+          <button type="button" class="inspector-tab" data-panel="data">Roster</button>
+        </div>
+
+        <section class="inspector-panel" id="panel-design">
+          <div class="panel-intro"><span class="step-index">01</span><div><h3>Votre composition</h3><p>Un titre clair donne le ton à votre guide.</p></div></div>
+          <label class="field-label" for="titleInput">Titre</label>
+          <input id="titleInput" class="text-field" maxlength="70" autocomplete="off" value="">
+          <label class="field-label" for="subtitleInput">Sous-titre</label>
+          <input id="subtitleInput" class="text-field" maxlength="100" autocomplete="off" value="">
+          <label class="field-label" for="noteInput">Note ou recommandation</label>
+          <textarea id="noteInput" class="text-field text-area" maxlength="220" rows="3" placeholder="Ajoutez un conseil utile à votre équipe…"></textarea>
+
+          <div class="section-rule"></div>
+          <div class="setting-row"><div><label class="field-label" for="formatSelect">Format</label><small>La mise en page s’adapte automatiquement.</small></div><select id="formatSelect" class="select-field"><option value="portrait">Portrait</option><option value="story">Story longue</option><option value="square">Carré</option><option value="landscape">Paysage</option></select></div>
+          <div class="setting-row"><div><label class="field-label" for="fontSelect">Typographie</label><small>Polices intégrées à l’appareil.</small></div><select id="fontSelect" class="select-field"><option value="Inter, Arial, sans-serif">Inter</option><option value="Avenir Next, Arial, sans-serif">Avenir</option><option value="Georgia, serif">Georgia</option><option value="Trebuchet MS, Arial, sans-serif">Trebuchet</option></select></div>
+          <div class="setting-row"><div><label class="field-label" for="alignSelect">Alignement du titre</label><small>Choisissez l’équilibre de l’en-tête.</small></div><select id="alignSelect" class="select-field"><option value="left">Gauche</option><option value="center">Centré</option></select></div>
+          <div class="setting-row"><div><label class="field-label" for="spacingSelect">Espacement</label><small>Réglez le rythme entre les cartes.</small></div><select id="spacingSelect" class="select-field"><option value="normal">Confortable</option><option value="compact">Compact</option><option value="airy">Aéré</option></select></div>
+
+          <div class="section-rule"></div>
+          <div class="palette-heading"><div><h3>Ambiance graphique</h3><p>Couleurs et motifs vectoriels personnalisables.</p></div><span class="palette-star">✧</span></div>
+          <div id="themeGrid" class="theme-grid" aria-label="Thèmes graphiques"></div>
+          <div class="custom-colors">
+            <label><span>Fond</span><input id="backgroundColorInput" type="color" value="#091522" aria-label="Couleur du fond"></label>
+            <label><span>Accent</span><input id="accentColorInput" type="color" value="#d6b77a" aria-label="Couleur d’accent"></label>
+          </div>
+
+          <div class="section-rule"></div>
+          <div class="palette-heading"><div><h3>Informations des héros</h3><p>Affichez uniquement les détails utiles.</p></div></div>
+          <label class="check-row"><input id="showPowerInput" type="checkbox"><span>Puissance disponible</span></label>
+          <label class="check-row"><input id="showStarsInput" type="checkbox"><span>Étoiles et diamants</span></label>
+          <label class="check-row"><input id="showIsoInput" type="checkbox"><span>Classe ISO-8</span></label>
+
+          <div class="section-rule"></div>
+          <div class="palette-heading"><div><h3>Sections et étages</h3><p>Réorganisez la structure de votre infographie.</p></div><button class="mini-add" id="addGroupButton" type="button" aria-label="Ajouter une section">＋</button></div>
+          <div id="groupEditor" class="group-editor"></div>
+        </section>
+
+        <section class="inspector-panel" id="panel-characters" hidden>
+          <div class="panel-intro"><span class="step-index">02</span><div><h3>Bibliothèque MSF</h3><p>542 portraits issus du référentiel partagé.</p></div></div>
+          <label class="search-wrap"><span>⌕</span><input id="characterSearch" type="search" placeholder="Rechercher un personnage…" autocomplete="off"></label>
+          <label class="field-label" for="teamFilter">Équipe du référentiel</label>
+          <select id="teamFilter" class="select-field"><option value="">Toutes les équipes</option></select>
+          <div class="picker-hint" id="pickerHint">Touchez une place sur l’infographie, puis choisissez un personnage.</div>
+          <div class="picker-actions"><button class="button button-outline button-small" id="applyTeamButton" type="button">Placer l’équipe</button><span id="teamSourceLabel">Composition de référence</span></div>
+          <div id="characterResults" class="character-results" aria-live="polite"></div>
+        </section>
+
+        <section class="inspector-panel" id="panel-data" hidden>
+          <div class="panel-intro"><span class="step-index">03</span><div><h3>Créer depuis un roster</h3><p>Les données sont consultées dans votre navigateur.</p></div></div>
+          <div class="privacy-card"><span class="privacy-icon">◈</span><div><strong>Confidentiel par conception</strong><p>Aucun roster ni projet n’est envoyé. La sauvegarde reste sur cet appareil.</p></div></div>
+          <label class="field-label" for="allianceSelect">Alliance</label>
+          <select id="allianceSelect" class="select-field"><option value="">Chargement…</option></select>
+          <button class="button button-gold button-full" id="loadRosterButton" type="button">Charger le roster de l’alliance <span>→</span></button>
+          <div id="rosterMessage" class="status-message" role="status">Choisissez une alliance pour charger sa dernière collecte disponible.</div>
+          <label class="field-label" for="playerSelect">Joueur</label>
+          <select id="playerSelect" class="select-field" disabled><option value="">Chargez d’abord un roster</option></select>
+          <button class="button button-outline button-full" id="generatePlayerCardButton" type="button" disabled>Générer une carte joueur <span>✦</span></button>
+          <button class="button button-outline button-full" id="fillRosterButton" type="button" disabled>Proposer le top puissance dans la sélection</button>
+          <div class="section-rule"></div>
+          <div class="import-card"><div class="import-icon">↥</div><div><strong>Utiliser un fichier local</strong><p>Importez un export JSON si vous préférez ne pas charger la collecte d’alliance.</p><label class="file-button" for="rosterFileInput">Choisir un fichier JSON</label><input id="rosterFileInput" type="file" accept=".json,application/json" hidden></div></div>
+          <div id="playerSummary" class="player-summary" hidden></div>
+          <div class="source-note"><strong>Origine des compositions</strong><p>Les équipes du référentiel sont des propositions éditoriales. Une suggestion calculée par puissance est identifiée comme telle ; elle ne décrit pas une équipe réellement utilisée.</p></div>
+        </section>
+
+        <section class="inspector-panel" id="panel-projects" hidden>
+          <div class="panel-intro"><span class="step-index">04</span><div><h3>Mes créations</h3><p>Vos projets sont enregistrés dans ce navigateur.</p></div></div>
+          <button class="button button-gold button-full" id="newFromProjectsButton" type="button">Nouvelle infographie <span>＋</span></button>
+          <div id="projectList" class="project-list"></div>
+          <div class="section-rule"></div>
+          <button class="button button-outline button-full" id="downloadProjectButton" type="button">Exporter le projet rééditable (.json)</button>
+          <label class="file-button file-button-wide" for="projectFileInput">Ouvrir un projet</label><input id="projectFileInput" type="file" accept=".json,application/json" hidden>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="templateDialog" class="studio-dialog">
+      <div class="dialog-head"><div><span class="eyebrow">BIBLIOTHÈQUE LOSP</span><h2>Choisissez votre point de départ</h2><p>Chaque modèle contient une composition et des emplacements prêts à remplir.</p></div><button id="closeTemplateDialog" class="icon-button" type="button" aria-label="Fermer">×</button></div>
+      <div id="templateGrid" class="template-grid"></div>
+    </dialog>
+    <dialog id="exportDialog" class="studio-dialog export-dialog">
+      <div class="dialog-head"><div><span class="eyebrow">PRÊT À PARTAGER</span><h2>Exporter votre infographie</h2><p>Choisissez un format de qualité adapté à votre usage.</p></div><button id="closeExportDialog" class="icon-button" type="button" aria-label="Fermer">×</button></div>
+      <div class="export-options">
+        <button type="button" class="export-option" data-export="png"><span class="export-symbol">PNG</span><strong>Image haute résolution</strong><small>Idéale pour Discord et les réseaux</small><b>→</b></button>
+        <button type="button" class="export-option" data-export="jpg"><span class="export-symbol">JPG</span><strong>Image légère</strong><small>Pour les partages rapides</small><b>→</b></button>
+        <button type="button" class="export-option" data-export="svg"><span class="export-symbol">SVG</span><strong>Format vectoriel</strong><small>Éditeur compatible et impression</small><b>→</b></button>
+        <button type="button" class="export-option" data-export="pdf"><span class="export-symbol">PDF</span><strong>Enregistrer en PDF</strong><small>Ouvre l’impression de votre appareil</small><b>→</b></button>
+        <button type="button" class="export-option" data-export="share"><span class="export-symbol">↗</span><strong>Partager sur cet appareil</strong><small>Partage natif iOS et Android si disponible</small><b>→</b></button>
+      </div>
+      <label class="scale-row" for="exportScaleSelect"><span>Résolution raster</span><select id="exportScaleSelect" class="select-field"><option value="2">2× · Haute qualité</option><option value="3">3× · Très haute qualité</option></select></label>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
