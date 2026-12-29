@@ -30,6 +30,16 @@ function safeText(value, maxLength) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
 }
 
+function safeList(value, maxItems = 40) {
+  const values = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [];
+  return [...new Set(values.map(item => safeText(item, 100)).filter(Boolean))].slice(0, maxItems);
+}
+
+function safeDate(value) {
+  const date = safeText(value, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
+}
+
 function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'cbr', 'cb7', 'pdf', 'epub', 'zip'];
@@ -100,6 +110,16 @@ function publicRecord(record) {
     size: record.size,
     language: record.language,
     visibility: record.visibility,
+    collection: record.collection || '',
+    category: record.category || '',
+    series: record.series || '',
+    volume: record.volume || '',
+    issue: record.issue || '',
+    authors: record.authors || [],
+    characters: record.characters || [],
+    universe: record.universe || '',
+    publicationDate: record.publicationDate || '',
+    readingOrder: record.readingOrder || '',
     createdAt: record.createdAt,
     updatedAt: record.updatedAt
   };
@@ -162,6 +182,16 @@ async function createUpload(request, env, email) {
     contentType: contentType(filename, kind),
     size,
     language: safeText(body.language, 16) || 'und',
+    collection: safeText(body.collection, 120),
+    category: safeText(body.category, 80),
+    series: safeText(body.series, 120),
+    volume: safeText(body.volume, 32),
+    issue: safeText(body.issue, 32),
+    authors: safeList(body.authors),
+    characters: safeList(body.characters),
+    universe: safeText(body.universe, 80),
+    publicationDate: safeDate(body.publicationDate),
+    readingOrder: safeText(body.readingOrder, 120),
     visibility: parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -456,6 +486,16 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (body.title !== undefined) record.title = safeText(body.title, 160);
         if (body.description !== undefined) record.description = safeText(body.description, 2000);
         if (body.language !== undefined) record.language = safeText(body.language, 16) || 'und';
+        if (body.collection !== undefined) record.collection = safeText(body.collection, 120);
+        if (body.category !== undefined) record.category = safeText(body.category, 80);
+        if (body.series !== undefined) record.series = safeText(body.series, 120);
+        if (body.volume !== undefined) record.volume = safeText(body.volume, 32);
+        if (body.issue !== undefined) record.issue = safeText(body.issue, 32);
+        if (body.authors !== undefined) record.authors = safeList(body.authors);
+        if (body.characters !== undefined) record.characters = safeList(body.characters);
+        if (body.universe !== undefined) record.universe = safeText(body.universe, 80);
+        if (body.publicationDate !== undefined) record.publicationDate = safeDate(body.publicationDate);
+        if (body.readingOrder !== undefined) record.readingOrder = safeText(body.readingOrder, 120);
         if (body.visibility !== undefined) record.visibility = body.visibility === 'admins' ? 'admins' : 'group';
         if (!record.title) return json({ error: 'title-required' }, 400);
         record.updatedAt = new Date().toISOString();
