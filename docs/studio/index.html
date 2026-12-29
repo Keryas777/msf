@@ -136,7 +136,7 @@
           <select id="traitFilter" class="select-field"><option value="">Tous les traits</option></select>
           <div class="picker-hint" id="pickerHint">Touchez une place sur l’infographie, puis choisissez un personnage.</div>
           <div class="picker-actions"><button class="button button-outline button-small" id="applyTeamButton" type="button">Placer l’équipe</button><span id="teamSourceLabel">Composition de référence</span></div>
-          <button class="button button-outline button-small button-full" id="clearSlotButton" type="button" hidden>Retirer le personnage sélectionné</button>
+          <div class="selected-slot-actions" id="selectedSlotActions" hidden><button class="button button-outline button-small" id="moveSlotLeftButton" type="button" hidden aria-label="Déplacer vers la gauche">← Gauche</button><button class="button button-outline button-small" id="moveSlotRightButton" type="button" hidden aria-label="Déplacer vers la droite">Droite →</button><button class="button button-outline button-small" id="clearSlotButton" type="button" hidden>Retirer</button></div>
           <div id="characterResults" class="character-results" aria-live="polite"></div>
         </section>
 
