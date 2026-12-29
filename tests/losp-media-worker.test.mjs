@@ -32,7 +32,7 @@ class FakeBucket {
   async put(key, value, options = {}) {
     const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
     const record = { key, bytes, size: bytes.length, httpMetadata: options.httpMetadata || {}, customMetadata: options.customMetadata || {} };
-    bucket.objects.set(key, record);
+    this.objects.set(key, record);
     return r2Object(record);
   }
   async get(key, options = {}) {
