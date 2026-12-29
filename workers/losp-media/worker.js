@@ -1,4 +1,5 @@
 import { verifiedAccessIdentity } from './access.js';
+import { inspectZipFile } from './zip-index.js';
 
 const MAX_CATALOG_PAGE = 100;
 const MAX_UPLOAD_BYTES = 5 * 1024 ** 4;
@@ -36,10 +37,18 @@ function fileKind(filename, kind) {
   return kind === 'comic' ? comics.includes(ext) : kind === 'video' && videos.includes(ext);
 }
 
-function contentType(value, kind) {
-  const candidate = safeText(value, 120).toLowerCase();
-  if (/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(candidate)) return candidate;
-  return kind === 'video' ? 'application/octet-stream' : 'application/octet-stream';
+function contentType(filename, kind) {
+  const ext = filename.toLowerCase().split('.').pop();
+  const comics = {
+    cbz: 'application/vnd.comicbook+zip', zip: 'application/zip',
+    cbr: 'application/vnd.comicbook-rar', cb7: 'application/x-cb7',
+    pdf: 'application/pdf', epub: 'application/epub+zip'
+  };
+  const videos = {
+    mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime',
+    mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo'
+  };
+  return (kind === 'video' ? videos[ext] : comics[ext]) || 'application/octet-stream';
 }
 
 async function readJson(request, maxBytes = 16000) {
@@ -132,7 +141,7 @@ async function createUpload(request, env, email) {
     title,
     description: safeText(body.description, 2000),
     filename,
-    contentType: contentType(body.contentType, kind),
+    contentType: contentType(filename, kind),
     size,
     language: safeText(body.language, 16) || 'und',
     visibility: body.visibility === 'admins' ? 'admins' : 'group',
@@ -241,6 +250,36 @@ async function abortUpload(env, id, email) {
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
 }
 
+function remoteArchive(bucket, key, size) {
+  return {
+    size,
+    slice(start, end) {
+      const offset = Math.max(0, Math.floor(start));
+      const length = Math.max(0, Math.min(size, Math.floor(end)) - offset);
+      return {
+        async arrayBuffer() {
+          if (!length) return new ArrayBuffer(0);
+          const object = await bucket.get(key, { range: { offset, length } });
+          if (!object) throw new Error('archive-range-missing');
+          return object.arrayBuffer();
+        }
+      };
+    }
+  };
+}
+
+async function comicIndex(env, record) {
+  if (record.kind !== 'comic' || !/\\.(cbz|zip)$/i.test(record.filename)) {
+    return json({ error: 'cbz-index-unavailable' }, 415);
+  }
+  try {
+    const pages = await inspectZipFile(remoteArchive(env.MEDIA_BUCKET, record.key, record.size));
+    return json({ id: record.id, title: record.title, pages });
+  } catch {
+    return json({ error: 'cbz-index-invalid' }, 422);
+  }
+}
+
 async function mediaObject(request, env, record) {
   const range = request.headers.has('If-Range') ? undefined : request.headers;
   let object;
@@ -299,6 +338,12 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       }
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
+      }
+      const comicIndexMatch = url.pathname.match(/^\\/api\\/comics\\/([a-f0-9-]{36})\\/index$/i);
+      if (comicIndexMatch && request.method === 'GET') {
+        const record = await readRecord(env.MEDIA_BUCKET, comicIndexMatch[1]);
+        if (!canView(record, isAdmin)) return json({ error: 'media-not-found' }, 404);
+        return comicIndex(env, record);
       }
       const mediaMatch = url.pathname.match(/^\/api\/media\/([a-f0-9-]{36})$/i);
       if (mediaMatch && (request.method === 'GET' || request.method === 'HEAD')) {
