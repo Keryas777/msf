@@ -34,21 +34,27 @@ function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'cbr', 'cb7', 'pdf', 'epub', 'zip'];
   const videos = ['mp4', 'm4v', 'mov', 'mkv', 'webm', 'avi'];
-  return kind === 'comic' ? comics.includes(ext) : kind === 'video' && videos.includes(ext);
+  const audio = ['m4a', 'mp3', 'aac', 'ogg', 'opus', 'wav'];
+  const subtitles = ['vtt'];
+  return kind === 'comic' ? comics.includes(ext) :
+    kind === 'video' ? videos.includes(ext) :
+    kind === 'audio' ? audio.includes(ext) :
+    kind === 'subtitle' && subtitles.includes(ext);
 }
 
 function contentType(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
-  const comics = {
+  const types = {
     cbz: 'application/vnd.comicbook+zip', zip: 'application/zip',
     cbr: 'application/vnd.comicbook-rar', cb7: 'application/x-cb7',
-    pdf: 'application/pdf', epub: 'application/epub+zip'
-  };
-  const videos = {
+    pdf: 'application/pdf', epub: 'application/epub+zip',
     mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime',
-    mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo'
+    mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo',
+    m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac',
+    ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', wav: 'audio/wav',
+    vtt: 'text/vtt; charset=utf-8'
   };
-  return (kind === 'video' ? videos[ext] : comics[ext]) || 'application/octet-stream';
+  return types[ext] || 'application/octet-stream';
 }
 
 async function readJson(request, maxBytes = 16000) {
@@ -84,7 +90,7 @@ async function writeRecord(bucket, record) {
 }
 
 function publicRecord(record) {
-  return {
+  const result = {
     id: record.id,
     kind: record.kind,
     title: record.title,
@@ -97,6 +103,15 @@ function publicRecord(record) {
     createdAt: record.createdAt,
     updatedAt: record.updatedAt
   };
+  if (record.kind === 'video') {
+    result.audioTracks = Array.isArray(record.audioTracks) ? record.audioTracks.map(track => ({
+      id: track.id, label: track.label, language: track.language
+    })) : [];
+    result.subtitles = Array.isArray(record.subtitles) ? record.subtitles.map(track => ({
+      id: track.id, label: track.label, language: track.language, format: track.format
+    })) : [];
+  }
+  return result;
 }
 
 function canView(record, isAdmin) {
@@ -124,12 +139,15 @@ async function listCatalog(bucket, url, isAdmin) {
 
 async function createUpload(request, env, email) {
   const body = await readJson(request);
-  const kind = body.kind === 'comic' || body.kind === 'video' ? body.kind : '';
+  const kind = ['comic', 'video', 'audio', 'subtitle'].includes(body.kind) ? body.kind : '';
   const filename = safeText(body.filename, 240);
   const title = safeText(body.title, 160);
   const size = Number(body.size);
+  const parentId = kind === 'audio' || kind === 'subtitle' ? safeText(body.parentId, 64) : '';
+  const parent = parentId && validId(parentId) ? await readRecord(env.MEDIA_BUCKET, parentId) : null;
   if (!kind || !filename || !title || !fileKind(filename, kind) ||
-      !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES) {
+      !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES ||
+      ((kind === 'audio' || kind === 'subtitle') && (!parent || parent.kind !== 'video'))) {
     return json({ error: 'invalid-media-metadata' }, 400);
   }
   const id = crypto.randomUUID();
@@ -144,10 +162,11 @@ async function createUpload(request, env, email) {
     contentType: contentType(filename, kind),
     size,
     language: safeText(body.language, 16) || 'und',
-    visibility: body.visibility === 'admins' ? 'admins' : 'group',
+    visibility: parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
+  if (parent) record.parentId = parent.id;
   const upload = await env.MEDIA_BUCKET.createMultipartUpload(key, {
     httpMetadata: { contentType: record.contentType, contentDisposition: 'inline' }
   });
@@ -231,9 +250,24 @@ async function completeUpload(request, env, id, email) {
   session.record.updatedAt = new Date().toISOString();
   try {
     await writeRecord(env.MEDIA_BUCKET, session.record);
+    if (session.record.parentId) {
+      const parent = await readRecord(env.MEDIA_BUCKET, session.record.parentId);
+      if (!parent || parent.kind !== 'video') throw new Error('parent-video-missing');
+      const field = session.record.kind === 'audio' ? 'audioTracks' : 'subtitles';
+      const tracks = Array.isArray(parent[field]) ? parent[field] : [];
+      parent[field] = tracks.filter(track => track.id !== session.record.id).concat({
+        id: session.record.id,
+        label: session.record.title,
+        language: session.record.language,
+        format: session.record.kind === 'subtitle' ? 'vtt' : undefined
+      });
+      parent.updatedAt = new Date().toISOString();
+      await writeRecord(env.MEDIA_BUCKET, parent);
+    }
     await env.MEDIA_BUCKET.delete(uploadKey(id));
   } catch {
     await env.MEDIA_BUCKET.delete(session.key);
+    await env.MEDIA_BUCKET.delete(recordKey(session.record.id));
     await env.MEDIA_BUCKET.delete(uploadKey(id));
     return json({ error: 'catalog-write-failed' }, 503);
   }
@@ -317,6 +351,38 @@ async function mediaObject(request, env, record) {
   return new Response(object.body, { headers });
 }
 
+async function syncAssetVisibility(bucket, record) {
+  const tracks = [...(record.audioTracks || []), ...(record.subtitles || [])];
+  for (const track of tracks) {
+    const asset = await readRecord(bucket, track.id);
+    if (!asset) continue;
+    asset.visibility = record.visibility;
+    asset.updatedAt = new Date().toISOString();
+    await writeRecord(bucket, asset);
+  }
+}
+
+async function deleteMedia(bucket, record) {
+  if (record.kind === 'video') {
+    for (const track of [...(record.audioTracks || []), ...(record.subtitles || [])]) {
+      const asset = await readRecord(bucket, track.id);
+      if (asset) await bucket.delete(asset.key);
+      await bucket.delete(recordKey(track.id));
+    }
+  }
+  if (record.parentId) {
+    const parent = await readRecord(bucket, record.parentId);
+    if (parent) {
+      parent.audioTracks = (parent.audioTracks || []).filter(track => track.id !== record.id);
+      parent.subtitles = (parent.subtitles || []).filter(track => track.id !== record.id);
+      parent.updatedAt = new Date().toISOString();
+      await writeRecord(bucket, parent);
+    }
+  }
+  await bucket.delete(record.key);
+  await bucket.delete(recordKey(record.id));
+}
+
 export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = {}) {
   return {
     async fetch(request, env) {
@@ -376,8 +442,7 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         const record = await readRecord(env.MEDIA_BUCKET, adminMediaMatch[1]);
         if (!record) return json({ error: 'media-not-found' }, 404);
         if (request.method === 'DELETE') {
-          await env.MEDIA_BUCKET.delete(record.key);
-          await env.MEDIA_BUCKET.delete(recordKey(record.id));
+          await deleteMedia(env.MEDIA_BUCKET, record);
           return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
         }
         const body = await readJson(request);
@@ -388,6 +453,7 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (!record.title) return json({ error: 'title-required' }, 400);
         record.updatedAt = new Date().toISOString();
         await writeRecord(env.MEDIA_BUCKET, record);
+        if (record.kind === 'video') await syncAssetVisibility(env.MEDIA_BUCKET, record);
         return json({ item: publicRecord(record) });
       }
       return json({ error: 'not-found' }, 404);
