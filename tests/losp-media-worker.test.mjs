@@ -327,20 +327,54 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   }
   const audioId = await attach('audio', 'guide-en.m4a', 'English', 'en', 'aud');
   const subtitleId = await attach('subtitle', 'guide-en.vtt', 'English', 'en', 'WEBVTT');
+  const thumbnailId = await attach('thumbnail', 'guide-cover.webp', 'Cover', 'und', 'image');
   const parent = await (await bucket.get('catalog/' + id + '.json')).json();
   assert.equal(parent.audioTracks[0].id, audioId);
   assert.equal(parent.subtitles[0].id, subtitleId);
+  assert.equal(parent.thumbnailId, thumbnailId);
   const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
   const viewerCall = path => viewerWorker.fetch(new Request('https://media.example' + path), {
     MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
   });
   assert.equal((await viewerCall('/api/media/' + audioId)).status, 200);
+  assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 200);
   const privateParent = await call('/api/admin/media/' + id, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ visibility: 'admins' })
   });
   assert.equal(privateParent.status, 200);
   assert.equal((await viewerCall('/api/media/' + audioId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 404);
+});
+
+test('comic covers inherit access and are removed with their parent comic', async () => {
+  const { bucket, call } = harness();
+  const id = '12345678-1234-1234-1234-123456789abc';
+  await bucket.put('media/' + id + '/original', 'cbz-bytes');
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'comic', filename: 'issue.cbz',
+    title: 'Issue', visibility: 'group', size: 9
+  }));
+  const created = await call('/api/admin/uploads', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'thumbnail', parentId: id, filename: 'cover.jpg', title: 'Cover', size: 5 })
+  });
+  assert.equal(created.status, 201);
+  const thumbnailId = (await created.json()).id;
+  const part = await call('/api/admin/uploads/' + thumbnailId + '/parts/1', {
+    method: 'PUT', headers: { 'Content-Length': '5' }, body: 'cover'
+  });
+  const { etag } = await part.json();
+  const completed = await call('/api/admin/uploads/' + thumbnailId + '/complete', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parts: [{ partNumber: 1, etag }] })
+  });
+  assert.equal(completed.status, 201);
+  const comic = await (await bucket.get('catalog/' + id + '.json')).json();
+  assert.equal(comic.thumbnailId, thumbnailId);
+  const removed = await call('/api/admin/media/' + id, { method: 'DELETE' });
+  assert.equal(removed.status, 204);
+  assert.equal(await bucket.get('media/' + thumbnailId + '/original'), null);
 });
 
 test('admin-only media is hidden from viewers and metadata can be edited by an owner', async () => {
