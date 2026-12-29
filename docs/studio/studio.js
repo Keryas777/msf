@@ -50,6 +50,9 @@
   let characters = [];
   let characterById = new Map();
   let teams = [];
+  let traits = [];
+  let traitNameById = new Map();
+  let traitsByCharacter = new Map();
   let alliances = [];
   let teamByCharacter = new Map();
   let rosterRows = [];
@@ -360,11 +363,15 @@
     const teamKey=$("teamFilter").value;
     const team=teams.find(item=>item.team===teamKey);
     const ids=team ? new Set(team.characters||[]) : null;
+    const traitKey=$("traitFilter").value;
     const filtered=characters.filter(character=>{
       if (ids && !ids.has(character.id)) return false;
+      const characterTraits=traitsByCharacter.get(character.id)||[];
+      if (traitKey && !characterTraits.includes(traitKey)) return false;
       if (!query) return true;
       const aliases=teamByCharacter.get(character.id)||[];
-      const hay=[character.id,character.nameKey,character.nameFr,character.nameEn,...aliases].join(" ").toLocaleLowerCase("fr");
+      const traitLabels=characterTraits.map(id=>traitNameById.get(id)||id);
+      const hay=[character.id,character.nameKey,character.nameFr,character.nameEn,...aliases,...characterTraits,...traitLabels].filter(Boolean).join(" ").toLocaleLowerCase("fr");
       return hay.includes(query);
     }).slice(0,120);
     target.innerHTML=filtered.map(character=>{
@@ -539,6 +546,17 @@
       });
     });
     $("teamFilter").innerHTML='<option value="">Toutes les équipes</option>'+teams.map(team=>'<option value="'+escapeText(team.team)+'">'+escapeText(team.team)+' · '+escapeText(team.mode||"")+'</option>').join("");
+  }
+
+  function buildTraits(traitData, definitionData) {
+    const definitions=Array.isArray(definitionData&&definitionData.traits)?definitionData.traits:[];
+    traitNameById=new Map(definitions.filter(item=>item&&item.id).map(item=>[item.id,item.name||item.id]));
+    const source=traitData&&traitData.characters&&typeof traitData.characters==="object"?traitData.characters:{};
+    traitsByCharacter=new Map(Object.entries(source).map(([id,values])=>[id,Array.isArray(values)?values.filter(value=>typeof value==="string"):[]]));
+    const used=new Set();
+    traitsByCharacter.forEach(values=>values.forEach(id=>used.add(id)));
+    traits=Array.from(used).map(id=>({id:id,name:traitNameById.get(id)||id})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+    $("traitFilter").innerHTML='<option value="">Tous les traits</option>'+traits.map(item=>'<option value="'+escapeText(item.id)+'">'+escapeText(item.name)+'</option>').join("");
   }
 
   function applyReferenceTeam() {
@@ -923,6 +941,13 @@
       teams=loaded[1].filter(item=>item&&Array.isArray(item.characters));
       alliances=loaded[2].filter(item=>item&&item.key);
       buildTeams();initSelects();
+      try {
+        const [traitData,definitionData]=await Promise.all([loadJson("dd-character-traits.json"),loadJson("dd-official-traits.json")]);
+        buildTraits(traitData,definitionData);
+      } catch(_) {
+        traits=[];traitNameById=new Map();traitsByCharacter=new Map();
+        $("traitFilter").innerHTML='<option value="">Tous les traits</option>';
+      }
       $("characterCatalogCount").textContent=characters.length+" personnages jouables dans le référentiel partagé.";
       $("canvasStatus").textContent=characters.length+" personnages disponibles";
     } catch(error) {
@@ -1009,6 +1034,7 @@
     });
     $("characterSearch").addEventListener("input",renderCharacterResults);
     $("teamFilter").addEventListener("change",()=>{renderCharacterResults();$("teamSourceLabel").textContent=$("teamFilter").value?"Référentiel MSF · "+$("teamFilter").value:"Composition de référence";});
+    $("traitFilter").addEventListener("change",renderCharacterResults);
     $("characterResults").addEventListener("click",event=>{
       const button=event.target.closest("[data-character]");
       if(button) assignCharacter(button.getAttribute("data-character"));
