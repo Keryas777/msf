@@ -102,31 +102,18 @@
   function newDocument(templateId) {
     const def = templateById(templateId);
     return {
-      version:1,
-      id:"studio-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7),
-      template:def.id,
-      title:def.title,
-      subtitle:def.subtitle,
-      note:"",
-      theme:"night",
-      themeOverride:null,
-      backgroundStyle:"cosmic",
-      bannerStyle:"hero",
-      frameStyle:"neon",
-      format:def.format,
-      font:"Inter, Arial, sans-serif",
-      align:"left",
-      titleSize:54,
-      spacing:"normal",
-      showPower:false,
-      showStars:false,
-      showIso:false,
-      compositionType:"Composition personnalisée",
-      profileStats:null,
-      groups:def.groups.map((label,index) => ({id:"g"+(index+1),label:label,note:"",slots:[null,null,null,null,null]}))
+      version:1,id:"studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),
+      template:def.id,title:def.title,subtitle:def.subtitle,note:"",theme:"night",themeOverride:null,
+      backgroundStyle:"cosmic",bannerStyle:"hero",frameStyle:"neon",format:def.format,
+      font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",align:"left",titleSize:54,
+      spacing:"normal",showPower:false,showStars:false,showIso:false,
+      compositionType:"Composition personnalisée",profileStats:null,
+      groups:def.groups.map((label,index)=>({
+        id:"g"+(index+1),label:label,floorNumber:index+1,note:"",power:"",restriction:"",
+        altEnabled:false,slots:[null,null,null,null,null],altSlots:[null,null,null,null,null]
+      }))
     };
   }
-
   function getTheme() {
     const base = THEMES[doc.theme] || THEMES.night;
     return Object.assign({}, base, doc.themeOverride || {});
@@ -270,58 +257,71 @@
     return (diamonds ? "◆" + diamonds : "") + (gold ? "★" + gold : "") + (red ? "✦" + red : "");
   }
 
-  function slotMarkup(group, slotIndex, x, y, width, height, theme) {
-    const id = group.slots[slotIndex] || "";
-    const character = characterById.get(id);
-    const image = character ? safePortrait(character) : "";
-    const pad = 7;
-    const portraitHeight = height - 33;
-    const isSelected = selectedSlot && selectedSlot.groupId === group.id && selectedSlot.index === slotIndex;
-    const frameStyle=doc.frameStyle||"neon";
-    const radius=frameStyle==="comic"?4:frameStyle==="steel"?7:12;
+  function slotMarkup(group, slotIndex, x, y, width, height, theme, track) {
+    const slotTrack=track==="alternate"?"alternate":"primary";
+    const slots=slotTrack==="alternate"&&Array.isArray(group.altSlots)?group.altSlots:group.slots;
+    const id=slots[slotIndex]||"",character=characterById.get(id),image=character?safePortrait(character):"";
+    const pad=slotTrack==="alternate"?5:7,portraitHeight=height-(slotTrack==="alternate"?29:33);
+    const isSelected=selectedSlot&&selectedSlot.groupId===group.id&&selectedSlot.index===slotIndex&&(selectedSlot.track||"primary")===slotTrack;
+    const frameStyle=doc.frameStyle||"neon",radius=frameStyle==="comic"?4:frameStyle==="steel"?7:12;
     const border=isSelected?theme.accent:frameStyle==="neon"?theme.glow:"rgba(220,230,238,.3)";
     const frameWidth=isSelected?2:frameStyle==="neon"?1.5:1;
     const outer=frameStyle==="neon"?'<rect x="'+(x-2)+'" y="'+(y-2)+'" width="'+(width+4)+'" height="'+(height+4)+'" rx="14" fill="none" stroke="'+theme.accent+'" stroke-opacity=".18" stroke-width="4"/>':"";
     const corner=frameStyle==="comic"?'<path d="M '+(x+width-30)+' '+(y+2)+' H '+(x+width-2)+' V '+(y+13)+' H '+(x+width-17)+' Z" fill="'+theme.accent+'" opacity=".9"/>':"";
-    let details = "";
-    const stats = doc.profileStats && doc.profileStats.stats ? doc.profileStats.stats[id] : null;
+    const stats=doc.profileStats&&doc.profileStats.stats?doc.profileStats.stats[id]:null;
     const statParts=[];
-    if (stats && doc.showPower && compactPower(stats.power)) statParts.push("⚡ "+compactPower(stats.power));
-    if (stats && doc.showStars && starsLabel(stats)) statParts.push(starsLabel(stats));
-    if (statParts.length) details += '<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(statParts.join(" · "))+'</text>';
-    if (stats && doc.showIso && stats.isoClass) details += '<text x="'+(x+width/2)+'" y="'+(y+height-7)+'" class="slot-stat-mini" text-anchor="middle" fill="'+theme.glow+'">ISO · '+escapeText(stats.isoClass)+'</text>';
-    let portrait = "";
-    if (image) {
-      const safeId = group.id.replace(/[^A-Za-z0-9_-]/g,"") + "-" + slotIndex;
-      portrait = '<clipPath id="clip-'+safeId+'"><rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8"/></clipPath><image data-character="'+escapeText(id)+'" href="'+escapeText(image)+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" preserveAspectRatio="xMidYMin slice" clip-path="url(#clip-'+safeId+')" />';
+    if(stats&&doc.showPower&&compactPower(stats.power)) statParts.push("⚡ "+compactPower(stats.power));
+    if(stats&&doc.showStars&&starsLabel(stats)) statParts.push(starsLabel(stats));
+    let details="";
+    if(statParts.length) details+='<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(statParts.join(" · "))+'</text>';
+    if(stats&&doc.showIso&&stats.isoClass) details+='<text x="'+(x+width/2)+'" y="'+(y+height-7)+'" class="slot-stat-mini" text-anchor="middle" fill="'+theme.glow+'">ISO · '+escapeText(stats.isoClass)+'</text>';
+    let portrait="";
+    if(image){
+      const safeId=group.id.replace(/[^A-Za-z0-9_-]/g,"")+"-"+slotTrack+"-"+slotIndex;
+      portrait='<clipPath id="clip-'+safeId+'"><rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8"/></clipPath><image data-character="'+escapeText(id)+'" href="'+escapeText(image)+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" preserveAspectRatio="xMidYMin slice" clip-path="url(#clip-'+safeId+')" />';
     }
-    const label = character ? (character.nameFr || character.nameKey || character.nameEn || character.id) : "Choisir un héros";
-    const labelFontSize=label.length>17?11:label.length>13?13:15;
-    const placeholder = character ? "" : '<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.18)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+portraitHeight/2+13)+'" text-anchor="middle" fill="rgba(219,228,235,.35)" font-size="31">＋</text>';
-    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" class="character-slot" style="cursor:pointer">'+outer+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.72)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+corner+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-27)+'" class="slot-name" font-size="'+labelFontSize+'px" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
+    const label=character?(character.nameFr||character.nameKey||character.nameEn||character.id):"Choisir un héros";
+    const labelFontSize=slotTrack==="alternate"?(label.length>14?7:9):(label.length>17?11:label.length>13?13:15);
+    const placeholder=character?"":'<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="8" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.18)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+portraitHeight/2+13)+'" text-anchor="middle" fill="rgba(219,228,235,.35)" font-size="'+(slotTrack==="alternate"?24:31)+'">＋</text>';
+    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" data-track="'+slotTrack+'" class="character-slot" style="cursor:pointer">'+outer+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.72)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+corner+placeholder+portrait+'<text x="'+(x+width/2)+'" y="'+(y+height-(slotTrack==="alternate"?18:27))+'" class="slot-name" font-size="'+labelFontSize+'px" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>'+details+'</g>';
   }
-
-  function groupMarkup(group, index, dimensions, theme) {
-    const tower = doc.template === "tower";
-    const counter = doc.template === "counter";
-    const baseY = counter ? 560 : (tower ? 438 + index * 246 : 435 + index * groupStride());
-    const x = counter ? 70 + index * 800 : (tower ? 72 : 68);
-    const groupWidth = counter ? 700 : dimensions.w - x*2;
-    const slotCount = Math.max(1,Math.min(5,group.slots.length || 1));
-    const gap = tower ? 18 : (counter ? 8 : (doc.spacing === "compact" ? 13 : 17));
-    const slotW = counter ? Math.min(132, (groupWidth - (slotCount-1)*gap) / slotCount) : Math.min(tower ? 160 : 158, (groupWidth - (slotCount-1)*gap) / slotCount);
-    const slotH = tower ? 174 : (counter ? 198 : 193);
-    const total = slotW*slotCount + gap*(slotCount-1);
-    const left = counter ? x : (dimensions.w-total)/2;
-    let out = "";
-    const header = counter ? (index===0 ? "01  ·  PLAN D’ATTAQUE" : "02  ·  DÉFENSE CIBLE") : (tower ? String(index+1).padStart(2,"0")+"  ·  "+(group.label || ("Étage "+(index+1))) : group.label);
-    const headerY = baseY - (counter ? 33 : 20);
-    out += '<g class="group-heading"><text x="'+x+'" y="'+headerY+'" class="group-label" fill="'+theme.accent+'">'+escapeText(header).toUpperCase()+'</text><path d="M '+(x+Math.min(330,groupWidth*.62))+' '+(headerY-4)+' H '+(dimensions.w-x)+'" stroke="rgba(222,202,157,.2)" stroke-width="1"/></g>';
-    for (let i=0;i<slotCount;i++) out += slotMarkup(group,i,left+i*(slotW+gap),baseY,slotW,slotH,theme);
-    if (group.note) out += '<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
+  function groupMarkup(group,index,dimensions,theme) {
+    const tower=doc.template==="tower",counter=doc.template==="counter";
+    const baseY=counter?560:(tower?438+index*246:435+index*groupStride());
+    const x=counter?70+index*800:(tower?72:68),groupWidth=counter?700:dimensions.w-x*2;
+    const slotCount=Math.max(1,Math.min(5,group.slots.length||1));
+    const gap=tower?18:(counter?8:(doc.spacing==="compact"?13:17));
+    const slotW=counter?Math.min(132,(groupWidth-(slotCount-1)*gap)/slotCount):Math.min(tower?160:158,(groupWidth-(slotCount-1)*gap)/slotCount);
+    const slotH=tower?174:(counter?198:193),total=slotW*slotCount+gap*(slotCount-1);
+    const left=counter?x:(dimensions.w-total)/2;
+    const floor=Number(group.floorNumber)||index+1;
+    const header=counter?(index===0?"01  ·  PLAN D’ATTAQUE":"02  ·  DÉFENSE CIBLE"):(tower?String(floor).padStart(2,"0")+"  ·  "+(group.label||("Étage "+floor)):group.label);
+    const headerY=baseY-(counter?33:20);
+    let out='<g class="group-heading"><text x="'+x+'" y="'+headerY+'" class="group-label" fill="'+theme.accent+'">'+escapeText(header).toUpperCase()+'</text><path d="M '+(x+Math.min(330,groupWidth*.62))+' '+(headerY-4)+' H '+(dimensions.w-x)+'" stroke="rgba(222,202,157,.2)" stroke-width="1"/></g>';
+    if(tower&&group.altEnabled){
+      const columnW=453,columnGap=30,cardW=82,cardGap=8,cardH=132;
+      const leftA=x+(columnW-(cardW*5+cardGap*4))/2,leftB=x+columnW+columnGap+(columnW-(cardW*5+cardGap*4))/2,cardsY=baseY+22;
+      out+='<text x="'+(x+columnW/2)+'" y="'+(baseY+14)+'" class="group-sub-label" text-anchor="middle" fill="'+theme.ink+'">PRINCIPALE</text><text x="'+(x+columnW+columnGap+columnW/2)+'" y="'+(baseY+14)+'" class="group-sub-label" text-anchor="middle" fill="'+theme.accent+'">ALTERNATIVE</text>';
+      for(let i=0;i<5;i++){
+        out+=slotMarkup(group,i,leftA+i*(cardW+cardGap),cardsY,cardW,cardH,theme,"primary");
+        out+=slotMarkup(group,i,leftB+i*(cardW+cardGap),cardsY,cardW,cardH,theme,"alternate");
+      }
+      const lines=[
+        Number(group.power)>0?"⚡ "+escapeText(compactPower(group.power))+" puissance":"",
+        String(group.restriction||"").trim()?"⛔ "+escapeText(String(group.restriction).slice(0,64)):"",
+        String(group.note||"").trim()?escapeText(String(group.note).slice(0,84)):""
+      ].filter(Boolean);
+      lines.slice(0,2).forEach((line,i)=>{out+='<text x="'+x+'" y="'+(baseY+174+i*17)+'" class="group-note-svg" fill="'+(i===0?theme.accent:"rgba(237,241,244,.68)")+'">'+line+'</text>';});
+      return out;
+    }
+    for(let i=0;i<slotCount;i++) out+=slotMarkup(group,i,left+i*(slotW+gap),baseY,slotW,slotH,theme,"primary");
+    if(group.note) out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
+    if(tower){
+      const meta=[Number(group.power)>0?"⚡ "+compactPower(group.power)+" puissance":"",String(group.restriction||"").trim()?"⛔ "+String(group.restriction).slice(0,64):""].filter(Boolean).join("  ·  ");
+      if(meta) out+='<text x="'+x+'" y="'+(baseY+slotH+18)+'" class="group-note-svg" fill="'+theme.accent+'">'+escapeText(meta)+'</text>';
+    }
     return out;
   }
-
   function backgroundDecor(dim,theme) {
     const style=doc.backgroundStyle||"cosmic";
     if(style==="comic") return '<rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-dots)" opacity=".34"/><path d="M 0 640 L '+dim.w+' 300 M 0 '+Math.round(dim.h*.72)+' L '+dim.w+' '+Math.round(dim.h*.43)+'" stroke="'+theme.accent+'" stroke-opacity=".1" stroke-width="46"/><path d="M 0 302 H '+dim.w+' M 0 306 H '+dim.w+'" stroke="'+theme.ink+'" stroke-opacity=".05" stroke-width="2"/>';
@@ -354,7 +354,7 @@
     const subtitle = escapeText(doc.subtitle || "MARVEL STRIKE FORCE · LOSP");
     const note = escapeText(doc.note || "");
     const tower = doc.template === "tower";
-    const profile = doc.template === "profile";
+    const profile = doc.template === "profile" || (doc.template === "alliance" && !!doc.profileStats);
     const isCounter = doc.template === "counter";
     const groupTop = tower ? 432 : 428;
     const footerY = dim.h - 72;
@@ -448,13 +448,14 @@
   function renderGroupEditor() {
     $("addGroupButton").hidden=doc.template==="counter";
     const list=$("groupEditor");
-    if (!doc.groups.length) {
-      list.innerHTML='<div class="status-message">Ajoutez une section pour continuer.</div>';
-      return;
-    }
-    list.innerHTML=doc.groups.map((group,index) => '<div class="group-card" data-group-card="'+escapeText(group.id)+'"><div class="group-card-top"><input maxlength="48" aria-label="Nom de section" data-group-label="'+escapeText(group.id)+'" value="'+escapeText(group.label)+'"><div class="group-card-actions"><button type="button" data-group-move="up" data-id="'+escapeText(group.id)+'" aria-label="Monter" '+(index===0?'disabled':'')+'>↑</button><button type="button" data-group-move="down" data-id="'+escapeText(group.id)+'" aria-label="Descendre" '+(index===doc.groups.length-1?'disabled':'')+'>↓</button><button type="button" data-group-copy="'+escapeText(group.id)+'" aria-label="Dupliquer">⧉</button><button type="button" data-group-delete="'+escapeText(group.id)+'" aria-label="Supprimer">×</button></div></div><textarea class="group-note" maxlength="100" data-group-note="'+escapeText(group.id)+'" rows="1" placeholder="Note pour cette section">'+escapeText(group.note||"")+'</textarea></div>').join("");
+    if(!doc.groups.length){list.innerHTML='<div class="status-message">Ajoutez une section pour continuer.</div>';return;}
+    list.innerHTML=doc.groups.map((group,index)=>{
+      const tower=doc.template==="tower";
+      const fields=tower?'<div class="tower-fields"><label>Numéro<input type="number" min="1" max="999" inputmode="numeric" data-group-floor-number="'+escapeText(group.id)+'" value="'+escapeText(group.floorNumber||index+1)+'" aria-label="Numéro d’étage"></label><label>Puissance<input type="number" min="0" max="999999999" inputmode="numeric" data-group-power="'+escapeText(group.id)+'" value="'+escapeText(group.power||"")+'" placeholder="Facultatif" aria-label="Puissance conseillée"></label><label>Restriction<input type="text" maxlength="64" data-group-restriction="'+escapeText(group.id)+'" value="'+escapeText(group.restriction||"")+'" placeholder="Facultatif" aria-label="Restriction"></label></div><label class="alt-toggle"><input type="checkbox" data-group-alt="'+escapeText(group.id)+'" '+(group.altEnabled?"checked":"")+'><span>Afficher une composition alternative</span></label>':"";
+      const label=tower?"Nom affiché":"Nom de section";
+      return '<div class="group-card '+(tower?"group-card-tower":"")+'" data-group-card="'+escapeText(group.id)+'"><div class="group-card-top"><input maxlength="48" aria-label="'+label+'" data-group-label="'+escapeText(group.id)+'" value="'+escapeText(group.label)+'"><div class="group-card-actions"><button type="button" data-group-move="up" data-id="'+escapeText(group.id)+'" aria-label="Monter" '+(index===0?"disabled":"")+'>↑</button><button type="button" data-group-move="down" data-id="'+escapeText(group.id)+'" aria-label="Descendre" '+(index===doc.groups.length-1?"disabled":"")+'>↓</button><button type="button" data-group-copy="'+escapeText(group.id)+'" aria-label="Dupliquer">⧉</button><button type="button" data-group-delete="'+escapeText(group.id)+'" aria-label="Supprimer">×</button></div></div>'+fields+'<textarea class="group-note" maxlength="100" data-group-note="'+escapeText(group.id)+'" rows="2" placeholder="Annotation facultative">'+escapeText(group.note||"")+'</textarea></div>';
+    }).join("");
   }
-
   function renderTemplateGrid() {
     $("templateGrid").innerHTML=TEMPLATES.map(def => '<button class="template-card" type="button" data-template="'+def.id+'"><span class="template-category">'+escapeText(def.category)+'</span><span class="template-art" data-symbol="'+escapeText(def.symbol)+'" style="--card-a:'+THEMES.cosmic.bg+';--card-b:'+THEMES.night.bg2+'"></span><span class="template-meta"><strong>'+escapeText(def.name)+'</strong><small>'+escapeText(def.description)+'</small></span></button>').join("");
   }
@@ -513,7 +514,8 @@
     const clearButton=$("clearSlotButton");
     const selectedGroup=selectedSlot?groupById(selectedSlot.groupId):null;
     clearButton.hidden=!selectedSlot;
-    clearButton.disabled=!selectedGroup||!selectedGroup.slots[selectedSlot.index];
+    const selectedSlots=selectedGroup?(selectedSlot.track==="alternate"?(selectedGroup.altSlots||[]):selectedGroup.slots):[];
+    clearButton.disabled=!selectedGroup||!selectedSlots[selectedSlot.index];
     updateHistoryButtons();
   }
 
@@ -569,84 +571,58 @@
 
   function addGroup(copyFrom) {
     if(doc.template==="counter") return toast("Le War Counter conserve ses deux colonnes attaque et défense.");
-    if (doc.groups.length>=12) return toast("12 sections maximum pour garder l’infographie lisible.");
-    const before=clone(doc);
-    const source=copyFrom?groupById(copyFrom):null;
-    const nextIndex=doc.groups.length+1;
-    const group=source?clone(source):{id:"g"+Date.now().toString(36),label:doc.template==="tower"?"Étage "+nextIndex:"Nouvelle section",note:"",slots:[null,null,null,null,null]};
+    if(doc.groups.length>=12) return toast("12 sections maximum pour garder l’infographie lisible.");
+    const before=clone(doc),source=copyFrom?groupById(copyFrom):null,nextIndex=doc.groups.length+1;
+    const group=source?clone(source):{
+      id:"g"+Date.now().toString(36),label:doc.template==="tower"?"Étage "+nextIndex:"Nouvelle section",
+      floorNumber:nextIndex,note:"",power:"",restriction:"",altEnabled:false,
+      slots:[null,null,null,null,null],altSlots:[null,null,null,null,null]
+    };
     group.id="g"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,4);
     if(doc.template==="tower"&&!source) group.label="Étage "+nextIndex;
-    doc.groups.push(group);
-    selectedGroupId=group.id;
-    recordBefore(before);
-    renderAll();saveSoon();
+    doc.groups.push(group);selectedGroupId=group.id;recordBefore(before);renderAll();saveSoon();
   }
-
-  function moveGroup(id, direction) {
-    const index=doc.groups.findIndex(group=>group.id===id);
-    const target=index+(direction==="up"?-1:1);
+  function moveGroup(id,direction) {
+    const index=doc.groups.findIndex(group=>group.id===id),target=index+(direction==="up"?-1:1);
     if(index<0||target<0||target>=doc.groups.length) return;
-    const before=clone(doc);
-    const item=doc.groups.splice(index,1)[0];
-    doc.groups.splice(target,0,item);
-    if(doc.template==="tower") doc.groups.forEach((g,i)=>{g.label="Étage "+(i+1);});
-    recordBefore(before);renderAll();saveSoon();
+    const before=clone(doc),item=doc.groups.splice(index,1)[0];
+    doc.groups.splice(target,0,item);recordBefore(before);renderAll();saveSoon();
   }
-
   function removeGroup(id) {
     const minimum=doc.template==="counter"?2:1;
     if(doc.groups.length<=minimum) return toast(doc.template==="counter"?"Le War Counter conserve ses sections attaque et défense.":"Conservez au moins une section.");
-    const before=clone(doc);
-    doc.groups=doc.groups.filter(group=>group.id!==id);
-    selectedSlot=null;
-    selectedGroupId=doc.groups[0].id;
-    if(doc.template==="tower") doc.groups.forEach((g,i)=>{g.label="Étage "+(i+1);});
+    const before=clone(doc);doc.groups=doc.groups.filter(group=>group.id!==id);selectedSlot=null;selectedGroupId=doc.groups[0].id;
     recordBefore(before);renderAll();saveSoon();
   }
-
-  function selectSlot(groupId,index) {
-    selectedSlot={groupId:groupId,index:Number(index)};
-    selectedGroupId=groupId;
-    renderAll();
-    openPanel("characters");
+  function selectSlot(groupId,index,track) {
+    selectedSlot={groupId:groupId,index:Number(index),track:track==="alternate"?"alternate":"primary"};
+    selectedGroupId=groupId;renderAll();openPanel("characters");
   }
-
   function clearSelectedSlot() {
     if(!selectedSlot) return;
     const group=groupById(selectedSlot.groupId);
-    if(!group) {selectedSlot=null;renderAll();return;}
-    const before=clone(doc);
-    group.slots[selectedSlot.index]=null;
-    selectedSlot=null;
-    recordBefore(before);
-    saveSoon();renderAll();toast("Personnage retiré de la sélection.");
+    if(!group){selectedSlot=null;renderAll();return;}
+    const before=clone(doc),slots=selectedSlot.track==="alternate"?group.altSlots:group.slots;
+    if(Array.isArray(slots)) slots[selectedSlot.index]=null;
+    selectedSlot=null;recordBefore(before);saveSoon();renderAll();toast("Personnage retiré de la sélection.");
   }
-
   function assignCharacter(id) {
-    const character=characterById.get(id);
-    if (!character) return;
-    if (selectedSlot) {
-      const group=groupById(selectedSlot.groupId);
-      if (!group) return;
+    const character=characterById.get(id);if(!character)return;
+    if(selectedSlot){
+      const group=groupById(selectedSlot.groupId);if(!group)return;
       const before=clone(doc);
-      group.slots[selectedSlot.index]=id;
-      if (doc.profileStats && doc.profileStats.stats && doc.profileStats.stats[id]) {}
-      doc.compositionType="Composition personnalisée";
-      recordBefore(before);
-      selectedSlot=null;
-    } else {
-      const group=currentGroup();
-      if(!group) return;
-      const empty=group.slots.findIndex(item=>!item);
-      const before=clone(doc);
-      if(empty<0) return toast("Touchez une place pour remplacer un personnage.");
-      group.slots[empty]=id;
-      doc.compositionType="Composition personnalisée";
-      recordBefore(before);
+      if(selectedSlot.track==="alternate"){
+        if(!Array.isArray(group.altSlots)) group.altSlots=[null,null,null,null,null];
+        group.altSlots[selectedSlot.index]=id;
+      }else group.slots[selectedSlot.index]=id;
+      doc.compositionType="Composition personnalisée";recordBefore(before);selectedSlot=null;
+    }else{
+      const group=currentGroup();if(!group)return;
+      const empty=group.slots.findIndex(item=>!item);if(empty<0)return toast("Touchez une place pour remplacer un personnage.");
+      const before=clone(doc);group.slots[empty]=id;doc.compositionType="Composition personnalisée";recordBefore(before);
     }
     saveSoon();renderAll();toast((character.nameFr||character.nameKey||character.id)+" ajouté");
   }
-
   function buildTeams() {
     teams.forEach(team=>{
       (team.characters||[]).forEach(id=>{
@@ -1205,15 +1181,18 @@
     $("accentColorInput").addEventListener("blur",()=>{if(editingSnapshot)finishFieldEdit();});
     $("addGroupButton").addEventListener("click",()=>addGroup());
     $("groupEditor").addEventListener("focusin",event=>{
-      if(event.target.matches("[data-group-label],[data-group-note]")) startFieldEdit();
+      if(event.target.matches("[data-group-label],[data-group-note],[data-group-floor-number],[data-group-power],[data-group-restriction],[data-group-alt]")) startFieldEdit();
     });
     $("groupEditor").addEventListener("input",event=>{
-      const id=event.target.getAttribute("data-group-label")||event.target.getAttribute("data-group-note");
-      if(!id) return;
-      const group=groupById(id);
-      if(!group) return;
-      if(event.target.hasAttribute("data-group-label")) group.label=event.target.value;
-      if(event.target.hasAttribute("data-group-note")) group.note=event.target.value;
+      const id=event.target.getAttribute("data-group-label")||event.target.getAttribute("data-group-note")||event.target.getAttribute("data-group-floor-number")||event.target.getAttribute("data-group-power")||event.target.getAttribute("data-group-restriction")||event.target.getAttribute("data-group-alt");
+      if(!id)return;
+      const group=groupById(id);if(!group)return;
+      if(event.target.hasAttribute("data-group-label"))group.label=event.target.value;
+      if(event.target.hasAttribute("data-group-note"))group.note=event.target.value;
+      if(event.target.hasAttribute("data-group-floor-number"))group.floorNumber=Math.min(999,Math.max(1,Number(event.target.value)||1));
+      if(event.target.hasAttribute("data-group-power"))group.power=String(Math.min(1000000000,Math.max(0,Number(event.target.value)||0))||"");
+      if(event.target.hasAttribute("data-group-restriction"))group.restriction=event.target.value;
+      if(event.target.hasAttribute("data-group-alt"))group.altEnabled=event.target.checked;
       renderArtboard();saveSoon();
     });
     $("groupEditor").addEventListener("change",finishFieldEdit);
@@ -1234,7 +1213,7 @@
     });
     $("artboard").addEventListener("click",event=>{
       const target=event.target.closest("[data-group][data-slot]");
-      if(target) selectSlot(target.getAttribute("data-group"),target.getAttribute("data-slot"));
+      if(target)selectSlot(target.getAttribute("data-group"),target.getAttribute("data-slot"),target.getAttribute("data-track"));
     });
     $("applyTeamButton").addEventListener("click",applyReferenceTeam);
     $("clearSlotButton").addEventListener("click",clearSelectedSlot);
