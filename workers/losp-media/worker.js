@@ -36,6 +36,16 @@ function safeList(value, maxItems = 40) {
   return [...new Set(values.map(item => safeText(item, 100)).filter(Boolean))].slice(0, maxItems);
 }
 
+function safeChapters(value) {
+  return (Array.isArray(value) ? value : []).slice(0, 60).map(chapter => {
+    const time = Number(chapter && chapter.time);
+    const label = safeText(chapter && chapter.label, 120);
+    return Number.isFinite(time) && time >= 0 && time <= 86400 && label
+      ? { time: Math.floor(time), label }
+      : null;
+  }).filter(Boolean).sort((a, b) => a.time - b.time);
+}
+
 function safeDate(value) {
   const date = safeText(value, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
@@ -155,6 +165,7 @@ function publicRecord(record) {
     updatedAt: record.updatedAt
   };
   if (record.kind === 'video') {
+    result.chapters = safeChapters(record.chapters);
     result.audioTracks = Array.isArray(record.audioTracks) ? record.audioTracks.map(track => ({
       id: track.id, label: track.label, language: track.language
     })) : [];
@@ -231,6 +242,7 @@ async function createUpload(request, env, email) {
     universe: safeText(body.universe, 80),
     publicationDate: safeDate(body.publicationDate),
     readingOrder: safeText(body.readingOrder, 120),
+    chapters: kind === 'video' ? safeChapters(body.chapters) : [],
     visibility: parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -555,6 +567,7 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (body.universe !== undefined) record.universe = safeText(body.universe, 80);
         if (body.publicationDate !== undefined) record.publicationDate = safeDate(body.publicationDate);
         if (body.readingOrder !== undefined) record.readingOrder = safeText(body.readingOrder, 120);
+        if (body.chapters !== undefined && record.kind === 'video') record.chapters = safeChapters(body.chapters);
         if (body.visibility !== undefined) record.visibility = body.visibility === 'admins' ? 'admins' : 'group';
         if (!record.title) return json({ error: 'title-required' }, 400);
         record.updatedAt = new Date().toISOString();
