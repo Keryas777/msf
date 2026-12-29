@@ -36,6 +36,8 @@ function safeList(value, maxItems = 40) {
   return [...new Set(values.map(item => safeText(item, 100)).filter(Boolean))].slice(0, maxItems);
 }
 
+function safeDuration(value) { const duration = Number(value); return Number.isFinite(duration) && duration > 0 && duration <= 86400 ? Math.floor(duration) : 0; }
+
 function safeChapters(value) {
   return (Array.isArray(value) ? value : []).slice(0, 60).map(chapter => {
     const time = Number(chapter && chapter.time);
@@ -165,6 +167,7 @@ function publicRecord(record) {
     updatedAt: record.updatedAt
   };
   if (record.kind === 'video') {
+    result.duration = safeDuration(record.duration);
     result.chapters = safeChapters(record.chapters);
     result.audioTracks = Array.isArray(record.audioTracks) ? record.audioTracks.map(track => ({
       id: track.id, label: track.label, language: track.language
@@ -242,6 +245,7 @@ async function createUpload(request, env, email) {
     universe: safeText(body.universe, 80),
     publicationDate: safeDate(body.publicationDate),
     readingOrder: safeText(body.readingOrder, 120),
+    duration: kind === 'video' ? safeDuration(body.duration) : 0,
     chapters: kind === 'video' ? safeChapters(body.chapters) : [],
     visibility: parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group',
     createdAt: new Date().toISOString(),
@@ -567,6 +571,7 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (body.universe !== undefined) record.universe = safeText(body.universe, 80);
         if (body.publicationDate !== undefined) record.publicationDate = safeDate(body.publicationDate);
         if (body.readingOrder !== undefined) record.readingOrder = safeText(body.readingOrder, 120);
+        if (body.duration !== undefined && record.kind === 'video') record.duration = safeDuration(body.duration);
         if (body.chapters !== undefined && record.kind === 'video') record.chapters = safeChapters(body.chapters);
         if (body.visibility !== undefined) record.visibility = body.visibility === 'admins' ? 'admins' : 'group';
         if (!record.title) return json({ error: 'title-required' }, 400);
