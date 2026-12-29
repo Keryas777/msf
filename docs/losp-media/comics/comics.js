@@ -1,6 +1,6 @@
 import{loadCatalog,escapeHtml,formatDate,setMessage}from'../shared.js';
 const library=document.querySelector('#library'),message=document.querySelector('#message'),search=document.querySelector('#search'),sort=document.querySelector('#sort'),filter=document.querySelector('#filter'),dialog=document.querySelector('#reader'),surface=document.querySelector('#reader-surface'),slider=document.querySelector('#page-slider'),label=document.querySelector('#page-label');
-let items=[],current=null,pages=[],pageIndex=0,spread=false,serial=0,objectUrls=[],coverUrls=[];
+let items=[],current=null,pages=[],pageIndex=0,spread=false,serial=0,objectUrls=[],coverUrls=[];try{spread=localStorage.getItem('losp-media:comic:spread')==='true'}catch{}document.querySelector('#mode').textContent=spread?'2×':'1×';
 const progressKey=id=>'losp-media:comic:'+id;
 function progress(id){try{return Number(localStorage.getItem(progressKey(id))||0)||0}catch{return 0}}
 async function pageBlob(item,page){
@@ -36,7 +36,7 @@ async function openComic(item){
 }
 function move(step){if(!pages.length)return;pageIndex=Math.max(0,Math.min(pages.length-1,pageIndex+step*(spread?2:1)));render()}
 document.querySelector('#close-reader').onclick=()=>dialog.close();document.querySelector('#prev').onclick=()=>move(-1);document.querySelector('#next').onclick=()=>move(1);
-document.querySelector('#mode').onclick=e=>{spread=!spread;e.currentTarget.textContent=spread?'2×':'1×';render()};
+document.querySelector('#mode').onclick=e=>{spread=!spread;e.currentTarget.textContent=spread?'2×':'1×';try{localStorage.setItem('losp-media:comic:spread',String(spread))}catch{}render()};
 slider.oninput=()=>{pageIndex=Number(slider.value);render()};dialog.addEventListener('close',()=>{objectUrls.forEach(URL.revokeObjectURL);objectUrls=[]});
 window.addEventListener('keydown',e=>{if(dialog.open&&e.key==='ArrowRight')move(1);if(dialog.open&&e.key==='ArrowLeft')move(-1)});
 let touchX=null;surface.addEventListener('pointerdown',e=>touchX=e.clientX);surface.addEventListener('pointerup',e=>{if(touchX==null)return;const d=e.clientX-touchX;touchX=null;if(Math.abs(d)>48)move(d<0?1:-1)});
