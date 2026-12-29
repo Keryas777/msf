@@ -1,5 +1,5 @@
 {
-  "name": "losp-media",
+  "name": "losp-media-preview",
   "main": "worker.js",
   "compatibility_date": "2026-12-29",
   "workers_dev": true,
@@ -11,7 +11,8 @@
   "r2_buckets": [
     {
       "binding": "MEDIA_BUCKET",
-      "bucket_name": "losp-media"
+      "bucket_name": "losp-media",
+      "jurisdiction": "eu"
     }
   ]
 }
