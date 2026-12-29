@@ -807,6 +807,54 @@
     toast("Top puissance placé · proposition automatique");
   }
 
+  function useAllianceRoster() {
+    if(!rosterRows.length)return toast("Chargez d’abord un roster d’alliance.");
+    const profiles=rosterRows.map(row=>rowToProfile(row,rosterSource));
+    const aggregate={stats:{},count:profiles.length,totalPower:0,top:[]};
+    profiles.forEach(profile=>{
+      aggregate.totalPower+=Number(profile.totalPower||0);
+      Object.entries(profile.stats||{}).forEach(([id,stats])=>{
+        if(!aggregate.stats[id])aggregate.stats[id]={power:0,level:0,gear:0,isoMax:0,yellowStars:0,redStars:0,diamonds:0,isoClass:""};
+        aggregate.stats[id].power+=Number(stats.power||0);
+      });
+    });
+    aggregate.top=Object.entries(aggregate.stats).sort((a,b)=>b[1].power-a[1].power).slice(0,8).map(([id])=>id);
+    const allianceName=(rosterRows.find(row=>row.alliance&&String(row.alliance).trim())||{}).alliance||$("allianceSelect").selectedOptions[0]?.textContent||"Alliance";
+    const topPlayers=profiles.slice().sort((a,b)=>b.totalPower-a.totalPower).slice(0,3).map((profile,index)=>(index+1)+". "+profile.name+" · "+compactPower(profile.totalPower)).join(" / ");
+    const modeOf=team=>normalizeTeamLabel(team.mode),roleOf=team=>normalizeTeamLabel(team.warRole||team.role||"");
+    const recommendations=[
+      {label:"RAID",matches:team=>modeOf(team).includes("raid")},
+      {label:"GUERRE · ATTAQUE",matches:team=>modeOf(team).includes("guerre")&&roleOf(team).includes("attaque")},
+      {label:"GUERRE · DÉFENSE",matches:team=>modeOf(team).includes("guerre")&&roleOf(team).includes("defense")}
+    ];
+    const groups=[{
+      id:"g1",label:"HÉROS LES PLUS PUISSANTS",
+      note:"Puissance cumulée par personnage sur l’ensemble des rosters.",
+      slots:aggregate.top.slice(0,5),floorNumber:1,power:"",restriction:"",altEnabled:false,altSlots:[null,null,null,null,null]
+    }];
+    recommendations.forEach(item=>{
+      const choice=bestRosterTeam(aggregate,item.matches);if(!choice)return;
+      const covered=profiles.filter(profile=>choice.characters.some(id=>profile.stats[id]&&profile.stats[id].power>0)).length;
+      groups.push({
+        id:"g"+(groups.length+1),label:choice.team.team||item.label,
+        note:item.label+" · "+covered+"/"+profiles.length+" joueurs concernés · puissance cumulée "+compactPower(choice.totalPower),
+        slots:choice.characters.slice(0,5),floorNumber:groups.length+1,power:"",restriction:"",
+        altEnabled:false,altSlots:[null,null,null,null,null]
+      });
+    });
+    doc=newDocument("alliance");
+    doc.title=allianceName.toLocaleUpperCase("fr")+" · ROSTER";
+    doc.subtitle="PUISSANCE COLLECTIVE · "+profiles.length+" JOUEURS";
+    doc.note="Top joueurs : "+topPlayers+". Les compositions proposées proviennent du référentiel MSF et ne décrivent pas les équipes réellement utilisées.";
+    doc.theme=themeForAlliance(allianceName);
+    doc.profileStats={kind:"alliance",name:allianceName,alliance:allianceName,source:rosterSource,count:profiles.length,totalPower:aggregate.totalPower,stats:aggregate.stats,top:aggregate.top};
+    doc.showPower=true;doc.groups=groups;
+    doc.compositionType="Analyse collective locale · puissance agrégée et propositions du référentiel MSF";
+    selectedGroupId=doc.groups[0].id;selectedSlot=null;undoStack.length=0;redoStack.length=0;
+    openPanel("design");renderAll();saveSoon();
+    toast("Carte collective créée · "+profiles.length+" rosters analysés sur cet appareil");
+  }
+
   function renderPlayerSummary(profile) {
     $("playerSummary").hidden=false;
     $("playerSummary").innerHTML='<strong>'+escapeText(profile.name)+'</strong><br>'+escapeText(profile.alliance||"Alliance non renseignée")+' · '+profile.count+' personnages<br>Puissance cumulée : '+escapeText(compactPower(profile.totalPower)||"—")+'<br><span style="color:#9bcfb2">Suggestion calculée localement. Elle ne décrit pas une équipe réellement utilisée.</span>';
@@ -819,6 +867,7 @@
     player.disabled=!rosterRows.length;
     $("generatePlayerCardButton").disabled=!rosterRows.length;
     $("fillRosterButton").disabled=!rosterRows.length;
+    $("generateAllianceCardButton").disabled=!rosterRows.length;
     player.innerHTML=rosterRows.length?'<option value="">Choisir un joueur · '+rosterRows.length+' profils</option>'+rosterRows.map((row,index)=>'<option value="'+index+'">'+escapeText(row.player)+(row.alliance?" · "+escapeText(row.alliance):"")+'</option>').join(""):'<option value="">Aucun joueur trouvé</option>';
     if(rosterRows.length===1) player.value="0";
     $("rosterMessage").textContent=rosterRows.length?rosterRows.length+" profils chargés · "+allianceName+" · données consultées uniquement dans ce navigateur.": "Aucun profil exploitable dans ce fichier.";
@@ -1220,6 +1269,7 @@
     $("loadRosterButton").addEventListener("click",loadAllianceRoster);
     $("generatePlayerCardButton").addEventListener("click",()=>usePlayerRoster(true));
     $("fillRosterButton").addEventListener("click",()=>usePlayerRoster(false));
+    $("generateAllianceCardButton").addEventListener("click",useAllianceRoster);
     $("rosterFileInput").addEventListener("change",event=>importRosterFile(event.target.files&&event.target.files[0]));
     $("projectFileInput").addEventListener("change",event=>importProjectFile(event.target.files&&event.target.files[0]));
     $("downloadProjectButton").addEventListener("click",exportProjectFile);
