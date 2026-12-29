@@ -218,6 +218,31 @@ test('owner can complete a multipart upload and video supports byte-range playba
   assert.equal(media.headers.get('Content-Type'), 'video/mp4');
 });
 
+test('reports storage usage and rejects uploads above the free-capacity guard', async () => {
+  const { bucket, call } = harness();
+  const usageResponse = await call('/api/admin/storage');
+  assert.equal(usageResponse.status, 200);
+  assert.deepEqual(await usageResponse.json(), { usedBytes: 0, reservedBytes: 0, limitBytes: 3900000000 });
+  bucket.objects.set('media/existing/original', {
+    key: 'media/existing/original',
+    size: 3900000000,
+    bytes: new Uint8Array()
+  });
+  const denied = await call('/api/admin/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'video', filename: 'guide.mp4', title: 'Guide', size: 1 })
+  });
+  assert.equal(denied.status, 507);
+  assert.equal((await denied.json()).error, 'media-storage-quota-exceeded');
+  const viewerCall = createMediaWorker({ verifyIdentity: async () => viewer });
+  const privateUsage = await viewerCall.fetch(new Request('https://media.example/api/admin/storage'), {
+    MEDIA_BUCKET: bucket,
+    MEDIA_ADMIN_EMAILS: owner
+  });
+  assert.equal(privateUsage.status, 403);
+});
+
 test('rejects media formats that the current readers cannot open', async () => {
   const { call } = harness();
   for (const [kind, filename] of [
