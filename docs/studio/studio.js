@@ -659,13 +659,14 @@
     const valid=(team.characters||[]).filter(id=>characterById.has(id)).slice(0,5);
     if(!valid.length)return toast("Les personnages de cette équipe ne sont pas disponibles.");
     const targetKey=selectedSlot&&selectedSlot.groupId===group.id&&selectedSlot.track==="alternate"?"altSlots":"slots";
+    selectedSlot=null;
     mutate(current=>{
       const target=current.groups.find(item=>item.id===group.id);
       if(targetKey==="altSlots"){target.altEnabled=true;target.altSlots=[...valid,...Array(Math.max(0,5-valid.length)).fill(null)];}
       else target.slots=[...valid,...Array(Math.max(0,5-valid.length)).fill(null)];
       target.label=target.label||team.team;current.compositionType="Référentiel MSF · proposition éditoriale";
     });
-    selectedSlot=null;$("teamSourceLabel").textContent="Référentiel MSF · "+team.team;
+    $("teamSourceLabel").textContent="Référentiel MSF · "+team.team;
     toast("Équipe placée · proposition du référentiel");
   }
   function getIso(row,id,character,isoById) {
