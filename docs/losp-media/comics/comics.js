@@ -13,6 +13,7 @@ async function pageBlob(item,page){
  return new Blob([blob],{type:page.mimeType});
 }
 async function cover(item,poster){
+ if(item.thumbnailId){poster.style.backgroundImage='linear-gradient(#07132122,#07132155),url(/api/media/'+encodeURIComponent(item.thumbnailId)+')';poster.querySelector('.poster-monogram').hidden=true;return}
  try{const r=await fetch('/api/comics/'+encodeURIComponent(item.id)+'/index');if(!r.ok)return;const data=await r.json();if(!data.pages?.length)return;const blob=await pageBlob(item,data.pages[0]);const url=URL.createObjectURL(blob);coverUrls.push(url);poster.style.backgroundImage='linear-gradient(#07132122,#07132155),url('+JSON.stringify(url)+')';poster.querySelector('.poster-monogram').hidden=true}catch{}}
 function draw(){
  coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];
