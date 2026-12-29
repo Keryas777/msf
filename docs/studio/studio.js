@@ -370,7 +370,7 @@
       if (traitKey && !characterTraits.includes(traitKey)) return false;
       if (!query) return true;
       const aliases=teamByCharacter.get(character.id)||[];
-      const traitLabels=characterTraits.map(id=>traitNameById.get(id)||id);
+      const traitLabels=characterTraits.map(traitLabel);
       const hay=[character.id,character.nameKey,character.nameFr,character.nameEn,...aliases,...characterTraits,...traitLabels].filter(Boolean).join(" ").toLocaleLowerCase("fr");
       return hay.includes(query);
     }).slice(0,120);
@@ -548,6 +548,10 @@
     $("teamFilter").innerHTML='<option value="">Toutes les équipes</option>'+teams.map(team=>'<option value="'+escapeText(team.team)+'">'+escapeText(team.team)+' · '+escapeText(team.mode||"")+'</option>').join("");
   }
 
+  function traitLabel(id) {
+    return traitNameById.get(id)||String(id).replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+  }
+
   function buildTraits(traitData, definitionData) {
     const definitions=Array.isArray(definitionData&&definitionData.traits)?definitionData.traits:[];
     traitNameById=new Map(definitions.filter(item=>item&&item.id).map(item=>[item.id,item.name||item.id]));
@@ -555,7 +559,7 @@
     traitsByCharacter=new Map(Object.entries(source).map(([id,values])=>[id,Array.isArray(values)?values.filter(value=>typeof value==="string"):[]]));
     const used=new Set();
     traitsByCharacter.forEach(values=>values.forEach(id=>used.add(id)));
-    traits=Array.from(used).map(id=>({id:id,name:traitNameById.get(id)||id})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+    traits=Array.from(used).map(id=>({id:id,name:traitLabel(id)})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
     $("traitFilter").innerHTML='<option value="">Tous les traits</option>'+traits.map(item=>'<option value="'+escapeText(item.id)+'">'+escapeText(item.name)+'</option>').join("");
   }
 
