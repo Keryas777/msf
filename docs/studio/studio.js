@@ -298,7 +298,9 @@
     const floor=Number(group.floorNumber)||index+1;
     const header=counter?(index===0?"01  ·  PLAN D’ATTAQUE":"02  ·  DÉFENSE CIBLE"):(tower?String(floor).padStart(2,"0")+"  ·  "+(group.label||("Étage "+floor)):group.label);
     const headerY=baseY-(counter?33:20);
-    const plate=counter?"":'<rect x="48" y="'+(baseY-34)+'" width="984" height="237" rx="17" fill="'+theme.bg+'" fill-opacity="'+(tower?".72":".38")+'" stroke="'+theme.glow+'" stroke-opacity="'+(tower?".42":".24")+'" stroke-width="'+(tower?2:1.5)+'"/><path d="M 68 '+(baseY-18)+' H 222 M 68 '+(baseY-13)+' H 158" stroke="'+theme.accent+'" stroke-opacity="'+(tower?".7":".35")+'" stroke-width="3"/>';
+    const plate=counter
+      ? '<rect x="'+(x-18)+'" y="506" width="736" height="278" rx="17" fill="'+theme.bg+'" fill-opacity=".72" stroke="'+theme.glow+'" stroke-opacity=".4" stroke-width="2"/><path d="M '+(x+2)+' 520 H '+(x+155)+' M '+(x+2)+' 525 H '+(x+104)+'" stroke="'+theme.accent+'" stroke-opacity=".7" stroke-width="3"/>'
+      : '<rect x="48" y="'+(baseY-34)+'" width="984" height="237" rx="17" fill="'+theme.bg+'" fill-opacity="'+(tower?".72":".38")+'" stroke="'+theme.glow+'" stroke-opacity="'+(tower?".42":".24")+'" stroke-width="'+(tower?2:1.5)+'"/><path d="M 68 '+(baseY-18)+' H 222 M 68 '+(baseY-13)+' H 158" stroke="'+theme.accent+'" stroke-opacity="'+(tower?".7":".35")+'" stroke-width="3"/>';
     let out=plate+'<g class="group-heading"><text x="'+x+'" y="'+headerY+'" class="group-label" fill="'+theme.accent+'">'+escapeText(header).toUpperCase()+'</text><path d="M '+(x+Math.min(330,groupWidth*.62))+' '+(headerY-4)+' H '+(dimensions.w-x)+'" stroke="'+theme.glow+'" stroke-opacity=".34" stroke-width="2"/></g>';
     if(tower&&group.altEnabled){
       const columnW=453,columnGap=30,cardW=82,cardGap=8,cardH=132;
@@ -856,7 +858,7 @@
     doc=newDocument("alliance");
     doc.title=allianceName.toLocaleUpperCase("fr")+" · ROSTER";
     doc.subtitle="PUISSANCE COLLECTIVE · "+profiles.length+" JOUEURS";
-    doc.note="Top joueurs : "+topPlayers+". Les compositions proposées proviennent du référentiel MSF et ne décrivent pas les équipes réellement utilisées.";
+    doc.note="TOP ROSTERS · "+topPlayers;
     doc.theme=themeForAlliance(allianceName);
     doc.profileStats={kind:"alliance",name:allianceName,alliance:allianceName,source:rosterSource,count:profiles.length,totalPower:aggregate.totalPower,stats:aggregate.stats,top:aggregate.top};
     doc.showPower=true;doc.groups=groups;
