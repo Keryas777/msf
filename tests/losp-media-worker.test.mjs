@@ -32,7 +32,7 @@ class FakeBucket {
   async put(key, value, options = {}) {
     const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
     const record = { key, bytes, size: bytes.length, httpMetadata: options.httpMetadata || {}, customMetadata: options.customMetadata || {} };
-    this.objects.set(key, record);
+    bucket.objects.set(key, record);
     return r2Object(record);
   }
   async get(key, options = {}) {
@@ -71,15 +71,17 @@ class FakeBucket {
   }
   async delete(key) { this.objects.delete(key); }
   async createMultipartUpload(key, options = {}) {
+    const bucket = this;
     const uploadId = 'upload-' + (++this.nextUpload);
     this.uploads.set(uploadId, { key, options, parts: new Map() });
     return {
       key,
       uploadId,
-      async abort() { this.uploads.delete(uploadId); }
+      async abort() { bucket.uploads.delete(uploadId); }
     };
   }
   resumeMultipartUpload(key, uploadId) {
+    const bucket = this;
     const row = this.uploads.get(uploadId);
     if (!row || row.key !== key) throw new Error('upload missing');
     return {
@@ -104,11 +106,11 @@ class FakeBucket {
           httpMetadata: row.options.httpMetadata || {},
           customMetadata: row.options.customMetadata || {}
         };
-        this.objects.set(key, record);
-        this.uploads.delete(uploadId);
+        bucket.objects.set(key, record);
+        bucket.uploads.delete(uploadId);
         return r2Object(record);
       },
-      async abort() { this.uploads.delete(uploadId); }
+      async abort() { bucket.uploads.delete(uploadId); }
     };
   }
 }
