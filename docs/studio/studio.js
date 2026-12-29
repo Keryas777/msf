@@ -381,28 +381,24 @@
   }
 
   function renderArtboard() {
-    const svg = $("artboard");
-    const result = artboardMarkup();
+    const svg=$("artboard"),viewport=$("canvas-scroll"),result=artboardMarkup();
     svg.setAttribute("viewBox","0 0 "+result.dim.w+" "+result.dim.h);
     svg.setAttribute("width",String(result.dim.w));
     svg.setAttribute("height",String(result.dim.h));
-    svg.innerHTML = result.markup.replace(/^<svg[^>]*>|<\/svg>$/g,"");
-    if (Math.abs(zoomFactor-1)<0.001) {
-      svg.style.width = "";
-      svg.style.maxWidth = "";
-    } else {
-      const viewport=$("canvas-scroll");
+    svg.innerHTML=result.markup.replace(/^<svg[^>]*>|<\/svg>$/g,"");
+    viewport.classList.toggle("zoomed",zoomFactor>1.001);
+    if(Math.abs(zoomFactor-1)<0.001){
+      svg.style.width="";svg.style.maxWidth="";
+    }else{
       const style=window.getComputedStyle(viewport);
       const padding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
       const fitWidth=Math.min(result.dim.w,720,Math.max(160,viewport.clientWidth-padding));
-      svg.style.maxWidth = "none";
-      svg.style.width = (fitWidth * zoomFactor) + "px";
+      svg.style.maxWidth="none";svg.style.width=(fitWidth*zoomFactor)+"px";
     }
-    $("formatLabel").textContent = result.dim.label + " · " + result.dim.w + " × " + result.dim.h;
-    $("workspaceTitle").textContent = templateById(doc.template).name;
-    $("workspaceDescription").textContent = templateById(doc.template).description;
+    $("formatLabel").textContent=result.dim.label+" · "+result.dim.w+" × "+result.dim.h;
+    $("workspaceTitle").textContent=templateById(doc.template).name;
+    $("workspaceDescription").textContent=templateById(doc.template).description;
   }
-
   function setZoom(value) {
     zoomFactor=Math.max(0.65,Math.min(2.2,Number(value)||1));
     renderArtboard();
