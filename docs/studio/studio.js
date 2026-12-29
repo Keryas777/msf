@@ -247,8 +247,10 @@
     const border = isSelected ? theme.accent : "rgba(220,230,238,.3)";
     let details = "";
     const stats = doc.profileStats && doc.profileStats.stats ? doc.profileStats.stats[id] : null;
-    if (stats && doc.showPower && compactPower(stats.power)) details += '<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">⚡ '+escapeText(compactPower(stats.power))+'</text>';
-    else if (stats && doc.showStars && starsLabel(stats)) details += '<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.accent+'">'+escapeText(starsLabel(stats))+'</text>';
+    const statParts=[];
+    if (stats && doc.showPower && compactPower(stats.power)) statParts.push("⚡ "+compactPower(stats.power));
+    if (stats && doc.showStars && starsLabel(stats)) statParts.push(starsLabel(stats));
+    if (statParts.length) details += '<text x="'+(x+width/2)+'" y="'+(y+height-21)+'" class="slot-stat" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(statParts.join(" · "))+'</text>';
     if (stats && doc.showIso && stats.isoClass) details += '<text x="'+(x+width/2)+'" y="'+(y+height-7)+'" class="slot-stat-mini" text-anchor="middle" fill="'+theme.glow+'">ISO · '+escapeText(stats.isoClass)+'</text>';
     let portrait = "";
     if (image) {
@@ -392,6 +394,10 @@
     $("showIsoInput").checked=!!doc.showIso;
     $("inspectorHeading").textContent=selectedSlot?"Choisir un personnage":"Style & mise en page";
     $("pickerHint").textContent=selectedSlot?"Place sélectionnée : touchez un portrait pour l’insérer.":"Touchez une place sur l’infographie, puis choisissez un personnage.";
+    const clearButton=$("clearSlotButton");
+    const selectedGroup=selectedSlot?groupById(selectedSlot.groupId):null;
+    clearButton.hidden=!selectedSlot;
+    clearButton.disabled=!selectedGroup||!selectedGroup.slots[selectedSlot.index];
     updateHistoryButtons();
   }
 
@@ -475,6 +481,7 @@
     if(doc.groups.length<=minimum) return toast(doc.template==="counter"?"Le War Counter conserve ses sections attaque et défense.":"Conservez au moins une section.");
     const before=clone(doc);
     doc.groups=doc.groups.filter(group=>group.id!==id);
+    selectedSlot=null;
     selectedGroupId=doc.groups[0].id;
     if(doc.template==="tower") doc.groups.forEach((g,i)=>{g.label="Étage "+(i+1);});
     recordBefore(before);renderAll();saveSoon();
@@ -485,6 +492,17 @@
     selectedGroupId=groupId;
     renderAll();
     openPanel("characters");
+  }
+
+  function clearSelectedSlot() {
+    if(!selectedSlot) return;
+    const group=groupById(selectedSlot.groupId);
+    if(!group) {selectedSlot=null;renderAll();return;}
+    const before=clone(doc);
+    group.slots[selectedSlot.index]=null;
+    selectedSlot=null;
+    recordBefore(before);
+    saveSoon();renderAll();toast("Personnage retiré de la sélection.");
   }
 
   function assignCharacter(id) {
@@ -680,7 +698,7 @@
     const promise=fetch(source,{mode:"cors",cache:"force-cache"}).then(response=>{
       if(!response.ok) throw new Error("Portrait HTTP "+response.status);
       return response.blob();
-    }).then(blobToDataUri);
+    }).then(blobToDataUri).catch(error=>{imageDataCache.delete(id);throw error;});
     imageDataCache.set(id,promise);
     return promise;
   }
@@ -690,7 +708,7 @@
     logoDataCache=fetch(LOGO_SRC,{mode:"cors",cache:"force-cache"}).then(response=>{
       if(!response.ok) throw new Error("Logo HTTP "+response.status);
       return response.blob();
-    }).then(blobToDataUri);
+    }).then(blobToDataUri).catch(error=>{logoDataCache=null;throw error;});
     return logoDataCache;
   }
 
@@ -1000,6 +1018,7 @@
       if(target) selectSlot(target.getAttribute("data-group"),target.getAttribute("data-slot"));
     });
     $("applyTeamButton").addEventListener("click",applyReferenceTeam);
+    $("clearSlotButton").addEventListener("click",clearSelectedSlot);
     $("loadRosterButton").addEventListener("click",loadAllianceRoster);
     $("generatePlayerCardButton").addEventListener("click",()=>usePlayerRoster(true));
     $("fillRosterButton").addEventListener("click",()=>usePlayerRoster(false));
