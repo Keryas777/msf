@@ -19,6 +19,7 @@ function r2Object(record, bodyBytes = record.bytes) {
       if (this.httpMetadata.contentType) headers.set('Content-Type', this.httpMetadata.contentType);
       if (this.httpMetadata.cacheControl) headers.set('Cache-Control', this.httpMetadata.cacheControl);
     },
+    async arrayBuffer() { return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength); },
     async json() { return JSON.parse(new TextDecoder().decode(bytes)); }
   };
 }
