@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ComicReader } from '../docs/losp-media/comics/reader.js';
+import { readFile } from 'node:fs/promises';
+
+const comicsHtml = await readFile(new URL('../docs/losp-media/comics/index.html', import.meta.url), 'utf8');
 
 function readerHarness(pageCount = 100) {
   const reader = Object.create(ComicReader.prototype);
@@ -188,4 +191,10 @@ test('changement de mode : un ancien observateur ne déplace plus la lecture', t
   assert.equal(loads, 0);
   assert.equal(reader.pageIndex, 0);
   assert.ok(oldToken < reader.renderToken);
+});
+
+
+test('navigation Comics returns to MSF home without a cross-space bar', () => {
+  assert.match(comicsHtml, /class="comic-home-button" href="https:\/\/keryas777\.github\.io\/msf\/"/);
+  assert.doesNotMatch(comicsHtml, /brand-logo|Espaces LoSP Media/);
 });
