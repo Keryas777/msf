@@ -75,6 +75,8 @@ export class ComicReader {
     this.rendition = null;
     this.renderToken = 0;
     this.pageCache = new Map();
+    this.pageLoadPromises = new Map();
+    this.readerSession = 0;
     this.objectUrls = new Map();
     this.continuousObserver = null;
     this.continuous = this.readSetting('losp-media:comic:continuous', false);
@@ -278,11 +280,15 @@ export class ComicReader {
     this.el.surface.classList.remove('is-continuous');
     this.el.surface.replaceChildren();
     const count = this.pageCount;
-    if (!count) return;
+    if (!count) {
+      this.releaseObjectUrlsExcept([]);
+      return;
+    }
     if (this.spread && this.pageIndex > 0) this.pageIndex = 1 + Math.floor((this.pageIndex - 1) / 2) * 2;
     const indexes = this.spread && this.pageIndex > 0
       ? [this.pageIndex, this.pageIndex + 1].filter(index => index < count)
       : [this.pageIndex];
+    this.releaseObjectUrlsExcept(indexes);
     const sheet = document.createElement('div');
     sheet.className = 'reader-sheet' + (indexes.length > 1 ? ' spread' : '');
     sheet.dir = this.direction;
@@ -340,6 +346,7 @@ export class ComicReader {
     const token = this.renderToken;
     this.el.surface.classList.add('is-continuous');
     this.el.surface.replaceChildren();
+    this.releaseObjectUrlsExcept([]);
     const slots = [];
     for (let index = 0; index < this.pageCount; index++) {
       const slot = document.createElement('section');
@@ -419,13 +426,30 @@ export class ComicReader {
       this.pageCache.set(index, blob);
       return blob;
     }
-    const page = this.pages[index];
-    let blob;
-    if (this.pdf) blob = await this.pdfPageBlob(index);
-    else blob = await loadPageBlob(this.item, page);
-    this.pageCache.set(index, asBlob(blob));
-    while (this.pageCache.size > 5) this.pageCache.delete(this.pageCache.keys().next().value);
-    return this.pageCache.get(index);
+    const existing = this.pageLoadPromises.get(index);
+    if (existing) return existing;
+    const session = this.readerSession;
+    const pending = (async () => {
+      const page = this.pages[index];
+      const blob = this.pdf ? await this.pdfPageBlob(index) : await loadPageBlob(this.item, page);
+      const result = asBlob(blob);
+      if (session !== this.readerSession) return result;
+      this.pageCache.set(index, result);
+      while (this.pageCache.size > 5) this.pageCache.delete(this.pageCache.keys().next().value);
+      return result;
+    })();
+    this.pageLoadPromises.set(index, pending);
+    try { return await pending; }
+    finally { if (this.pageLoadPromises.get(index) === pending) this.pageLoadPromises.delete(index); }
+  }
+
+  releaseObjectUrlsExcept(indexes) {
+    const keep = new Set(indexes);
+    for (const [index, url] of this.objectUrls) {
+      if (keep.has(index)) continue;
+      URL.revokeObjectURL(url);
+      this.objectUrls.delete(index);
+    }
   }
 
   async pdfPageBlob(index) {
@@ -650,11 +674,13 @@ export class ComicReader {
 
   close() {
     this.renderToken += 1;
+    this.readerSession += 1;
     if (this.continuousObserver) this.continuousObserver.disconnect();
     this.continuousObserver = null;
     this.objectUrls.forEach(url => URL.revokeObjectURL(url));
     this.objectUrls.clear();
     this.pageCache.clear();
+    this.pageLoadPromises.clear();
     this.pointers.clear();
     this.pointerOrigin = null;
     if (this.pdf) {

@@ -1,0 +1,38 @@
+body.app-admin{--gold:#48d2cf;background:radial-gradient(ellipse at 86% 0%,#087e8730,transparent 35rem),#071321}
+.app-admin .brand-mark{border-color:#48d2cf;color:#48d2cf}.app-admin .topbar nav a.active{color:#8cebe6;box-shadow:inset 0 -2px #48d2cf}
+.admin-page{padding-bottom:30px}
+.admin-title{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:24px 0 15px;border-bottom:1px solid #48d2cf30}
+.admin-title h1{margin:0;font:800 clamp(25px,4vw,39px)/1.02 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.05em;text-transform:uppercase}
+.admin-title p:not(.eyebrow){max-width:680px;margin:8px 0 0;color:#aab8c5;font-size:11px;line-height:1.55}
+.admin-title .eyebrow{margin-bottom:6px;color:#75e3dc}
+.admin-pill{padding:7px 9px;border:1px solid #48d2cf55;color:#8cebe6;font-size:8px;letter-spacing:.12em;white-space:nowrap}
+.app-admin .admin-layout{grid-template-columns:1fr 1fr}
+.app-admin .panel{border-color:#ffffff21;background:#0d2032}
+.app-admin .panel h2{font:700 15px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app-admin .field input:focus,.app-admin .field textarea:focus,.app-admin .field select:focus{border-color:#48d2cf}
+.app-admin .primary-button{background:#48d2cf;color:#052224}
+.app-admin .upload-drop{border-color:#48d2cf70}
+.app-admin .admin-row{background:#091827}
+.app-admin .admin-actions button{background:#10263b}
+.app-admin .field-hint{font-size:9px}
+.admin-catalog-panel{grid-column:1/-1}
+.admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.admin-panel-head .secondary-button{min-height:34px;padding:0 10px;font-size:9px}
+.infographic-admin-row{padding:11px}
+.config-check{display:flex!important;align-items:center;gap:8px;color:#b9c9d2;font-size:10px}
+.config-check input{width:17px;height:17px;accent-color:#48d2cf}
+.portal-config-list{display:grid;gap:10px;padding:14px 0}
+.portal-config-card{display:grid;grid-template-columns:185px minmax(0,1fr);gap:14px;padding:12px;background:#0d2032;border:1px solid #ffffff20}
+.portal-config-art{min-height:140px;overflow:hidden;background:#061321}.portal-config-art img{width:100%;height:100%;min-height:140px;object-fit:cover}
+.portal-config-fields{min-width:0}.portal-config-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.portal-config-head>div:first-child{display:flex;align-items:center;gap:10px}.portal-config-head strong{font:700 14px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.tile-code{padding:3px 6px;border:1px solid #48d2cf45;color:#74e2dc;font:8px ui-monospace,monospace}
+.portal-config-fields>label,.config-row>label{display:grid;gap:4px;margin:7px 0;color:#aebdc8;font-size:9px}
+.portal-config-fields input,.portal-config-fields textarea,.portal-config-fields select{width:100%;min-height:36px;padding:8px;background:#091827;border:1px solid #ffffff20;color:#edf6f8;border-radius:2px;font-size:10px}
+.portal-config-fields textarea{min-height:48px;resize:vertical}
+.config-row{display:grid;grid-template-columns:100px 1fr;gap:10px}
+.config-check{display:flex!important;align-items:center;gap:8px}.config-check input{width:16px;min-height:16px;accent-color:#48d2cf}
+.order-controls{display:flex;gap:5px}.order-controls button{width:32px;height:32px;border:1px solid #ffffff21;background:#10263b;color:#efffff;font-size:15px;cursor:pointer}
+.admin-footer-actions{display:flex;align-items:center;gap:12px;padding:5px 0 30px}.admin-footer-actions #save-status{color:#8cebe6;font-size:10px}
+@media(max-width:760px){.admin-title{padding:15px 0 11px;align-items:center}.admin-title h1{font-size:clamp(20px,5.8vw,28px)}.admin-title p:not(.eyebrow){display:none}.admin-title .eyebrow{font-size:7px}.app-admin .admin-layout{grid-template-columns:1fr}.admin-catalog-panel{grid-column:auto}.portal-config-card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.portal-config-art,.portal-config-art img{min-height:100px}.portal-config-fields input,.portal-config-fields textarea,.portal-config-fields select{min-height:34px;font-size:9px}.portal-config-head strong{font-size:11px}.portal-config-head>div:first-child{gap:5px}.tile-code{font-size:7px}.config-row{grid-template-columns:75px 1fr}}
+@media(max-width:430px){.portal-config-card{grid-template-columns:1fr}.portal-config-art{height:115px;min-height:115px}.portal-config-art img{height:115px;min-height:115px}.config-row{grid-template-columns:1fr 1fr}.app-admin .topbar nav{gap:7px}.app-admin .topbar nav a{font-size:8px}}

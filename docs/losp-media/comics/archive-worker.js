@@ -32,7 +32,7 @@ function mimeFor(path) {
   const ext = path.split('.').pop().toLowerCase();
   return ({
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-    webp: 'image/webp', gif: 'image/gif', avif: 'image/avif'
+    webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', svg: 'image/svg+xml'
   })[ext] || 'application/octet-stream';
 }
 
