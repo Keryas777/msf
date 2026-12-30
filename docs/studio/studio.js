@@ -1315,7 +1315,7 @@
       dragState.targetElement.classList.add("drag-source");
       $("canvas-scroll").classList.add("dragging-character");
       try{dragState.targetElement.setPointerCapture(event.pointerId);}catch(_){}
-    },280);
+    },360);
   }
   function moveSlotPointer(event) {
     if(!dragState||dragState.pointerId!==event.pointerId)return;
@@ -1340,6 +1340,8 @@
     clearSlotDragVisuals();
     if(state.cancelled)return;
     if(state.active){
+      const finalTarget=slotTargetAt(event.clientX,event.clientY);
+      if(finalTarget&&finalTarget.getAttribute("data-group")===state.slot.groupId&&finalTarget.getAttribute("data-track")===state.slot.track)state.targetIndex=Number(finalTarget.getAttribute("data-slot"));
       if(state.targetIndex===null||state.targetIndex===state.slot.index)return;
       const group=groupById(state.slot.groupId),slots=group?(state.slot.track==="alternate"?group.altSlots:group.slots):null;
       if(!Array.isArray(slots)||state.slot.index<0||state.slot.index>=slots.length)return;
@@ -1353,6 +1355,10 @@
   function cancelSlotPointer(event) {
     if(event&&dragState&&dragState.pointerId!==event.pointerId)return;
     clearTimeout(dragTimer);
+    const state=dragState;
+    if(state&&state.active&&state.targetElement&&state.targetElement.hasPointerCapture){
+      try{if(state.targetElement.hasPointerCapture(state.pointerId))state.targetElement.releasePointerCapture(state.pointerId);}catch(_){}
+    }
     dragState=null;
     clearSlotDragVisuals();
   }
@@ -1492,6 +1498,7 @@
       else if(team)assignTeam(team.getAttribute("data-inline-team"));
     });
     $("artboard").addEventListener("pointerdown",beginSlotPointer);
+    $("artboard").addEventListener("contextmenu",event=>{if(event.target.closest&&event.target.closest("[data-group][data-slot]"))event.preventDefault();});
     document.addEventListener("pointermove",moveSlotPointer,{passive:false});
     document.addEventListener("pointerup",endSlotPointer);
     document.addEventListener("pointercancel",cancelSlotPointer);
