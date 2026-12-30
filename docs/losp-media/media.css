@@ -21,3 +21,38 @@ body.media-hub{--gold:#ffc66e;background:radial-gradient(ellipse at 10% 5%,#f04e
 @media(max-width:600px){body.media-hub .hero{min-height:0;grid-template-columns:1fr;padding:16px 0 8px;gap:0}body.media-hub .hero-art{display:none}body.media-hub .hero h1{font-size:clamp(31px,8vw,40px);line-height:1;margin:0 0 7px}body.media-hub .hero .eyebrow{margin-bottom:7px}body.media-hub .hero .lede{font-size:12px;line-height:1.4;margin:0}body.media-hub .hero-actions{margin-top:10px;gap:7px}body.media-hub .hero-actions .button{min-height:40px;padding:0 12px;font-size:10px}.media-hub .section-head{margin:11px 0 10px}.media-hub .section-head h2{font-size:23px}.media-hub .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.media-hub .feature-card{padding:8px}.media-hub .feature-visual{height:82px}.media-hub .feature-info{display:block;margin-top:8px}.media-hub .feature-info h3{font-size:14px;line-height:1.25}.media-hub .feature-info>strong{display:none}.media-hub .feature-card>p{font-size:10px;line-height:1.35;margin:7px 0}.media-hub .card-arrow{font-size:8px;padding-top:8px;margin-top:8px}.media-hub .status-row{margin:14px 0 20px;padding:12px}}@media(max-width:390px){.media-hub .feature-visual{height:70px}.media-hub .feature-visual>span:last-child{font-size:7px}.media-hub .feature-info h3{font-size:13px}}
 
 @media(max-width:600px){.app-comics .app-heading,.app-video .app-heading{padding:15px 0 11px;align-items:center;flex-direction:row;gap:8px}.app-comics .app-heading h1,.app-video .app-heading h1{font-size:clamp(23px,6.4vw,31px);line-height:1}.app-comics .app-heading .lede,.app-video .app-heading .lede{display:none}.app-comics .app-heading .eyebrow,.app-video .app-heading .eyebrow{font-size:8px;margin-bottom:5px}.app-comics .app-heading .live-pill,.app-video .app-heading .live-pill{font-size:8px;padding:6px 8px}.app-comics .toolbar,.app-video .toolbar{margin:8px 0 12px}}
+
+/* Commandes communes : retour et accueil principal MSF. */
+body .media-topbar {
+  justify-content: space-between;
+  height: 58px;
+  padding-inline: clamp(14px, 4vw, 42px);
+  gap: 12px;
+}
+.media-topbar .media-nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 6px;
+  background: #ffffff08;
+  color: #eef2f8;
+  font: 600 12px/1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.media-topbar .media-nav-link > span:first-child { font-size: 19px; line-height: 1; }
+.media-topbar .media-nav-link:hover,
+.media-topbar .media-nav-link:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
+@media (max-width: 600px) {
+  body .media-topbar { height: 54px; padding-inline: 12px; }
+  .media-topbar .media-nav-link { min-height: 42px; padding-inline: 11px; font-size: 11px; }
+}
