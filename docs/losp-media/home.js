@@ -3,6 +3,17 @@ import { loadCatalog, escapeHtml } from './shared.js';
 const root = document.querySelector('#portal-tiles');
 const error = document.querySelector('#portal-error');
 
+const settingsLink = document.querySelector('.portal-settings');
+document.querySelector('#media-back')?.addEventListener('click', () => {
+  if (history.length > 1) history.back();
+  else location.assign('https://keryas777.github.io/msf/');
+});
+if (settingsLink) {
+  fetch('/api/admin/portal/config', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    .then(response => { if (response.ok) settingsLink.hidden = false; })
+    .catch(() => {});
+}
+
 function tileArt(tile) {
   const visual = document.createElement('div');
   visual.className = 'feature-visual portal-visual';
