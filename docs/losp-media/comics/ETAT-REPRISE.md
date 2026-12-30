@@ -6,7 +6,7 @@ Dernière mise à jour : 30 décembre 2026
 
 - PR dédiée : https://github.com/Keryas777/msf/pull/807
 - Branche : `work/losp-comics-v1-20261230`
-- Dernier head de code et tests vérifié avant cette actualisation : `a436785e5463f3db24738c231eb054225a538cf2`
+- Dernier head Comics : `89872353ab690686ac670eb108cb6521aac3b16f` (réorientation graphique et navigation du catalogue)
 - Base Media (#806) : `5bba7af038e30a26480e3d6957a3331cec28ab24`
 - Les fichiers applicatifs et la documentation propres à Comics restent dans `docs/losp-media/comics/`; le test de régression du lecteur est dans `tests/losp-media-comics-reader.test.mjs`. Aucun fichier de LoSP Video n’est modifié.
 
@@ -33,11 +33,18 @@ Dernière mise à jour : 30 décembre 2026
 - `3b75d5c` et `7862d6d` — compare WebP/JPEG et documente le garde-fou de taille.
 - `a436785` — ajoute le contrôle du changement de mode de lecture et des anciens observateurs.
 
+## Réorientation bibliothèque (30 décembre 2026)
+
+- `5e59de9` — retire l’introduction promotionnelle, les couvertures décoratives et le menu inter-modules. L’en-tête reprend le retour et l’accueil principal de la WebApp; le lien admin reste conditionné par la réponse de l’API protégée.
+- `65554e4` — adopte un fond nuit bleu neutre, des accents bleu/rouge, des rayons horizontaux denses sur mobile et des vignettes 2:3 avec `object-fit: contain` pour garder toute la couverture.
+- `8987235` — ajoute le rayon Favoris, le filtre Univers et les regroupements par série, collection ou univers. Nouveautés et reprise affichent uniquement les entrées publiées du catalogue distant.
+- Aucun changement au lecteur, au Worker Media, aux pages admin ni aux fichiers LoSP Video dans cette vague.
+
 ## Vérifications
 
-- « LoSP Media checks » run 326 a réussi sur `a436785e5463f3db24738c231eb054225a538cf2`: 23 tests Node passent, dont les cinq scénarios Reader cache/coalescence, navigation rapide, PDF, chargement continu obsolète et basculement de mode. Les vérifications syntaxiques/configuration passent aussi.
-- « Guest LoSP access checks » run 1090 a réussi sur le même head.
-- Le run 386 « Validate unified season history PR » échoue séparément sur quatre tests de `tests/season-history.test.mjs` (`Invalid or duplicate season rank`). Aucun fichier de cette zone n’est modifié par Comics; le contrôle avait déjà été signalé comme anomalie hors périmètre.
+- « LoSP Media checks » run 328 a réussi sur `89872353ab690686ac670eb108cb6521aac3b16f`: 23/23 tests Node, dont les cinq scénarios Reader de cache/coalescence, navigation rapide, PDF, page continue obsolète et changement de mode. La vérification syntaxique de `comics.js` passe aussi.
+- « Guest LoSP access checks » run 1092 a réussi sur le même head.
+- « Validate unified season history PR » run 388 échoue sur quatre assertions hors du périmètre Comics : deux dans `tests/alliance-history-charts.test.mjs` (version d’asset attendue et bandes de ligue) et deux dans `tests/season-history.test.mjs` (`Invalid or duplicate season rank`). Le contrôle du head de base Media `5bba7af` (run 371) présente les mêmes quatre échecs. Aucun fichier concerné n’est modifié dans la PR #807.
 - Le premier run du test lecteur avait révélé un objet URL manquant dans le harnais; le harnais a été corrigé, puis le run 326 a passé les cinq scénarios.
 - Les tests sur appareils physiques iPhone/iPad restent à effectuer.
 
@@ -45,6 +52,6 @@ Dernière mise à jour : 30 décembre 2026
 
 - La prévisualisation commune reste sous la responsabilité principale de LoSP Media.
 - La dernière version Cloudflare observée avant ces commits servait 100 % du Worker `losp-media-preview` (déploiement `7dc907b8-c13b-44b8-b61f-435c5077d8a6`, version `3d496c1d-4692-4097-b9d7-8b628eb107b6`, horodatage Cloudflare 30 décembre 2026 à 15:23 UTC). Elle précède le head source Comics.
-- Les commits de cette reprise n’ont rien déployé. LoSP Media a été sollicité pour piloter la prochaine publication du bundle commun en conservant les bindings et Cloudflare Access existants.
+- Les commits de cette reprise n’ont rien déployé. LoSP Media a été sollicité dans le commentaire #806 (commentaire 8227783567) pour piloter la mise à jour du bundle commun depuis le head `8987235`, après les contrôles, en conservant les bindings et Cloudflare Access existants. La prévisualisation n’a pas été redéployée par Comics.
 - La lecture EPUB actuelle utilise epub.js et télécharge temporairement le fichier EPUB complet en mémoire; les CBZ et PDF sont rendus page par page. Toute amélioration EPUB doit préserver les publications EPUB textuelles/reflowables et rester compatible avec l’accès protégé du Worker.
-- Étapes suivantes : vérifier les contrôles du commit documentaire, faire la recette mobile sur iPhone/iPad (défilement continu, doubles pages, PDF volumineux, reprise entre appareils), puis comparer visuellement les profils sur des comics sous licences compatibles. Le déploiement privé commun doit être piloté par LoSP Media.
+- Étapes suivantes : faire la recette mobile sur iPhone/iPad (défilement continu, doubles pages, PDF volumineux, reprise entre appareils), puis comparer visuellement les profils sur des comics sous licences compatibles. Le déploiement privé commun doit être piloté par LoSP Media.
