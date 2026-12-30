@@ -318,6 +318,32 @@ test('allocates uploads to the connected provider with the most free capacity', 
   assert.equal(usage.reservedBytes, 500);
   assert.equal(usage.limitBytes, 2000);
   assert.equal(usage.providers.find(provider => provider.id === 'r2-secondary').reservedBytes, 500);
+  const partResponse = await call('/api/admin/uploads/' + upload.id + '/parts/1', {
+    method: 'PUT',
+    headers: { 'Content-Length': '500' },
+    body: new Uint8Array(500).fill(7)
+  });
+  assert.equal(partResponse.status, 200);
+  const part = await partResponse.json();
+  const complete = await call('/api/admin/uploads/' + upload.id + '/complete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parts: [part] })
+  });
+  assert.equal(complete.status, 201);
+  const catalog = await (await call('/api/catalog?kind=video')).json();
+  assert.equal(catalog.items.length, 1);
+  assert.equal(Object.hasOwn(catalog.items[0], 'storageProvider'), false);
+  const storedRecord = await primary.get('catalog/' + upload.id + '.json');
+  assert.equal((await storedRecord.json()).storageProvider, 'r2-secondary');
+  const media = await call('/api/media/' + upload.id, { headers: { Range: 'bytes=10-19' } });
+  assert.equal(media.status, 206);
+  assert.equal(media.headers.get('Content-Range'), 'bytes 10-19/500');
+  assert.equal((await media.arrayBuffer()).byteLength, 10);
+  const finalUsage = await (await call('/api/admin/storage')).json();
+  assert.equal(finalUsage.usedBytes, 1300);
+  assert.equal(finalUsage.reservedBytes, 0);
+  assert.equal(finalUsage.providers.find(provider => provider.id === 'r2-secondary').usedBytes, 500);
 });
 
 test('rejects media formats that the current readers cannot open', async () => {
