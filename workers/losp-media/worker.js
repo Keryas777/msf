@@ -128,7 +128,7 @@ async function storageUsage(env) {
     if (!provider.connected || !provider.enabled) continue;
     let mediaCursor;
     do {
-      const page = await provider.bucket.list({ prefix: 'media/', limit: 1000, cursor: mediaCursor });
+      const page = await provider.list({ prefix: 'media/', limit: 1000, cursor: mediaCursor });
       const row = rows.find(item => item.id === provider.id);
       if (row) row.usedBytes += page.objects.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
       mediaCursor = page.truncated ? page.cursor : undefined;
@@ -295,7 +295,7 @@ async function createUpload(request, env, email) {
     updatedAt: new Date().toISOString()
   };
   if (parent) record.parentId = parent.id;
-  const upload = await provider.bucket.createMultipartUpload(key, {
+  const upload = await provider.createMultipartUpload(key, {
     httpMetadata: { contentType: record.contentType, contentDisposition: 'inline' }
   });
   const session = {
@@ -340,7 +340,7 @@ async function uploadPart(request, env, id, partNumber, email) {
   if (!session) return json({ error: 'upload-not-found-or-expired' }, 404);
   const provider = session.storageProvider ? storageProvider(env, session.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (!provider) return json({ error: 'media-storage-provider-unavailable' }, 503);
-  const upload = provider.bucket.resumeMultipartUpload(session.key, session.uploadId);
+  const upload = provider.resumeMultipartUpload(session.key, session.uploadId);
   try {
     const part = await upload.uploadPart(partNumber, request.body);
     return json({ partNumber: part.partNumber, etag: part.etag });
@@ -427,7 +427,7 @@ async function abortUpload(env, id, email) {
   if (!session) return json({ error: 'upload-not-found-or-expired' }, 404);
   const provider = session.storageProvider ? storageProvider(env, session.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (provider) {
-    try { await provider.bucket.resumeMultipartUpload(session.key, session.uploadId).abort(); } catch {}
+    try { await provider.resumeMultipartUpload(session.key, session.uploadId).abort(); } catch {}
   }
   await env.MEDIA_BUCKET.delete(uploadKey(id));
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
@@ -458,7 +458,7 @@ async function comicIndex(env, record) {
   try {
     const provider = record.storageProvider ? storageProvider(env, record.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
     if (!provider) return json({ error: 'media-storage-provider-unavailable' }, 503);
-    const pages = await inspectZipFile(remoteArchive(provider.bucket, record.key, record.size));
+    const pages = await inspectZipFile(remoteArchive(provider, record.key, record.size));
     return json({ id: record.id, title: record.title, pages });
   } catch {
     return json({ error: 'cbz-index-invalid' }, 422);
@@ -470,7 +470,7 @@ async function mediaObject(request, env, record) {
   const provider = record.storageProvider ? storageProvider(env, record.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (!provider) return new Response('Media storage unavailable', { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
   let object;
-  try { object = await provider.bucket.get(record.key, range ? { range } : undefined); }
+  try { object = await provider.get(record.key, range ? { range } : undefined); }
   catch (error) {
     if (error instanceof Error && error.message.endsWith('(10039)')) {
       const head = await env.MEDIA_BUCKET.head(record.key);
@@ -535,7 +535,7 @@ async function deleteMedia(env, record) {
       if (asset) {
         const childProvider = providerFor(asset);
         if (!childProvider) throw new Error('media-storage-provider-unavailable');
-        await childProvider.bucket.delete(asset.key);
+        await childProvider.delete(asset.key);
       }
       await catalogBucket.delete(recordKey(childId));
     }
@@ -552,7 +552,7 @@ async function deleteMedia(env, record) {
   }
   const provider = providerFor(record);
   if (!provider) throw new Error('media-storage-provider-unavailable');
-  await provider.bucket.delete(record.key);
+  await provider.delete(record.key);
   await catalogBucket.delete(recordKey(record.id));
 }
 
