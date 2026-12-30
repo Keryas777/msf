@@ -407,7 +407,7 @@ test('accepts administrator video sources for preprocessing', async () => {
     const response = await call('/api/admin/uploads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: 'video', filename, title: 'Source test', size: 12 })
+      body: JSON.stringify({ kind: 'video', filename, title: 'Source test', size: 12, visibility: 'admins' })
     });
     assert.equal(response.status, 201, filename);
   }
@@ -469,6 +469,12 @@ test('invalid range requests return 416 with the full object size', async () => 
 
 test('requires prepared video delivery before group publication', async () => {
   const { bucket, call } = harness();
+  const rawSource = await call('/api/admin/uploads', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'video', filename: 'source.mkv', title: 'Source', size: 12, visibility: 'group' })
+  });
+  assert.equal(rawSource.status, 409);
+  assert.equal((await rawSource.json()).error, 'video-not-prepared-for-publication');
   const id = '12345678-1234-1234-1234-123456789abc';
   await bucket.put('catalog/' + id + '.json', JSON.stringify({
     id, key: 'media/' + id + '/original', kind: 'video', filename: 'source.mkv',
