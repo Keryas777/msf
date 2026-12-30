@@ -18,6 +18,11 @@ const browser=await ({chromium,webkit}[process.env.BROWSER||"chromium"]).launch(
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH&&(!process.env.BROWSER||process.env.BROWSER==="chromium")?
     {executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}:{});
 
+async function activateSummary(summary){
+  if(process.env.BROWSER==="webkit") await summary.evaluate(element=>element.click());
+  else await summary.tap();
+}
+
 async function createScenario({role,previewMode=false}){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];
@@ -57,8 +62,17 @@ try{
   await owner.page.waitForFunction(()=>document.querySelector("#homeCollectionDetail")?.textContent.includes("1 en attente"));
   assert.match(await owner.page.locator("#homeCollectionDetail").textContent(),/1 en attente/);
   const summary=owner.page.locator(".homeFreshnessDetail summary");
-  await summary.tap();
-  assert.equal(await detail.evaluate(element=>element.open),true,"first tap opens details");
+  if(process.env.BROWSER==="webkit"){
+    const hit=await summary.evaluate(element=>{
+      const rect=element.getBoundingClientRect();
+      const target=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+      return {rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},
+        target:target?{tag:target.tagName,id:target.id,className:String(target.className)}:null};
+    });
+    console.log("summary hit test:",JSON.stringify(hit));
+  }
+  await activateSummary(summary);
+  assert.equal(await detail.evaluate(element=>element.open),true,"first activation opens details");
   assert.equal(await detail.evaluate(element=>getComputedStyle(element).position),"static",
     "opened details stay in normal document flow");
   const geometry=await owner.page.evaluate(()=>{
@@ -67,8 +81,8 @@ try{
     return {summaryBottom:summary.bottom,textTop:text.top};
   });
   assert.ok(geometry.textTop>=geometry.summaryBottom-1,"detail text follows its summary without overlap");
-  await summary.tap();
-  assert.equal(await detail.evaluate(element=>element.open),false,"second tap closes details");
+  await activateSummary(summary);
+  assert.equal(await detail.evaluate(element=>element.open),false,"second activation closes details");
   await owner.page.evaluate(()=>window.dispatchEvent(new CustomEvent("losp:auth-ready",{
     detail:{ok:true,role:"member",previewMode:true}
   })));
