@@ -48,6 +48,8 @@ let stateTimer = 0;
 let stateWrite = Promise.resolve();
 let stateErrorShown = false;
 let stateApiAvailable = false;
+let stateBaseline = { version: 1, favorites: [], progress: {}, bookmarks: {} };
+let stateReconnectInFlight = false;
 let coverObserver = null;
 
 const stateEndpoint = '/api/comics/me/state';
@@ -61,6 +63,47 @@ function readProgress(id) {
 function isFavorite(id) { return userState.favorites.includes(id); }
 function isRead(id) { return Boolean(userState.progress[id]?.completed); }
 function hasProgress(id) { return Object.prototype.hasOwnProperty.call(userState.progress, id); }
+
+function copyState(state) {
+  try {
+    return JSON.parse(JSON.stringify({
+      version: 1,
+      favorites: Array.isArray(state?.favorites) ? state.favorites : [],
+      progress: state?.progress && typeof state.progress === 'object' ? state.progress : {},
+      bookmarks: state?.bookmarks && typeof state.bookmarks === 'object' ? state.bookmarks : {}
+    }));
+  } catch {
+    return { version: 1, favorites: [], progress: {}, bookmarks: {} };
+  }
+}
+
+function sameStateValue(left, right) {
+  return JSON.stringify(left === undefined ? null : left) === JSON.stringify(right === undefined ? null : right);
+}
+
+function mergeOfflineState(remote, baseline, current) {
+  const merged = copyState(remote);
+  const baseFavorites = new Set(baseline.favorites || []);
+  const localFavorites = new Set(current.favorites || []);
+  const mergedFavorites = new Set(merged.favorites || []);
+  for (const id of new Set([...baseFavorites, ...localFavorites])) {
+    if (baseFavorites.has(id) === localFavorites.has(id)) continue;
+    if (localFavorites.has(id)) mergedFavorites.add(id);
+    else mergedFavorites.delete(id);
+  }
+  merged.favorites = [...mergedFavorites].slice(0, 500);
+  for (const key of ['progress', 'bookmarks']) {
+    const before = baseline[key] || {};
+    const local = current[key] || {};
+    const target = merged[key] || (merged[key] = {});
+    for (const id of new Set([...Object.keys(before), ...Object.keys(local)])) {
+      if (sameStateValue(before[id], local[id])) continue;
+      if (Object.prototype.hasOwnProperty.call(local, id)) target[id] = local[id];
+      else delete target[id];
+    }
+  }
+  return merged;
+}
 
 function displayDate(item) {
   const value = item.publicationDate || item.createdAt || item.updatedAt;
@@ -245,7 +288,8 @@ function scheduleStateSave() {
   if (!stateApiAvailable) return;
   clearTimeout(stateTimer);
   stateTimer = setTimeout(() => {
-    const body = JSON.stringify({ state: userState });
+    const snapshot = copyState(userState);
+    const body = JSON.stringify({ state: snapshot });
     stateWrite = stateWrite.catch(() => {}).then(async () => {
       const response = await fetch(stateEndpoint, {
         method: 'PUT',
@@ -254,6 +298,7 @@ function scheduleStateSave() {
         body
       });
       if (!response.ok) throw new Error('Synchronisation de lecture indisponible.');
+      stateBaseline = snapshot;
       stateErrorShown = false;
     }).catch(() => {
       if (!stateErrorShown) {
@@ -325,7 +370,44 @@ async function loadState() {
   if (!response.ok) throw new Error('État de lecture indisponible.');
   const result = await response.json();
   applyState(result.state);
+  stateBaseline = copyState(userState);
   stateApiAvailable = true;
+}
+
+async function restoreStateSync() {
+  if (stateApiAvailable) {
+    scheduleStateSave();
+    return;
+  }
+  if (stateReconnectInFlight) return;
+  stateReconnectInFlight = true;
+  try {
+    const baseline = copyState(stateBaseline);
+    const local = copyState(userState);
+    const response = await fetch(stateEndpoint, { credentials: 'same-origin', cache: 'no-store' });
+    if (!response.ok) return;
+    const result = await response.json();
+    applyState(result.state);
+    const remote = copyState(userState);
+    stateBaseline = remote;
+    userState = mergeOfflineState(remote, baseline, local);
+    stateApiAvailable = true;
+    stateErrorShown = false;
+    const ids = new Set([
+      ...Object.keys(userState.progress),
+      ...Object.keys(userState.bookmarks),
+      ...Object.keys(remote.progress),
+      ...Object.keys(remote.bookmarks)
+    ]);
+    ids.forEach(syncReaderKeys);
+    try { localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites)); } catch {}
+    scheduleStateSave();
+    draw();
+  } catch {
+    // Keep the device copy and retry on the next online or foreground event.
+  } finally {
+    stateReconnectInFlight = false;
+  }
 }
 
 async function checkAdmin() {
@@ -355,11 +437,17 @@ async function refresh() {
   }
   if (stateResult.status === 'rejected') {
     loadLocalState();
+    stateBaseline = copyState(userState);
     setMessage(message, 'La progression est conservée sur cet appareil. La synchronisation entre appareils sera active quand le service commun sera disponible.', true);
   } else if (items.length) {
     setMessage(message, '');
   }
   draw();
 }
+
+window.addEventListener('online', restoreStateSync);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) restoreStateSync();
+});
 
 refresh();
