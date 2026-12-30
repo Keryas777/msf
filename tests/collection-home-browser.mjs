@@ -51,11 +51,11 @@ try{
   const detail=owner.page.locator(".homeFreshnessDetail");
   assert.equal(await detail.count(),1,"authenticated administrator gets the detail control");
   assert.match(await owner.page.locator("#homeCollectionDetail").innerText(),/1 en attente/);
-  assert.equal(await detail.evaluate(element=>getComputedStyle(element).position),"static",
-    "opened details stay in normal document flow");
   const summary=owner.page.locator(".homeFreshnessDetail summary");
   await summary.tap();
   assert.equal(await detail.evaluate(element=>element.open),true,"first tap opens details");
+  assert.equal(await detail.evaluate(element=>getComputedStyle(element).position),"static",
+    "opened details stay in normal document flow");
   const geometry=await owner.page.evaluate(()=>{
     const summary=document.querySelector(".homeFreshnessDetail summary").getBoundingClientRect();
     const text=document.querySelector("#homeCollectionDetail").getBoundingClientRect();
