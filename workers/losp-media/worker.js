@@ -371,12 +371,17 @@ async function createUpload(request, env, email) {
     ? safeStreamPath(body.streamPath || filename)
     : kind === 'video' && ['m3u8', 'mpd'].includes(filename.toLowerCase().split('.').pop())
       ? safeStreamPath(body.streamPath || filename) : '';
+  const visibility = parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group';
   if (!kind || !filename || !title || !fileKind(filename, kind) ||
       (kind === 'stream-segment' && !streamPath) ||
       (kind === 'video' && ['m3u8', 'mpd'].includes(filename.toLowerCase().split('.').pop()) && !streamPath) ||
       !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES ||
       !validParent) {
     return json({ error: 'invalid-media-metadata' }, 400);
+  }
+  if (kind === 'video' && visibility === 'group' &&
+      !videoDeliveryReady({ filename, streamPath, contentType: contentType(filename, kind) })) {
+    return json({ error: 'video-not-prepared-for-publication' }, 409);
   }
   const usage = await storageUsage(env);
   const providerConfig = chooseStorageProvider(usage.providers, size);
@@ -413,7 +418,7 @@ async function createUpload(request, env, email) {
     chapters: kind === 'video' ? safeChapters(body.chapters) : [],
     streamPath,
     streamAssets: kind === 'video' ? [] : undefined,
-    visibility: parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group',
+    visibility,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
