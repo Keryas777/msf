@@ -32,3 +32,10 @@ CBR/CB7 are administrator-side inputs and are published as a single optimized CB
 ## Processing limits
 
 CBR/CB7 admin preview uses libarchive-wasm and the browser’s local storage for extracted pages. Existing archive safety limits apply: 192 MiB compressed, 32 MiB per extracted page, 512 MiB extracted total, and 2,500 pages for generated CBZ. The local CBZ writer is limited to classic ZIP (no ZIP64) and a 256 MiB output. EPUB is fetched temporarily in memory before opening and is not retained as a personal player library.
+
+
+## Licensed preview sample
+
+The private preview includes a one-page French excerpt from *Pepper&Carrot*, episode 16, under CC BY 4.0. Attribution: art, scenario, and Hereva universe by David Revoy; French translation by David Revoy; corrections by Rémi Rampin. The source project identifies its translation contributions as CC BY 4.0: https://github.com/Deevad/peppercarrot_ep16_translation
+
+For remote page-by-page delivery, the preview stores the supplied SVG page and its linked artwork together as one self-contained CBZ page. The artwork and French lettering are retained; only the image reference is embedded so the page works as a standalone archive entry. The catalog description and notices carry the attribution and license.
