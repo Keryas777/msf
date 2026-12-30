@@ -7,6 +7,7 @@ const MAX_MEDIA_STORAGE_BYTES = 3900000000;
 const MAX_UPLOAD_BYTES = MAX_MEDIA_STORAGE_BYTES;
 const MAX_PART_BYTES = 64 * 1024 * 1024;
 const MAX_PARTS = 10000;
+const MAX_COMIC_USER_STATE_BYTES = 512 * 1024;
 const decoder = new TextDecoder();
 
 function json(value, status = 200) {
@@ -56,7 +57,7 @@ function safeDate(value) {
 
 function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
-  const comics = ['cbz', 'zip'];
+  const comics = ['cbz', 'zip', 'pdf', 'epub'];
   const videos = ['mp4', 'm4v', 'webm'];
   const audio = ['m4a', 'mp3', 'wav'];
   const subtitles = ['vtt'];
@@ -108,6 +109,61 @@ async function readRecord(bucket, id) {
   if (!object) return null;
   try { return await object.json(); }
   catch { return null; }
+}
+
+async function comicUserStateKey(email) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase())));
+  const hash = Array.from(digest, value => value.toString(16).padStart(2, '0')).join('');
+  return 'user-state/comics/' + hash + '.json';
+}
+
+async function sanitizeComicUserState(bucket, value, isAdmin) {
+  const input = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const favorites = Array.isArray(input.favorites) ? input.favorites : [];
+  const progress = input.progress && typeof input.progress === 'object' && !Array.isArray(input.progress) ? input.progress : {};
+  const bookmarks = input.bookmarks && typeof input.bookmarks === 'object' && !Array.isArray(input.bookmarks) ? input.bookmarks : {};
+  const ids = [...new Set([
+    ...favorites,
+    ...Object.keys(progress),
+    ...Object.keys(bookmarks)
+  ].filter(validId))].slice(0, 500);
+  const accessible = new Set();
+  await Promise.all(ids.map(async id => {
+    const record = await readRecord(bucket, id);
+    if (record?.kind === 'comic' && await canViewMedia(bucket, record, isAdmin)) accessible.add(id);
+  }));
+  const clean = { version: 1, favorites: [], progress: {}, bookmarks: {} };
+  clean.favorites = [...new Set(favorites.filter(id => accessible.has(id)))].slice(0, 500);
+  for (const id of ids) {
+    if (!accessible.has(id)) continue;
+    const row = progress[id];
+    if (row && typeof row === 'object' && !Array.isArray(row)) {
+      const page = Number(row.page);
+      const pageCount = Number(row.pageCount);
+      if (Number.isSafeInteger(page) && page >= 0 && page <= 100000) {
+        clean.progress[id] = {
+          page,
+          pageCount: Number.isSafeInteger(pageCount) && pageCount > 0 && pageCount <= 100000 ? pageCount : 0,
+          cfi: safeText(row.cfi, 6000),
+          completed: Boolean(row.completed)
+        };
+      }
+    }
+    const rows = bookmarks[id];
+    if (Array.isArray(rows)) {
+      clean.bookmarks[id] = rows.slice(0, 100).flatMap(bookmark => {
+        if (!bookmark || typeof bookmark !== 'object' || Array.isArray(bookmark)) return [];
+        const page = Number(bookmark.page);
+        if (!Number.isSafeInteger(page) || page < 0 || page > 100000) return [];
+        return [{
+          page,
+          cfi: safeText(bookmark.cfi, 6000),
+          title: safeText(bookmark.title, 120)
+        }];
+      });
+    }
+  }
+  return clean;
 }
 
 async function storageUsage(env) {
@@ -605,6 +661,30 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       }
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
+      }
+      if (url.pathname === '/api/comics/me/state' && (request.method === 'GET' || request.method === 'PUT')) {
+        const key = await comicUserStateKey(email);
+        if (request.method === 'GET') {
+          const object = await env.MEDIA_BUCKET.get(key);
+          if (!object) return json({ state: { version: 1, favorites: [], progress: {}, bookmarks: {} } });
+          try {
+            const saved = await object.json();
+            return json({ state: await sanitizeComicUserState(env.MEDIA_BUCKET, saved, isAdmin) });
+          } catch {
+            return json({ state: { version: 1, favorites: [], progress: {}, bookmarks: {} } });
+          }
+        }
+        let body;
+        try { body = await readJson(request, MAX_COMIC_USER_STATE_BYTES); }
+        catch (error) { return json({ error: error.message || 'invalid-state' }, error.status || 400); }
+        if (!body || !body.state || typeof body.state !== 'object' || Array.isArray(body.state)) {
+          return json({ error: 'invalid-comic-state' }, 400);
+        }
+        const state = await sanitizeComicUserState(env.MEDIA_BUCKET, body.state, isAdmin);
+        await env.MEDIA_BUCKET.put(key, JSON.stringify(state), {
+          httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
+        });
+        return json({ state });
       }
       if (request.method === 'GET' && url.pathname === '/api/admin/storage') {
         if (!isAdmin) return json({ error: 'admin-required' }, 403);
