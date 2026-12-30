@@ -241,6 +241,7 @@ function serializeReaderData(id) {
 }
 
 function scheduleStateSave() {
+  try { localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites)); } catch {}
   if (!stateApiAvailable) return;
   clearTimeout(stateTimer);
   stateTimer = setTimeout(() => {
