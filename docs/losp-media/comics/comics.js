@@ -361,7 +361,7 @@ function applyState(state) {
     progress: state.progress && typeof state.progress === 'object' ? state.progress : {},
     bookmarks: state.bookmarks && typeof state.bookmarks === 'object' ? state.bookmarks : {}
   };
-  Object.keys(userState.progress).forEach(id => syncReaderKeys(id));
+  new Set([...Object.keys(userState.progress), ...Object.keys(userState.bookmarks)]).forEach(id => syncReaderKeys(id));
   try { localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites)); } catch {}
 }
 
