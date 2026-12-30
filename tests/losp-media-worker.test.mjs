@@ -401,15 +401,26 @@ test('fails closed when a provider in a shared free quota group is disconnected'
   assert.equal(denied.status, 507);
 });
 
-test('rejects media formats that the current readers cannot open', async () => {
+test('accepts administrator video sources for preprocessing', async () => {
+  const { call } = harness();
+  for (const filename of ['guide.mp4', 'guide.mov', 'guide.mkv', 'guide.avi', 'guide.mts', 'guide.webm']) {
+    const response = await call('/api/admin/uploads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'video', filename, title: 'Source test', size: 12 })
+    });
+    assert.equal(response.status, 201, filename);
+  }
+});
+
+test('rejects media formats outside the supported source and playback set', async () => {
   const { call } = harness();
   for (const [kind, filename] of [
     ['comic', 'issue.cbr'],
     ['comic', 'issue.pdf'],
     ['comic', 'issue.epub'],
-    ['video', 'guide.mkv'],
-    ['video', 'guide.mov'],
-    ['audio', 'guide.aac']
+    ['video', 'guide.m4a'],
+    ['audio', 'guide.flac']
   ]) {
     const response = await call('/api/admin/uploads', {
       method: 'POST',
