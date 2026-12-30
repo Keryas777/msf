@@ -232,44 +232,37 @@ function findLanguageTrack(rows,descriptor){
   rows.find(row=>language&&normalizeLanguage(row.language)===language)||null;
 }
 
- if(detailStreamCache.has(item.id))return detailStreamCache.get(item.id);
- const task=(async()=>{
-  if(!['hls','dash'].includes(item.streamingFormat))return{qualities:[],audio:[]};
-  const response=await fetch(mediaUrl(item.id),{credentials:'same-origin',cache:'no-store'});
-  if(!response.ok)throw new Error('Manifest indisponible');
-  const source=await response.text(),qualities=new Set(),audio=new Set();
-  if(item.streamingFormat==='hls'){
-   for(const line of source.split(/\r?\n/)){
-    if(line.startsWith('#EXT-X-STREAM-INF:')){
-     const attributes=parseManifestAttributes(line),resolution=String(attributes.RESOLUTION||'').match(/\d+x(\d+)/i);
-     if(resolution)qualities.add(resolution[1]+'p');
-     else if(Number(attributes.BANDWIDTH))qualities.add((Number(attributes.BANDWIDTH)/1000000).toFixed(1)+' Mb/s');
-    }else if(line.startsWith('#EXT-X-MEDIA:TYPE=AUDIO')){
-     const attributes=parseManifestAttributes(line),label=attributes.NAME||'',language=attributes.LANGUAGE||'';
-     if(label||language)audio.add(textLabel(language,label));
-    }
-   }
-  }else{
-   const documentXml=new DOMParser().parseFromString(source,'application/xml');
-   for(const node of documentXml.querySelectorAll('Representation')){
-    const height=Number(node.getAttribute('height')||0);if(height)qualities.add(height+'p');
-   }
-   for(const node of documentXml.querySelectorAll('AdaptationSet')){
-    const mime=(node.getAttribute('mimeType')||node.getAttribute('contentType')||'').toLowerCase();
-    if(mime.includes('audio')){const language=node.getAttribute('lang')||node.getAttribute('label')||'';if(language)audio.add(textLabel(language))}
-   }
-  }
-  return{qualities:[...qualities].sort((a,b)=>parseInt(b,10)-parseInt(a,10)),audio:[...audio]};
- })().catch(()=>({qualities:[],audio:[]}));
- detailStreamCache.set(item.id,task);return task;
-}
 function updateDetailFavorite(){
  if(!detailItem)return;const button=document.querySelector('#detail-favorite'),favorite=isFavorite(detailItem.id);
  button.textContent=(favorite?'★ Retirer des favoris':'☆ Ajouter aux favoris');button.setAttribute('aria-pressed',String(favorite));
 }
+function detailOptionDescriptor(option,kind,item){
+ const value=option.value;
+ if(kind==='audio'&&value.startsWith('sidecar:'))return(item.audioTracks||[]).find(track=>'sidecar:'+track.id===value)||null;
+ if(kind==='subtitle'&&value.startsWith('native:'))return(item.subtitles||[]).find(track=>'native:'+track.id===value)||null;
+ const decoded=decodeTrackChoice(value);
+ if(decoded)return decoded.track;
+ return null;
+}
+function savedDetailChoice(control,item,kind){
+ const fallback=kind==='audio'?'default':'',exact=localGet(mediaTrackKey(item.id,kind));
+ if((exact==='default'&&kind==='audio')||(exact==='off'&&kind==='subtitle'))return fallback;
+ if(exact&&[...control.options].some(option=>option.value===exact))return exact;
+ const decoded=decodeTrackChoice(exact),preferred=decoded?.track||null;
+ const globalLanguage=localGet(kind==='audio'?'losp-media:preferred-audio':'losp-media:preferred-subtitle');
+ const targetLanguage=normalizeLanguage(preferred?.language||globalLanguage);
+ const targetLabel=String(preferred?.label||'').trim().toLowerCase();
+ if(targetLanguage||targetLabel){
+  const options=[...control.options].map(option=>({option,track:detailOptionDescriptor(option,kind,item)})).filter(row=>row.track);
+  const exactLabel=targetLabel&&options.find(row=>String(row.track.label||'').trim().toLowerCase()===targetLabel&&normalizeLanguage(row.track.language)===targetLanguage);
+  const language=targetLanguage&&options.find(row=>normalizeLanguage(row.track.language)===targetLanguage);
+  const label=targetLabel&&options.find(row=>String(row.track.label||'').trim().toLowerCase()===targetLabel);
+  return(exactLabel||language||label)?.option.value||fallback;
+ }
+ return fallback;
+}
 function fillDetailTrackSelects(item,manifestTracks={audio:[],subtitles:[]}){
  const audioControl=document.querySelector('#detail-audio-select'),subtitleControl=document.querySelector('#detail-subtitle-select');
- const previousAudio=audioControl.value,previousSubtitle=subtitleControl.value;
  const originalLabel='Audio d’origine'+(item.language&&item.language!=='und'?' · '+textLabel(item.language):'');
  const audioOptions=[makeOption('default',originalLabel)],audioSeen=new Set(['default']);
  (item.audioTracks||[]).forEach(track=>{
@@ -291,18 +284,8 @@ function fillDetailTrackSelects(item,manifestTracks={audio:[],subtitles:[]}){
   subtitleOptions.push(makeOption(value,textLabel(track.language,track.label)));
  });
  subtitleControl.replaceChildren(...subtitleOptions);
- if(previousAudio&&[...audioControl.options].some(option=>option.value===previousAudio))audioControl.value=previousAudio;
- else{
-  const preference=localGet('losp-media:preferred-audio'),match=preference&&[...audioControl.options].find(option=>option.textContent.toLowerCase().startsWith(preference.toLowerCase()));
-  if(match)audioControl.value=match.value;
-  else audioControl.value='default';
- }
- if(previousSubtitle&&[...subtitleControl.options].some(option=>option.value===previousSubtitle))subtitleControl.value=previousSubtitle;
- else{
-  const preference=localGet('losp-media:preferred-subtitle'),match=preference&&[...subtitleControl.options].find(option=>option.textContent.toLowerCase().startsWith(preference.toLowerCase()));
-  if(match)subtitleControl.value=match.value;
-  else subtitleControl.value='';
- }
+ audioControl.value=savedDetailChoice(audioControl,item,'audio');
+ subtitleControl.value=savedDetailChoice(subtitleControl,item,'subtitle');
 }
 function resumableProgress(item){
  const progress=saved(item.id),duration=Number(item.duration)||0;
