@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091522">
+  <title>Administration Infographies · LoSP Media</title>
+  <link rel="stylesheet" href="../media.css">
+  <link rel="stylesheet" href="./infographics-admin.css">
+  <script type="module" src="./infographics-admin.js"></script>
+</head>
+<body class="app-admin">
+<header class="topbar"><a class="brand" href="../"><img class="brand-logo" src="../assets/losp-logo.png" alt=""><span>LoSP <b>MEDIA</b></span></a><nav aria-label="Administration"><a href="./">Médias</a><a class="active" href="./infographics.html">Infographies</a><a href="./portal.html">Portail</a></nav><a class="admin-link" href="../infographics/">Bibliothèque</a></header>
+<main class="page admin-page">
+  <section class="admin-title"><div><p class="eyebrow">LOSP MEDIA · ADMINISTRATION</p><h1>Bibliothèque d’infographies</h1><p>Importez un guide, complétez ses références, puis publiez-le au groupement. Les brouillons et archives restent privés.</p></div><span class="admin-pill">ACCÈS ADMIN</span></section>
+  <p class="notice" id="message" role="status" hidden></p>
+  <div class="admin-layout">
+    <section class="panel">
+      <h2>Publier un guide</h2>
+      <form id="upload-form">
+        <label class="upload-drop">Choisir une image ou un PDF<input id="file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required></label>
+        <div class="field"><label for="title">Titre</label><input id="title" maxlength="160" required></div>
+        <div class="field"><label for="description">Description</label><textarea id="description" maxlength="2000"></textarea></div>
+        <div class="field"><label for="authors">Auteur(s)</label><input id="authors" maxlength="800" placeholder="Noms séparés par des virgules"></div>
+        <div class="field-row"><div class="field"><label for="mode">Mode de jeu</label><input id="mode" maxlength="80" placeholder="Raid, Guerre…"></div><div class="field"><label for="event">Événement</label><input id="event" maxlength="120"></div></div>
+        <div class="field-row"><div class="field"><label for="difficulty">Difficulté</label><input id="difficulty" maxlength="80"></div><div class="field"><label for="week">Semaine</label><input id="week" maxlength="32"></div></div>
+        <div class="field-row"><div class="field"><label for="season">Saison</label><input id="season" maxlength="80"></div><div class="field"><label for="version">Version</label><input id="version" maxlength="32" value="1"></div></div>
+        <div class="field"><label for="collection">Collection</label><input id="collection" maxlength="120"></div>
+        <div class="field"><label for="related-video">Tutoriel vidéo associé</label><select id="related-video"><option value="">Aucun</option></select></div>
+        <div class="field"><label for="supersedes">Remplace une version existante</label><select id="supersedes"><option value="">Nouvelle fiche</option></select><p class="field-hint">L’ancienne fiche sera archivée automatiquement après l’import de la nouvelle.</p></div>
+        <div class="field"><label for="visibility">Accès initial</label><select id="visibility"><option value="admins">Brouillon privé aux administrateurs</option><option value="group">Membres du groupement</option></select></div>
+        <button class="primary-button" id="submit" type="submit">Importer le guide</button>
+        <div class="upload-progress" id="upload-status" hidden><span id="upload-text"></span><div class="progress-track"><i id="progress"></i></div></div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Ajouter une miniature</h2>
+      <form id="thumbnail-form">
+        <div class="field"><label for="thumbnail-parent">Infographie</label><select id="thumbnail-parent" required><option value="">Choisir un guide</option></select></div>
+        <label class="upload-drop">Choisir une image JPG, PNG ou WebP<input id="thumbnail-file" type="file" accept=".jpg,.jpeg,.png,.webp" required></label>
+        <p class="field-hint">Les images peuvent aussi servir directement de couverture. Pour un PDF, une miniature dédiée améliore l’affichage dans la bibliothèque.</p>
+        <button class="primary-button" id="thumbnail-submit" type="submit">Ajouter la miniature</button>
+        <div class="upload-progress" id="thumbnail-status" hidden><span id="thumbnail-text"></span><div class="progress-track"><i id="thumbnail-progress"></i></div></div>
+      </form>
+    </section>
+    <section class="panel admin-catalog-panel">
+      <div class="admin-panel-head"><h2>Guides et versions</h2><button class="secondary-button" id="refresh" type="button">Actualiser</button></div>
+      <div class="admin-list" id="admin-list"><div class="empty-state"><strong>Chargement…</strong></div></div>
+    </section>
+  </div>
+</main>
+<dialog class="dialog editor-dialog" id="edit-dialog">
+  <div class="reader-head"><h2>Modifier l’infographie</h2><button class="icon-button" id="editor-close" type="button" aria-label="Fermer">×</button></div>
+  <form class="editor-form" id="edit-form">
+    <div class="field"><label for="edit-title">Titre</label><input id="edit-title" maxlength="160" required></div>
+    <div class="field"><label for="edit-description">Description</label><textarea id="edit-description" maxlength="2000"></textarea></div>
+    <div class="field"><label for="edit-authors">Auteur(s)</label><input id="edit-authors"></div>
+    <div class="field-row"><div class="field"><label for="edit-mode">Mode de jeu</label><input id="edit-mode"></div><div class="field"><label for="edit-event">Événement</label><input id="edit-event"></div></div>
+    <div class="field-row"><div class="field"><label for="edit-difficulty">Difficulté</label><input id="edit-difficulty"></div><div class="field"><label for="edit-week">Semaine</label><input id="edit-week"></div></div>
+    <div class="field-row"><div class="field"><label for="edit-season">Saison</label><input id="edit-season"></div><div class="field"><label for="edit-version">Version</label><input id="edit-version"></div></div>
+    <div class="field"><label for="edit-collection">Collection</label><input id="edit-collection"></div>
+    <div class="field"><label for="edit-related-video">Tutoriel vidéo associé</label><select id="edit-related-video"><option value="">Aucun</option></select></div>
+    <div class="field-row"><div class="field"><label for="edit-visibility">Accès</label><select id="edit-visibility"><option value="admins">Administrateurs uniquement</option><option value="group">Membres du groupement</option></select></div><label class="config-check"><input id="edit-archived" type="checkbox"> Archiver ce guide</label></div>
+    <div class="editor-actions"><button class="primary-button" type="submit">Enregistrer</button><button class="secondary-button" id="editor-cancel" type="button">Annuler</button></div>
+  </form>
+</dialog>
+<footer class="footer"><span>LOSP MEDIA · INFOGRAPHIES ADMIN</span><a href="../">Retour au pôle ↗</a></footer>
+</body>
+</html>

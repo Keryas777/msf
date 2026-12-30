@@ -160,6 +160,20 @@ function harness({ identity = owner } = {}) {
   return { bucket, call };
 }
 
+function sharedHarness() {
+  const bucket = new FakeBucket();
+  const env = { MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner + ',', ASSETS: { fetch: async () => new Response('app') } };
+  const createCall = identity => {
+    const worker = createMediaWorker({ verifyIdentity: async () => identity });
+    return (path, init = {}) => worker.fetch(new Request('https://media.example' + path, init), env);
+  };
+  return {
+    bucket,
+    admin: { call: createCall(owner) },
+    member: { call: createCall(viewer) }
+  };
+}
+
 test('requests without a verified Cloudflare Access identity are rejected', async () => {
   const bucket = new FakeBucket();
   const worker = createMediaWorker({ verifyIdentity: async () => null });
@@ -570,4 +584,90 @@ test('admin-only media is hidden from viewers and metadata can be edited by an o
   });
   assert.equal(updated.status, 200);
   assert.equal((await updated.json()).item.title, 'Updated');
+});
+
+
+test('portal tile settings are editable only by an administrator and visibility is enforced by the Worker', async () => {
+  const { admin, member } = sharedHarness();
+  const defaults = await member.call('/api/portal/config');
+  const defaultTiles = (await defaults.json()).tiles;
+  assert.equal(defaultTiles.length, 4);
+  assert.equal(defaultTiles.find(tile => tile.id === 'studio').title, 'Studio');
+
+  const denied = await member.call('/api/admin/portal/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tiles: [] })
+  });
+  assert.equal(denied.status, 403);
+
+  const saved = await admin.call('/api/admin/portal/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tiles: [
+      { id: 'comics', title: 'Archives graphiques', description: 'Accès réservé.', image: './assets/tile-comics.svg', href: '//external.example/path', order: 4, enabled: true, visibilityCondition: 'admins' }
+    ] })
+  });
+  assert.equal(saved.status, 200);
+  const visible = await member.call('/api/portal/config');
+  const tiles = (await visible.json()).tiles;
+  assert.equal(tiles.some(tile => tile.id === 'comics'), false);
+  assert.equal(tiles.find(tile => tile.id === 'infographics').href, './infographics/');
+  const adminConfig = await admin.call('/api/portal/config');
+  const adminTiles = (await adminConfig.json()).tiles;
+  assert.equal(adminTiles.find(tile => tile.id === 'comics').href, './comics/');
+});
+
+test('infographics upload, metadata, favorites, and archived access use the shared protected catalog', async () => {
+  const { admin, member } = sharedHarness();
+  const created = await admin.call('/api/admin/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'infographic', filename: 'raid-guide.png', title: 'Guide de raid',
+      description: 'Positionnement de l’équipe.', mode: 'Raid', event: 'Nexus',
+      difficulty: 'Difficulté 2', week: '3', season: '2026', version: '1',
+      authors: ['LoSP'], visibility: 'group', size: 6
+    })
+  });
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+  const part = await admin.call('/api/admin/uploads/' + id + '/parts/1', {
+    method: 'PUT', headers: { 'Content-Length': '6' }, body: 'abcdef'
+  });
+  assert.equal(part.status, 200);
+  const { etag } = await part.json();
+  const completed = await admin.call('/api/admin/uploads/' + id + '/complete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parts: [{ partNumber: 1, etag }] })
+  });
+  assert.equal(completed.status, 201);
+
+  const catalog = await member.call('/api/catalog?kind=infographic');
+  const item = (await catalog.json()).items.find(row => row.id === id);
+  const centralCatalog = await member.call('/api/catalog');
+  assert.ok((await centralCatalog.json()).items.some(row => row.id === id));
+  assert.equal(item.mode, 'Raid');
+  assert.equal(item.event, 'Nexus');
+  assert.equal(item.version, '1');
+  assert.equal(Object.hasOwn(item, 'storageProvider'), false);
+
+  const saved = await member.call('/api/infographics/me/state', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ state: { favorites: [id] } })
+  });
+  assert.deepEqual((await saved.json()).state.favorites, [id]);
+
+  const archived = await admin.call('/api/admin/media/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ archived: true })
+  });
+  assert.equal(archived.status, 200);
+  const hidden = await member.call('/api/media/' + id);
+  assert.equal(hidden.status, 404);
+  const publicCatalog = await member.call('/api/catalog?kind=infographic');
+  assert.equal((await publicCatalog.json()).items.some(row => row.id === id), false);
 });

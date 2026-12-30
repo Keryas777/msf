@@ -44,10 +44,7 @@ const DEFAULT_PORTAL_TILES = [
 
 function safePortalHref(value) {
   const href = safeText(value, 400);
-  if (/^(\.\/|\.\.\/|\/)[A-Za-z0-9._~!function safeText(value, maxLength) {
-  return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
-}
-'()*+,;=:@%/?#-]*$/.test(href)) return href;
+  if (/^(?:\.\/|\.\.\/|\/(?!\/))[^\s"'<>\\]*$/.test(href)) return href;
   try {
     const url = new URL(href);
     if (url.protocol === 'https:' && url.hostname.endsWith('.workers.dev')) return url.toString();
@@ -57,6 +54,7 @@ function safePortalHref(value) {
 
 function safePortalImage(value, fallback) {
   const image = safeText(value, 240);
+  if (/^\/api\/media\/[a-f0-9-]{36}$/i.test(image)) return image;
   return /^\.\/assets\/[A-Za-z0-9._/-]+$/.test(image) && !image.split('/').includes('..') ? image : fallback;
 }
 
@@ -410,7 +408,7 @@ async function listCatalog(bucket, url, isAdmin) {
     if (!object) return null;
     try { return await object.json(); } catch { return null; }
   }));
-  const items = records.filter(record => record && canView(record, isAdmin) && (isAdmin || !record.archived) && (kind ? record.kind === kind : record.kind === 'comic' || record.kind === 'video'))
+  const items = records.filter(record => record && canView(record, isAdmin) && (isAdmin || !record.archived) && (kind ? record.kind === kind : ['comic', 'video', 'infographic'].includes(record.kind)))
     .map(publicRecord);
   return json({ items, cursor: page.truncated ? page.cursor : null, truncated: page.truncated });
 }
