@@ -6,7 +6,7 @@ Dernière mise à jour : 30 décembre 2026
 
 - PR dédiée : https://github.com/Keryas777/msf/pull/807
 - Branche : `work/losp-comics-v1-20261230`
-- Head source/documentation vérifié : `7862d6df65afc2ff80e271e7c2fe3a7a93486eff`
+- Dernier head de code et tests vérifié avant cette actualisation : `a436785e5463f3db24738c231eb054225a538cf2`
 - Base Media (#806) : `5bba7af038e30a26480e3d6957a3331cec28ab24`
 - Les fichiers applicatifs et la documentation propres à Comics restent dans `docs/losp-media/comics/`; le test de régression du lecteur est dans `tests/losp-media-comics-reader.test.mjs`. Aucun fichier de LoSP Video n’est modifié.
 
@@ -31,13 +31,14 @@ Dernière mise à jour : 30 décembre 2026
 - `df03bf6` — conserve les pages source lorsqu’un réencodage est plus lourd.
 - `efc6ee2` — affiche les tailles réelles source/sortie après l’import.
 - `3b75d5c` et `7862d6d` — compare WebP/JPEG et documente le garde-fou de taille.
+- `a436785` — ajoute le contrôle du changement de mode de lecture et des anciens observateurs.
 
 ## Vérifications
 
-- « LoSP Media checks » run 323 a réussi sur `7862d6df65afc2ff80e271e7c2fe3a7a93486eff`: les 22 tests Node passent, y compris les quatre cas cache/chargement du lecteur, et les vérifications syntaxiques/configuration passent.
-- « Guest LoSP access checks » run 1087 a réussi sur le même head.
-- Le run 383 « Validate unified season history PR » échoue séparément sur quatre tests de `tests/season-history.test.mjs` (`Invalid or duplicate season rank`). Aucun fichier de cette zone n’est modifié par Comics; le contrôle avait déjà été signalé comme anomalie hors périmètre.
-- Le premier run du test lecteur avait révélé un objet URL manquant dans le harnais; le harnais a été corrigé puis le run 323 a passé les quatre scénarios.
+- « LoSP Media checks » run 326 a réussi sur `a436785e5463f3db24738c231eb054225a538cf2`: 23 tests Node passent, dont les cinq scénarios Reader cache/coalescence, navigation rapide, PDF, chargement continu obsolète et basculement de mode. Les vérifications syntaxiques/configuration passent aussi.
+- « Guest LoSP access checks » run 1090 a réussi sur le même head.
+- Le run 386 « Validate unified season history PR » échoue séparément sur quatre tests de `tests/season-history.test.mjs` (`Invalid or duplicate season rank`). Aucun fichier de cette zone n’est modifié par Comics; le contrôle avait déjà été signalé comme anomalie hors périmètre.
+- Le premier run du test lecteur avait révélé un objet URL manquant dans le harnais; le harnais a été corrigé, puis le run 326 a passé les cinq scénarios.
 - Les tests sur appareils physiques iPhone/iPad restent à effectuer.
 
 ## Prévisualisation et prochaine reprise
