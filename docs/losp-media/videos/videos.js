@@ -20,7 +20,7 @@ const timeCurrent=document.querySelector('#time-current');
 const timeDuration=document.querySelector('#time-duration');
 const stage=document.querySelector('#video-stage');
 let items=[],active=null,shakaPlayer=null,nativeTracks=[],adaptiveAudio=[],adaptiveText=[],variants=[],resumeRestoreHandler=null;
-let lastSaved=0,profileState={version:1,favorites:[],history:[],progress:{}},profileStateLoaded=false,syncTimer=0,syncChain=Promise.resolve();
+let lastSaved=0,profileState={version:1,favorites:[],history:[],progress:{}},profileStateLoaded=false,syncTimer=0,syncChain=Promise.resolve(),profileDirty={favorites:false,history:false,progress:false};
 
 const key=id=>'losp-media:video:'+id;
 const profileCacheKey='losp-media:video-state-cache';
@@ -35,14 +35,16 @@ function normalizeProfileState(value){
  if(row.progress&&typeof row.progress==='object'&&!Array.isArray(row.progress)){
   for(const [id,item]of Object.entries(row.progress).slice(0,200)){
    const seconds=Number(item&&typeof item==='object'?item.seconds:item),updatedAt=Number(item&&typeof item==='object'?item.updatedAt:0);
-   if(validMediaId(id)&&Number.isFinite(seconds)&&seconds>=0&&seconds<=86400)progress[id]={seconds,updatedAt:Number.isFinite(updatedAt)&&updatedAt>0?updatedAt:0};
+   if(validMediaId(id)&&Number.isFinite(seconds)&&seconds>=0&&seconds<=86400)progress[id]={seconds:Math.floor(seconds),updatedAt:Number.isFinite(updatedAt)&&updatedAt>0?Math.floor(updatedAt):0};
   }
  }
  return{version:1,favorites:ids(row.favorites),history:ids(row.history).slice(0,100),progress};
 }
 function readLocalProfileState(){
  let cached={};try{cached=JSON.parse(localGet(profileCacheKey)||'{}')}catch{}
- const state=normalizeProfileState(cached);
+ const envelope=cached&&typeof cached==='object'?cached:{};
+ profileDirty=Object.assign({favorites:false,history:false,progress:false},envelope.dirty||{});
+ const state=normalizeProfileState(envelope.state||envelope);
  try{const old=JSON.parse(localGet(favoritesKey)||'[]');if(Array.isArray(old))state.favorites=[...new Set([...old.filter(validMediaId),...state.favorites])].slice(0,200)}catch{}
  try{const old=JSON.parse(localGet(historyKey)||'[]');if(Array.isArray(old))state.history=[...new Set([...old.filter(validMediaId),...state.history])].slice(0,100)}catch{}
  try{
@@ -55,14 +57,14 @@ function readLocalProfileState(){
  }catch{}
  return state;
 }
-function mergeProfileState(local,remote){
- const progress=Object.assign({},local.progress);
- for(const [id,item]of Object.entries(remote.progress||{})){
+function mergeProfileState(local,remote,dirty=profileDirty){
+ const progress=Object.assign({},remote.progress||{});
+ for(const [id,item]of Object.entries(local.progress||{})){
   if(!progress[id]||Number(item.updatedAt||0)>=Number(progress[id].updatedAt||0))progress[id]=item;
  }
  return normalizeProfileState({
-  favorites:[...new Set([...local.favorites,...remote.favorites])],
-  history:[...new Set([...local.history,...remote.history])],
+  favorites:dirty.favorites?local.favorites:remote.favorites,
+  history:dirty.history?[...new Set([...local.history,...remote.history])]:remote.history,
   progress
  });
 }
@@ -70,7 +72,7 @@ function applyProfileState(value){
  profileState=normalizeProfileState(value);
  localSet(favoritesKey,JSON.stringify(profileState.favorites));
  localSet(historyKey,JSON.stringify(profileState.history));
- localSet(profileCacheKey,JSON.stringify(profileState));
+ localSet(profileCacheKey,JSON.stringify({state:profileState,dirty:profileDirty}));
  for(const [id,item]of Object.entries(profileState.progress))localSet(key(id),String(item.seconds));
 }
 function saved(id){const entry=profileState.progress[id];return Number(entry?entry.seconds:localGet(key(id))||0)||0}
@@ -84,26 +86,33 @@ function scheduleProfileSync(){
   syncChain=syncChain.catch(()=>{}).then(async()=>{
    const response=await fetch('/api/user/video-state',{method:'PUT',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body});
    if(!response.ok)throw new Error('Synchronisation indisponible');
-   return response.json();
+   const savedState=normalizeProfileState(await response.json());
+   if(JSON.stringify(profileState)===body){
+    profileDirty={favorites:false,history:false,progress:false};applyProfileState(savedState);
+   }
+   return savedState;
   }).catch(()=>{});
  },700);
 }
 async function loadProfileState(){
- const local=readLocalProfileState();let remote=normalizeProfileState({});
+ const local=readLocalProfileState();let remote=null;
  try{
   const response=await fetch('/api/user/video-state',{credentials:'same-origin',cache:'no-store'});
   if(response.ok)remote=normalizeProfileState(await response.json());
  }catch{}
- applyProfileState(mergeProfileState(local,remote));
+ applyProfileState(remote?mergeProfileState(local,remote):local);
  profileStateLoaded=true;
- if(JSON.stringify(profileState)!==JSON.stringify(remote))scheduleProfileSync();
+ if(remote&&(
+  profileDirty.favorites||profileDirty.history||profileDirty.progress||
+  JSON.stringify(profileState)!==JSON.stringify(remote)
+ ))scheduleProfileSync();
 }
 function toggleFavorite(id){
  const values=new Set(favoriteIds());if(values.has(id))values.delete(id);else values.add(id);
- applyProfileState(Object.assign({},profileState,{favorites:[...values]}));scheduleProfileSync();
+ profileDirty.favorites=true;applyProfileState(Object.assign({},profileState,{favorites:[...values]}));scheduleProfileSync();
 }
 function markHistory(id){
- applyProfileState(Object.assign({},profileState,{history:[id,...profileState.history.filter(value=>value!==id)].slice(0,100)}));
+ profileDirty.history=true;applyProfileState(Object.assign({},profileState,{history:[id,...profileState.history.filter(value=>value!==id)].slice(0,100)}));
  scheduleProfileSync();
 }
 function formatDuration(seconds){const total=Math.floor(Number(seconds)||0);if(total<=0)return'';const hours=Math.floor(total/3600),minutes=Math.floor(total/60)%60,rest=total%60;return hours?hours+':'+String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0'):Math.floor(total/60)+':'+String(rest).padStart(2,'0')}
@@ -151,7 +160,7 @@ function draw(){
  library.innerHTML=rows.map(cardMarkup).join('');
  bindCards(library,rows);
 }
-function saveProgress(){if(!active||!Number.isFinite(video.currentTime))return;profileState.progress[active.id]={seconds:video.currentTime,updatedAt:Date.now()};localSet(key(active.id),String(video.currentTime));applyProfileState(profileState);lastSaved=video.currentTime;scheduleProfileSync()}
+function saveProgress(){if(!active||!Number.isFinite(video.currentTime))return;profileDirty.progress=true;profileState.progress[active.id]={seconds:Math.floor(video.currentTime),updatedAt:Date.now()};localSet(key(active.id),String(Math.floor(video.currentTime)));applyProfileState(profileState);lastSaved=video.currentTime;scheduleProfileSync()}
 function clearNativeTracks(){nativeTracks.forEach(row=>{try{row.node.remove()}catch{}});nativeTracks=[]}
 function stopSidecarAudio(){audio.pause();audio.removeAttribute('src');audio.load();video.muted=false;const note=document.querySelector('#audio-note');note.hidden=true;note.textContent=''}
 async function destroyAdaptive(){if(shakaPlayer){const old=shakaPlayer;shakaPlayer=null;try{await old.destroy()}catch{}}}
@@ -264,12 +273,12 @@ async function play(item){
 }
 video.addEventListener('play',()=>{updatePlayButton();if(audio.src)audio.play().catch(()=>{})});
 video.addEventListener('pause',()=>{updatePlayButton();audio.pause();saveProgress()});
-video.addEventListener('ended',()=>{pauseAll();const id=active?.id||'';localRemove(key(id));if(id)delete profileState.progress[id];applyProfileState(profileState);scheduleProfileSync();lastSaved=0;draw()});
+video.addEventListener('ended',()=>{pauseAll();const id=active?.id||'';localRemove(key(id));if(id){delete profileState.progress[id];profileDirty.progress=true}applyProfileState(profileState);scheduleProfileSync();lastSaved=0;draw()});
 video.addEventListener('timeupdate',syncTimeline);video.addEventListener('durationchange',syncTimeline);video.addEventListener('seeked',()=>{syncTimeline();saveProgress()});video.addEventListener('volumechange',()=>{if(audio.src)audio.volume=video.volume});
 document.querySelector('#close-player').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{pauseAll();saveProgress();clearTracks();if(resumeRestoreHandler)video.removeEventListener('loadedmetadata',resumeRestoreHandler);resumeRestoreHandler=null;video.removeAttribute('src');video.load();destroyAdaptive();active=null;draw()});
 dialog.addEventListener('keydown',event=>{if(event.target.matches('input,select,textarea,button,summary'))return;if(event.code==='Space'){event.preventDefault();video.paused?video.play().catch(()=>{}):pauseAll()}else if(event.key==='ArrowRight'){video.currentTime=Math.min(video.duration||Infinity,video.currentTime+5)}else if(event.key==='ArrowLeft'){video.currentTime=Math.max(0,video.currentTime-5)}});
-search.oninput=draw;sort.onchange=draw;filter.onchange=draw;
+search.oninput=draw;sort.onchange=draw;filter.onchange=draw;window.addEventListener('online',scheduleProfileSync);
 
 loadCatalog('video').then(async rows=>{
  items=rows;
