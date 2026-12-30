@@ -112,10 +112,27 @@
             <option value="neon">Énergie lumineuse</option><option value="steel">Armure</option><option value="comic">Comics</option>
           </select>
           <div class="custom-art">
-            <div class="custom-art-heading"><strong>Illustrations personnelles</strong><small>Facultatives · compressées et conservées sur cet appareil</small></div>
+            <div class="custom-art-heading"><strong>Bibliothèque visuelle</strong><small>Catalogue live à rechercher et prévisualiser · imports locaux au projet</small></div>
             <div class="art-import-row"><span>Fond</span><input id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseBackgroundImageButton">Importer</button><button type="button" id="clearBackgroundImageButton" class="art-clear" aria-label="Retirer le fond importé" hidden>×</button></div>
             <div class="art-import-row"><span>Bannière</span><input id="bannerImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseBannerImageButton">Importer</button><button type="button" id="clearBannerImageButton" class="art-clear" aria-label="Retirer la bannière importée" hidden>×</button></div>
-            <a class="external-art-catalog" href="https://msf-datamines.magneticzero.dev/keyart" target="_blank" rel="noopener noreferrer">Parcourir le catalogue externe MagneticZero ↗</a>
+            <div class="art-import-row"><span>Élément</span><input id="artElementImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseArtElementButton">Ajouter · 0/2</button><span class="art-empty-cell"></span></div>
+            <div id="artElementEditor" class="art-element-editor"></div>
+            <form id="magneticCatalogSearch" class="magnetic-catalog-search">
+              <label for="magneticCatalogQuery">Catalogue MagneticZero</label>
+              <div><input id="magneticCatalogQuery" type="search" maxlength="80" placeholder="Personnage, équipe, événement, nom de fichier…"><button type="submit">Rechercher ↗</button></div>
+            </form>
+            <div class="magnetic-catalog-links" aria-label="Catégories MagneticZero">
+              <a href="https://msf-datamines.magneticzero.dev/keyart" target="_blank" rel="noopener noreferrer">Récents</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=battlepass%7C%5Egbp" target="_blank" rel="noopener noreferrer">Battle pass</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=motd" target="_blank" rel="noopener noreferrer">Accueil / MOTD</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=inbox" target="_blank" rel="noopener noreferrer">Bannières inbox</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=guidebook" target="_blank" rel="noopener noreferrer">Guidebook</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=%5Ebw_%7Cbattleworld" target="_blank" rel="noopener noreferrer">Battleworld</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=bossbar%7Cbossportrait" target="_blank" rel="noopener noreferrer">Portraits de boss</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=icon" target="_blank" rel="noopener noreferrer">Icônes</a>
+              <a href="https://msf-datamines.magneticzero.dev/keyart?q=splash" target="_blank" rel="noopener noreferrer">Splash art</a>
+            </div>
+            <small class="catalog-rights-note">Les ressources restent hébergées par MagneticZero. Téléchargez puis importez uniquement les fichiers dont l’usage est autorisé.</small>
           </div>
 
           <div class="section-rule"></div>
