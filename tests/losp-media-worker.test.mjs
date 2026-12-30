@@ -228,7 +228,41 @@ test('reports storage usage and rejects uploads above the free-capacity guard', 
   const { bucket, call } = harness();
   const usageResponse = await call('/api/admin/storage');
   assert.equal(usageResponse.status, 200);
-  assert.deepEqual(await usageResponse.json(), { usedBytes: 0, reservedBytes: 0, limitBytes: 3900000000 });
+  const usage = await usageResponse.json();
+  assert.equal(usage.usedBytes, 0);
+  assert.equal(usage.reservedBytes, 0);
+  assert.equal(usage.limitBytes, 3900000000);
+  assert.deepEqual(usage.providers.map(provider => ({
+    id: provider.id,
+    name: provider.name,
+    driver: provider.driver,
+    quotaBytes: provider.quotaBytes,
+    maxFileBytes: provider.maxFileBytes,
+    freeOnly: provider.freeOnly,
+    enabled: provider.enabled,
+    connected: provider.connected,
+    usedBytes: provider.usedBytes,
+    reservedBytes: provider.reservedBytes,
+    availableBytes: provider.availableBytes,
+    status: provider.status,
+    supportsRange: provider.supportsRange,
+    supportsResumableUpload: provider.supportsResumableUpload
+  })), [{
+    id: 'r2-eu',
+    name: 'Cloudflare R2 · Europe',
+    driver: 'r2',
+    quotaBytes: 3900000000,
+    maxFileBytes: 3900000000,
+    freeOnly: true,
+    enabled: true,
+    connected: true,
+    usedBytes: 0,
+    reservedBytes: 0,
+    availableBytes: 3900000000,
+    status: 'connected',
+    supportsRange: true,
+    supportsResumableUpload: true
+  }]);
   bucket.objects.set('media/existing/original', {
     key: 'media/existing/original',
     size: 3900000000,
@@ -247,6 +281,43 @@ test('reports storage usage and rejects uploads above the free-capacity guard', 
     MEDIA_ADMIN_EMAILS: owner
   });
   assert.equal(privateUsage.status, 403);
+});
+
+test('allocates uploads to the connected provider with the most free capacity', async () => {
+  const primary = new FakeBucket();
+  const secondary = new FakeBucket();
+  primary.objects.set('media/occupied/original', {
+    key: 'media/occupied/original',
+    size: 800,
+    bytes: new Uint8Array(800)
+  });
+  const worker = createMediaWorker({ verifyIdentity: async () => owner });
+  const env = {
+    MEDIA_BUCKET: primary,
+    MEDIA_BUCKET_SECONDARY: secondary,
+    MEDIA_ADMIN_EMAILS: owner,
+    MEDIA_STORAGE_PROVIDERS: JSON.stringify([
+      { id: 'r2-main', name: 'R2 principal', driver: 'r2', binding: 'MEDIA_BUCKET', quotaBytes: 1000, maxFileBytes: 1000, freeOnly: true, enabled: true, priority: 1 },
+      { id: 'r2-secondary', name: 'R2 secondaire', driver: 'r2', binding: 'MEDIA_BUCKET_SECONDARY', quotaBytes: 1000, maxFileBytes: 1000, freeOnly: true, enabled: true, priority: 1 }
+    ])
+  };
+  const call = (path, init = {}) => worker.fetch(new Request('https://media.example' + path, init), env);
+  const started = await call('/api/admin/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'video', filename: 'guide.mp4', title: 'Guide', size: 500 })
+  });
+  assert.equal(started.status, 201);
+  const upload = await started.json();
+  assert.equal(primary.uploads.size, 0);
+  assert.equal(secondary.uploads.size, 1);
+  const storedSession = await primary.get('uploads/' + upload.id + '.json');
+  assert.equal((await storedSession.json()).storageProvider, 'r2-secondary');
+  const usage = await (await call('/api/admin/storage')).json();
+  assert.equal(usage.usedBytes, 800);
+  assert.equal(usage.reservedBytes, 500);
+  assert.equal(usage.limitBytes, 2000);
+  assert.equal(usage.providers.find(provider => provider.id === 'r2-secondary').reservedBytes, 500);
 });
 
 test('rejects media formats that the current readers cannot open', async () => {
