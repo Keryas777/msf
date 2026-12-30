@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111114">
+  <meta name="description" content="Administration de la bibliothèque LoSP Comics.">
+  <title>LoSP Comics · Studio de publication</title>
+  <link rel="stylesheet" href="../../media.css">
+  <link rel="stylesheet" href="../comics.css">
+  <link rel="stylesheet" href="./admin.css">
+  <script type="module" src="./admin.js"></script>
+</head>
+<body class="app-comics">
+  <header class="topbar comics-topbar">
+    <a class="brand app-brand" href="../" aria-label="LoSP Comics, accueil">
+      <img class="brand-logo" src="../../assets/losp-logo.png" alt="">
+      <span>LoSP <b>COMICS</b></span>
+    </a>
+    <nav aria-label="Navigation LoSP Media">
+      <a href="../../">Pôle Media</a>
+      <a href="../">Bibliothèque</a>
+      <a class="active" href="./" aria-current="page">Studio</a>
+    </nav>
+    <a class="admin-link" href="../">Retour au kiosque ↗</a>
+  </header>
+
+  <main class="comic-admin-page">
+    <section class="admin-hero">
+      <div>
+        <p class="comic-kicker">LOSP COMICS · STUDIO DE PUBLICATION</p>
+        <h1>Du fichier<br><em>au kiosque.</em></h1>
+        <p>Préparez les numéros, vérifiez leur lecture et publiez-les dans le catalogue distant LoSP.</p>
+      </div>
+      <div class="admin-hero-badge" aria-hidden="true"><span>ISSUE</span><strong>01</strong><small>LOSP MEDIA</small></div>
+    </section>
+
+    <p class="admin-notice" id="admin-status" role="status">Vérification des droits d’administration…</p>
+    <div id="admin-app" hidden>
+      <section class="admin-panel import-panel">
+        <div class="admin-panel-head">
+          <div><p class="comic-kicker">PRÉPARER UN LOT</p><h2>Importer des numéros</h2></div>
+          <span class="admin-chip">ADMIN ONLY</span>
+        </div>
+        <label class="admin-drop">
+          <span class="drop-icon" aria-hidden="true">＋</span>
+          <strong>Choisir un ou plusieurs comics</strong>
+          <small>CBZ · ZIP · CBR · CB7 · 7Z · PDF · EPUB</small>
+          <input id="files" type="file" accept=".cbz,.zip,.cbr,.cb7,.7z,.pdf,.epub" multiple>
+        </label>
+        <div class="admin-form-grid">
+          <label>Profil d’optimisation
+            <select id="profile">
+              <option value="original">Qualité originale</option>
+              <option value="high">Haute qualité</option>
+              <option value="balanced" selected>Équilibré</option>
+              <option value="storage">Économie de stockage</option>
+            </select>
+          </label>
+          <label>Série
+            <input id="series" maxlength="120" placeholder="Nom de la série">
+          </label>
+          <label>Volume
+            <input id="volume" maxlength="32" placeholder="1">
+          </label>
+          <label>Collection
+            <input id="collection" maxlength="120" placeholder="Collection LoSP">
+          </label>
+          <label>Catégorie
+            <input id="category" maxlength="80" placeholder="Saga, événement…">
+          </label>
+          <label>Langue
+            <input id="language" maxlength="16" value="fr">
+          </label>
+        </div>
+        <p class="admin-hint">Les imports sont préparés en privé. La publication publique se fait ensuite, après vérification. Pour les archives d’images, une copie CBZ peut être produite; le fichier source sélectionné reste inchangé.</p>
+        <div class="queue-head"><h3>À publier</h3><span id="queue-count">0 fichier</span></div>
+        <div class="admin-queue" id="queue"></div>
+        <div class="admin-actions">
+          <button class="comic-button comic-button-hot" type="button" id="upload-all" disabled>Préparer le lot <span>→</span></button>
+          <button class="comic-button comic-button-quiet" type="button" id="clear-queue" disabled>Vider la sélection</button>
+        </div>
+        <p class="admin-progress-text" id="upload-text" aria-live="polite"></p>
+        <div class="admin-progress-track" id="progress-wrap" hidden><span id="progress"></span></div>
+      </section>
+
+      <section class="admin-panel catalog-panel">
+        <div class="admin-panel-head">
+          <div><p class="comic-kicker">CATALOGUE CENTRAL</p><h2>Publications LoSP</h2></div>
+          <button class="comic-button comic-button-quiet" type="button" id="refresh">Actualiser</button>
+        </div>
+        <p class="admin-hint">Les titres privés sont visibles ici pour l’administration et ne sont pas proposés aux joueurs. Les actions d’import, de modification et de publication restent protégées par le Worker.</p>
+        <div id="catalog" class="admin-catalog"><p class="admin-empty">Chargement du catalogue…</p></div>
+      </section>
+      <p class="admin-footnote">Le lecteur joueur ne propose aucun import ni gestion de fichiers locaux. Les pages chargées pendant la lecture restent une mise en cache technique temporaire.</p>
+    </div>
+  </main>
+
+  <dialog class="comic-reader" id="reader" aria-label="Prévisualisation du comic">
+    <div class="reader-shell">
+      <header class="reader-head">
+        <div class="reader-title-wrap"><p class="reader-eyebrow">LOSP COMICS · PRÉVISUALISATION ADMIN</p><h2 id="reader-title">Lecture</h2><p id="reader-context" class="reader-context"></p></div>
+        <div class="reader-head-actions"><button class="reader-icon" id="orientation" type="button" aria-label="Mode immersif">⛶</button><button class="reader-icon reader-close" id="close-reader" type="button" aria-label="Fermer">×</button></div>
+      </header>
+      <p class="reader-credit" id="reader-credit" hidden></p>
+      <div class="reader-status" id="reader-status" role="status" hidden></div>
+      <main class="reader-surface" id="reader-surface" aria-label="Pages du comic"></main>
+      <footer class="reader-controls">
+        <div class="reader-navigation">
+          <button class="reader-control page-turn" id="prev" type="button" aria-label="Page précédente">← <span class="control-caption">PRÉCÉDENT</span></button>
+          <label class="page-slider-wrap"><span class="sr-only">Choisir une page</span><input id="page-slider" aria-label="Choisir une page" type="range" min="0" max="0" value="0"><span id="page-label">0 / 0</span></label>
+          <button class="reader-control page-turn" id="next" type="button" aria-label="Page suivante"><span class="control-caption">SUIVANT</span> →</button>
+        </div>
+        <div class="reader-tools">
+          <button class="reader-control" id="bookmark" type="button" aria-pressed="false">☆ <span>Marque-page</span></button>
+          <label class="reader-select"><span class="sr-only">Marque-pages enregistrés</span><select id="bookmark-list"><option value="">Marque-pages</option></select></label>
+          <label class="reader-select epub-toc-wrap"><span class="sr-only">Sommaire EPUB</span><select id="reader-toc"><option value="">Sommaire</option></select></label>
+          <button class="reader-control" id="mode" type="button" aria-pressed="false">1 page</button>
+          <button class="reader-control" id="scroll-mode" type="button" aria-pressed="false">Page par page</button>
+          <label class="reader-select direction-select"><span class="sr-only">Sens de lecture</span><select id="direction"><option value="ltr">← De gauche à droite</option><option value="rtl">→ De droite à gauche</option></select></label>
+          <div class="zoom-tools" aria-label="Zoom"><button class="reader-control" id="zoom-out" type="button" aria-label="Réduire le zoom">−</button><button class="reader-control zoom-value" id="zoom-reset" type="button" aria-label="Réinitialiser le zoom">100 %</button><button class="reader-control" id="zoom-in" type="button" aria-label="Agrandir">＋</button></div>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+  <dialog class="admin-edit-dialog" id="edit-dialog">
+    <form method="dialog" id="edit-form">
+      <div class="admin-panel-head"><div><p class="comic-kicker">MÉTADONNÉES</p><h2>Modifier le numéro</h2></div><button class="reader-icon" type="button" id="edit-close" aria-label="Fermer">×</button></div>
+      <div class="admin-form-grid">
+        <label class="field-wide">Titre<input name="title" maxlength="160" required></label>
+        <label>Série<input name="series" maxlength="120"></label>
+        <label>Volume<input name="volume" maxlength="32"></label>
+        <label>Numéro<input name="issue" maxlength="32"></label>
+        <label>Ordre de lecture<input name="readingOrder" maxlength="120"></label>
+        <label>Collection<input name="collection" maxlength="120"></label>
+        <label>Catégorie<input name="category" maxlength="80"></label>
+        <label>Langue<input name="language" maxlength="16"></label>
+        <label>Date de publication<input name="publicationDate" type="date"></label>
+        <label class="field-wide">Description<textarea name="description" maxlength="2000"></textarea></label>
+        <label class="field-wide">Auteurs (séparés par des virgules)<input name="authors"></label>
+        <label class="field-wide">Personnages (séparés par des virgules)<input name="characters"></label>
+        <label>Univers<input name="universe" maxlength="80"></label>
+      </div>
+      <div class="admin-actions"><button class="comic-button comic-button-hot" type="submit">Enregistrer <span>→</span></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,47 +1,364 @@
-import{loadCatalog,escapeHtml,formatDate,setMessage}from'../shared.js';
-const library=document.querySelector('#library'),message=document.querySelector('#message'),search=document.querySelector('#search'),sort=document.querySelector('#sort'),filter=document.querySelector('#filter'),dialog=document.querySelector('#reader'),surface=document.querySelector('#reader-surface'),slider=document.querySelector('#page-slider'),label=document.querySelector('#page-label');
-let items=[],current=null,pages=[],pageIndex=0,spread=false,serial=0,objectUrls=[],coverUrls=[];const readerCredit=document.querySelector('#reader-credit');
-const DEMO_COMICS=[{id:'demo-pepper-carrot-e01',kind:'comic',title:'Pepper&Carrot · La potion de vol',description:'Épisode 1 · 3 pages · David Revoy · CC BY 4.0',filename:'PepperCarrot-E01-pages',language:'en',category:'Webcomic libre',collection:'Démonstrations',series:'Pepper&Carrot',volume:'1',issue:'1',authors:['David Revoy'],characters:['Pepper','Carrot'],universe:'Hereva',publicationDate:'2014-05-10',readingOrder:'Pepper&Carrot 1',visibility:'group',createdAt:'2014-05-10T00:00:00.000Z',updatedAt:'2014-05-10T00:00:00.000Z',coverUrl:'https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg',sourceUrl:'https://www.peppercarrot.com/en/webcomic-sources/ep01_Potion-of-Flight.html',sourceCredit:'Pepper&Carrot, Episode 1 “The Potion of Flight”. Art and scenario: David Revoy. English proofreading: Amireeti and Alex Gryson. Hereva universe: created by David Revoy; lead maintainer Craig Maloney; writers Craig Maloney, Nicolas Artance, Scribblemaniac and Valvin; correctors Alex Gryson, CGand, Hali, Marno van der Maas, Moini and Willem Sonke. CC BY 4.0.',demoPages:['https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg','https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P02.jpg','https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg']}];
-try{spread=localStorage.getItem('losp-media:comic:spread')==='true'}catch{}document.querySelector('#mode').textContent=spread?'2×':'1×';
-const favoritesKey='losp-media:favorites:comic';function favoriteIds(){try{const value=JSON.parse(localStorage.getItem(favoritesKey)||'[]');return Array.isArray(value)?value:[]}catch{return[]}}function isFavorite(id){return favoriteIds().includes(id)}function toggleFavorite(id){const values=new Set(favoriteIds());if(values.has(id))values.delete(id);else values.add(id);try{localStorage.setItem(favoritesKey,JSON.stringify([...values]))}catch{}}const progressKey=id=>'losp-media:comic:'+id;
-function progress(id){try{return Number(localStorage.getItem(progressKey(id))||0)||0}catch{return 0}}
-async function pageBlob(item,page){
- const response=await fetch('/api/media/'+encodeURIComponent(item.id),{headers:{Range:'bytes='+page.offset+'-'+(page.offset+page.compressedSize-1)}});
- if(!response.ok&&response.status!==206)throw Error('Impossible de charger cette page.');
- const bytes=await response.arrayBuffer();
- if(page.method===0)return new Blob([bytes],{type:page.mimeType});
- if(!('DecompressionStream'in window))throw Error('La décompression de ce CBZ n’est pas disponible dans ce navigateur.');
- const blob=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
- return new Blob([blob],{type:page.mimeType});
+import { loadCatalog, escapeHtml, formatDate, setMessage } from '../shared.js';
+import { ComicReader } from './reader.js';
+
+const library = document.querySelector('#library-grid');
+const continueSection = document.querySelector('#continue-section');
+const continueGrid = document.querySelector('#continue-grid');
+const newSection = document.querySelector('#new-section');
+const newGrid = document.querySelector('#new-grid');
+const message = document.querySelector('#message');
+const search = document.querySelector('#search');
+const filter = document.querySelector('#filter');
+const sort = document.querySelector('#sort');
+const grouping = document.querySelector('#grouping');
+const collectionFilter = document.querySelector('#collection-filter');
+const categoryFilter = document.querySelector('#category-filter');
+const countLabel = document.querySelector('#library-count');
+const adminLink = document.querySelector('#admin-link');
+const nextIssueButton = document.querySelector('#next-issue');
+
+const reader = new ComicReader({
+  dialog: document.querySelector('#reader'),
+  shell: document.querySelector('.reader-shell'),
+  surface: document.querySelector('#reader-surface'),
+  title: document.querySelector('#reader-title'),
+  context: document.querySelector('#reader-context'),
+  credit: document.querySelector('#reader-credit'),
+  status: document.querySelector('#reader-status'),
+  slider: document.querySelector('#page-slider'),
+  label: document.querySelector('#page-label'),
+  prev: document.querySelector('#prev'),
+  next: document.querySelector('#next'),
+  mode: document.querySelector('#mode'),
+  scroll: document.querySelector('#scroll-mode'),
+  direction: document.querySelector('#direction'),
+  close: document.querySelector('#close-reader'),
+  bookmark: document.querySelector('#bookmark'),
+  bookmarkList: document.querySelector('#bookmark-list'),
+  zoomIn: document.querySelector('#zoom-in'),
+  zoomOut: document.querySelector('#zoom-out'),
+  zoomReset: document.querySelector('#zoom-reset'),
+  orientation: document.querySelector('#orientation'),
+  toc: document.querySelector('#reader-toc')
+}, { onProgress: updateReaderCard });
+
+let items = [];
+let userState = { version: 1, favorites: [], progress: {}, bookmarks: {} };
+let stateTimer = 0;
+let stateWrite = Promise.resolve();
+let stateErrorShown = false;
+let stateApiAvailable = false;
+let coverObserver = null;
+
+const stateEndpoint = '/api/comics/me/state';
+const favoriteKey = 'losp-media:favorites:comic';
+
+function readProgress(id) {
+  const value = userState.progress[id];
+  return value && typeof value === 'object' ? Math.max(0, Number(value.page) || 0) : -1;
 }
-async function cover(item,poster){
- if(item.thumbnailId){poster.style.backgroundImage='linear-gradient(#07132122,#07132155),url(/api/media/'+encodeURIComponent(item.thumbnailId)+')';poster.querySelector('.poster-monogram').hidden=true;return}
- if(item.coverUrl){poster.style.backgroundImage='linear-gradient(#07132122,#07132155),url('+JSON.stringify(item.coverUrl)+')';poster.querySelector('.poster-monogram').hidden=true;return}
- try{const r=await fetch('/api/comics/'+encodeURIComponent(item.id)+'/index');if(!r.ok)return;const data=await r.json();if(!data.pages?.length)return;const blob=await pageBlob(item,data.pages[0]);const url=URL.createObjectURL(blob);coverUrls.push(url);poster.style.backgroundImage='linear-gradient(#07132122,#07132155),url('+JSON.stringify(url)+')';poster.querySelector('.poster-monogram').hidden=true}catch{}}
-function draw(){
- coverUrls.forEach(URL.revokeObjectURL);coverUrls=[];
- const q=search.value.trim().toLocaleLowerCase('fr');let visible=items.filter(x=>(x.title+' '+(x.description||'')+' '+x.filename+' '+x.series+' '+x.volume+' '+x.issue+' '+x.category+' '+x.collection+' '+x.universe+' '+(x.authors||[]).join(' ')+' '+(x.characters||[]).join(' ')).toLocaleLowerCase('fr').includes(q)&&(!filter.value||(filter.value==='favorites'?isFavorite(x.id):(filter.value.startsWith('category:')?x.category===filter.value.slice(9):x.collection===filter.value.slice(11)))));
- visible.sort(sort.value==='title'?(a,b)=>a.title.localeCompare(b.title,'fr'):sort.value==='progress'?(a,b)=>progress(b.id)-progress(a.id):(a,b)=>String(b.updatedAt||b.createdAt).localeCompare(String(a.updatedAt||a.createdAt)));
- if(!visible.length){library.innerHTML=filter.value==='favorites'?'<div class="empty-state"><strong>Aucun favori pour le moment</strong>Ajoutez un comic à vos favoris depuis sa fiche.</div>':'<div class="empty-state"><strong>Aucun comic pour le moment</strong>Les nouvelles collections apparaîtront ici dès leur publication.</div>';return}
- library.innerHTML=visible.map(x=>'<article class="media-card comic" data-id="'+escapeHtml(x.id)+'"><button class="media-open" type="button" data-open="'+escapeHtml(x.id)+'" aria-label="Ouvrir '+escapeHtml(x.title)+'"><div class="media-poster"><span class="poster-type">COMIC</span><span class="poster-monogram">'+escapeHtml(x.title.slice(0,1).toUpperCase())+'</span></div><div class="media-copy"><h3>'+escapeHtml(x.title)+'</h3><p>'+escapeHtml(x.description||'Ouvrir ce comic dans la visionneuse LoSP.')+'</p><div class="media-meta"><span>'+escapeHtml(x.language&&x.language!=='und'?x.language.toUpperCase():'')+'</span><span>'+(progress(x.id)?'Page '+(progress(x.id)+1):escapeHtml(formatDate(x.createdAt)))+'</span></div></div></button><button class="favorite-toggle" type="button" data-favorite="'+escapeHtml(x.id)+'" aria-label="'+(isFavorite(x.id)?'Retirer des favoris':'Ajouter aux favoris')+'" aria-pressed="'+isFavorite(x.id)+'">'+(isFavorite(x.id)?'★':'☆')+'</button></article>').join('');
- const cards=[...library.querySelectorAll('.media-card')];cards.forEach(card=>{const x=visible.find(i=>i.id===card.dataset.id);card.querySelector('[data-open]').addEventListener('click',()=>openComic(x));card.querySelector('[data-favorite]').addEventListener('click',e=>{e.stopPropagation();toggleFavorite(x.id);draw()})});
- if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){io.unobserve(entry.target);cover(visible.find(x=>x.id===entry.target.dataset.id),entry.target.querySelector('.media-poster'))}}),{rootMargin:'180px'});cards.forEach(card=>io.observe(card))}
+
+function isFavorite(id) { return userState.favorites.includes(id); }
+function isRead(id) { return Boolean(userState.progress[id]?.completed); }
+function hasProgress(id) { return Object.prototype.hasOwnProperty.call(userState.progress, id); }
+
+function displayDate(item) {
+  const value = item.publicationDate || item.createdAt || item.updatedAt;
+  return value ? formatDate(value) : '';
 }
-async function render(){
- const run=++serial;objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];surface.replaceChildren();
- const indices=spread?[pageIndex,pageIndex+1].filter(i=>i<pages.length):[pageIndex];surface.classList.toggle('spread',spread);label.textContent=(pageIndex+1)+' / '+pages.length;slider.value=String(pageIndex);
- for(const i of indices){const img=document.createElement('img');img.alt='Page '+(i+1)+': '+pages[i].name;surface.append(img);if(pages[i].url){img.src=pages[i].url;continue}try{const blob=await pageBlob(current,pages[i]);if(run!==serial)return;const url=URL.createObjectURL(blob);objectUrls.push(url);img.src=url}catch(error){if(run===serial)setMessage(message,error.message,true)}}
- try{localStorage.setItem(progressKey(current.id),String(pageIndex))}catch{}
+
+function sortByIssue(a, b) {
+  return String(a.series || '').localeCompare(String(b.series || ''), 'fr', { sensitivity: 'base' }) ||
+    String(a.volume || '').localeCompare(String(b.volume || ''), 'fr', { numeric: true }) ||
+    String(a.readingOrder || '').localeCompare(String(b.readingOrder || ''), 'fr', { numeric: true, sensitivity: 'base' }) ||
+    String(a.issue || '').localeCompare(String(b.issue || ''), 'fr', { numeric: true });
 }
-async function openComic(item){
- if(!item)return;current=item;document.querySelector('#reader-title').textContent=item.title;setMessage(message,'');
- try{if(Array.isArray(item.demoPages)&&item.demoPages.length)pages=item.demoPages.map((url,index)=>({name:'Page '+(index+1),url}));else{const response=await fetch('/api/comics/'+encodeURIComponent(item.id)+'/index');if(!response.ok)throw Error('Ce fichier ne peut pas être ouvert comme CBZ.');pages=(await response.json()).pages}pageIndex=Math.min(progress(item.id),Math.max(0,pages.length-1));slider.max=String(Math.max(0,pages.length-1));if(readerCredit){readerCredit.replaceChildren();if(item.sourceCredit){readerCredit.hidden=false;readerCredit.append(document.createTextNode(item.sourceCredit+' '));const link=document.createElement('a');link.href=item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Source et licence';readerCredit.append(link)}else readerCredit.hidden=true}dialog.showModal();await render()}catch(error){setMessage(message,error.message,true)}
+
+function searchText(item) {
+  return [item.title, item.description, item.filename, item.series, item.volume, item.issue, item.category, item.collection, item.universe,
+    ...(item.authors || []), ...(item.characters || [])].join(' ').toLocaleLowerCase('fr');
 }
-function move(step){if(!pages.length)return;pageIndex=Math.max(0,Math.min(pages.length-1,pageIndex+step*(spread?2:1)));render()}
-document.querySelector('#close-reader').onclick=()=>dialog.close();document.querySelector('#prev').onclick=()=>move(-1);document.querySelector('#next').onclick=()=>move(1);
-document.querySelector('#mode').onclick=e=>{spread=!spread;e.currentTarget.textContent=spread?'2×':'1×';try{localStorage.setItem('losp-media:comic:spread',String(spread))}catch{}render()};
-slider.oninput=()=>{pageIndex=Number(slider.value);render()};dialog.addEventListener('close',()=>{objectUrls.forEach(URL.revokeObjectURL);objectUrls=[]});
-window.addEventListener('keydown',e=>{if(dialog.open&&e.key==='ArrowRight')move(1);if(dialog.open&&e.key==='ArrowLeft')move(-1)});
-let touchX=null;surface.addEventListener('pointerdown',e=>touchX=e.clientX);surface.addEventListener('pointerup',e=>{if(touchX==null)return;const d=e.clientX-touchX;touchX=null;if(Math.abs(d)>48)move(d<0?1:-1)});
-search.oninput=draw;sort.onchange=draw;filter.onchange=draw;
-loadCatalog('comic').then(rows=>{items=rows.concat(DEMO_COMICS);const options=new Map();rows.forEach(x=>{if(x.category)options.set('category:'+x.category,'Catégorie · '+x.category);if(x.collection)options.set('collection:'+x.collection,'Collection · '+x.collection)});filter.innerHTML='<option value="">Toutes les collections</option><option value="favorites">Favoris</option>'+[...options].sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([v,l])=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(l)+'</option>').join('');draw();setMessage(message,rows.length?'':'La bibliothèque est prête. Ajoutez vos premiers comics depuis Administration.')}).catch(e=>{library.innerHTML='';setMessage(message,e.message,true)});
+
+function sortedRows(rows) {
+  return rows.sort((a, b) => {
+    if (sort.value === 'title') return String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' });
+    if (sort.value === 'series') return sortByIssue(a, b);
+    if (sort.value === 'progress') return Number(hasProgress(b.id)) - Number(hasProgress(a.id)) || sortByIssue(a, b);
+    return String(b.publicationDate || b.createdAt || b.updatedAt || '').localeCompare(String(a.publicationDate || a.createdAt || a.updatedAt || '')) ||
+      String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' });
+  });
+}
+
+function cardHtml(item) {
+  const progress = userState.progress[item.id];
+  const page = readProgress(item.id);
+  const knownPages = Number(progress?.pageCount) || Number(item.pageCount) || 0;
+  const percent = progress?.completed ? 100 : knownPages && page >= 0 ? Math.min(99, Math.round((page + 1) / knownPages * 100)) : 0;
+  const meta = [item.series, item.volume ? 'Vol. ' + item.volume : '', item.issue ? 'N° ' + item.issue : ''].filter(Boolean);
+  const title = escapeHtml(item.title || 'Comic sans titre');
+  const creator = escapeHtml((item.authors || []).join(', ') || item.description || item.collection || 'Édition LoSP');
+  const status = progress?.completed ? 'LU' : hasProgress(item.id) ? 'Page ' + (page + 1) : displayDate(item);
+  return '<article class="comic-card" data-card="' + escapeHtml(item.id) + '">' +
+    '<button class="comic-open" type="button" data-open="' + escapeHtml(item.id) + '" aria-label="Lire ' + title + '">' +
+      '<div class="comic-poster"><span class="comic-ribbon">' + escapeHtml(item.category || 'COMIC') + '</span><div class="poster-fallback"><b>' + escapeHtml(String(item.series || item.title || 'L').slice(0, 12).toUpperCase()) + '</b><span>' + escapeHtml(item.issue ? 'N° ' + item.issue : (item.format ? item.format.toUpperCase() : 'LOSP EDITION')) + '</span></div><img alt="" hidden data-cover="' + escapeHtml(item.id) + '"></div>' +
+      '<div class="comic-copy"><h3>' + title + '</h3><p>' + creator + '</p><div class="comic-meta-line">' + meta.map(value => '<span>' + escapeHtml(value) + '</span>').join('') + '<span>' + escapeHtml(status) + '</span></div><div class="comic-progress" aria-label="Progression ' + percent + '%"><span style="width:' + percent + '%"></span></div></div>' +
+    '</button>' +
+    '<button class="comic-fav" type="button" data-favorite="' + escapeHtml(item.id) + '" aria-label="' + (isFavorite(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris') + '" aria-pressed="' + String(isFavorite(item.id)) + '">' + (isFavorite(item.id) ? '★' : '☆') + '</button>' +
+    '<div class="comic-card-actions"><button class="comic-card-action" data-read="' + escapeHtml(item.id) + '" type="button">' + (hasProgress(item.id) && !isRead(item.id) ? 'Reprendre' : isRead(item.id) ? 'Relire' : 'Lire') + '</button></div></article>';
+}
+
+function observeCovers(rows, root = library) {
+  const images = [...root.querySelectorAll('[data-cover]')];
+  const apply = image => {
+    const item = rows.find(row => row.id === image.dataset.cover);
+    if (!item || !image.isConnected || !item.thumbnailId) return;
+    image.onload = () => {
+      image.hidden = false;
+      const fallback = image.parentElement.querySelector('.poster-fallback');
+      if (fallback) fallback.hidden = true;
+    };
+    image.onerror = () => { image.hidden = true; };
+    image.src = '/api/media/' + encodeURIComponent(item.thumbnailId);
+  };
+  if ('IntersectionObserver' in window) {
+    if (!coverObserver) coverObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      coverObserver.unobserve(entry.target);
+      apply(entry.target);
+    }), { rootMargin: '220px' });
+    images.forEach(image => coverObserver.observe(image));
+  } else images.forEach(apply);
+}
+
+function bindCards(container, rows) {
+  container.querySelectorAll('[data-open],[data-read]').forEach(button => button.addEventListener('click', () =>
+    openItem(rows.find(item => item.id === button.dataset.open || item.id === button.dataset.read))));
+  container.querySelectorAll('[data-favorite]').forEach(button => button.addEventListener('click', event => {
+    event.stopPropagation();
+    const id = button.dataset.favorite;
+    const values = new Set(userState.favorites);
+    if (values.has(id)) values.delete(id); else values.add(id);
+    userState.favorites = [...values];
+    scheduleStateSave();
+    draw();
+  }));
+}
+
+function drawShelf(container, section, rows) {
+  section.hidden = !rows.length;
+  container.innerHTML = rows.length ? rows.map(cardHtml).join('') : '';
+  if (rows.length) {
+    bindCards(container, rows);
+    observeCovers(rows, container);
+  }
+}
+
+function draw() {
+  if (coverObserver) coverObserver.disconnect();
+  coverObserver = null;
+  const query = search.value.trim().toLocaleLowerCase('fr');
+  let visible = items.filter(item => {
+    if (item.visibility === 'admins') return false;
+    if (query && !searchText(item).includes(query)) return false;
+    const progress = hasProgress(item.id);
+    if (filter.value === 'favorites' && !isFavorite(item.id)) return false;
+    if (filter.value === 'continue' && (!progress || isRead(item.id))) return false;
+    if (filter.value === 'unread' && isRead(item.id)) return false;
+    if (filter.value === 'read' && !isRead(item.id)) return false;
+    if (collectionFilter.value && item.collection !== collectionFilter.value) return false;
+    if (categoryFilter.value && item.category !== categoryFilter.value) return false;
+    return true;
+  });
+  visible = sortedRows(visible);
+  countLabel.textContent = visible.length + (visible.length > 1 ? ' titres' : ' titre');
+  drawShelf(continueGrid, continueSection, sortedRows(items.filter(item => item.visibility !== 'admins' && hasProgress(item.id) && !isRead(item.id))).slice(0, 10));
+  drawShelf(newGrid, newSection, sortedRows(items.filter(item => item.visibility !== 'admins')).slice(0, 10));
+  if (!visible.length) {
+    library.innerHTML = '<div class="empty-state"><strong>' + (items.length ? 'Aucun résultat dans cette sélection' : 'La collection attend son premier numéro') + '</strong>' +
+      (items.length ? 'Modifiez la recherche ou les filtres.' : 'Les prochains comics publiés par LoSP apparaîtront ici.') + '</div>';
+    return;
+  }
+  if (grouping.value === 'series') {
+    const groups = new Map();
+    visible.forEach(item => {
+      const name = item.series || item.collection || 'Autres comics';
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(item);
+    });
+    library.innerHTML = [...groups].map(([name, rows]) =>
+      '<section class="comic-shelf"><h3 class="shelf-title">' + escapeHtml(name) + ' <small>' + rows.length + (rows.length > 1 ? ' numéros' : ' numéro') + '</small></h3><div class="comic-grid">' + rows.map(cardHtml).join('') + '</div></section>'
+    ).join('');
+  } else {
+    library.innerHTML = '<div class="comic-grid">' + visible.map(cardHtml).join('') + '</div>';
+  }
+  bindCards(library, visible);
+  observeCovers(visible);
+}
+
+function refreshFilters() {
+  const fill = (element, values, placeholder) => {
+    const selected = element.value;
+    const unique = [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'fr', { sensitivity: 'base' }));
+    element.replaceChildren(new Option(placeholder, ''));
+    unique.forEach(value => element.add(new Option(value, value)));
+    if (unique.includes(selected)) element.value = selected;
+  };
+  fill(collectionFilter, items.map(item => item.collection), 'Toutes les collections');
+  fill(categoryFilter, items.map(item => item.category), 'Toutes les catégories');
+}
+
+function syncReaderKeys(id) {
+  try {
+    if (userState.progress[id]) localStorage.setItem('losp-media:comic:' + id, JSON.stringify({
+      page: userState.progress[id].page || 0,
+      cfi: userState.progress[id].cfi || ''
+    }));
+    localStorage.setItem('losp-media:comic:bookmarks:' + id, JSON.stringify(userState.bookmarks[id] || []));
+    localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites));
+  } catch {}
+}
+
+function serializeReaderData(id) {
+  let progress = userState.progress[id] || {};
+  let bookmarks = userState.bookmarks[id] || [];
+  try {
+    const rawProgress = JSON.parse(localStorage.getItem('losp-media:comic:' + id) || 'null');
+    if (rawProgress && typeof rawProgress === 'object') progress = Object.assign({}, progress, rawProgress);
+    const rawBookmarks = JSON.parse(localStorage.getItem('losp-media:comic:bookmarks:' + id) || '[]');
+    if (Array.isArray(rawBookmarks)) bookmarks = rawBookmarks;
+  } catch {}
+  userState.progress[id] = Object.assign({}, progress, {
+    page: Math.max(0, Number(reader.pageIndex) || 0),
+    pageCount: Math.max(0, Number(reader.pageCount) || 0),
+    cfi: String(progress.cfi || ''),
+    completed: Number(reader.pageCount) > 0 && Number(reader.pageIndex) >= Number(reader.pageCount) - 1
+  });
+  userState.bookmarks[id] = (Array.isArray(bookmarks) ? bookmarks : []).slice(0, 100).map(row => ({
+    page: Math.max(0, Number(row.page) || 0),
+    cfi: String(row.cfi || '').slice(0, 6000),
+    title: String(row.title || '').slice(0, 120)
+  }));
+}
+
+function scheduleStateSave() {
+  if (!stateApiAvailable) return;
+  clearTimeout(stateTimer);
+  stateTimer = setTimeout(() => {
+    const body = JSON.stringify({ state: userState });
+    stateWrite = stateWrite.catch(() => {}).then(async () => {
+      const response = await fetch(stateEndpoint, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body
+      });
+      if (!response.ok) throw new Error('Synchronisation de lecture indisponible.');
+      stateErrorShown = false;
+    }).catch(() => {
+      if (!stateErrorShown) {
+        setMessage(message, 'La lecture reste disponible, mais la synchronisation ne répond pas.', true);
+        stateErrorShown = true;
+      }
+    });
+  }, 400);
+}
+
+function updateReaderCard() {
+  if (!reader.item || !document.querySelector('#reader').open) return;
+  serializeReaderData(reader.item.id);
+  syncReaderKeys(reader.item.id);
+  scheduleStateSave();
+  const next = nextIssue(reader.item);
+  nextIssueButton.hidden = !next;
+  nextIssueButton.onclick = next ? async () => {
+    serializeReaderData(reader.item.id);
+    scheduleStateSave();
+    document.querySelector('#reader').close();
+    await openItem(next);
+  } : null;
+}
+
+function nextIssue(item) {
+  const series = items.filter(row => row.visibility !== 'admins' && row.series && row.series === item.series).sort(sortByIssue);
+  const index = series.findIndex(row => row.id === item.id);
+  return index >= 0 ? series[index + 1] || null : null;
+}
+
+async function openItem(item) {
+  if (!item) return;
+  nextIssueButton.hidden = true;
+  await reader.open(item);
+}
+
+function loadLocalState() {
+  const local = { version: 1, favorites: [], progress: {}, bookmarks: {} };
+  try {
+    const favorites = JSON.parse(localStorage.getItem(favoriteKey) || '[]');
+    if (Array.isArray(favorites)) local.favorites = [...new Set(favorites.filter(id => typeof id === 'string'))].slice(0, 500);
+  } catch {}
+  for (const item of items) {
+    try {
+      const progress = JSON.parse(localStorage.getItem('losp-media:comic:' + item.id) || 'null');
+      const bookmarks = JSON.parse(localStorage.getItem('losp-media:comic:bookmarks:' + item.id) || '[]');
+      if (progress && typeof progress === 'object') local.progress[item.id] = progress;
+      if (Array.isArray(bookmarks)) local.bookmarks[item.id] = bookmarks.slice(0, 100);
+    } catch {}
+  }
+  userState = local;
+}
+
+function applyState(state) {
+  if (!state || typeof state !== 'object') return;
+  userState = {
+    version: 1,
+    favorites: Array.isArray(state.favorites) ? [...new Set(state.favorites.filter(id => typeof id === 'string'))].slice(0, 500) : [],
+    progress: state.progress && typeof state.progress === 'object' ? state.progress : {},
+    bookmarks: state.bookmarks && typeof state.bookmarks === 'object' ? state.bookmarks : {}
+  };
+  Object.keys(userState.progress).forEach(id => syncReaderKeys(id));
+  try { localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites)); } catch {}
+}
+
+async function loadState() {
+  const response = await fetch(stateEndpoint, { credentials: 'same-origin', cache: 'no-store' });
+  if (!response.ok) throw new Error('État de lecture indisponible.');
+  const result = await response.json();
+  applyState(result.state);
+  stateApiAvailable = true;
+}
+
+async function checkAdmin() {
+  try {
+    const response = await fetch('/api/admin/storage', { credentials: 'same-origin', cache: 'no-store' });
+    adminLink.hidden = !response.ok;
+  } catch { adminLink.hidden = true; }
+}
+
+function bindFilters() {
+  [search, filter, sort, grouping, collectionFilter, categoryFilter].forEach(element => element.addEventListener('input', draw));
+  [filter, sort, grouping, collectionFilter, categoryFilter].forEach(element => element.addEventListener('change', draw));
+}
+
+async function refresh() {
+  bindFilters();
+  await checkAdmin();
+  const results = await Promise.allSettled([loadCatalog('comic'), loadState()]);
+  const catalogResult = results[0];
+  const stateResult = results[1];
+  if (catalogResult.status === 'fulfilled') {
+    items = catalogResult.value.filter(item => item.visibility !== 'admins');
+    refreshFilters();
+  } else {
+    items = [];
+    setMessage(message, 'Le catalogue LoSP Comics est momentanément indisponible.', true);
+  }
+  if (stateResult.status === 'rejected') {
+    loadLocalState();
+    setMessage(message, 'La progression est conservée sur cet appareil. La synchronisation entre appareils sera active quand le service commun sera disponible.', true);
+  } else if (items.length) {
+    setMessage(message, '');
+  }
+  draw();
+}
+
+refresh();
