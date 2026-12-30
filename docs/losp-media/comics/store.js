@@ -333,7 +333,7 @@ function optimizedCbzCentralHeader(name, size, crc, offset) {
   return header;
 }
 
-async function optimizedComicJpeg(blob, maxEdge, quality) {
+async function optimizedComicImage(blob, maxEdge, quality) {
   let drawable = null;
   let fallbackUrl = '';
   try {
@@ -359,9 +359,11 @@ async function optimizedComicJpeg(blob, maxEdge, quality) {
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
-    const optimized = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (!optimized) return null;
-    return optimized.size < blob.size ? optimized : null;
+    const encoded = await Promise.all(['image/webp', 'image/jpeg'].map(type => new Promise(resolve => {
+      canvas.toBlob(value => resolve(value && value.type === type ? value : null), type, quality);
+    })));
+    const optimized = encoded.filter(Boolean).sort((a, b) => a.size - b.size)[0];
+    return optimized && optimized.size < blob.size ? optimized : null;
   } catch {
     return null;
   } finally {
@@ -371,7 +373,11 @@ async function optimizedComicJpeg(blob, maxEdge, quality) {
 }
 
 function optimizedCbzExtension(page, blob, converted) {
-  if (converted) return 'jpg';
+  if (converted) {
+    if (blob.type === 'image/webp') return 'webp';
+    if (blob.type === 'image/png') return 'png';
+    return 'jpg';
+  }
   const name = typeof page === 'string' ? page : String(page?.name || page?.path || '');
   const match = name.match(/\.([a-z0-9]+)$/i);
   if (match) return match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
@@ -401,7 +407,7 @@ export async function createOptimizedCbz(book, onProgress = () => {}, options = 
     const pageRef = pages[index];
     const blob = await loadPageBlob(book, pageRef);
     if (!blob) throw new Error('Une planche est introuvable sur cet appareil.');
-    const optimized = options.recompress === false ? null : await optimizedComicJpeg(blob, maxEdge, quality);
+    const optimized = options.recompress === false ? null : await optimizedComicImage(blob, maxEdge, quality);
     const output = optimized || blob;
     const data = new Uint8Array(await output.arrayBuffer());
     imageBytes += data.length;
