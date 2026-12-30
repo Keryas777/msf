@@ -7,7 +7,7 @@ LoSP Comics is a centrally managed, remote library inside LoSP Media. The player
 - Remote catalog and covers are served through the protected LoSP Media API.
 - Search, categories, collections, series, volumes, issue order, favorites, read/unread status, continue reading, and next issue.
 - Touch navigation, pinch zoom and pan, single or double pages, continuous or page-by-page reading, reading direction, landscape/full-screen mode, bookmarks, and automatic resume.
-- Published CBZ/ZIP pages use a remote index and individual HTTP Range requests. Pages load on demand and a small in-memory page cache is released when the reader closes.
+- Published CBZ/ZIP pages use a remote index and individual HTTP Range requests. Pages load on demand; the reader coalesces duplicate page requests, keeps a five-page in-memory LRU, and revokes off-screen page URLs so iPhone/iPad memory stays bounded.
 - Remote PDF uses PDF.js and the protected media Range route. Remote EPUB is opened by epub.js from a temporary in-memory download.
 - A player never receives admin-only catalog entries. Media visibility checks remain on the shared Worker.
 - Progress, favorites, and bookmarks are stored in a per-verified-user state record by the shared Worker. A local per-device copy remains available when the state route is temporarily unreachable.
