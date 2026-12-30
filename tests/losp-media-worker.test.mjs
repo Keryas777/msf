@@ -600,12 +600,14 @@ test('portal tile settings are editable only by an administrator and visibility 
     body: JSON.stringify({ tiles: [] })
   });
   assert.equal(denied.status, 403);
+  const deniedRead = await member.call('/api/admin/portal/config');
+  assert.equal(deniedRead.status, 403);
 
   const saved = await admin.call('/api/admin/portal/config', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tiles: [
-      { id: 'comics', title: 'Archives graphiques', description: 'Accès réservé.', image: './assets/tile-comics.svg', href: '//external.example/path', order: 4, enabled: true, visibilityCondition: 'admins' }
+      { id: 'comics', title: 'Archives graphiques', description: 'Accès réservé.', image: './assets/tile-comics.svg', href: '//external.example/path', order: 4, enabled: false, visibilityCondition: 'admins' }
     ] })
   });
   assert.equal(saved.status, 200);
@@ -613,9 +615,20 @@ test('portal tile settings are editable only by an administrator and visibility 
   const tiles = (await visible.json()).tiles;
   assert.equal(tiles.some(tile => tile.id === 'comics'), false);
   assert.equal(tiles.find(tile => tile.id === 'infographics').href, './infographics/');
-  const adminConfig = await admin.call('/api/portal/config');
+  const adminConfig = await admin.call('/api/admin/portal/config');
   const adminTiles = (await adminConfig.json()).tiles;
-  assert.equal(adminTiles.find(tile => tile.id === 'comics').href, './comics/');
+  const comicsTile = adminTiles.find(tile => tile.id === 'comics');
+  assert.equal(comicsTile.href, './comics/');
+  assert.equal(comicsTile.enabled, false);
+
+  const restored = await admin.call('/api/admin/portal/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tiles: [{ ...comicsTile, enabled: true }] })
+  });
+  assert.equal(restored.status, 200);
+  const restoredConfig = await admin.call('/api/admin/portal/config');
+  assert.equal((await restoredConfig.json()).tiles.find(tile => tile.id === 'comics').enabled, true);
 });
 
 test('infographics upload, metadata, favorites, and archived access use the shared protected catalog', async () => {
