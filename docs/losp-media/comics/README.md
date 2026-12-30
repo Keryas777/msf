@@ -18,7 +18,7 @@ The protected “admin” area is visible only after the server confirms the adm
 
 - Batch selection for CBZ/ZIP, CBR, CB7/7z, PDF, and EPUB, with local preview before upload.
 - Four profiles: original, high, balanced, and storage. Existing CBZ/ZIP is uploaded unchanged in the original profile. CBR/CB7 is repacked to CBZ without image re-encoding in that profile.
-- High, balanced, and storage profiles use 3,600 px/96%, 2,400 px/90%, and 1,600 px/84% settings. A page is only re-encoded when the result is smaller; otherwise its original image bytes are kept.
+- High, balanced, and storage profiles use 3,600 px/96%, 2,400 px/90%, and 1,600 px/84% settings. The browser compares JPEG and WebP candidates and keeps the smaller one only when it is also smaller than the source page; otherwise the original image bytes and resolution are kept. After import, the admin status reports measured source and output sizes.
 - Import uploads only the final selected rendition. Originals on the administrator’s device are not modified, and an additional remote original copy is not required.
 - The first archive page or first PDF page is offered as a generated cover. The administrator can replace it before or after upload. EPUB covers are extracted when the file contains a declared cover.
 - New media is private to administrators until an administrator publishes it to the group.
