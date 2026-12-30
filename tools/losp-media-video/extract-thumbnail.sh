@@ -7,7 +7,7 @@ if [[ $# -lt 2 || $# -gt 3 ]]; then
 fi
 input=$1
 output=$2
-timestamp=\${3:-0}
+timestamp=${3:-0}
 
 if [[ ! -f "$input" ]]; then
   echo "Fichier source introuvable : $input" >&2
