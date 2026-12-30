@@ -30,8 +30,7 @@
     <main class="studio-shell">
       <nav class="tool-rail" aria-label="Outils">
         <button class="rail-button active" type="button" data-panel="design" aria-label="Mise en page" title="Mise en page"><span>✦</span><small>Design</small></button>
-        <button class="rail-button" type="button" data-panel="characters" aria-label="Personnages" title="Personnages"><span>◉</span><small>Héros</small></button>
-        <button class="rail-button" type="button" data-panel="data" aria-label="Données de joueur" title="Données de joueur"><span>⌁</span><small>Données</small></button>
+        <button class="rail-button" type="button" data-panel="data" aria-label="Génération automatique" title="Génération automatique"><span>✦</span><small>Générer</small></button>
         <button class="rail-button rail-bottom" type="button" id="newDocumentButton" aria-label="Nouvelle création" title="Nouvelle création"><span>＋</span><small>Créer</small></button>
       </nav>
 
@@ -56,36 +55,30 @@
           <div class="canvas-scroll" id="canvas-scroll">
             <svg id="artboard" class="artboard" role="img" aria-label="Aperçu de votre infographie"></svg>
           </div>
+          <div id="inlinePicker" class="inline-picker" hidden role="dialog" aria-label="Sélection rapide"><div class="inline-picker-head"><strong id="inlinePickerTitle">Choisir</strong><button id="inlinePickerClose" type="button" aria-label="Fermer">×</button></div><label class="inline-search"><span>⌕</span><input id="inlinePickerSearch" type="search" autocomplete="off" placeholder="Nom du personnage ou de l’équipe"></label><div id="inlinePickerActions" class="inline-picker-actions" hidden><button type="button" id="inlinePickerRemove">Retirer</button><button type="button" id="inlinePickerLeft" aria-label="Déplacer à gauche">←</button><button type="button" id="inlinePickerRight" aria-label="Déplacer à droite">→</button></div><div id="inlinePickerResults" class="inline-picker-results" aria-live="polite"></div></div>
           <div class="canvas-foot">
             <span>La création reste sur cet appareil.</span>
             <div class="zoom-controls"><button type="button" id="zoomOutButton" aria-label="Réduire">−</button><span id="zoomLabel">Ajuster</span><button type="button" id="zoomInButton" aria-label="Agrandir">＋</button></div>
           </div>
         </div>
 
-        <div class="mobile-shortcuts" aria-label="Outils rapides">
-          <button type="button" data-panel="design"><span>✦</span> Style</button>
-          <button type="button" data-panel="characters"><span>◉</span> Personnages</button>
-          <button type="button" data-panel="data"><span>⌁</span> Mon roster</button>
-        </div>
+        <div class="mobile-shortcuts" aria-label="Outils rapides"><button type="button" data-panel="data"><span>✦</span> Générer depuis un roster</button></div>
       </section>
 
       <button class="inspector-backdrop" id="inspectorBackdrop" type="button" aria-label="Fermer les réglages" hidden></button>
       <aside class="inspector" id="inspector" aria-label="Réglages de création">
         <div class="inspector-head"><div><span class="eyebrow">RÉGLAGES</span><h2 id="inspectorHeading">Style & mise en page</h2></div><button id="closeInspectorButton" class="icon-button close-inspector" type="button" aria-label="Fermer">×</button></div>
-        <div class="inspector-tabs">
-          <button type="button" class="inspector-tab active" data-panel="design">Design</button>
-          <button type="button" class="inspector-tab" data-panel="characters">Héros</button>
-          <button type="button" class="inspector-tab" data-panel="data">Roster</button>
-        </div>
+        
 
         <section class="inspector-panel" id="panel-design">
-          <div class="panel-intro"><span class="step-index">01</span><div><h3>Votre composition</h3><p>Un titre clair donne le ton à votre guide.</p></div></div>
+          <div class="panel-intro"><div><h3>Votre création</h3><p>Personnalisez le titre, la composition et l’ambiance.</p></div></div>
           <label class="field-label" for="titleInput">Titre</label>
           <input id="titleInput" class="text-field" maxlength="70" autocomplete="off" value="">
           <label class="field-label" for="subtitleInput">Sous-titre</label>
           <input id="subtitleInput" class="text-field" maxlength="100" autocomplete="off" value="">
           <label class="field-label" for="noteInput">Note ou recommandation</label>
-          <textarea id="noteInput" class="text-field text-area" maxlength="220" rows="3" placeholder="Ajoutez un conseil utile à votre équipe…"></textarea>
+          <textarea id="noteInput" class="text-field text-area" maxlength="220" rows="3" placeholder="Ajoutez une note facultative…"></textarea>
+          <div id="towerSettings" class="tower-settings" hidden><div class="tower-settings-title">Étages de la tour</div><div class="tower-settings-grid"><label>Difficulté<input id="towerDifficultyInput" class="text-field" maxlength="40" placeholder="Optionnelle"></label><label>Semaine<input id="towerWeekInput" class="text-field" type="text" inputmode="numeric" maxlength="20" placeholder="1 ou 1–2"></label><label>Étages<input id="towerFloorCountInput" class="text-field" type="number" min="1" max="60" inputmode="numeric" value="5"></label><label>Premier n°<input id="towerStartFloorInput" class="text-field" type="number" min="1" max="999" inputmode="numeric" value="1"></label></div><div class="tower-count-presets" id="towerCountPresets"><button type="button" data-tower-count="5">5</button><button type="button" data-tower-count="10">10</button><button type="button" data-tower-count="15">15</button><span>étages · valeurs libres</span></div></div>
 
           <div class="section-rule"></div>
           <div class="setting-row"><div><label class="field-label" for="formatSelect">Format</label><small>La mise en page s’adapte automatiquement.</small></div><select id="formatSelect" class="select-field"><option value="portrait">Portrait</option><option value="story">Story longue</option><option value="square">Carré</option><option value="landscape">Paysage</option></select></div>
@@ -121,32 +114,20 @@
           <label class="check-row"><input id="showSubtitleInput" type="checkbox" checked><span>Sous-titre</span></label>
           <label class="check-row"><input id="showNoteInput" type="checkbox" checked><span>Note générale</span></label>
           <label class="check-row"><input id="showAnnotationsInput" type="checkbox" checked><span>Annotations des étages</span></label>
+          <label class="check-row"><input id="showNamesInput" type="checkbox"><span>Noms des personnages</span></label>
 
           <div class="section-rule"></div>
-          <div class="palette-heading"><div><h3>Sections et étages</h3><p>Réorganisez la structure de votre infographie.</p></div><button class="mini-add" id="addGroupButton" type="button" aria-label="Ajouter une section">＋</button></div>
+          <div class="palette-heading"><div><h3>Étages et compositions</h3><p>Ajoutez, dupliquez ou réorganisez les lignes.</p></div><button class="mini-add" id="addGroupButton" type="button" aria-label="Ajouter un étage ou une section">＋</button></div>
           <div id="groupEditor" class="group-editor"></div>
         </section>
 
-        <section class="inspector-panel" id="panel-characters" hidden>
-          <div class="panel-intro"><span class="step-index">02</span><div><h3>Bibliothèque MSF</h3><p id="characterCatalogCount">Personnages issus du référentiel partagé.</p></div></div>
-          <label class="search-wrap"><span>⌕</span><input id="characterSearch" type="search" placeholder="Rechercher un personnage…" autocomplete="off"></label>
-          <label class="field-label" for="teamFilter">Équipe du référentiel</label>
-          <select id="teamFilter" class="select-field"><option value="">Toutes les équipes</option></select>
-          <label class="field-label" for="traitFilter">Trait ou affiliation</label>
-          <select id="traitFilter" class="select-field"><option value="">Tous les traits</option></select>
-          <div class="picker-hint" id="pickerHint">Touchez une place sur l’infographie, puis choisissez un personnage.</div>
-          <div class="picker-actions"><button class="button button-outline button-small" id="applyTeamButton" type="button">Placer l’équipe</button><span id="teamSourceLabel">Composition de référence</span></div>
-          <div class="selected-slot-actions" id="selectedSlotActions" hidden><button class="button button-outline button-small" id="moveSlotLeftButton" type="button" hidden aria-label="Déplacer vers la gauche">← Gauche</button><button class="button button-outline button-small" id="moveSlotRightButton" type="button" hidden aria-label="Déplacer vers la droite">Droite →</button><button class="button button-outline button-small" id="clearSlotButton" type="button" hidden>Retirer</button></div>
-          <div id="characterResults" class="character-results" aria-live="polite"></div>
-        </section>
-
         <section class="inspector-panel" id="panel-data" hidden>
-          <div class="panel-intro"><span class="step-index">03</span><div><h3>Créer depuis un roster</h3><p>Les données sont consultées dans votre navigateur.</p></div></div>
+          <div class="panel-intro"><div><h3>Génération automatique</h3><p>Cartes joueur et analyses d’alliance depuis des rosters réels.</p></div></div>
           <div class="privacy-card"><span class="privacy-icon">◈</span><div><strong>Confidentiel par conception</strong><p>Les collectes publiques sont lues en direct, sans envoi de votre part. Vos imports, choix et sauvegardes restent sur cet appareil.</p></div></div>
           <label class="field-label" for="allianceSelect">Alliance</label>
           <select id="allianceSelect" class="select-field"><option value="">Chargement…</option></select>
           <button class="button button-gold button-full" id="loadRosterButton" type="button">Charger le roster de l’alliance <span>→</span></button>
-          <div id="rosterMessage" class="status-message" role="status">Choisissez une alliance pour charger sa dernière collecte disponible.</div>
+          <div id="rosterMessage" class="status-message" role="status">Chargez un roster réel pour créer une carte personnelle ou collective.</div>
           <label class="field-label" for="playerSelect">Joueur</label>
           <select id="playerSelect" class="select-field" disabled><option value="">Chargez d’abord un roster</option></select>
           <button class="button button-outline button-full" id="generatePlayerCardButton" type="button" disabled>Générer une carte joueur <span>✦</span></button>
@@ -170,7 +151,7 @@
     </main>
 
     <dialog id="templateDialog" class="studio-dialog">
-      <div class="dialog-head"><div><span class="eyebrow">BIBLIOTHÈQUE LOSP</span><h2>Choisissez votre point de départ</h2><p>Chaque modèle contient une composition et des emplacements prêts à remplir.</p></div><button id="closeTemplateDialog" class="icon-button" type="button" aria-label="Fermer">×</button></div>
+      <div class="dialog-head"><div><span class="eyebrow">BIBLIOTHÈQUE LOSP</span><h2>Choisissez votre point de départ</h2><p>Chaque modèle démarre vide. Les personnages se placent directement sur l’aperçu.</p></div><button id="closeTemplateDialog" class="icon-button" type="button" aria-label="Fermer">×</button></div>
       <div id="templateGrid" class="template-grid"></div>
     </dialog>
     <dialog id="exportDialog" class="studio-dialog export-dialog">
