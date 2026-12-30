@@ -1,12 +1,12 @@
 import{loadCatalog,escapeHtml,formatDate,setMessage}from'../shared.js';
-const form=document.querySelector('#upload-form'),editor=document.querySelector('#edit-dialog'),editForm=document.querySelector('#edit-form'),assetForm=document.querySelector('#asset-form'),fileInput=document.querySelector('#file'),status=document.querySelector('#upload-status'),statusText=document.querySelector('#upload-text'),progress=document.querySelector('#progress'),submit=document.querySelector('#submit'),assetFile=document.querySelector('#asset-file'),assetStatus=document.querySelector('#asset-status'),assetText=document.querySelector('#asset-text'),assetProgress=document.querySelector('#asset-progress'),assetSubmit=document.querySelector('#asset-submit'),message=document.querySelector('#message'),list=document.querySelector('#admin-list'),storageLabel=document.querySelector('#storage-label'),storageProgress=document.querySelector('#storage-progress'),storageProvidersList=document.querySelector('#storage-providers'),parentSelect=document.querySelector('#parent'),kindSelect=document.querySelector('#asset-kind'),PART_SIZE=8*1024*1024;
+const form=document.querySelector('#upload-form'),streamForm=document.querySelector('#stream-package-form'),streamInput=document.querySelector('#stream-package'),streamStatus=document.querySelector('#stream-status'),streamText=document.querySelector('#stream-text'),streamProgress=document.querySelector('#stream-progress'),streamSubmit=document.querySelector('#stream-submit'),editor=document.querySelector('#edit-dialog'),editForm=document.querySelector('#edit-form'),assetForm=document.querySelector('#asset-form'),fileInput=document.querySelector('#file'),status=document.querySelector('#upload-status'),statusText=document.querySelector('#upload-text'),progress=document.querySelector('#progress'),submit=document.querySelector('#submit'),assetFile=document.querySelector('#asset-file'),assetStatus=document.querySelector('#asset-status'),assetText=document.querySelector('#asset-text'),assetProgress=document.querySelector('#asset-progress'),assetSubmit=document.querySelector('#asset-submit'),message=document.querySelector('#message'),list=document.querySelector('#admin-list'),storageLabel=document.querySelector('#storage-label'),storageProgress=document.querySelector('#storage-progress'),storageProvidersList=document.querySelector('#storage-providers'),parentSelect=document.querySelector('#parent'),kindSelect=document.querySelector('#asset-kind'),PART_SIZE=8*1024*1024;
 async function api(url,init){const r=await fetch(url,Object.assign({credentials:'same-origin'},init||{}));if(!r.ok){let detail='';try{detail=(await r.json()).error||''}catch{}throw Error(detail||'Erreur '+r.status)}return r.status===204?null:r.json()}
 function formatChapters(rows){return(Array.isArray(rows)?rows:[]).map(chapter=>{const time=Math.max(0,Number(chapter.time)||0),hours=Math.floor(time/3600),minutes=Math.floor(time/60)%60,seconds=Math.floor(time%60),stamp=hours?hours+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0'):Math.floor(time/60)+':'+String(seconds).padStart(2,'0');return stamp+' '+String(chapter.label||'').trim()}).join('\n')}
 function parseChapters(value){const lines=String(value||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean),chapters=[];for(const line of lines){const match=line.match(/^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?\s+(.+)$/);if(!match)return null;const time=match[3]?Number(match[1])*3600+Number(match[2])*60+Number(match[3]):Number(match[1])*60+Number(match[2]),label=match[4].trim();if(time>86400||!label)return null;chapters.push({time,label})}return chapters.sort((a,b)=>a.time-b.time)}
 function formatBytes(bytes){const units=['o','Ko','Mo','Go'];let value=Number(bytes)||0,index=0;while(value>=1000&&index<units.length-1){value/=1000;index++}return value.toLocaleString('fr-FR',{maximumFractionDigits:1})+' '+units[index]}
 function videoDuration(file){return new Promise(resolve=>{const probe=document.createElement('video'),url=URL.createObjectURL(file);let finished=false,timeout;const done=value=>{if(finished)return;finished=true;clearTimeout(timeout);URL.revokeObjectURL(url);probe.removeAttribute('src');probe.load();resolve(Number.isFinite(value)&&value>0&&value<=86400?Math.floor(value):0)};timeout=setTimeout(()=>done(0),10000);probe.preload='metadata';probe.onloadedmetadata=()=>done(probe.duration);probe.onerror=()=>done(0);probe.src=url;probe.load()})}
 const pendingPrefix='losp-media:pending-upload:';
-function pendingKey(file,metadata){return pendingPrefix+encodeURIComponent([metadata.kind,metadata.parentId||'',file.name].join('|'))}
+function pendingKey(file,metadata){return pendingPrefix+encodeURIComponent([metadata.kind,metadata.parentId||'',metadata.streamPath||'',file.webkitRelativePath||file.name].join('|'))}
 function readPending(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
 function writePending(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 function restoreDraft(file,kind,parentId=''){
@@ -26,7 +26,7 @@ async function transfer(file,metadata,onProgress){
  let pending=readPending(storageKey),resuming=Boolean(pending&&pending.size===file.size&&pending.lastModified===file.lastModified&&pending.metadataKey===metadataKey);
  if(!resuming){
   if(pending?.id)try{await api('/api/admin/uploads/'+encodeURIComponent(pending.id),{method:'DELETE'})}catch{}
-  const created=await api('/api/admin/uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},metadata,{filename:file.name,size:file.size}))});
+  const created=await api('/api/admin/uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},metadata,{filename:metadata.filename||metadata.streamPath||file.name,size:file.size}))});
   pending={id:created.id,size:file.size,lastModified:file.lastModified,metadataKey,metadata,parts:{}};
   writePending(storageKey,pending);
  }
@@ -41,9 +41,10 @@ async function transfer(file,metadata,onProgress){
    parts[partNumber]={partNumber:p.partNumber,etag:p.etag};pending.parts=parts;writePending(storageKey,pending);
   }
   onProgress('Finalisation et vérification…',95);
-  await api('/api/admin/uploads/'+encodeURIComponent(pending.id)+'/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parts:Object.values(parts)})});
+  const completed=await api('/api/admin/uploads/'+encodeURIComponent(pending.id)+'/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parts:Object.values(parts)})});
   try{localStorage.removeItem(storageKey)}catch{}
   onProgress('Import terminé.',100);
+  return completed?.item||null;
  }catch(error){
   if(resuming&&String(error.message).includes('upload-not-found-or-expired')){
    try{localStorage.removeItem(storageKey)}catch{}
@@ -52,6 +53,81 @@ async function transfer(file,metadata,onProgress){
   throw error;
  }
 }
+const streamPackageKey='losp-media:pending-stream-package:';
+function streamPathFor(file){
+ const raw=String(file.webkitRelativePath||file.name).replaceAll(String.fromCharCode(92),'/');
+ const segments=raw.split('/').filter(Boolean);
+ return segments.length>1?segments.slice(1).join('/'):segments.join('/');
+}
+function streamFiles(files){
+ const rows=[...files].filter(file=>!['.DS_Store','Thumbs.db'].includes(String(file.webkitRelativePath||file.name).split('/').pop())).map(file=>({file,path:streamPathFor(file)}));
+ const manifests=rows.filter(row=>{const name=row.path.toLowerCase();return name.endsWith('.m3u8')||name.endsWith('.mpd')});
+ if(!manifests.length)throw Error('Aucun manifeste .m3u8 ou .mpd trouvé dans le dossier.');
+ const preferred=['master.m3u8','index.m3u8','playlist.m3u8','manifest.m3u8','manifest.mpd','index.mpd'];
+ manifests.sort((a,b)=>{
+  const depth=a.path.split('/').length-b.path.split('/').length;
+  if(depth)return depth;
+  const ap=preferred.includes(a.path.split('/').pop().toLowerCase()),bp=preferred.includes(b.path.split('/').pop().toLowerCase());
+  if(ap!==bp)return ap?-1:1;
+  return a.path.localeCompare(b.path);
+ });
+ return {rows,root:manifests[0]};
+}
+function streamPackageFingerprint(rows,root){
+ const source=[root.path,...rows.map(({file,path})=>path+':'+file.size+':'+file.lastModified).sort()].join('|');
+ let hash=2166136261;
+ for(let index=0;index<source.length;index++)hash=Math.imul(hash^source.charCodeAt(index),16777619);
+ return (hash>>>0).toString(16);
+}
+streamForm.onsubmit=async event=>{
+ event.preventDefault();
+ const files=[...streamInput.files];
+ if(!files.length)return;
+ streamSubmit.disabled=true;streamStatus.hidden=false;setMessage(message,'');
+ try{
+  const {rows,root}=streamFiles(files);
+  if(rows.length<2)throw Error('Le dossier doit contenir le manifeste et au moins un segment.');
+  const supported=new Set(['m3u8','mpd','m4s','mp4','m4v','m4a','ts','aac','mp3','ac3','ec3','ogg','webm','vtt','ttml','xml','bin','key','jpg','jpeg','png','webp']);
+  const unsupported=rows.filter(row=>row.path!==root.path&&!supported.has(row.path.split('.').pop().toLowerCase()));
+  if(unsupported.length)throw Error('Format de segment non pris en charge : '+unsupported[0].path);
+  const fingerprint=streamPackageFingerprint(rows,root),key=streamPackageKey+fingerprint;
+  const title=document.querySelector('#stream-title').value.trim(),language=document.querySelector('#stream-language').value.trim()||'und',duration=Math.max(0,Number(document.querySelector('#stream-duration').value)||0);
+  const fields={title,description:document.querySelector('#stream-description').value.trim(),language,duration,collection:document.querySelector('#stream-collection').value.trim(),category:document.querySelector('#stream-category').value.trim(),visibility:document.querySelector('#stream-visibility').value};
+  const known=JSON.parse(localStorage.getItem(key)||'null');
+  let mediaId=known?.mediaId,existing=[];
+  let catalog=await loadCatalog('video');
+  let parent=mediaId?catalog.find(item=>item.id===mediaId):null;
+  if(!parent){
+   const item=await transfer(root.file,Object.assign({kind:'video',streamPath:root.path},fields),(label,value)=>{streamText.textContent='Manifeste · '+label;streamProgress.style.width=Math.round(value*.15)+'%';});
+   mediaId=item?.id;
+   if(!mediaId)throw Error('Le manifeste n’a pas été enregistré.');
+   localStorage.setItem(key,JSON.stringify({mediaId,rootPath:root.path}));
+   parent=item;
+   catalog=await loadCatalog('video');
+   parent=catalog.find(item=>item.id===mediaId)||parent;
+  }else{
+   await api('/api/admin/media/'+encodeURIComponent(mediaId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
+   parent=Object.assign({},parent,fields);
+  }
+  existing=new Set((parent.streamAssets||[]).map(asset=>asset.path));
+  const pendingRows=rows.filter(row=>row.path!==root.path&&!existing.has(row.path));
+  for(let index=0;index<pendingRows.length;index++){
+   const row=pendingRows[index];
+   const ratio=(index+1)/Math.max(1,pendingRows.length);
+   await transfer(row.file,{kind:'stream-segment',parentId:mediaId,streamPath:row.path,title:row.path,language},(label,value)=>{
+    const overall=Math.round((.15+ratio*.85)*value);
+    streamText.textContent='Segment '+(index+1)+'/'+pendingRows.length+' · '+label;
+    streamProgress.style.width=overall+'%';
+   });
+  }
+  const done=await loadCatalog('video'),final=done.find(item=>item.id===mediaId),missing=rows.filter(row=>row.path!==root.path).filter(row=>!new Set((final?.streamAssets||[]).map(asset=>asset.path)).has(row.path));
+  if(missing.length)throw Error(missing.length+' segment(s) restent à importer.');
+  setMessage(message,'Flux '+(final?.streamingFormat==='dash'?'DASH':'HLS')+' importé : '+rows.length+' fichier(s), stockage privé conservé.');
+  streamForm.reset();document.querySelector('#stream-language').value='fr';document.querySelector('#stream-duration').value='0';await refresh();
+ }catch(error){
+  setMessage(message,'Import du flux interrompu : '+error.message+'. Le transfert reprend si vous resélectionnez exactement le même dossier.',true);
+ }finally{streamSubmit.disabled=false}
+};
 function filterParents(){
  const allowAll=kindSelect.value==='thumbnail';let fallback='';
  [...parentSelect.options].forEach(option=>{if(!option.value)return;const visible=allowAll||option.dataset.kind==='video';option.hidden=!visible;if(visible&&!fallback)fallback=option.value});
