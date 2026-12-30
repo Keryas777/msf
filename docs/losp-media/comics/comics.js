@@ -1,5 +1,5 @@
 import { loadCatalog, escapeHtml, formatDate, setMessage } from '../shared.js';
-import { addLocalComic, deleteLocalBook, getLocalCover, listLocalBooks, updateLocalBook } from './store.js';
+import { addLocalComic, createOptimizedCbz, deleteLocalBook, getLocalCover, listLocalBooks, updateLocalBook } from './store.js';
 import { ComicReader } from './reader.js';
 
 const library = document.querySelector('#library-grid');
@@ -75,6 +75,7 @@ let items = [];
 let localBooks = [];
 let coverObserver = null;
 let coverUrls = [];
+let preparedExportUrl = '';
 let openMetadataBook = null;
 const favoritesKey = 'losp-media:favorites:comic';
 
@@ -159,6 +160,7 @@ function cardHtml(item) {
   const title = escapeHtml(item.title || 'Comic sans titre');
   const creator = escapeHtml((item.authors || []).join(', ') || item.description || (item.local ? sizeLabel(item.size) : 'Ouvrir dans le lecteur LoSP'));
   const isLocal = Boolean(item.local);
+  const canExportCbz = isLocal && ['cbz', 'zip', 'cbr', 'cb7'].includes(item.format) && ((item.pages?.length || 0) > 0 || (item.pagePaths?.length || 0) > 0);
   const ribbon = isLocal ? 'SUR CET APPAREIL' : escapeHtml(item.category || 'COMIC');
   const progressText = progress ? 'Page ' + (progress + 1) : displayDate(item);
   return '<article class="comic-card" data-card="' + escapeHtml(item.id) + '">' +
@@ -168,7 +170,7 @@ function cardHtml(item) {
     '</button>' +
     '<button class="comic-fav" type="button" data-favorite="' + escapeHtml(item.id) + '" aria-label="' + (isFavorite(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris') + '" aria-pressed="' + String(isFavorite(item.id)) + '">' + (isFavorite(item.id) ? '★' : '☆') + '</button>' +
     '<div class="comic-card-actions"><button class="comic-card-action" data-read="' + escapeHtml(item.id) + '" type="button">' + (progress ? 'Reprendre' : 'Lire') + '</button>' +
-      (isLocal ? '<button class="comic-card-action" data-edit="' + escapeHtml(item.id) + '" type="button">Fiche</button><button class="comic-card-action" data-delete="' + escapeHtml(item.id) + '" type="button" aria-label="Retirer de cet appareil">Retirer</button>' : '') +
+      (isLocal ? (canExportCbz ? '<button class="comic-card-action" data-export="' + escapeHtml(item.id) + '" type="button" title="Créer une copie CBZ optimisée" aria-label="Créer une copie CBZ optimisée">CBZ</button>' : '') + '<button class="comic-card-action" data-edit="' + escapeHtml(item.id) + '" type="button">Fiche</button><button class="comic-card-action" data-delete="' + escapeHtml(item.id) + '" type="button" aria-label="Retirer de cet appareil">Retirer</button>' : '') +
     '</div></article>';
 }
 
@@ -219,6 +221,39 @@ function draw() {
   });
   library.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => editLocal(items.find(item => item.id === button.dataset.edit))));
   library.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => removeLocal(items.find(item => item.id === button.dataset.delete))));
+  library.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', async event => {
+    event.stopPropagation();
+    const item = items.find(row => row.id === button.dataset.export);
+    if (!item) return;
+    button.disabled = true;
+    button.textContent = '…';
+    message.textContent = 'Préparation de la copie CBZ sur cet appareil…';
+    try {
+      const blob = await createOptimizedCbz(item, (text, percent) => {
+        message.textContent = text;
+        button.textContent = percent >= 100 ? 'CBZ' : percent + '%';
+      });
+      if (preparedExportUrl) URL.revokeObjectURL(preparedExportUrl);
+      const url = URL.createObjectURL(blob);
+      preparedExportUrl = url;
+      const base = (item.filename || item.title || 'comic').replace(/\\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'comic';
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = base + '-optimise.cbz';
+      link.textContent = 'Enregistrer la copie CBZ';
+      link.addEventListener('click', () => setTimeout(() => {
+        URL.revokeObjectURL(url);
+        if (preparedExportUrl === url) preparedExportUrl = '';
+      }, 60000), { once: true });
+      message.textContent = 'Copie optimisée prête, l’original est conservé. ';
+      message.appendChild(link);
+    } catch (error) {
+      message.textContent = error instanceof Error ? error.message : 'Conversion locale impossible.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'CBZ';
+    }
+  }));
   observeCovers(visible);
 }
 
