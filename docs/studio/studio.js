@@ -113,7 +113,7 @@
       template:def.id,title:def.title,subtitle:def.subtitle,note:"",theme:"strike",themeOverride:null,
       backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",format:def.format,
       font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",align:"left",titleSize:isTower?68:54,
-      spacing:"compact",showPower:false,showStars:false,showIso:false,showNames:!isTower,
+      spacing:"compact",showPower:false,showStars:false,showIso:false,showNames:!isTower,showFloorPower:true,showFloorRestrictions:true,showFloorNotes:true,
       compositionType:"Création personnalisée",profileStats:null,showSubtitle:true,showNote:true,showAnnotations:true,
       towerWeek:"",towerStartFloor:1,towerDifficulty:"",
       groups
@@ -295,11 +295,11 @@
     const floor=Number(group.floorNumber)||index+1;
     const teamButton=(track,cx,cy,r,hit)=>'<g data-editor-only="true" data-team-picker="'+escapeText(group.id)+'" data-team-track="'+track+'" role="button" aria-label="Choisir une équipe" style="cursor:pointer"><rect x="'+(cx-hit/2)+'" y="'+(cy-hit/2)+'" width="'+hit+'" height="'+hit+'" fill="#ffffff" fill-opacity=".001"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle" fill="'+theme.ink+'" font-size="'+(r*.82)+'" font-weight="900">＋</text></g>';
     if(tower){
-      const rowTop=baseY,stageLabel=(group.label||"").trim(),meta=[Number(group.power)>0?"⚡ "+compactPower(group.power):"",String(group.restriction||"").trim()?"⛔ "+String(group.restriction).trim():"",String(group.note||"").trim()?String(group.note).trim():""].filter(Boolean).join(" · ");
+      const rowTop=baseY,stageLabel=(group.label||"").trim(),meta=[doc.showFloorPower!==false&&Number(group.power)>0?"⚡ "+compactPower(group.power):"",doc.showFloorRestrictions!==false&&String(group.restriction||"").trim()?"⛔ "+String(group.restriction).trim():"",doc.showFloorNotes!==false&&String(group.note||"").trim()?String(group.note).trim():""].filter(Boolean).join(" · ");
       const labelText="ÉTAGE "+floor+(stageLabel&&stageLabel!=="Étage "+floor?"  ·  "+stageLabel.toUpperCase():"");
       const panel='<rect x="44" y="'+(rowTop+5)+'" width="992" height="122" rx="'+(doc.frameStyle==="comic"?3:11)+'" fill="'+(doc.frameStyle==="comic"?"#0b0d13":theme.bg)+'" fill-opacity="'+(doc.frameStyle==="comic"?".94":".64")+'" stroke="'+(doc.frameStyle==="comic"?"#08090d":theme.glow)+'" stroke-opacity="'+(doc.frameStyle==="comic"?".95":".38")+'" stroke-width="'+(doc.frameStyle==="comic"?4:1.5)+'"/>'+(doc.frameStyle==="comic"?'<path d="M 52 '+(rowTop+10)+' H 196 L 210 '+(rowTop+24)+' V '+(rowTop+108)+' H 52 Z" fill="'+theme.accent+'" opacity=".12"/>':"");
       let out=panel+'<circle cx="82" cy="'+(rowTop+66)+'" r="29" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="82" y="'+(rowTop+72)+'" text-anchor="middle" fill="'+theme.ink+'" class="floor-number">'+escapeText(String(floor))+'</text><text x="126" y="'+(rowTop+35)+'" class="group-label" fill="'+theme.accent+'">'+escapeText(labelText)+'</text>';
-      if(meta&&doc.showAnnotations!==false)out+='<text x="126" y="'+(rowTop+52)+'" class="tower-meta" fill="rgba(239,243,245,.72)">'+escapeText(meta.slice(0,92))+'</text>';
+      if(meta)out+='<text x="126" y="'+(rowTop+52)+'" class="tower-meta" fill="rgba(239,243,245,.72)">'+escapeText(meta.slice(0,92))+'</text>';
       if(group.altEnabled){
         const cardW=56,gap=4,cardH=76,firstX=220,secondX=630,cardY=rowTop+39;
         out+='<text x="224" y="'+(rowTop+29)+'" class="group-sub-label" fill="'+theme.ink+'">PRINCIPALE</text><text x="610" y="'+(rowTop+29)+'" class="group-sub-label" fill="'+theme.accent+'">ALTERNATIVE</text>';
@@ -326,7 +326,7 @@
       : '<rect x="'+(x-20)+'" y="'+(baseY-34)+'" width="'+(dimensions.w-2*(x-20))+'" height="237" rx="'+(doc.frameStyle==="comic"?3:17)+'" fill="'+(doc.frameStyle==="comic"?"#090b10":theme.bg)+'" fill-opacity="'+(doc.frameStyle==="comic"?".94":".38")+'" stroke="'+(doc.frameStyle==="comic"?"#050609":theme.glow)+'" stroke-opacity="'+(doc.frameStyle==="comic"?".92":".24")+'" stroke-width="'+(doc.frameStyle==="comic"?4:1.5)+'"/>';
     let out=plate+'<g class="group-heading"><text x="'+x+'" y="'+headerY+'" class="group-label" fill="'+theme.accent+'">'+escapeText(header).toUpperCase()+'</text><path d="M '+(x+Math.min(330,groupWidth*.62))+' '+(headerY-4)+' H '+(dimensions.w-x)+'" stroke="'+theme.glow+'" stroke-opacity=".34" stroke-width="2"/></g>'+teamButton("primary",dimensions.w-88,headerY-4,25,100);
     for(let i=0;i<slotCount;i++)out+=slotMarkup(group,i,left+i*(slotW+gap),baseY,slotW,slotH,theme,"primary");
-    if(group.note&&doc.showAnnotations!==false)out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
+    if(group.note&&doc.showFloorNotes!==false)out+='<text x="'+x+'" y="'+(baseY+slotH+19)+'" class="group-note-svg" fill="rgba(237,241,244,.68)">'+escapeText(group.note.slice(0,100))+'</text>';
     return out;
   }
   function backgroundDecor(dim,theme) {
@@ -524,9 +524,11 @@
     $("showStarsInput").checked=!!doc.showStars;
     $("showIsoInput").checked=!!doc.showIso;
     $("showNamesInput").checked=doc.showNames!==false;
+    $("showFloorPowerInput").checked=doc.showFloorPower!==false;
+    $("showFloorRestrictionsInput").checked=doc.showFloorRestrictions!==false;
+    $("showFloorNotesInput").checked=doc.showFloorNotes!==false;
     $("showSubtitleInput").checked=doc.showSubtitle!==false;
     $("showNoteInput").checked=doc.showNote!==false;
-    $("showAnnotationsInput").checked=doc.showAnnotations!==false;
     if(inlinePickerState){
       renderInlinePickerResults();
       const selectedGroup=groupById(inlinePickerState.groupId),slots=selectedGroup?(inlinePickerState.track==="alternate"?selectedGroup.altSlots:selectedGroup.slots):[];
@@ -1084,6 +1086,9 @@
     result.showStars=!!raw.showStars;
     result.showIso=!!raw.showIso;
     result.showNames=raw.showNames!==false;
+    result.showFloorPower=raw.showFloorPower!==false;
+    result.showFloorRestrictions=raw.showFloorRestrictions!==false;
+    result.showFloorNotes=raw.showFloorNotes!==false;
     result.towerWeek=raw.towerWeek?text(String(raw.towerWeek),20):"";
     result.towerStartFloor=Math.min(999,Math.max(1,number(raw.towerStartFloor,1,999)||1));
     result.towerDifficulty=text(raw.towerDifficulty,40);
@@ -1292,7 +1297,6 @@
     $("showIsoInput").addEventListener("change",()=>mutate(current=>{current.showIso=$("showIsoInput").checked;}));
     $("showSubtitleInput").addEventListener("change",()=>mutate(current=>{current.showSubtitle=$("showSubtitleInput").checked;}));
     $("showNoteInput").addEventListener("change",()=>mutate(current=>{current.showNote=$("showNoteInput").checked;}));
-    $("showAnnotationsInput").addEventListener("change",()=>mutate(current=>{current.showAnnotations=$("showAnnotationsInput").checked;}));
     $("themeGrid").addEventListener("click",event=>{
       const button=event.target.closest("[data-theme]");
       if(button) mutate(current=>{
@@ -1365,6 +1369,9 @@
     $("towerDifficultyInput").addEventListener("change",()=>mutate(current=>{current.towerDifficulty=$("towerDifficultyInput").value.trim().slice(0,40);}));
     $("towerCountPresets").addEventListener("click",event=>{const button=event.target.closest("[data-tower-count]");if(button)setTowerCount(button.getAttribute("data-tower-count"));});
     $("showNamesInput").addEventListener("change",()=>mutate(current=>{current.showNames=$("showNamesInput").checked;}));
+    $("showFloorPowerInput").addEventListener("change",()=>mutate(current=>{current.showFloorPower=$("showFloorPowerInput").checked;}));
+    $("showFloorRestrictionsInput").addEventListener("change",()=>mutate(current=>{current.showFloorRestrictions=$("showFloorRestrictionsInput").checked;}));
+    $("showFloorNotesInput").addEventListener("change",()=>mutate(current=>{current.showFloorNotes=$("showFloorNotesInput").checked;}));
     $("loadRosterButton").addEventListener("click",loadAllianceRoster);
     $("generatePlayerCardButton").addEventListener("click",()=>usePlayerRoster(true));
     $("fillRosterButton").addEventListener("click",()=>usePlayerRoster(false));
