@@ -57,6 +57,7 @@ function safePortalHref(value) {
 
 function safePortalImage(value, fallback) {
   const image = safeText(value, 240);
+  if (/^\/api\/media\/[a-f0-9-]{36}$/i.test(image)) return image;
   return /^\.\/assets\/[A-Za-z0-9._/-]+$/.test(image) && !image.split('/').includes('..') ? image : fallback;
 }
 
