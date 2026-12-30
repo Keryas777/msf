@@ -95,3 +95,5 @@ body.media-hub{--gold:#ffc66e;background:radial-gradient(ellipse at 10% 5%,#f04e
  .player-button{min-width:31px;padding:0 4px}
  .video-time{min-width:28px;font-size:9px}
 }
+
+.video-shelf{margin-top:24px}.video-shelf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}.video-shelf-heading h2{margin:0;color:#f5f7fb;font-size:clamp(1.05rem,3vw,1.35rem)}.video-shelf-heading span{color:var(--muted,#a6b1c2);font-size:.8rem}
