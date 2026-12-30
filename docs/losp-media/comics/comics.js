@@ -285,7 +285,7 @@ function serializeReaderData(id) {
 
 function scheduleStateSave() {
   try { localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites)); } catch {}
-  if (!stateApiAvailable) return;
+  if (!stateApiAvailable || JSON.stringify(copyState(userState)) === JSON.stringify(copyState(stateBaseline))) return;
   clearTimeout(stateTimer);
   stateTimer = setTimeout(() => {
     const snapshot = copyState(userState);
@@ -383,9 +383,9 @@ async function restoreStateSync() {
   stateReconnectInFlight = true;
   try {
     const baseline = copyState(stateBaseline);
-    const local = copyState(userState);
     const response = await fetch(stateEndpoint, { credentials: 'same-origin', cache: 'no-store' });
     if (!response.ok) return;
+    const local = copyState(userState);
     const result = await response.json();
     applyState(result.state);
     const remote = copyState(userState);

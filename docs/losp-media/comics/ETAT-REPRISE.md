@@ -6,7 +6,7 @@ Dernière mise à jour : 30 décembre 2026
 
 - PR dédiée : https://github.com/Keryas777/msf/pull/807
 - Branche : `work/losp-comics-v1-20261230`
-- Head noté ici : `0e49731ef3812e117d98672cd9efde6bb55bf79d`
+- Head noté ici : `75f779fbe53d6eb9bc2b9e70b0ba6988b638afd9`
 - Base Media (#806) : `5bba7af038e30a26480e3d6957a3331cec28ab24`
 - Le diff de #807 reste limité au dossier `docs/losp-media/comics/`. Aucun fichier de LoSP Video n’est modifié.
 
@@ -21,14 +21,16 @@ Dernière mise à jour : 30 décembre 2026
 ## Stabilisation enregistrée
 
 - `a458108` — charge les deux pages d’une double page en parallèle, crée les pages PDF distantes même sans index CBZ, et n’ajoute au cache que les pages encore proches de la lecture.
-- `57ef4c2` — invalide les chargements continus retirés de la vue et limite les pages continues actives et leurs URL Blob à cinq autour de la page courante.
 - `91ae639` — reprend la synchronisation quand l’application repasse en ligne ou au premier plan et fusionne les changements locaux hors ligne avec l’état distant.
+- `57ef4c2` — invalide les chargements continus retirés de la vue et limite les pages continues actives et leurs URL Blob à cinq autour de la page courante.
 - `0e49731` — restaure aussi les marque-pages distants lorsqu’un numéro n’a pas encore de progression.
+- `75f779f` — ajoute ce document de reprise; aucun code de lecture supplémentaire n’est modifié.
 
 ## Vérifications
 
-- Sur le head antérieur `90beb931bae834ebdd27b3bf31f5659d39e97d39`, les workflows « LoSP Media checks » et « Guest LoSP access checks » ont réussi.
-- Sur le head source `0e49731ef3812e117d98672cd9efde6bb55bf79d`, les workflows « LoSP Media checks » (run 310) et « Guest LoSP access checks » (run 1074) étaient en cours au moment de cette note. Vérifier leurs résultats dans l’onglet Checks de la PR #807.
+- Le head source `0e49731ef3812e117d98672cd9efde6bb55bf79d` est validé par « LoSP Media checks » (run 310, succès) et « Guest LoSP access checks » (run 1074, succès).
+- Le head actuel `75f779fbe53d6eb9bc2b9e70b0ba6988b638afd9` est validé par « LoSP Media checks » (run 312, succès) et « Guest LoSP access checks » (run 1076, succès).
+- Les contrôles Media incluent les tests Node `tests/losp-media-*.test.mjs`, les contrôles de configuration/worker et la vérification syntaxique de `comics.js`.
 - Les tests sur appareils physiques iPhone/iPad restent à effectuer.
 
 ## Prévisualisation et prochaine reprise

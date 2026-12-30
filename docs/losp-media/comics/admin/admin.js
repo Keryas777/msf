@@ -370,7 +370,7 @@ uploadButton.addEventListener('click', async () => {
       const result = await uploadQueuedItem(item);
       completed.push(result);
       const ratio = result.sourceSize ? Math.round((1 - result.outputSize / result.sourceSize) * 100) : 0;
-      const saving = result.transformed ? (ratio >= 0 ? ratio + '% économisés' : Math.abs(ratio) + '% de plus') : 'source conservée';
+      const saving = result.transformed ? (ratio >= 0 ? ratio + '% économisés · ' + formatBytes(result.outputSize) + ' au lieu de ' + formatBytes(result.sourceSize) : Math.abs(ratio) + '% de plus · ' + formatBytes(result.outputSize) + ' au lieu de ' + formatBytes(result.sourceSize)) : 'source conservée · ' + formatBytes(result.sourceSize);
       progressText.textContent = item.title + ' · ' + saving + '.' + result.coverMessage;
       await refreshCatalog();
     } catch (error) {
