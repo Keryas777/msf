@@ -408,7 +408,7 @@ async function listCatalog(bucket, url, isAdmin) {
     if (!object) return null;
     try { return await object.json(); } catch { return null; }
   }));
-  const items = records.filter(record => record && canView(record, isAdmin) && (isAdmin || !record.archived) && (kind ? record.kind === kind : record.kind === 'comic' || record.kind === 'video'))
+  const items = records.filter(record => record && canView(record, isAdmin) && (isAdmin || !record.archived) && (kind ? record.kind === kind : ['comic', 'video', 'infographic'].includes(record.kind)))
     .map(publicRecord);
   return json({ items, cursor: page.truncated ? page.cursor : null, truncated: page.truncated });
 }
