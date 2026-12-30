@@ -178,7 +178,7 @@ function inferredTrack(file,kind){
  const aliases={eng:'en',fra:'fr',fre:'fr'};
  const language=codeMatch?(aliases[codeMatch[1].toLowerCase()]||codeMatch[1].toLowerCase()):'';
  const names={en:'English',fr:'Français',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',ja:'日本語',ko:'한국어',zh:'中文',ar:'العربية',ru:'Русский'};
- const title=stem.replace(/(?:^|[._ -])(eng|fra|fre|en|fr|de|es|it|pt|ja|ko|zh|ar|ru|audio|dub|dubbing|subtitle|subtitles|subs|cc)(?=$|[._ -])/ig,' ').replace(/[._-]+/g,' ').replace(/\\s+/g,' ').trim();
+ const title=stem.replace(/(?:^|[._ -])(eng|fra|fre|en|fr|de|es|it|pt|ja|ko|zh|ar|ru|audio|dub|dubbing|subtitle|subtitles|subs|cc)(?=$|[._ -])/ig,' ').replace(/[._-]+/g,' ').replace(/\s+/g,' ').trim();
  return{language,title:names[language]||title||'Piste '+(kind==='audio'?'audio':'de sous-titres')};
 }
 assetForm.onsubmit=async e=>{
