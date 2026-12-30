@@ -6,9 +6,9 @@ La préparation, la compression, le transcodage, la transcription, la traduction
 
 ## Format de publication recommandé
 
-Pour le catalogue principal, privilégiez HLS VOD avec vidéo H.264/AVC, audio AAC-LC et sous-titres WebVTT. Ce profil fonctionne avec le HLS natif de Safari et avec Shaka Player sur les navigateurs compatibles. Les pistes audio sont des renditions HLS distinctes partagées entre les qualités vidéo; les sous-titres sont des pistes WebVTT du manifeste. DASH reste accepté quand un package existant apporte un bénéfice, avec H.264/AAC et WebVTT ou TTML.
+Pour le catalogue principal, privilégiez HLS VOD avec vidéo H.264/AVC et audio AAC-LC. Ce profil fonctionne avec le HLS natif de Safari et avec Shaka Player sur les navigateurs compatibles. Le transcodeur crée des renditions audio HLS distinctes partagées entre les qualités vidéo. Importez les sous-titres WebVTT générés comme pistes annexes depuis l’administration. DASH reste accepté quand un package existant apporte un bénéfice, avec H.264/AAC et sous-titres WebVTT ou TTML.
 
-Pour les clips ou médias simples qui n’ont pas besoin de plusieurs qualités, un MP4 H.264/AAC avec fast start réduit la complexité. Évitez les fichiers sources, codecs ou conteneurs incompatibles dans le catalogue publié : admin les convertit avant la mise en ligne. AV1/HEVC peuvent réduire le débit dans certains environnements, mais H.264 garde la meilleure compatibilité iOS/Android/ordinateur; ne les choisissez qu’avec une variante H.264 de repli.
+Pour les clips ou médias simples qui n’ont pas besoin de plusieurs qualités, un MP4 H.264/AAC avec fast start réduit la complexité. Le Worker refuse la publication des sources non préparées; les formats d’entrée restent des brouillons privés jusqu’à leur conversion. AV1/HEVC peuvent réduire le débit dans certains environnements, mais H.264 garde la meilleure compatibilité iOS/Android/ordinateur; ne les choisissez qu’avec une variante H.264 de repli.
 
 ## Compresser une vidéo MP4
 
