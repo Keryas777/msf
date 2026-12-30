@@ -1,6 +1,6 @@
 const IMAGE_TYPES = new Map([
   ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['png', 'image/png'],
-  ['webp', 'image/webp'], ['gif', 'image/gif'], ['avif', 'image/avif']
+  ['webp', 'image/webp'], ['gif', 'image/gif'], ['avif', 'image/avif'], ['svg', 'image/svg+xml']
 ]);
 
 const textDecoder = new TextDecoder('utf-8', { fatal: false });
