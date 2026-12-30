@@ -401,12 +401,10 @@ test('fails closed when a provider in a shared free quota group is disconnected'
   assert.equal(denied.status, 507);
 });
 
-test('rejects media formats that the current readers cannot open', async () => {
+test('rejects formats not accepted by the remote upload API', async () => {
   const { call } = harness();
   for (const [kind, filename] of [
     ['comic', 'issue.cbr'],
-    ['comic', 'issue.pdf'],
-    ['comic', 'issue.epub'],
     ['video', 'guide.mkv'],
     ['video', 'guide.mov'],
     ['audio', 'guide.aac']
