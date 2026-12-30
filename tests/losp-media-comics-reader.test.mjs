@@ -21,6 +21,7 @@ function readerHarness(pageCount = 100) {
   reader.readerSession = 1;
   reader.renderToken = 7;
   reader.continuousActiveIndexes = new Set();
+  reader.objectUrls = new Map();
   return reader;
 }
 
