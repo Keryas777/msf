@@ -179,7 +179,7 @@ form.onsubmit=async e=>{
  submit.disabled=true;status.hidden=false;setMessage(message,'');
  try{
   for(let index=0;index<files.length;index++){
-   const file=files[index],kind=/\.(mp4|m4v|webm|m3u8|mpd)$/i.test(file.name)?'video':'comic';
+   const file=files[index],kind=/\.(mp4|m4v|webm|mov|mkv|avi|mpg|mpeg|mts|m2ts|ts|flv|wmv|3gp|ogv|m3u8|mpd)$/i.test(file.name)?'video':'comic';
    const rawTitle=file.name.replace(/\.[^.]+$/,'').replace(/[._-]+/g,' ').replace(/\s+/g,' ').trim();
    const title=prefix?(files.length>1?prefix+' · '+rawTitle:prefix):rawTitle;
    const duration=kind==='video'?await videoDuration(file):0;
@@ -246,4 +246,4 @@ kindSelect.onchange=()=>{
  assetFile.accept=kindSelect.value==='audio'?'.m4a,.mp3,.wav,.aac,.ogg,.opus':kindSelect.value==='thumbnail'?'.jpg,.jpeg,.png,.webp':'.vtt,.srt';
  assetFile.multiple=kindSelect.value!=='thumbnail';
  filterParents();
-};fileInput.onchange=()=>{const file=fileInput.files[0],kind=file&&/\.(mp4|m4v|webm)$/i.test(file.name)?'video':'comic';document.querySelector('#chapter-field').hidden=kind!=='video';restoreDraft(file,kind)};assetFile.onchange=async()=>{const original=assetFile.files[0],file=original&&kindSelect.value==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;restoreDraft(file,kindSelect.value,parentSelect.value)};refresh();
+};fileInput.onchange=()=>{const file=fileInput.files[0],kind=file&&/\.(mp4|m4v|webm|mov|mkv|avi|mpg|mpeg|mts|m2ts|ts|flv|wmv|3gp|ogv)$/i.test(file.name)?'video':'comic';document.querySelector('#chapter-field').hidden=kind!=='video';restoreDraft(file,kind)};assetFile.onchange=async()=>{const original=assetFile.files[0],file=original&&kindSelect.value==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;restoreDraft(file,kindSelect.value,parentSelect.value)};refresh();
