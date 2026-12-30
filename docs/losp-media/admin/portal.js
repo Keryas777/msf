@@ -68,7 +68,7 @@ function render() {
 async function start() {
   try {
     const [config, catalog] = await Promise.all([
-      api('/api/portal/config'),
+      api('/api/admin/portal/config'),
       api('/api/catalog?kind=infographic&limit=100').catch(() => ({ items: [] }))
     ]);
     tiles = Array.isArray(config.tiles) ? config.tiles : [];
