@@ -80,6 +80,12 @@ Le script extrait une image locale, la réduit au grand côté de 1 280 pixels e
 
 Sintel est distribué sous CC BY 3.0. Son site de téléchargement fournit des sous-titres français/anglais et une piste musique/effets sans dialogues. L’administration peut y préparer un package HLS local, générer une piste française avec Piper, importer l’anglais d’origine, le doublage français, les deux sous-titres et une affiche, puis prévisualiser le brouillon privé avant publication. Le lecteur ne charge que cette copie publiée par LoSP; il ne lit pas une URL de démonstration externe.
 
+## Catalogue et affiches vidéo
+
+Le catalogue joueur présente les ajouts récents, la reprise, les collections, les catégories, les favoris et les vidéos longues ou courtes. L’appui sur une affiche ouvre d’abord une fiche issue des métadonnées du catalogue; la lecture ne démarre qu’avec le bouton « Regarder » ou « Reprendre ». Pour les flux HLS et DASH, la fiche lit les renditions du manifeste afin d’afficher les qualités disponibles et les pistes audio déclarées.
+
+Dans l’administration commune, le type « Affiche vidéo / couverture de comic » associe ou remplace l’image liée au média et affiche un aperçu avant envoi. Les affiches vidéo sont conçues au format portrait 2:3 et s’affichent sans rognage; les couvertures de comics gardent leur fonctionnement existant. Les affiches restent des médias distants protégés par le Worker.
+
 ## Stockage et publication
 
 Le Worker garde l’authentification, les contrôles d’accès et le routage vers le fournisseur configuré; le lecteur ne reçoit pas l’identité du fournisseur. Le quota R2 connu est de 3,9 Go. La vidéothèque complète dépasse cette capacité : l’import de masse dépend du multistockage gratuit et du gestionnaire commun pris en charge par LoSP Media. Aucun forfait payant n’est requis par ces outils locaux.
