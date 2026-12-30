@@ -6,6 +6,9 @@ const html=await readFile("docs/home.html","utf8");
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map(m=>m[1]).find(s=>s.includes("async function refreshRosterDate"));
 assert.ok(script,"freshness script exists");
+const freshnessStyles=[...html.matchAll(/<style>([\s\S]*?)<\/style>/g)]
+  .map(match=>match[1]).find(css=>css.includes(".homeFreshnessDetail[open]"));
+assert.ok(freshnessStyles,"freshness layout styles exist");
 assert.doesNotMatch(html,/<details\b[^>]*class="homeFreshnessDetail"/,
   "admin detail panel is not shipped in the static page markup");
 assert.doesNotMatch(html,/<p\b[^>]*id="homeCollectionDetail"/,
@@ -24,6 +27,7 @@ async function createScenario({role,previewMode=false}){
   }));
   await page.goto("https://collection.test/");
   await page.setContent('<section class="homeRosterUpdate"><div class="homeFreshnessIndicators"><div id="homeRosterUpdatedAt"></div><div id="homeInfosFreshness"></div></div></section>');
+  await page.addStyleTag({content:freshnessStyles});
   await page.evaluate(({role,previewMode})=>{
     window.testOffline=false;
     const stamp=new Date().toISOString();
@@ -64,6 +68,10 @@ try{
   assert.ok(geometry.textTop>=geometry.summaryBottom-1,"detail text follows its summary without overlap");
   await summary.tap();
   assert.equal(await detail.evaluate(element=>element.open),false,"second tap closes details");
+  await owner.page.evaluate(()=>window.dispatchEvent(new CustomEvent("losp:auth-ready",{
+    detail:{ok:true,role:"member",previewMode:true}
+  })));
+  assert.equal(await detail.count(),0,"changing the simulated role removes the panel immediately");
   await owner.page.evaluate(()=>{
     window.testOffline=true;
     document.dispatchEvent(new Event("visibilitychange"));
