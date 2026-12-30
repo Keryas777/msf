@@ -401,7 +401,7 @@ export async function createOptimizedCbz(book, onProgress = () => {}, options = 
     const pageRef = pages[index];
     const blob = await loadPageBlob(book, pageRef);
     if (!blob) throw new Error('Une planche est introuvable sur cet appareil.');
-    const optimized = await optimizedComicJpeg(blob, maxEdge, quality);
+    const optimized = options.recompress === false ? null : await optimizedComicJpeg(blob, maxEdge, quality);
     const output = optimized || blob;
     const data = new Uint8Array(await output.arrayBuffer());
     imageBytes += data.length;
