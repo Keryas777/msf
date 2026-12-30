@@ -44,7 +44,7 @@ const DEFAULT_PORTAL_TILES = [
 
 function safePortalHref(value) {
   const href = safeText(value, 400);
-  if (/^(?:\.\/|\.\.\/|\/)[^\s"'<>\\]*$/.test(href)) return href;
+  if (/^(?:\.\/|\.\.\/|\/(?!\/))[^\s"'<>\\]*$/.test(href)) return href;
   try {
     const url = new URL(href);
     if (url.protocol === 'https:' && url.hostname.endsWith('.workers.dev')) return url.toString();
