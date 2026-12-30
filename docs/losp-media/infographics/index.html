@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091522">
+  <title>Infographies · LoSP Media</title>
+  <link rel="stylesheet" href="../media.css">
+  <link rel="stylesheet" href="./infographics.css">
+  <script type="module" src="./infographics.js"></script>
+</head>
+<body class="app-infographics">
+<header class="topbar">
+  <a class="brand" href="../"><img class="brand-logo" src="../assets/losp-logo.png" alt=""><span>LoSP <b>MEDIA</b></span></a>
+  <nav aria-label="Espaces LoSP Media"><a href="../">Pôle</a><a class="active" href="./">Infographies</a><a href="../comics/">Comics</a><a href="../videos/">Vidéos</a></nav>
+  <a class="admin-link" href="../admin/infographics.html">Gestion</a>
+</header>
+<main class="page infographic-page">
+  <section class="infographic-heading">
+    <div><p class="eyebrow">GUIDES · STRATÉGIES · ARCHIVES</p><h1>Infographies LoSP</h1></div>
+    <a class="infographic-admin" href="../admin/infographics.html">Administration <span>↗</span></a>
+  </section>
+  <section class="infographic-toolbar" aria-label="Filtres">
+    <label class="infographic-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Rechercher un guide, un événement, un auteur…" autocomplete="off"></label>
+    <select id="mode-filter" aria-label="Mode de jeu"><option value="">Tous les modes</option></select>
+    <select id="event-filter" aria-label="Événement"><option value="">Tous les événements</option></select>
+    <select id="difficulty-filter" aria-label="Difficulté"><option value="">Toutes les difficultés</option></select>
+    <select id="season-filter" aria-label="Saison"><option value="">Toutes les saisons</option></select>
+    <button id="favorites-filter" class="filter-toggle" type="button" aria-pressed="false">♡ Favoris</button>
+  </section>
+  <div class="infographic-summary"><span id="result-count">Chargement…</span><button id="clear-filters" type="button">Réinitialiser</button></div>
+  <p class="notice" id="message" role="status" hidden></p>
+  <section class="infographic-grid" id="library" aria-live="polite"></section>
+</main>
+<footer class="footer"><span>LOSP MEDIA · INFOGRAPHIES</span><a href="../">Retour au pôle ↗</a></footer>
+<dialog class="dialog infographic-viewer" id="viewer">
+  <header class="viewer-header">
+    <div><span class="viewer-kicker" id="viewer-kicker"></span><h2 id="viewer-title"></h2></div>
+    <button class="viewer-close" id="close-viewer" type="button" aria-label="Fermer">×</button>
+  </header>
+  <div class="viewer-toolbar">
+    <button id="zoom-out" type="button" aria-label="Réduire">−</button><button id="zoom-reset" type="button">Ajuster</button><button id="zoom-in" type="button" aria-label="Agrandir">+</button>
+    <button id="fullscreen" type="button">Plein écran</button>
+    <button id="share" type="button">Partager</button>
+    <a id="related-video" href="" hidden>Voir le tutoriel vidéo ↗</a>
+    <span id="viewer-version"></span>
+  </div>
+  <div class="viewer-scroll" id="viewer-scroll">
+    <img id="viewer-image" alt="" hidden>
+    <iframe id="viewer-pdf" title="Guide PDF" hidden></iframe>
+  </div>
+  <p class="viewer-description" id="viewer-description"></p>
+</dialog>
+</body>
+</html>
