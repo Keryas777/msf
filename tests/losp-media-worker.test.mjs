@@ -297,8 +297,8 @@ test('allocates uploads to the connected provider with the most free capacity', 
     MEDIA_BUCKET_SECONDARY: secondary,
     MEDIA_ADMIN_EMAILS: owner,
     MEDIA_STORAGE_PROVIDERS: JSON.stringify([
-      { id: 'r2-main', name: 'R2 principal', driver: 'r2', binding: 'MEDIA_BUCKET', quotaBytes: 1000, maxFileBytes: 1000, freeOnly: true, enabled: true, priority: 1 },
-      { id: 'r2-secondary', name: 'R2 secondaire', driver: 'r2', binding: 'MEDIA_BUCKET_SECONDARY', quotaBytes: 1000, maxFileBytes: 1000, freeOnly: true, enabled: true, priority: 1 }
+      { id: 'r2-main', name: 'R2 principal', driver: 'r2', binding: 'MEDIA_BUCKET', quotaBytes: 1000, maxFileBytes: 1000, quotaGroup: 'r2-main-account', quotaGroupBytes: 1000, freeOnly: true, enabled: true, priority: 1 },
+      { id: 'r2-secondary', name: 'R2 secondaire', driver: 'r2', binding: 'MEDIA_BUCKET_SECONDARY', quotaBytes: 1000, maxFileBytes: 1000, quotaGroup: 'r2-secondary-account', quotaGroupBytes: 1000, freeOnly: true, enabled: true, priority: 1 }
     ])
   };
   const call = (path, init = {}) => worker.fetch(new Request('https://media.example' + path, init), env);
@@ -344,6 +344,38 @@ test('allocates uploads to the connected provider with the most free capacity', 
   assert.equal(finalUsage.usedBytes, 1300);
   assert.equal(finalUsage.reservedBytes, 0);
   assert.equal(finalUsage.providers.find(provider => provider.id === 'r2-secondary').usedBytes, 500);
+});
+
+test('does not count the same free quota twice across provider bindings', async () => {
+  const primary = new FakeBucket();
+  const secondary = new FakeBucket();
+  primary.objects.set('media/occupied/original', {
+    key: 'media/occupied/original',
+    size: 800,
+    bytes: new Uint8Array(800)
+  });
+  const worker = createMediaWorker({ verifyIdentity: async () => owner });
+  const env = {
+    MEDIA_BUCKET: primary,
+    MEDIA_BUCKET_SECONDARY: secondary,
+    MEDIA_ADMIN_EMAILS: owner,
+    MEDIA_STORAGE_PROVIDERS: JSON.stringify([
+      { id: 'r2-main', name: 'R2 principal', driver: 'r2', binding: 'MEDIA_BUCKET', quotaBytes: 1000, maxFileBytes: 1000, quotaGroup: 'r2-account', quotaGroupBytes: 1000, freeOnly: true, enabled: true, priority: 1 },
+      { id: 'r2-secondary', name: 'R2 secondaire', driver: 'r2', binding: 'MEDIA_BUCKET_SECONDARY', quotaBytes: 1000, maxFileBytes: 1000, quotaGroup: 'r2-account', quotaGroupBytes: 1000, freeOnly: true, enabled: true, priority: 1 }
+    ])
+  };
+  const call = (path, init = {}) => worker.fetch(new Request('https://media.example' + path, init), env);
+  const usage = await (await call('/api/admin/storage')).json();
+  assert.equal(usage.limitBytes, 1000);
+  assert.equal(usage.usedBytes, 800);
+  const denied = await call('/api/admin/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'video', filename: 'guide.mp4', title: 'Guide', size: 500 })
+  });
+  assert.equal(denied.status, 507);
+  assert.equal((await denied.json()).remainingBytes, 200);
+  assert.equal(secondary.uploads.size, 0);
 });
 
 test('rejects media formats that the current readers cannot open', async () => {
