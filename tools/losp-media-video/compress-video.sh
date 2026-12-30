@@ -8,7 +8,7 @@ fi
 
 input=$1
 output=$2
-quality=\${3:-23}
+quality=${3:-23}
 
 if [[ ! -f "$input" ]]; then
   echo "Fichier source introuvable : $input" >&2
@@ -23,7 +23,7 @@ if [[ -e "$output" ]]; then
   echo "Choisissez un autre nom pour conserver l’original." >&2
   exit 2
 fi
-if [[ ! "$quality" =~ ^([1-2][0-9]|30)$ ]]; then
+if [[ ! "$quality" =~ ^(1[8-9]|2[0-9]|30)$ ]]; then
   echo "Le CRF doit être un nombre de 18 à 30 (23 par défaut)." >&2
   exit 2
 fi
