@@ -216,3 +216,35 @@
   .mobile-shortcuts,.nav-button.back-button{display:none!important}
 } 
 .rail-button[hidden]{display:none!important}
+
+/* MagneticZero discovery and project-local art assets */
+.custom-art{overflow:hidden}
+.art-import-row{grid-template-columns:58px minmax(0,1fr) 40px}
+.art-import-row button{min-width:0;padding:0 10px;touch-action:manipulation}
+.art-element-editor{display:grid;gap:7px;margin-top:8px}
+.art-element-editor:empty{display:none}
+.art-element-card{display:grid;grid-template-columns:48px minmax(0,1fr) 34px;gap:8px;align-items:start;padding:8px;border:1px solid rgba(216,185,120,.16);border-radius:9px;background:rgba(15,30,44,.78)}
+.art-element-card>img{width:48px;height:60px;object-fit:contain;border:1px solid rgba(216,185,120,.16);border-radius:5px;background:#07111d}
+.art-element-controls{display:grid;gap:6px;min-width:0}
+.art-element-controls>strong{overflow:hidden;color:#e5d6ad;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.art-element-controls label{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:5px;color:#93a2af;font-size:9px}
+.art-element-controls select{min-width:0;min-height:32px;padding:4px 6px;border:1px solid rgba(202,218,231,.14);border-radius:6px;background:#091522;color:#e3eaf0;font-size:9px}
+.art-element-controls input[type=range]{width:100%;min-width:0;min-height:28px;accent-color:#e2c47f}
+.art-element-delete{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(240,194,185,.18);border-radius:7px;background:#172332;color:#f0c2b9;font-size:21px;line-height:1;touch-action:manipulation}
+.magnetic-catalog-search{display:grid;gap:6px;margin-top:11px}
+.magnetic-catalog-search>label{color:#d6c48f;font-size:10px;font-weight:700}
+.magnetic-catalog-search>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.magnetic-catalog-search input{width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid rgba(202,218,231,.16);border-radius:8px;background:#081521;color:#edf2f6;font-size:12px}
+.magnetic-catalog-search button{min-height:42px;padding:0 10px;border:1px solid rgba(216,185,120,.28);border-radius:8px;background:#243246;color:#f1ddaa;font-size:10px;font-weight:700;touch-action:manipulation}
+.magnetic-catalog-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.magnetic-catalog-links a{display:inline-flex;align-items:center;min-height:31px;padding:0 8px;border:1px solid rgba(202,218,231,.12);border-radius:999px;background:#101e2b;color:#c5d0da;font-size:9px;text-decoration:none}
+.magnetic-catalog-links a:hover,.magnetic-catalog-links a:focus-visible{border-color:rgba(216,185,120,.5);color:#f2dda9}
+.catalog-rights-note{display:block;margin-top:8px;color:#8796a3;font-size:9px;line-height:1.45}
+@media(max-width:520px){
+  .custom-art{padding:9px}
+  .art-import-row{grid-template-columns:54px minmax(0,1fr) 34px;gap:5px}
+  .art-import-row button{padding:0 7px;font-size:10px}
+  .magnetic-catalog-search>div{grid-template-columns:minmax(0,1fr) auto}
+  .magnetic-catalog-search button{padding:0 8px;font-size:9px}
+  .art-element-controls label{grid-template-columns:49px minmax(0,1fr);font-size:8px}
+}
