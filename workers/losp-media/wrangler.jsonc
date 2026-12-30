@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-29",
   "workers_dev": true,
   "vars": {
-    "MEDIA_STORAGE_PROVIDERS": "[{\\"id\\":\\"r2-eu\\",\\"name\\":\\"Cloudflare R2 · Europe\\",\\"driver\\":\\"r2\\",\\"binding\\":\\"MEDIA_BUCKET\\",\\"quotaBytes\\":3900000000,\\"maxFileBytes\\":3900000000,\\"freeOnly\\":true,\\"enabled\\":true,\\"priority\\":100}]"
+    "MEDIA_STORAGE_PROVIDERS": "[{\"id\":\"r2-eu\",\"name\":\"Cloudflare R2 · Europe\",\"driver\":\"r2\",\"binding\":\"MEDIA_BUCKET\",\"quotaBytes\":3900000000,\"maxFileBytes\":3900000000,\"freeOnly\":true,\"enabled\":true,\"priority\":100}]"
   },
   "assets": {
     "directory": "../../docs/losp-media",
