@@ -236,7 +236,7 @@ function draw() {
       if (preparedExportUrl) URL.revokeObjectURL(preparedExportUrl);
       const url = URL.createObjectURL(blob);
       preparedExportUrl = url;
-      const base = (item.filename || item.title || 'comic').replace(/\\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'comic';
+      const base = (item.filename || item.title || 'comic').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'comic';
       const link = document.createElement('a');
       link.href = url;
       link.download = base + '-optimise.cbz';
