@@ -172,7 +172,7 @@ editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.dataset.id;cons
 document.querySelector('#editor-close').onclick=()=>editor.close();document.querySelector('#editor-cancel').onclick=()=>editor.close();
 function srtToVtt(file){return file.text().then(text=>{let vtt=text.replace(/\r/g,'').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').trim();if(!/^WEBVTT/m.test(vtt))vtt='WEBVTT\n\n'+vtt;return new File([vtt],file.name.replace(/\.srt$/i,'.vtt'),{type:'text/vtt',lastModified:file.lastModified})})}
 function inferredTrack(file,kind){
- const extension=file.name.match(/\\.[^.]+$/)?.[0]||'';
+ const extension=file.name.match(/\.[^.]+$/)?.[0]||'';
  const stem=file.name.slice(0,file.name.length-extension.length);
  const codeMatch=stem.match(/(?:^|[._ -])(eng|fra|fre|en|fr|de|es|it|pt|ja|ko|zh|ar|ru)(?=$|[._ -])/i);
  const aliases={eng:'en',fra:'fr',fre:'fr'};
@@ -191,7 +191,7 @@ assetForm.onsubmit=async e=>{
  try{
   for(let index=0;index<files.length;index++){
    const original=files[index],detected=inferredTrack(original,kind),language=detected.language||fallbackLanguage;
-   const file=kind==='subtitle'&&/\\.srt$/i.test(original.name)?await srtToVtt(original):original;
+   const file=kind==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;
    const title=kind==='thumbnail'?'Couverture':label?(files.length===1?label:label+' · '+detected.title):detected.title;
    await transfer(file,{kind,parentId,title,language},(text,value)=>{
     assetText.textContent=(files.length>1?'Piste '+(index+1)+'/'+files.length+' · ':'')+text;
