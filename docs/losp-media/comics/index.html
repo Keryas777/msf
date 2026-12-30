@@ -21,7 +21,7 @@
       <a class="active" href="./" aria-current="page">Comics</a>
       <a href="../videos/">Video</a>
     </nav>
-    <a class="admin-link" href="../admin/">Administration ↗</a>
+    <a class="admin-link" id="admin-link" href="./admin/" hidden>Gestion comics ↗</a>
   </header>
 
   <main class="comics-page">
@@ -29,40 +29,47 @@
       <div class="masthead-copy">
         <p class="comic-kicker"><span class="kicker-star">✦</span> LOSP MEDIA · COMICS</p>
         <h1>Les histoires<br><em>en grand.</em></h1>
-        <p class="masthead-lede">Une place pour vos séries, vos numéros et les prochaines pages à tourner.</p>
+        <p class="masthead-lede">Les séries et numéros publiés par LoSP, accessibles à distance sur vos appareils.</p>
         <div class="masthead-actions">
-          <button class="comic-button comic-button-hot" id="import-button" type="button"><span>＋</span> Ajouter des comics</button>
-          <a class="comic-button comic-button-quiet" href="#library">Ouvrir la bibliothèque <span>↓</span></a>
+          <a class="comic-button comic-button-hot" href="#continue-section">Continuer la lecture <span>→</span></a>
+          <a class="comic-button comic-button-quiet" href="#library">Parcourir le catalogue <span>↓</span></a>
         </div>
-        <p class="local-note"><span class="privacy-dot"></span> Les fichiers importés restent sur cet appareil.</p>
-        <input id="comic-files" type="file" accept=".cbz,.zip,.cbr,.cb7,.7z,.pdf,.epub,application/pdf,application/epub+zip" multiple hidden>
       </div>
       <div class="masthead-art" aria-hidden="true">
         <div class="burst burst-a"></div><div class="burst burst-b"></div>
         <div class="orbit-line orbit-one"></div><div class="orbit-line orbit-two"></div>
         <div class="comic-cover cover-shadow"><span>LOSP<br>COMICS</span><b>UNIVERS<br>EN VUE</b><i>NO. 01</i></div>
         <div class="comic-cover cover-hero"><span>LOSP<br>COMICS</span><b>TOURNE<br>LA PAGE</b><i>YOUR NEXT<br>FAVORITE</i></div>
-        <div class="art-caption"><span>ÉDITION</span><strong>LOSP</strong><small>LECTURE PRIVÉE</small></div>
+        <div class="art-caption"><span>ÉDITION</span><strong>LOSP</strong><small>LECTURE À DISTANCE</small></div>
         <span class="impact-word">POW!</span>
       </div>
     </section>
 
+    <section class="comic-shelf" id="continue-section" hidden>
+      <h2 class="shelf-title">Continuer la lecture <small>Reprenez où vous en étiez</small></h2>
+      <div class="comic-grid" id="continue-grid"></div>
+    </section>
+
+    <section class="comic-shelf" id="new-section" hidden>
+      <h2 class="shelf-title">Nouveautés <small>Les derniers numéros publiés</small></h2>
+      <div class="comic-grid" id="new-grid"></div>
+    </section>
+
     <section class="library-section" id="library">
       <div class="library-heading">
-        <div><p class="comic-kicker">LE KIOSQUE</p><h2>Votre collection</h2></div>
+        <div><p class="comic-kicker">LE KIOSQUE</p><h2>Le catalogue</h2></div>
         <span class="library-count" id="library-count">— titres</span>
       </div>
-
       <div class="comic-toolbar">
         <label class="comic-search"><span aria-hidden="true">⌕</span><span class="sr-only">Rechercher dans la collection</span><input id="search" type="search" placeholder="Titre, série, auteur, personnage…" autocomplete="off"></label>
-        <label class="select-wrap"><span class="sr-only">Filtrer la collection</span><select id="filter"><option value="">Tous les comics</option><option value="favorites">★ Favoris</option><option value="continue">Reprendre la lecture</option><option value="device">Sur cet appareil</option></select></label>
+        <label class="select-wrap"><span class="sr-only">Filtrer la collection</span><select id="filter"><option value="">Tous les comics</option><option value="favorites">★ Favoris</option><option value="continue">Reprendre la lecture</option><option value="unread">Non lus</option><option value="read">Déjà lus</option></select></label>
         <label class="select-wrap"><span class="sr-only">Ordre de tri</span><select id="sort"><option value="recent">Ajouts récents</option><option value="title">Titre A–Z</option><option value="series">Série et numéro</option><option value="progress">Reprendre d’abord</option></select></label>
         <label class="select-wrap series-toggle"><span class="sr-only">Affichage</span><select id="grouping"><option value="flat">Toutes les couvertures</option><option value="series">Regrouper par série</option></select></label>
       </div>
       <div class="filter-row">
         <label class="select-wrap"><span class="sr-only">Collection</span><select id="collection-filter"><option value="">Toutes les collections</option></select></label>
         <label class="select-wrap"><span class="sr-only">Catégorie</span><select id="category-filter"><option value="">Toutes les catégories</option></select></label>
-        <span class="filter-hint">CBZ · CBR · CB7 · PDF · EPUB</span>
+        <span class="filter-hint">Lecture sécurisée · catalogue LoSP</span>
       </div>
       <p class="notice comic-message" id="message" role="status">Chargement de la collection…</p>
       <section class="comic-library" id="library-grid" aria-live="polite"></section>
@@ -87,6 +94,7 @@
           <button class="reader-control page-turn" id="next" type="button" aria-label="Page suivante"><span class="control-caption">SUIVANT</span><span aria-hidden="true">→</span></button>
         </div>
         <div class="reader-tools">
+          <button class="reader-control" id="next-issue" type="button" hidden>Numéro suivant ↗</button>
           <button class="reader-control" id="bookmark" type="button" aria-pressed="false">☆ <span>Marque-page</span></button>
           <label class="reader-select"><span class="sr-only">Marque-pages enregistrés</span><select id="bookmark-list"><option value="">Marque-pages</option></select></label><label class="reader-select epub-toc-wrap"><span class="sr-only">Sommaire EPUB</span><select id="reader-toc"><option value="">Sommaire</option></select></label>
           <button class="reader-control" id="mode" type="button" aria-pressed="false">1 page</button>
@@ -96,25 +104,6 @@
         </div>
       </footer>
     </div>
-  </dialog>
-
-  <dialog class="comic-meta-dialog" id="metadata-dialog" aria-labelledby="metadata-title">
-    <form id="metadata-form" method="dialog">
-      <div class="meta-head"><div><p class="comic-kicker">FICHE LOCALE</p><h2 id="metadata-title">Détails du numéro</h2></div><button class="reader-icon" id="meta-close" type="button" aria-label="Fermer">×</button></div>
-      <div class="meta-fields">
-        <label class="meta-wide">Titre<input name="title" id="meta-title" maxlength="160" required></label>
-        <label>Série<input name="series" id="meta-series" maxlength="120"></label>
-        <label>Collection<input name="collection" id="meta-collection" maxlength="120"></label>
-        <label>Volume<input name="volume" id="meta-volume" maxlength="32"></label>
-        <label>Numéro<input name="issue" id="meta-issue" maxlength="32"></label>
-        <label>Catégorie<input name="category" id="meta-category" maxlength="80"></label>
-        <label>Univers<input name="universe" id="meta-universe" maxlength="80"></label>
-        <label class="meta-wide">Auteurs, séparés par des virgules<input name="authors" id="meta-authors" maxlength="500"></label>
-        <label class="meta-wide">Personnages, séparés par des virgules<input name="characters" id="meta-characters" maxlength="500"></label>
-        <label class="meta-wide">Ordre de lecture<input name="readingOrder" id="meta-order" maxlength="120"></label>
-      </div>
-      <div class="meta-actions"><button class="comic-button comic-button-quiet" id="meta-cancel" type="button">Annuler</button><button class="comic-button comic-button-hot" type="submit">Enregistrer la fiche</button></div>
-    </form>
   </dialog>
 </body>
 </html>

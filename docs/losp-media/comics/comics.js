@@ -1,8 +1,11 @@
 import { loadCatalog, escapeHtml, formatDate, setMessage } from '../shared.js';
-import { addLocalComic, deleteLocalBook, getLocalCover, listLocalBooks, updateLocalBook } from './store.js';
 import { ComicReader } from './reader.js';
 
 const library = document.querySelector('#library-grid');
+const continueSection = document.querySelector('#continue-section');
+const continueGrid = document.querySelector('#continue-grid');
+const newSection = document.querySelector('#new-section');
+const newGrid = document.querySelector('#new-grid');
 const message = document.querySelector('#message');
 const search = document.querySelector('#search');
 const filter = document.querySelector('#filter');
@@ -11,10 +14,8 @@ const grouping = document.querySelector('#grouping');
 const collectionFilter = document.querySelector('#collection-filter');
 const categoryFilter = document.querySelector('#category-filter');
 const countLabel = document.querySelector('#library-count');
-const fileInput = document.querySelector('#comic-files');
-const importButton = document.querySelector('#import-button');
-const metadataDialog = document.querySelector('#metadata-dialog');
-const metadataForm = document.querySelector('#metadata-form');
+const adminLink = document.querySelector('#admin-link');
+const nextIssueButton = document.querySelector('#next-issue');
 
 const reader = new ComicReader({
   dialog: document.querySelector('#reader'),
@@ -41,163 +42,146 @@ const reader = new ComicReader({
   toc: document.querySelector('#reader-toc')
 }, { onProgress: updateReaderCard });
 
-const DEMO_COMICS = [{
-  id: 'demo-pepper-carrot-e01',
-  kind: 'comic',
-  title: 'Pepper&Carrot · La potion de vol',
-  description: 'Épisode 1 · 3 pages · David Revoy · CC BY 4.0',
-  filename: 'PepperCarrot-E01-pages',
-  language: 'en',
-  category: 'Webcomic libre',
-  collection: 'Démonstrations',
-  series: 'Pepper&Carrot',
-  volume: '1',
-  issue: '1',
-  authors: ['David Revoy'],
-  characters: ['Pepper', 'Carrot'],
-  universe: 'Hereva',
-  publicationDate: '2014-05-10',
-  readingOrder: 'Pepper&Carrot 1',
-  visibility: 'group',
-  createdAt: '2014-05-10T00:00:00.000Z',
-  updatedAt: '2014-05-10T00:00:00.000Z',
-  coverUrl: 'https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg',
-  sourceUrl: 'https://www.peppercarrot.com/en/webcomic-sources/ep01_Potion-of-Flight.html',
-  sourceCredit: 'Pepper&Carrot, Episode 1 “The Potion of Flight”. Art and scenario: David Revoy. English proofreading: Amireeti and Alex Gryson. Hereva universe: created by David Revoy; lead maintainer Craig Maloney; writers Craig Maloney, Nicolas Artance, Scribblemaniac and Valvin; correctors Alex Gryson, CGand, Hali, Marno van der Maas, Moini and Willem Sonke. CC BY 4.0.',
-  demoPages: [
-    'https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg',
-    'https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P02.jpg',
-    'https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg'
-  ]
-}];
-
 let items = [];
-let localBooks = [];
+let userState = { version: 1, favorites: [], progress: {}, bookmarks: {} };
+let stateTimer = 0;
+let stateWrite = Promise.resolve();
+let stateErrorShown = false;
+let stateApiAvailable = false;
 let coverObserver = null;
-let coverUrls = [];
-let openMetadataBook = null;
-const favoritesKey = 'losp-media:favorites:comic';
+
+const stateEndpoint = '/api/comics/me/state';
+const favoriteKey = 'losp-media:favorites:comic';
 
 function readProgress(id) {
-  try {
-    const raw = localStorage.getItem('losp-media:comic:' + id);
-    if (!raw) return 0;
-    try {
-      const value = JSON.parse(raw);
-      return value && typeof value === 'object' ? Math.max(0, Number(value.page) || 0) : Math.max(0, Number(value) || 0);
-    } catch { return Math.max(0, Number(raw) || 0); }
-  } catch { return 0; }
+  const value = userState.progress[id];
+  return value && typeof value === 'object' ? Math.max(0, Number(value.page) || 0) : -1;
 }
 
-function favorites() {
-  try {
-    const value = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
-    return Array.isArray(value) ? value : [];
-  } catch { return []; }
-}
-
-function isFavorite(id) { return favorites().includes(id); }
-
-function toggleFavorite(id) {
-  const values = new Set(favorites());
-  if (values.has(id)) values.delete(id); else values.add(id);
-  try { localStorage.setItem(favoritesKey, JSON.stringify([...values])); } catch {}
-}
+function isFavorite(id) { return userState.favorites.includes(id); }
+function isRead(id) { return Boolean(userState.progress[id]?.completed); }
+function hasProgress(id) { return Object.prototype.hasOwnProperty.call(userState.progress, id); }
 
 function displayDate(item) {
   const value = item.publicationDate || item.createdAt || item.updatedAt;
   return value ? formatDate(value) : '';
 }
 
-function sizeLabel(value) {
-  let amount = Number(value) || 0;
-  const units = ['o', 'Ko', 'Mo', 'Go'];
-  let index = 0;
-  while (amount >= 1000 && index < units.length - 1) { amount /= 1000; index += 1; }
-  return amount.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' ' + units[index];
+function sortByIssue(a, b) {
+  return String(a.series || '').localeCompare(String(b.series || ''), 'fr', { sensitivity: 'base' }) ||
+    String(a.volume || '').localeCompare(String(b.volume || ''), 'fr', { numeric: true }) ||
+    String(a.readingOrder || '').localeCompare(String(b.readingOrder || ''), 'fr', { numeric: true, sensitivity: 'base' }) ||
+    String(a.issue || '').localeCompare(String(b.issue || ''), 'fr', { numeric: true });
 }
 
 function searchText(item) {
-  return [
-    item.title, item.description, item.filename, item.series, item.volume,
-    item.issue, item.category, item.collection, item.universe,
-    ...(item.authors || []), ...(item.characters || [])
-  ].join(' ').toLocaleLowerCase('fr');
+  return [item.title, item.description, item.filename, item.series, item.volume, item.issue, item.category, item.collection, item.universe,
+    ...(item.authors || []), ...(item.characters || [])].join(' ').toLocaleLowerCase('fr');
 }
 
-function sortItems(rows) {
+function sortedRows(rows) {
   return rows.sort((a, b) => {
     if (sort.value === 'title') return String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' });
-    if (sort.value === 'series') {
-      return String(a.series || a.title).localeCompare(String(b.series || b.title), 'fr', { sensitivity: 'base' }) ||
-        String(a.volume || '').localeCompare(String(b.volume || ''), 'fr', { numeric: true }) ||
-        String(a.issue || '').localeCompare(String(b.issue || ''), 'fr', { numeric: true });
-    }
-    if (sort.value === 'progress') return readProgress(b.id) - readProgress(a.id);
-    return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
+    if (sort.value === 'series') return sortByIssue(a, b);
+    if (sort.value === 'progress') return Number(hasProgress(b.id)) - Number(hasProgress(a.id)) || sortByIssue(a, b);
+    return String(b.publicationDate || b.createdAt || b.updatedAt || '').localeCompare(String(a.publicationDate || a.createdAt || a.updatedAt || '')) ||
+      String(a.title).localeCompare(String(b.title), 'fr', { sensitivity: 'base' });
   });
 }
 
-function updateFilterOptions() {
-  const setOptions = (select, property, firstLabel) => {
-    const current = select.value;
-    const values = [...new Set(items.map(item => String(item[property] || '').trim()).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
-    select.replaceChildren(new Option(firstLabel, ''));
-    values.forEach(value => select.add(new Option(value, value)));
-    if (values.includes(current)) select.value = current;
-  };
-  setOptions(collectionFilter, 'collection', 'Toutes les collections');
-  setOptions(categoryFilter, 'category', 'Toutes les catégories');
-}
-
 function cardHtml(item) {
-  const progress = readProgress(item.id);
-  const knownPages = Number(item.pageCount) || (Array.isArray(item.pages) ? item.pages.length : 0);
-  const percent = knownPages ? Math.min(100, Math.round((progress + 1) / knownPages * 100)) : (progress ? 20 : 0);
+  const progress = userState.progress[item.id];
+  const page = readProgress(item.id);
+  const knownPages = Number(progress?.pageCount) || Number(item.pageCount) || 0;
+  const percent = progress?.completed ? 100 : knownPages && page >= 0 ? Math.min(99, Math.round((page + 1) / knownPages * 100)) : 0;
   const meta = [item.series, item.volume ? 'Vol. ' + item.volume : '', item.issue ? 'N° ' + item.issue : ''].filter(Boolean);
   const title = escapeHtml(item.title || 'Comic sans titre');
-  const creator = escapeHtml((item.authors || []).join(', ') || item.description || (item.local ? sizeLabel(item.size) : 'Ouvrir dans le lecteur LoSP'));
-  const isLocal = Boolean(item.local);
-  const ribbon = isLocal ? 'SUR CET APPAREIL' : escapeHtml(item.category || 'COMIC');
-  const progressText = progress ? 'Page ' + (progress + 1) : displayDate(item);
+  const creator = escapeHtml((item.authors || []).join(', ') || item.description || item.collection || 'Édition LoSP');
+  const status = progress?.completed ? 'LU' : hasProgress(item.id) ? 'Page ' + (page + 1) : displayDate(item);
   return '<article class="comic-card" data-card="' + escapeHtml(item.id) + '">' +
     '<button class="comic-open" type="button" data-open="' + escapeHtml(item.id) + '" aria-label="Lire ' + title + '">' +
-      '<div class="comic-poster"><span class="comic-ribbon">' + ribbon + '</span><div class="poster-fallback"><b>' + escapeHtml(String(item.series || item.title || 'L').slice(0, 12).toUpperCase()) + '</b><span>' + escapeHtml(item.issue ? 'N° ' + item.issue : (item.format ? item.format.toUpperCase() : 'LOSP EDITION')) + '</span></div><img alt="" hidden data-cover="' + escapeHtml(item.id) + '"></div>' +
-      '<div class="comic-copy"><h3>' + title + '</h3><p>' + creator + '</p><div class="comic-meta-line">' + meta.map(value => '<span>' + escapeHtml(value) + '</span>').join('') + '<span>' + escapeHtml(progressText || (item.format || '').toUpperCase()) + '</span></div><div class="comic-progress" aria-label="Progression ' + percent + '%"><span style="width:' + percent + '%"></span></div></div>' +
+      '<div class="comic-poster"><span class="comic-ribbon">' + escapeHtml(item.category || 'COMIC') + '</span><div class="poster-fallback"><b>' + escapeHtml(String(item.series || item.title || 'L').slice(0, 12).toUpperCase()) + '</b><span>' + escapeHtml(item.issue ? 'N° ' + item.issue : (item.format ? item.format.toUpperCase() : 'LOSP EDITION')) + '</span></div><img alt="" hidden data-cover="' + escapeHtml(item.id) + '"></div>' +
+      '<div class="comic-copy"><h3>' + title + '</h3><p>' + creator + '</p><div class="comic-meta-line">' + meta.map(value => '<span>' + escapeHtml(value) + '</span>').join('') + '<span>' + escapeHtml(status) + '</span></div><div class="comic-progress" aria-label="Progression ' + percent + '%"><span style="width:' + percent + '%"></span></div></div>' +
     '</button>' +
     '<button class="comic-fav" type="button" data-favorite="' + escapeHtml(item.id) + '" aria-label="' + (isFavorite(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris') + '" aria-pressed="' + String(isFavorite(item.id)) + '">' + (isFavorite(item.id) ? '★' : '☆') + '</button>' +
-    '<div class="comic-card-actions"><button class="comic-card-action" data-read="' + escapeHtml(item.id) + '" type="button">' + (progress ? 'Reprendre' : 'Lire') + '</button>' +
-      (isLocal ? '<button class="comic-card-action" data-edit="' + escapeHtml(item.id) + '" type="button">Fiche</button><button class="comic-card-action" data-delete="' + escapeHtml(item.id) + '" type="button" aria-label="Retirer de cet appareil">Retirer</button>' : '') +
-    '</div></article>';
+    '<div class="comic-card-actions"><button class="comic-card-action" data-read="' + escapeHtml(item.id) + '" type="button">' + (hasProgress(item.id) && !isRead(item.id) ? 'Reprendre' : isRead(item.id) ? 'Relire' : 'Lire') + '</button></div></article>';
+}
+
+function observeCovers(rows, root = library) {
+  const images = [...root.querySelectorAll('[data-cover]')];
+  const apply = image => {
+    const item = rows.find(row => row.id === image.dataset.cover);
+    if (!item || !image.isConnected || !item.thumbnailId) return;
+    image.onload = () => {
+      image.hidden = false;
+      const fallback = image.parentElement.querySelector('.poster-fallback');
+      if (fallback) fallback.hidden = true;
+    };
+    image.onerror = () => { image.hidden = true; };
+    image.src = '/api/media/' + encodeURIComponent(item.thumbnailId);
+  };
+  if ('IntersectionObserver' in window) {
+    if (!coverObserver) coverObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      coverObserver.unobserve(entry.target);
+      apply(entry.target);
+    }), { rootMargin: '220px' });
+    images.forEach(image => coverObserver.observe(image));
+  } else images.forEach(apply);
+}
+
+function bindCards(container, rows) {
+  container.querySelectorAll('[data-open],[data-read]').forEach(button => button.addEventListener('click', () =>
+    openItem(rows.find(item => item.id === button.dataset.open || item.id === button.dataset.read))));
+  container.querySelectorAll('[data-favorite]').forEach(button => button.addEventListener('click', event => {
+    event.stopPropagation();
+    const id = button.dataset.favorite;
+    const values = new Set(userState.favorites);
+    if (values.has(id)) values.delete(id); else values.add(id);
+    userState.favorites = [...values];
+    scheduleStateSave();
+    draw();
+  }));
+}
+
+function drawShelf(container, section, rows) {
+  section.hidden = !rows.length;
+  container.innerHTML = rows.length ? rows.map(cardHtml).join('') : '';
+  if (rows.length) {
+    bindCards(container, rows);
+    observeCovers(rows, container);
+  }
 }
 
 function draw() {
   if (coverObserver) coverObserver.disconnect();
   coverObserver = null;
-  coverUrls.forEach(url => URL.revokeObjectURL(url));
-  coverUrls = [];
   const query = search.value.trim().toLocaleLowerCase('fr');
   let visible = items.filter(item => {
+    if (item.visibility === 'admins') return false;
     if (query && !searchText(item).includes(query)) return false;
+    const progress = hasProgress(item.id);
     if (filter.value === 'favorites' && !isFavorite(item.id)) return false;
-    if (filter.value === 'continue' && !readProgress(item.id)) return false;
-    if (filter.value === 'device' && !item.local) return false;
+    if (filter.value === 'continue' && (!progress || isRead(item.id))) return false;
+    if (filter.value === 'unread' && isRead(item.id)) return false;
+    if (filter.value === 'read' && !isRead(item.id)) return false;
     if (collectionFilter.value && item.collection !== collectionFilter.value) return false;
     if (categoryFilter.value && item.category !== categoryFilter.value) return false;
     return true;
   });
-  visible = sortItems(visible);
+  visible = sortedRows(visible);
   countLabel.textContent = visible.length + (visible.length > 1 ? ' titres' : ' titre');
+  drawShelf(continueGrid, continueSection, sortedRows(items.filter(item => item.visibility !== 'admins' && hasProgress(item.id) && !isRead(item.id))).slice(0, 10));
+  drawShelf(newGrid, newSection, sortedRows(items.filter(item => item.visibility !== 'admins')).slice(0, 10));
   if (!visible.length) {
     library.innerHTML = '<div class="empty-state"><strong>' + (items.length ? 'Aucun résultat dans cette sélection' : 'La collection attend son premier numéro') + '</strong>' +
-      (items.length ? 'Modifiez la recherche ou les filtres pour retrouver un comic.' : 'Ajoutez vos fichiers depuis cet appareil ou ouvrez la démonstration libre Pepper&Carrot.') + '</div>';
+      (items.length ? 'Modifiez la recherche ou les filtres.' : 'Les prochains comics publiés par LoSP apparaîtront ici.') + '</div>';
     return;
   }
   if (grouping.value === 'series') {
     const groups = new Map();
     visible.forEach(item => {
-      const name = item.series || item.collection || 'À classer';
+      const name = item.series || item.collection || 'Autres comics';
       if (!groups.has(name)) groups.set(name, []);
       groups.get(name).push(item);
     });
@@ -207,186 +191,174 @@ function draw() {
   } else {
     library.innerHTML = '<div class="comic-grid">' + visible.map(cardHtml).join('') + '</div>';
   }
-  library.querySelectorAll('[data-open],[data-read]').forEach(button => {
-    button.addEventListener('click', () => openItem(items.find(item => item.id === button.dataset.open || item.id === button.dataset.read)));
-  });
-  library.querySelectorAll('[data-favorite]').forEach(button => {
-    button.addEventListener('click', event => {
-      event.stopPropagation();
-      toggleFavorite(button.dataset.favorite);
-      draw();
-    });
-  });
-  library.querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => editLocal(items.find(item => item.id === button.dataset.edit))));
-  library.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => removeLocal(items.find(item => item.id === button.dataset.delete))));
+  bindCards(library, visible);
   observeCovers(visible);
 }
 
-function observeCovers(rows) {
-  const images = [...library.querySelectorAll('[data-cover]')];
-  const apply = async image => {
-    const item = rows.find(row => row.id === image.dataset.cover);
-    if (!item || !image.isConnected) return;
-    try {
-      let url = '';
-      if (item.thumbnailId) url = '/api/media/' + encodeURIComponent(item.thumbnailId);
-      else if (item.coverUrl) url = item.coverUrl;
-      else if (item.local) {
-        const blob = await getLocalCover(item);
-        if (!blob) return;
-        url = URL.createObjectURL(blob);
-        coverUrls.push(url);
-      }
-      if (!url || !image.isConnected) return;
-      image.onload = () => {
-        image.hidden = false;
-        const fallback = image.parentElement.querySelector('.poster-fallback');
-        if (fallback) fallback.hidden = true;
-      };
-      image.onerror = () => {
-        image.hidden = true;
-      };
-      image.src = url;
-    } catch {}
+function refreshFilters() {
+  const fill = (element, values, placeholder) => {
+    const selected = element.value;
+    const unique = [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'fr', { sensitivity: 'base' }));
+    element.replaceChildren(new Option(placeholder, ''));
+    unique.forEach(value => element.add(new Option(value, value)));
+    if (unique.includes(selected)) element.value = selected;
   };
-  if ('IntersectionObserver' in window) {
-    coverObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      coverObserver.unobserve(entry.target);
-      apply(entry.target);
-    }), { rootMargin: '220px' });
-    images.forEach(image => coverObserver.observe(image));
-  } else images.forEach(apply);
+  fill(collectionFilter, items.map(item => item.collection), 'Toutes les collections');
+  fill(categoryFilter, items.map(item => item.category), 'Toutes les catégories');
+}
+
+function syncReaderKeys(id) {
+  try {
+    if (userState.progress[id]) localStorage.setItem('losp-media:comic:' + id, JSON.stringify({
+      page: userState.progress[id].page || 0,
+      cfi: userState.progress[id].cfi || ''
+    }));
+    localStorage.setItem('losp-media:comic:bookmarks:' + id, JSON.stringify(userState.bookmarks[id] || []));
+    localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites));
+  } catch {}
+}
+
+function serializeReaderData(id) {
+  let progress = userState.progress[id] || {};
+  let bookmarks = userState.bookmarks[id] || [];
+  try {
+    const rawProgress = JSON.parse(localStorage.getItem('losp-media:comic:' + id) || 'null');
+    if (rawProgress && typeof rawProgress === 'object') progress = Object.assign({}, progress, rawProgress);
+    const rawBookmarks = JSON.parse(localStorage.getItem('losp-media:comic:bookmarks:' + id) || '[]');
+    if (Array.isArray(rawBookmarks)) bookmarks = rawBookmarks;
+  } catch {}
+  userState.progress[id] = Object.assign({}, progress, {
+    page: Math.max(0, Number(reader.pageIndex) || 0),
+    pageCount: Math.max(0, Number(reader.pageCount) || 0),
+    cfi: String(progress.cfi || ''),
+    completed: Number(reader.pageCount) > 0 && Number(reader.pageIndex) >= Number(reader.pageCount) - 1
+  });
+  userState.bookmarks[id] = (Array.isArray(bookmarks) ? bookmarks : []).slice(0, 100).map(row => ({
+    page: Math.max(0, Number(row.page) || 0),
+    cfi: String(row.cfi || '').slice(0, 6000),
+    title: String(row.title || '').slice(0, 120)
+  }));
+}
+
+function scheduleStateSave() {
+  if (!stateApiAvailable) return;
+  clearTimeout(stateTimer);
+  stateTimer = setTimeout(() => {
+    const body = JSON.stringify({ state: userState });
+    stateWrite = stateWrite.catch(() => {}).then(async () => {
+      const response = await fetch(stateEndpoint, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body
+      });
+      if (!response.ok) throw new Error('Synchronisation de lecture indisponible.');
+      stateErrorShown = false;
+    }).catch(() => {
+      if (!stateErrorShown) {
+        setMessage(message, 'La lecture reste disponible, mais la synchronisation ne répond pas.', true);
+        stateErrorShown = true;
+      }
+    });
+  }, 400);
+}
+
+function updateReaderCard() {
+  if (!reader.item || !document.querySelector('#reader').open) return;
+  serializeReaderData(reader.item.id);
+  syncReaderKeys(reader.item.id);
+  scheduleStateSave();
+  const next = nextIssue(reader.item);
+  nextIssueButton.hidden = !next;
+  nextIssueButton.onclick = next ? async () => {
+    serializeReaderData(reader.item.id);
+    scheduleStateSave();
+    document.querySelector('#reader').close();
+    await openItem(next);
+  } : null;
+}
+
+function nextIssue(item) {
+  const series = items.filter(row => row.visibility !== 'admins' && row.series && row.series === item.series).sort(sortByIssue);
+  const index = series.findIndex(row => row.id === item.id);
+  return index >= 0 ? series[index + 1] || null : null;
 }
 
 async function openItem(item) {
   if (!item) return;
+  nextIssueButton.hidden = true;
   await reader.open(item);
 }
 
-function updateReaderCard() {
-  if (document.querySelector('#reader').open) return;
-  draw();
-}
-
-function editLocal(item) {
-  if (!item || !item.local) return;
-  openMetadataBook = item;
-  metadataForm.dataset.id = item.id;
-  const values = {
-    title: item.title || '',
-    series: item.series || '',
-    collection: item.collection || '',
-    volume: item.volume || '',
-    issue: item.issue || '',
-    category: item.category || '',
-    universe: item.universe || '',
-    authors: (item.authors || []).join(', '),
-    characters: (item.characters || []).join(', '),
-    readingOrder: item.readingOrder || ''
-  };
-  Object.entries(values).forEach(([key, value]) => {
-    const input = document.querySelector('#meta-' + key);
-    if (input) input.value = value;
-  });
-  metadataDialog.showModal();
-}
-
-async function removeLocal(item) {
-  if (!item || !item.local || !confirm('Retirer « ' + item.title + ' » et ses pages de cet appareil ?')) return;
+function loadLocalState() {
+  const local = { version: 1, favorites: [], progress: {}, bookmarks: {} };
   try {
-    await deleteLocalBook(item.id);
-    localBooks = localBooks.filter(book => book.id !== item.id);
-    items = items.filter(row => row.id !== item.id);
-    draw();
-    setMessage(message, 'Le comic et ses pages ont été retirés de cet appareil.');
-  } catch (error) {
-    setMessage(message, error.message || 'Suppression locale impossible.', true);
+    const favorites = JSON.parse(localStorage.getItem(favoriteKey) || '[]');
+    if (Array.isArray(favorites)) local.favorites = [...new Set(favorites.filter(id => typeof id === 'string'))].slice(0, 500);
+  } catch {}
+  for (const item of items) {
+    try {
+      const progress = JSON.parse(localStorage.getItem('losp-media:comic:' + item.id) || 'null');
+      const bookmarks = JSON.parse(localStorage.getItem('losp-media:comic:bookmarks:' + item.id) || '[]');
+      if (progress && typeof progress === 'object') local.progress[item.id] = progress;
+      if (Array.isArray(bookmarks)) local.bookmarks[item.id] = bookmarks.slice(0, 100);
+    } catch {}
   }
+  userState = local;
+}
+
+function applyState(state) {
+  if (!state || typeof state !== 'object') return;
+  userState = {
+    version: 1,
+    favorites: Array.isArray(state.favorites) ? [...new Set(state.favorites.filter(id => typeof id === 'string'))].slice(0, 500) : [],
+    progress: state.progress && typeof state.progress === 'object' ? state.progress : {},
+    bookmarks: state.bookmarks && typeof state.bookmarks === 'object' ? state.bookmarks : {}
+  };
+  Object.keys(userState.progress).forEach(id => syncReaderKeys(id));
+  try { localStorage.setItem(favoriteKey, JSON.stringify(userState.favorites)); } catch {}
+}
+
+async function loadState() {
+  const response = await fetch(stateEndpoint, { credentials: 'same-origin', cache: 'no-store' });
+  if (!response.ok) throw new Error('État de lecture indisponible.');
+  const result = await response.json();
+  applyState(result.state);
+  stateApiAvailable = true;
+}
+
+async function checkAdmin() {
+  try {
+    const response = await fetch('/api/admin/storage', { credentials: 'same-origin', cache: 'no-store' });
+    adminLink.hidden = !response.ok;
+  } catch { adminLink.hidden = true; }
+}
+
+function bindFilters() {
+  [search, filter, sort, grouping, collectionFilter, categoryFilter].forEach(element => element.addEventListener('input', draw));
+  [filter, sort, grouping, collectionFilter, categoryFilter].forEach(element => element.addEventListener('change', draw));
 }
 
 async function refresh() {
-  setMessage(message, 'Chargement de la collection…');
-  const [remoteResult, localResult] = await Promise.allSettled([loadCatalog('comic'), listLocalBooks()]);
-  const remoteRows = remoteResult.status === 'fulfilled' ? remoteResult.value : [];
-  localBooks = localResult.status === 'fulfilled' ? localResult.value : [];
-  items = remoteRows.concat(localBooks, DEMO_COMICS);
-  updateFilterOptions();
-  draw();
-  if (remoteResult.status === 'rejected') {
-    setMessage(message, 'Collection en ligne indisponible. Les comics de cet appareil et la démonstration restent accessibles.', true);
-  } else if (localResult.status === 'rejected') {
-    setMessage(message, 'Le stockage local ne répond pas. Les comics de la collection LoSP restent accessibles.', true);
+  bindFilters();
+  await checkAdmin();
+  const results = await Promise.allSettled([loadCatalog('comic'), loadState()]);
+  const catalogResult = results[0];
+  const stateResult = results[1];
+  if (catalogResult.status === 'fulfilled') {
+    items = catalogResult.value.filter(item => item.visibility !== 'admins');
+    refreshFilters();
   } else {
+    items = [];
+    setMessage(message, 'Le catalogue LoSP Comics est momentanément indisponible.', true);
+  }
+  if (stateResult.status === 'rejected') {
+    loadLocalState();
+    setMessage(message, 'La progression est conservée sur cet appareil. La synchronisation entre appareils sera active quand le service commun sera disponible.', true);
+  } else if (items.length) {
     setMessage(message, '');
   }
-}
-
-async function importFiles(files) {
-  const selected = [...files];
-  if (!selected.length) return;
-  importButton.disabled = true;
-  let completed = 0;
-  for (const file of selected) {
-    setMessage(message, 'Import de ' + file.name + '…');
-    try {
-      const book = await addLocalComic(file, (text, value) => {
-        setMessage(message, text + ' · ' + Math.round(value) + '%');
-      });
-      localBooks.push(book);
-      completed += 1;
-    } catch (error) {
-      setMessage(message, 'Import interrompu pour ' + file.name + ' : ' + (error.message || 'erreur inconnue'), true);
-    }
-  }
-  fileInput.value = '';
-  importButton.disabled = false;
-  items = items.filter(item => !item.local).concat(localBooks, DEMO_COMICS);
-  updateFilterOptions();
   draw();
-  if (completed) setMessage(message, completed + (completed > 1 ? ' comics ajoutés' : ' comic ajouté') + ' à la bibliothèque de cet appareil.');
 }
-
-importButton.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', () => importFiles(fileInput.files));
-search.addEventListener('input', draw);
-filter.addEventListener('change', draw);
-sort.addEventListener('change', draw);
-grouping.addEventListener('change', draw);
-collectionFilter.addEventListener('change', draw);
-categoryFilter.addEventListener('change', draw);
-
-metadataForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const id = metadataForm.dataset.id;
-  if (!id) return;
-  const text = selector => document.querySelector(selector).value.trim();
-  const split = selector => text(selector).split(',').map(value => value.trim()).filter(Boolean);
-  const patch = {
-    title: text('#meta-title'),
-    series: text('#meta-series'),
-    collection: text('#meta-collection'),
-    volume: text('#meta-volume'),
-    issue: text('#meta-issue'),
-    category: text('#meta-category'),
-    universe: text('#meta-universe'),
-    authors: split('#meta-authors'),
-    characters: split('#meta-characters'),
-    readingOrder: text('#meta-order')
-  };
-  try {
-    const updated = await updateLocalBook(id, patch);
-    localBooks = localBooks.map(book => book.id === id ? updated : book);
-    items = items.map(book => book.id === id ? updated : book);
-    metadataDialog.close();
-    updateFilterOptions();
-    draw();
-  } catch (error) {
-    setMessage(message, error.message || 'Enregistrement de la fiche impossible.', true);
-  }
-});
-document.querySelector('#meta-close').addEventListener('click', () => metadataDialog.close());
-document.querySelector('#meta-cancel').addEventListener('click', () => metadataDialog.close());
-document.querySelector('#reader').addEventListener('close', () => draw());
 
 refresh();
