@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -26,6 +27,37 @@ def run():
         fail("FFmpeg et ffprobe doivent être installés.")
     if output.exists():
         fail(f"Le dossier de sortie existe déjà : {output}")
+
+    video_probe = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=avg_frame_rate,r_frame_rate",
+            "-of", "json", str(source),
+        ],
+        check=False, capture_output=True, text=True,
+    )
+    if video_probe.returncode:
+        fail("Impossible de lire la cadence de la piste vidéo.")
+    try:
+        video_streams = json.loads(video_probe.stdout).get("streams", [])
+        if not video_streams:
+            fail("La source ne contient pas de piste vidéo.")
+        rate_text = str(video_streams[0].get("avg_frame_rate") or "0/0")
+        try:
+            frame_rate = Fraction(rate_text)
+        except (ValueError, ZeroDivisionError):
+            frame_rate = Fraction(0, 1)
+        if frame_rate <= 0:
+            try:
+                frame_rate = Fraction(str(video_streams[0].get("r_frame_rate") or "0/0"))
+            except (ValueError, ZeroDivisionError):
+                frame_rate = Fraction(0, 1)
+    except (json.JSONDecodeError, TypeError, KeyError):
+        fail("Réponse ffprobe vidéo illisible.")
+    if frame_rate <= 0:
+        frame_rate = Fraction(30, 1)
+    # Match the encoder's maximum GOP to HLS's six-second target.
+    gop = max(1, min(6000, round(float(frame_rate) * 6)))
 
     probe = subprocess.run(
         [
@@ -87,7 +119,7 @@ def run():
     command.extend([
         "-c:v", "libx264", "-preset", "slow", "-profile:v", "main",
         "-pix_fmt", "yuv420p", "-sc_threshold", "0",
-        "-g", "180", "-keyint_min", "180",
+        "-g", str(gop), "-keyint_min", "1",
         "-force_key_frames", "expr:gte(t,n_forced*6)",
         "-crf:v:0", "21", "-maxrate:v:0", "2800k", "-bufsize:v:0", "5600k",
         "-crf:v:1", "24", "-maxrate:v:1", "1400k", "-bufsize:v:1", "2800k",
@@ -119,6 +151,7 @@ def run():
     ])
 
     print(f"Transcodage local : {len(audio)} piste(s) audio conservée(s) en renditions HLS séparées.")
+    print(f"Cadence source : {float(frame_rate):.3f} i/s · GOP cible : {gop} images (~6 s).")
     result = subprocess.run(command, check=False)
     if result.returncode:
         fail(f"FFmpeg s'est arrêté avec le code {result.returncode}. Le dossier partiel est conservé : {output}", result.returncode)
