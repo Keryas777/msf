@@ -37,7 +37,7 @@
       .homeFreshnessRow[data-state="partial"] .homeFreshnessLabel { color: #ffbf55; }
       .homeFreshnessRow[data-state="empty"] .homeFreshnessLabel { color: #ff8989; }
       .homeFreshnessDetail { align-self: flex-end; width: min(100%, 360px); box-sizing: border-box; white-space: normal; text-align: left; font-size: 0.75rem; }
-      .homeFreshnessDetail summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; justify-content: flex-end; touch-action: manipulation; }
+      .homeFreshnessDetail summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: flex-end; touch-action: manipulation; }
       .homeFreshnessDetail[open] { position: static; width: min(100%, 360px); box-sizing: border-box; background: #17191c; padding: 8px; }
       .homeFreshnessDetail p { margin: 6px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
       .homeFreshnessDate { white-space: nowrap; font-size: min(12px, 2.5cqw); }
@@ -367,11 +367,12 @@
             const eligible = registry.filter((alliance) => alliance.active !== false && alliance.group);
             const normalize = (value) => String(value || "").replace(/<[^>]*>/g, "")
               .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+            const detail = await adminDetailPromise;
             const keys = new Set();
             let awaiting = 0, unavailable = 0;
             for (const entry of scope.alliances) {
-              if (entry.status === "awaiting-connection") { awaiting++; continue; }
-              if (entry.status === "connection-unavailable") { unavailable++; continue; }
+              if (detail && entry.status === "awaiting-connection") { awaiting++; continue; }
+              if (detail && entry.status === "connection-unavailable") { unavailable++; continue; }
               if (entry.collectable === false) continue;
               const matches = eligible.filter((alliance) => entry.allianceKey ?
                 alliance.key === entry.allianceKey && alliance.group !== "losp" :
@@ -390,7 +391,6 @@
               const infos = summarizeFreshness(rows, "infosCapturedAt", "Infos");
               renderFreshness(el, rosters);
               if (infosEl) renderFreshness(infosEl, infos);
-              const detail = await adminDetailPromise;
               if (detail) {
                 const oldest = (field) => active.filter(a => {
                   const time = Date.parse(data.alliances[a.key]?.[field]);
