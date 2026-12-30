@@ -179,6 +179,44 @@ test('viewers can read the group catalog but cannot create uploads', async () =>
   assert.equal(upload.status, 403);
 });
 
+test('video viewing state is isolated by Access identity and filters private media', async () => {
+  const bucket = new FakeBucket();
+  const env = { MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner };
+  const publicId = '12345678-1234-1234-1234-123456789abc';
+  const privateId = '22345678-1234-1234-1234-123456789abc';
+  await bucket.put('catalog/' + publicId + '.json', JSON.stringify({
+    id: publicId, kind: 'video', title: 'Published', visibility: 'group'
+  }));
+  await bucket.put('catalog/' + privateId + '.json', JSON.stringify({
+    id: privateId, kind: 'video', title: 'Draft', visibility: 'admins'
+  }));
+  const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
+  const viewerCall = (path, init = {}) => viewerWorker.fetch(new Request('https://media.example' + path, init), env);
+  const saved = await viewerCall('/api/user/video-state', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      favorites: [publicId, privateId],
+      history: [privateId, publicId],
+      progress: { [publicId]: { seconds: 42, updatedAt: 100 }, [privateId]: { seconds: 18, updatedAt: 100 } }
+    })
+  });
+  assert.equal(saved.status, 200);
+  const state = await saved.json();
+  assert.deepEqual(state.favorites, [publicId]);
+  assert.deepEqual(state.history, [publicId]);
+  assert.deepEqual(Object.keys(state.progress), [publicId]);
+  const viewerRead = await (await viewerCall('/api/user/video-state')).json();
+  assert.deepEqual(viewerRead.favorites, [publicId]);
+
+  const ownerWorker = createMediaWorker({ verifyIdentity: async () => owner });
+  const ownerCall = (path, init = {}) => ownerWorker.fetch(new Request('https://media.example' + path, init), env);
+  const ownerState = await (await ownerCall('/api/user/video-state')).json();
+  assert.deepEqual(ownerState.favorites, []);
+  assert.deepEqual(ownerState.history, []);
+  assert.deepEqual(ownerState.progress, {});
+});
+
 test('owner can complete a multipart upload and video supports byte-range playback', async () => {
   const { call } = harness();
   const created = await call('/api/admin/uploads', {
