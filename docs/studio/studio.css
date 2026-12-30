@@ -214,4 +214,5 @@
 .canvas-scroll.dragging-character,.canvas-scroll.dragging-character .artboard{user-select:none;cursor:grabbing}
 @media print{
   .mobile-shortcuts,.nav-button.back-button{display:none!important}
-}
+} 
+.rail-button[hidden]{display:none!important}
