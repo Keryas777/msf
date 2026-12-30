@@ -171,6 +171,40 @@ form.onsubmit=async e=>{e.preventDefault();const file=fileInput.files[0];if(!fil
 editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.dataset.id;const body={title:document.querySelector('#edit-title').value.trim(),description:document.querySelector('#edit-description').value,language:document.querySelector('#edit-language').value.trim(),category:document.querySelector('#edit-category').value.trim(),collection:document.querySelector('#edit-collection').value.trim(),series:document.querySelector('#edit-series').value.trim(),volume:document.querySelector('#edit-volume').value.trim(),issue:document.querySelector('#edit-issue').value.trim(),authors:document.querySelector('#edit-authors').value.split(',').map(x=>x.trim()).filter(Boolean),characters:document.querySelector('#edit-characters').value.split(',').map(x=>x.trim()).filter(Boolean),universe:document.querySelector('#edit-universe').value.trim(),publicationDate:document.querySelector('#edit-date').value,readingOrder:document.querySelector('#edit-order').value.trim(),chapters:parseChapters(document.querySelector('#edit-chapters').value)};try{if(!body.chapters)throw Error('Format de chapitre invalide. Utilisez 00:00 Titre.');await api('/api/admin/media/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});editor.close();await refresh()}catch(error){setMessage(message,error.message,true)}};
 document.querySelector('#editor-close').onclick=()=>editor.close();document.querySelector('#editor-cancel').onclick=()=>editor.close();
 function srtToVtt(file){return file.text().then(text=>{let vtt=text.replace(/\r/g,'').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').trim();if(!/^WEBVTT/m.test(vtt))vtt='WEBVTT\n\n'+vtt;return new File([vtt],file.name.replace(/\.srt$/i,'.vtt'),{type:'text/vtt',lastModified:file.lastModified})})}
-assetForm.onsubmit=async e=>{e.preventDefault();const original=assetFile.files[0],parentId=parentSelect.value;if(!original||!parentId)return;assetSubmit.disabled=true;assetStatus.hidden=false;setMessage(message,'');try{const kind=kindSelect.value,file=kind==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;await transfer(file,{kind,parentId,title:document.querySelector('#asset-label').value.trim()||(kind==='thumbnail'?'Couverture':document.querySelector('#asset-language').value.trim().toUpperCase()),language:document.querySelector('#asset-language').value.trim()||'und'},(text,value)=>{assetText.textContent=text;assetProgress.style.width=value+'%'});setMessage(message,kind==='thumbnail'?'La couverture a été ajoutée.':kind==='audio'?'La piste audio a été ajoutée.':'Les sous-titres ont été ajoutés.');assetForm.reset();document.querySelector('#asset-language').value='en';await refresh()}catch(e){setMessage(message,'Ajout de piste interrompu : '+e.message,true)}finally{assetSubmit.disabled=false}};
-kindSelect.onchange=()=>{assetFile.accept=kindSelect.value==='audio'?'.m4a,.mp3,.wav':kindSelect.value==='thumbnail'?'.jpg,.jpeg,.png,.webp':'.vtt,.srt';filterParents()};
-fileInput.onchange=()=>{const file=fileInput.files[0],kind=file&&/\.(mp4|m4v|webm)$/i.test(file.name)?'video':'comic';document.querySelector('#chapter-field').hidden=kind!=='video';restoreDraft(file,kind)};assetFile.onchange=async()=>{const original=assetFile.files[0],file=original&&kindSelect.value==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;restoreDraft(file,kindSelect.value,parentSelect.value)};refresh();
+function inferredTrack(file,kind){
+ const extension=file.name.match(/\\.[^.]+$/)?.[0]||'';
+ const stem=file.name.slice(0,file.name.length-extension.length);
+ const codeMatch=stem.match(/(?:^|[._ -])(eng|fra|fre|en|fr|de|es|it|pt|ja|ko|zh|ar|ru)(?=$|[._ -])/i);
+ const aliases={eng:'en',fra:'fr',fre:'fr'};
+ const language=codeMatch?(aliases[codeMatch[1].toLowerCase()]||codeMatch[1].toLowerCase()):'';
+ const names={en:'English',fr:'Français',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',ja:'日本語',ko:'한국어',zh:'中文',ar:'العربية',ru:'Русский'};
+ const title=stem.replace(/(?:^|[._ -])(eng|fra|fre|en|fr|de|es|it|pt|ja|ko|zh|ar|ru|audio|dub|dubbing|subtitle|subtitles|subs|cc)(?=$|[._ -])/ig,' ').replace(/[._-]+/g,' ').replace(/\\s+/g,' ').trim();
+ return{language,title:names[language]||title||'Piste '+(kind==='audio'?'audio':'de sous-titres')};
+}
+assetForm.onsubmit=async e=>{
+ e.preventDefault();
+ const files=[...assetFile.files],parentId=parentSelect.value,kind=kindSelect.value;
+ if(!files.length||!parentId)return;
+ if(kind==='thumbnail'&&files.length>1){setMessage(message,'Choisissez une seule couverture à la fois.',true);return}
+ assetSubmit.disabled=true;assetStatus.hidden=false;setMessage(message,'');
+ const label=document.querySelector('#asset-label').value.trim(),fallbackLanguage=document.querySelector('#asset-language').value.trim()||'und';
+ try{
+  for(let index=0;index<files.length;index++){
+   const original=files[index],detected=inferredTrack(original,kind),language=detected.language||fallbackLanguage;
+   const file=kind==='subtitle'&&/\\.srt$/i.test(original.name)?await srtToVtt(original):original;
+   const title=kind==='thumbnail'?'Couverture':label?(files.length===1?label:label+' · '+detected.title):detected.title;
+   await transfer(file,{kind,parentId,title,language},(text,value)=>{
+    assetText.textContent=(files.length>1?'Piste '+(index+1)+'/'+files.length+' · ':'')+text;
+    assetProgress.style.width=Math.round(((index+value/100)/files.length)*100)+'%';
+   });
+  }
+  setMessage(message,kind==='thumbnail'?'La couverture a été ajoutée.':files.length+' '+(kind==='audio'?'piste(s) audio':'fichier(s) de sous-titres')+' ajouté(s).');
+  assetForm.reset();document.querySelector('#asset-language').value='en';await refresh();
+ }catch(error){setMessage(message,'Ajout interrompu : '+error.message+'. Resélectionnez les mêmes fichiers pour reprendre les transferts partiels.',true)}
+ finally{assetSubmit.disabled=false}
+};
+kindSelect.onchange=()=>{
+ assetFile.accept=kindSelect.value==='audio'?'.m4a,.mp3,.wav,.aac,.ogg,.opus':kindSelect.value==='thumbnail'?'.jpg,.jpeg,.png,.webp':'.vtt,.srt';
+ assetFile.multiple=kindSelect.value!=='thumbnail';
+ filterParents();
+};fileInput.onchange=()=>{const file=fileInput.files[0],kind=file&&/\.(mp4|m4v|webm)$/i.test(file.name)?'video':'comic';document.querySelector('#chapter-field').hidden=kind!=='video';restoreDraft(file,kind)};assetFile.onchange=async()=>{const original=assetFile.files[0],file=original&&kindSelect.value==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;restoreDraft(file,kindSelect.value,parentSelect.value)};refresh();
