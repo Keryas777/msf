@@ -14,12 +14,22 @@
 <div class="field"><label for="publication-date">Date de publication</label><input id="publication-date" type="date"></div>
 <div class="field"><label for="reading-order">Ordre de lecture / chapitre</label><input id="reading-order" maxlength="120"></div><div class="field"><label for="visibility">Accès</label><select id="visibility"><option value="group">Membres du groupement</option><option value="admins">Administrateurs uniquement</option></select></div>
 <button class="primary-button" id="submit" type="submit">Importer et publier</button><div class="upload-progress" id="upload-status" hidden><span id="upload-text"></span><div class="progress-track"><i id="progress"></i></div></div></form></section>
+<section class="panel"><h2>Importer un flux adaptatif</h2><p class="field-hint">Sélectionnez le dossier complet d’un flux HLS (.m3u8) ou DASH (.mpd), avec ses playlists et segments. Les fichiers sont envoyés directement vers le stockage LoSP et restent accessibles derrière l’authentification.</p><form id="stream-package-form">
+<label class="upload-drop">Choisir le dossier HLS ou DASH<input id="stream-package" type="file" webkitdirectory directory multiple required></label>
+<div class="field"><label for="stream-title">Titre</label><input id="stream-title" maxlength="160" required></div>
+<div class="field"><label for="stream-description">Description</label><textarea id="stream-description" maxlength="2000"></textarea></div>
+<div class="field-row"><div class="field"><label for="stream-language">Langue principale</label><input id="stream-language" maxlength="16" value="fr"></div><div class="field"><label for="stream-duration">Durée en secondes</label><input id="stream-duration" type="number" min="0" max="86400" step="1" value="0"></div></div>
+<div class="field"><label for="stream-collection">Collection / playlist</label><input id="stream-collection" maxlength="120"></div>
+<div class="field"><label for="stream-category">Catégorie</label><input id="stream-category" maxlength="80" placeholder="Film, série, short…"></div>
+<div class="field"><label for="stream-visibility">Accès</label><select id="stream-visibility"><option value="group">Membres du groupement</option><option value="admins">Administrateurs uniquement</option></select></div>
+<button class="primary-button" id="stream-submit" type="submit">Importer le flux et ses segments</button>
+<div class="upload-progress" id="stream-status" hidden><span id="stream-text"></span><div class="progress-track"><i id="stream-progress"></i></div></div></form></section>
 <section class="panel"><h2>Ajouter une couverture ou une piste</h2><form id="asset-form">
 <div class="field"><label for="parent">Média associé</label><select id="parent" required><option value="">Choisir une vidéo</option></select></div>
 <div class="field"><label for="asset-kind">Type de piste</label><select id="asset-kind"><option value="audio">Piste audio</option><option value="subtitle">Sous-titres</option><option value="thumbnail">Couverture / miniature</option></select></div>
 <div class="field"><label for="asset-label">Nom affiché</label><input id="asset-label" maxlength="160" placeholder="English, Français…"></div>
 <div class="field"><label for="asset-language">Langue (code ISO 639-1)</label><input id="asset-language" maxlength="16" value="en" placeholder="en"></div>
-<label class="upload-drop">Choisir une couverture, un fichier audio ou des sous-titres<input id="asset-file" type="file" accept=".jpg,.jpeg,.png,.webp,.m4a,.mp3,.wav,.vtt,.srt" required></label>
+<label class="upload-drop">Choisir une couverture, un fichier audio ou des sous-titres<input id="asset-file" type="file" accept=".jpg,.jpeg,.png,.webp,.m4a,.mp3,.wav,.aac,.ogg,.opus,.vtt,.srt" required></label>
 <button class="primary-button" id="asset-submit" type="submit">Ajouter à la vidéo</button>
 <div class="upload-progress" id="asset-status" hidden><span id="asset-text"></span><div class="progress-track"><i id="asset-progress"></i></div></div></form></section>
 <section class="panel"><h2>Médias publiés</h2><div class="storage-meter"><div class="storage-meter-head"><strong>Stockage multimédia</strong><span id="storage-label">Calcul…</span></div><div class="progress-track"><i id="storage-progress"></i></div><div class="storage-provider-list" id="storage-providers" aria-live="polite"></div><p class="field-hint">Les imports sont limités aux fournisseurs explicitement configurés en offre gratuite. Le quota LoSP R2 actuel reste plafonné à 3,9 Go.</p></div><div class="admin-list" id="admin-list"></div></section></div></main>
