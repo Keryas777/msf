@@ -491,6 +491,16 @@ test('requires prepared video delivery before group publication', async () => {
     body: JSON.stringify({ visibility: 'group' })
   });
   assert.equal(published.status, 200);
+
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'video', filename: 'optimized.mp4',
+    title: 'Prepared MP4', visibility: 'admins', contentType: 'video/mp4'
+  }));
+  const publishedMp4 = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'group' })
+  });
+  assert.equal(publishedMp4.status, 200);
 });
 
 test('video audio and subtitle assets follow the parent visibility', async () => {
