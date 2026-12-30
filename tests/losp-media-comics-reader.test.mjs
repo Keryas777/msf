@@ -137,3 +137,55 @@ test('défilement continu : une page retirée de la vue ne revient pas après sa
   assert.equal(slot.childNodes.length, 0);
   assert.equal(reader.continuousActiveIndexes.size, 0);
 });
+
+test('changement de mode : un ancien observateur ne déplace plus la lecture', t => {
+  const originalDocument = globalThis.document;
+  const originalObserver = globalThis.IntersectionObserver;
+  const originalAnimationFrame = globalThis.requestAnimationFrame;
+  let observerCallback;
+  const slots = [];
+  globalThis.document = {
+    createElement() {
+      const slot = {
+        dataset: {},
+        className: '',
+        childNodes: [],
+        setAttribute() {},
+        replaceChildren(...nodes) { this.childNodes = nodes; },
+        scrollIntoView() {}
+      };
+      slots.push(slot);
+      return slot;
+    }
+  };
+  globalThis.IntersectionObserver = class {
+    constructor(callback) { observerCallback = callback; }
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.requestAnimationFrame = callback => callback();
+  t.after(() => {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+    if (originalObserver === undefined) delete globalThis.IntersectionObserver;
+    else globalThis.IntersectionObserver = originalObserver;
+    if (originalAnimationFrame === undefined) delete globalThis.requestAnimationFrame;
+    else globalThis.requestAnimationFrame = originalAnimationFrame;
+  });
+
+  const reader = readerHarness(2);
+  reader.el = { surface: { classList: { add() {} }, replaceChildren() {}, append() {} } };
+  reader.setStatus = () => {};
+  reader.syncControls = () => {};
+  reader.onProgress = () => {};
+  let loads = 0;
+  reader.loadContinuousSlot = () => { loads++; };
+  reader.renderContinuous();
+  const oldToken = reader.renderToken;
+  reader.renderToken++;
+  observerCallback([{ target: slots[1], isIntersecting: true, intersectionRatio: 1 }]);
+
+  assert.equal(loads, 0);
+  assert.equal(reader.pageIndex, 0);
+  assert.ok(oldToken < reader.renderToken);
+});
