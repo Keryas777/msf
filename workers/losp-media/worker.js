@@ -760,6 +760,10 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
       }
+      if (request.method === 'GET' && url.pathname === '/api/admin/portal/config') {
+        if (!isAdmin) return json({ error: 'admin-required' }, 403);
+        return json(await readPortalConfig(env));
+      }
       if (request.method === 'GET' && url.pathname === '/api/portal/config') {
         return json(portalConfigForUser(await readPortalConfig(env), isAdmin));
       }
