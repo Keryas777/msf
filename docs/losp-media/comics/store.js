@@ -361,7 +361,7 @@ async function optimizedComicJpeg(blob, maxEdge, quality) {
     context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
     const optimized = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
     if (!optimized) return null;
-    return scale < 1 || optimized.size < blob.size ? optimized : null;
+    return optimized.size < blob.size ? optimized : null;
   } catch {
     return null;
   } finally {
