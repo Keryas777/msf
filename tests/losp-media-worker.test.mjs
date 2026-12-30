@@ -646,6 +646,8 @@ test('infographics upload, metadata, favorites, and archived access use the shar
 
   const catalog = await member.call('/api/catalog?kind=infographic');
   const item = (await catalog.json()).items.find(row => row.id === id);
+  const centralCatalog = await member.call('/api/catalog');
+  assert.ok((await centralCatalog.json()).items.some(row => row.id === id));
   assert.equal(item.mode, 'Raid');
   assert.equal(item.event, 'Nexus');
   assert.equal(item.version, '1');
