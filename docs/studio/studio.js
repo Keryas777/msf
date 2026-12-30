@@ -229,7 +229,7 @@
   }
   function getDimensions() {
     if(doc.template==="tower"){
-      const top=342,row=132,footer=92;
+      const top=342,row=148,footer=92;
       return {w:1080,h:Math.max(600,top+doc.groups.length*row+footer),label:"TOUR VERTICALE"};
     }
     const size=FORMAT_SIZES[doc.format]||FORMAT_SIZES.portrait;
@@ -290,16 +290,16 @@
   }
   function groupMarkup(group,index,dimensions,theme) {
     const tower=doc.template==="tower",counter=doc.template==="counter";
-    const baseY=counter?560:(tower?342+index*132:435+index*groupStride());
+    const baseY=counter?560:(tower?342+index*148:435+index*groupStride());
     const x=counter?70+index*800:(tower?54:68),groupWidth=counter?700:(tower?980:dimensions.w-x*2);
     const floor=Number(group.floorNumber)||index+1;
     const teamButton=(track,cx,cy,r,hit)=>'<g data-editor-only="true" data-team-picker="'+escapeText(group.id)+'" data-team-track="'+track+'" role="button" aria-label="Choisir une équipe" style="cursor:pointer"><rect x="'+(cx-hit/2)+'" y="'+(cy-hit/2)+'" width="'+hit+'" height="'+hit+'" fill="#ffffff" fill-opacity=".001"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle" fill="'+theme.ink+'" font-size="'+(r*.82)+'" font-weight="900">＋</text></g>';
     if(tower){
       const rowTop=baseY,stageLabel=(group.label||"").trim(),meta=[doc.showFloorPower!==false&&Number(group.power)>0?"⚡ "+compactPower(group.power):"",doc.showFloorRestrictions!==false&&String(group.restriction||"").trim()?"⛔ "+String(group.restriction).trim():"",doc.showFloorNotes!==false&&String(group.note||"").trim()?String(group.note).trim():""].filter(Boolean).join(" · ");
       const labelText="ÉTAGE "+floor+(stageLabel&&stageLabel!=="Étage "+floor?"  ·  "+stageLabel.toUpperCase():"");
-      const panel='<rect x="44" y="'+(rowTop+5)+'" width="992" height="122" rx="'+(doc.frameStyle==="comic"?3:11)+'" fill="'+(doc.frameStyle==="comic"?"#0b0d13":theme.bg)+'" fill-opacity="'+(doc.frameStyle==="comic"?".94":".64")+'" stroke="'+(doc.frameStyle==="comic"?"#08090d":theme.glow)+'" stroke-opacity="'+(doc.frameStyle==="comic"?".95":".38")+'" stroke-width="'+(doc.frameStyle==="comic"?4:1.5)+'"/>'+(doc.frameStyle==="comic"?'<path d="M 52 '+(rowTop+10)+' H 196 L 210 '+(rowTop+24)+' V '+(rowTop+108)+' H 52 Z" fill="'+theme.accent+'" opacity=".12"/>':"");
-      let out=panel+'<circle cx="82" cy="'+(rowTop+66)+'" r="29" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="82" y="'+(rowTop+72)+'" text-anchor="middle" fill="'+theme.ink+'" class="floor-number">'+escapeText(String(floor))+'</text><text x="126" y="'+(rowTop+35)+'" class="group-label" fill="'+theme.accent+'">'+escapeText(labelText)+'</text>';
-      if(meta)out+='<text x="126" y="'+(rowTop+52)+'" class="tower-meta" fill="rgba(239,243,245,.72)">'+escapeText(meta.slice(0,92))+'</text>';
+      const panel='<rect x="44" y="'+(rowTop+5)+'" width="992" height="140" rx="'+(doc.frameStyle==="comic"?3:11)+'" fill="'+(doc.frameStyle==="comic"?"#0b0d13":theme.bg)+'" fill-opacity="'+(doc.frameStyle==="comic"?".94":".64")+'" stroke="'+(doc.frameStyle==="comic"?"#08090d":theme.glow)+'" stroke-opacity="'+(doc.frameStyle==="comic"?".95":".38")+'" stroke-width="'+(doc.frameStyle==="comic"?4:1.5)+'"/>'+(doc.frameStyle==="comic"?'<path d="M 52 '+(rowTop+10)+' H 196 L 210 '+(rowTop+24)+' V '+(rowTop+108)+' H 52 Z" fill="'+theme.accent+'" opacity=".12"/>':"");
+      let out=panel+'<circle cx="82" cy="'+(rowTop+66)+'" r="29" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="82" y="'+(rowTop+72)+'" text-anchor="middle" fill="'+theme.ink+'" class="floor-number">'+escapeText(String(floor))+'</text><text x="126" y="'+(rowTop+34)+'" class="group-label" fill="'+theme.accent+'">'+escapeText(labelText)+'</text>';
+      if(meta)out+='<text x="126" y="'+(rowTop+43)+'" class="tower-meta" fill="rgba(239,243,245,.72)">'+escapeText(meta.slice(0,92))+'</text>';
       if(group.altEnabled){
         const cardW=56,gap=4,cardH=76,firstX=220,secondX=630,cardY=rowTop+39;
         out+='<text x="224" y="'+(rowTop+29)+'" class="group-sub-label" fill="'+theme.ink+'">PRINCIPALE</text><text x="610" y="'+(rowTop+29)+'" class="group-sub-label" fill="'+theme.accent+'">ALTERNATIVE</text>';
@@ -307,10 +307,10 @@
           out+=slotMarkup(group,i,firstX+i*(cardW+gap),cardY,cardW,cardH,theme,"primary");
           out+=slotMarkup(group,i,secondX+i*(cardW+gap),cardY,cardW,cardH,theme,"alternate");
         }
-        out+=teamButton("primary",570,rowTop+76,22,120)+teamButton("alternate",978,rowTop+76,22,120);
+        out+=teamButton("primary",570,rowTop+78,22,120)+teamButton("alternate",978,rowTop+76,22,120);
       }else{
-        const cardW=130,gap=8,cardH=88,firstX=220;
-        for(let i=0;i<5;i++)out+=slotMarkup(group,i,firstX+i*(cardW+gap),rowTop+30,cardW,cardH,theme,"primary");
+        const cardW=132,gap=8,cardH=112,firstX=220;
+        for(let i=0;i<5;i++)out+=slotMarkup(group,i,firstX+i*(cardW+gap),rowTop+25,cardW,cardH,theme,"primary");
         out+=teamButton("primary",1000,rowTop+75,27,140);
       }
       return out;
@@ -376,7 +376,7 @@
     const grid='<pattern id="'+motifId+'" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M 56 0 L 0 0 0 56" fill="none" stroke="'+theme.glow+'" stroke-opacity=".12" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="'+theme.accent+'" fill-opacity=".26"/></pattern>';
     const profileStats=profile&&doc.profileStats?'<g><rect x="72" y="278" width="'+(dim.w-144)+'" height="82" rx="10" fill="rgba(4,11,18,.5)" stroke="rgba(218,190,126,.25)"/><text x="96" y="310" class="stats-label" fill="'+theme.accent+'">'+(doc.profileStats.kind==="alliance"?"PUISSANCE CUMULÉE · ALLIANCE":"PUISSANCE CUMULÉE")+'</text><text x="96" y="341" class="stats-value" fill="'+theme.ink+'">'+escapeText(compactPower(doc.profileStats.totalPower)||"—")+'</text><text x="'+(dim.w-96)+'" y="323" text-anchor="end" class="stats-side" fill="'+theme.ink+'">'+escapeText(String(doc.profileStats.count||0))+(doc.profileStats.kind==="alliance"?" joueurs analysés":" personnages collectés")+'</text><text x="'+(dim.w-96)+'" y="341" text-anchor="end" class="stats-foot" fill="rgba(239,243,245,.56)">Somme des puissances affichées</text></g>':"";
     const groups=doc.groups.map((group,index)=>groupMarkup(group,index,dim,theme)).join("");
-    const groupTop=342,towerConnector=tower?'<path d="M 82 '+(groupTop+25)+' V '+Math.max(groupTop+26,groupTop+(doc.groups.length-1)*132+105)+'" stroke="'+theme.accent+'" stroke-opacity=".55" stroke-width="2"/><g>'+doc.groups.map((group,index)=>'<circle cx="82" cy="'+(groupTop+index*132+66)+'" r="4" fill="'+theme.accent+'"/>').join("")+'</g>':"";
+    const groupTop=342,towerConnector=tower?'<path d="M 82 '+(groupTop+25)+' V '+Math.max(groupTop+26,groupTop+(doc.groups.length-1)*148+113)+'" stroke="'+theme.accent+'" stroke-opacity=".55" stroke-width="2"/><g>'+doc.groups.map((group,index)=>'<circle cx="82" cy="'+(groupTop+index*148+74)+'" r="4" fill="'+theme.accent+'"/>').join("")+'</g>':"";
     const towerMeta=tower?[doc.towerWeek?"SEMAINE "+doc.towerWeek:"",doc.towerDifficulty?String(doc.towerDifficulty).toUpperCase():""].filter(Boolean).join("  ·  "):"";
     const towerMetaSvg=towerMeta?'<text x="'+(dim.w-72)+'" y="64" text-anchor="end" class="tower-banner-meta" fill="'+theme.accent+'">'+escapeText(towerMeta)+'</text>':"";
     const arrow=isCounter?'<g transform="translate('+(dim.w/2-38)+' 660)"><path d="M 0 0 H 76 M 54 -18 L 76 0 54 18" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>':"";
