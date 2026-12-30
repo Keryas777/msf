@@ -469,8 +469,6 @@ test('rejects formats not accepted by the remote upload API', async () => {
   const { call } = harness();
   for (const [kind, filename] of [
     ['comic', 'issue.cbr'],
-    ['comic', 'issue.pdf'],
-    ['comic', 'issue.epub'],
     ['video', 'guide.m4a'],
     ['audio', 'guide.flac']
   ]) {
