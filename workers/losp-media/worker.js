@@ -780,6 +780,9 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       const isAdmin = adminEmails(env).has(email);
 
       if (!isApi) {
+        if (/^\\/admin(?:\\/|$)/i.test(url.pathname) && !isAdmin) {
+          return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+        }
         if ((request.method === 'GET' || request.method === 'HEAD') && env.ASSETS) return env.ASSETS.fetch(request);
         return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
       }
