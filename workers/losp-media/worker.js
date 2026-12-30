@@ -51,6 +51,11 @@ function safeList(value, maxItems = 40) {
 
 function safeDuration(value) { const duration = Number(value); return Number.isFinite(duration) && duration > 0 && duration <= 86400 ? Math.floor(duration) : 0; }
 
+function videoDeliveryReady(record) {
+  if (record?.streamPath) return ['application/vnd.apple.mpegurl', 'application/dash+xml'].includes(record.contentType);
+  return /\\.(mp4|m4v)$/i.test(String(record?.filename || ''));
+}
+
 function safeChapters(value) {
   return (Array.isArray(value) ? value : []).slice(0, 60).map(chapter => {
     const time = Number(chapter && chapter.time);
@@ -876,7 +881,14 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (body.readingOrder !== undefined) record.readingOrder = safeText(body.readingOrder, 120);
         if (body.duration !== undefined && record.kind === 'video') record.duration = safeDuration(body.duration);
         if (body.chapters !== undefined && record.kind === 'video') record.chapters = safeChapters(body.chapters);
-        if (body.visibility !== undefined) record.visibility = body.visibility === 'admins' ? 'admins' : 'group';
+        if (body.visibility !== undefined) {
+          const nextVisibility = body.visibility === 'admins' ? 'admins' : 'group';
+          if (record.kind === 'video' && nextVisibility === 'group' &&
+              record.visibility !== 'group' && !videoDeliveryReady(record)) {
+            return json({ error: 'video-not-prepared-for-publication' }, 409);
+          }
+          record.visibility = nextVisibility;
+        }
         if (!record.title) return json({ error: 'title-required' }, 400);
         record.updatedAt = new Date().toISOString();
         await writeRecord(env.MEDIA_BUCKET, record);
