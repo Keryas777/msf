@@ -9,7 +9,7 @@ LoSP Comics extends the private LoSP Media preview introduced in PR #806. The ap
 - CBZ pages are read on demand. CBR and CB7/7z pages are extracted by a browser Worker and saved in IndexedDB. PDF.js and epub.js render PDF and EPUB in the browser.
 - Device files and extracted pages stay in that browser profile. Favourites, reading positions and bookmarks are also local to that device.
 - Page and continuous modes, one or two pages, left-to-right or right-to-left, resume, bookmarks, touch swipe, pinch zoom and landscape/full-screen mode are available.
-- Les archives comics locales CBZ/CBR/CB7 peuvent produire une copie CBZ optimisée sur l’appareil : redimensionnement à 2 400 px maximum sur le grand côté et JPEG qualité 90 % si la conversion réduit la taille ou le nombre de pixels. Une planche non décodable ou pour laquelle le JPEG serait plus lourd est conservée à l’identique. L’original n’est jamais remplacé, et le fichier exporté ne dépasse pas 256 MiB.
+- Local CBZ/CBR/CB7 image archives can export an optimized CBZ on the device. Pages are downscaled to a 2,400 px long edge; 90% JPEG is used when it reduces pixel dimensions or file size. Undecodable pages and pages that would grow without downscaling are kept byte-for-byte. The original stays in the library, and the exported archive is capped at 256 MiB.
 
 ## Limits
 
