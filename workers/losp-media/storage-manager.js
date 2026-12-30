@@ -54,8 +54,21 @@ export function storageProviders(env) {
   return parseProviderConfig(env).map(config => {
     const bucket = env?.[config.binding];
     const connected = Boolean(bucket && typeof bucket.get === 'function' &&
-      typeof bucket.put === 'function' && typeof bucket.list === 'function');
-    return { ...config, bucket: connected ? bucket : null, connected };
+      typeof bucket.put === 'function' && typeof bucket.list === 'function' &&
+      typeof bucket.head === 'function' && typeof bucket.delete === 'function' &&
+      typeof bucket.createMultipartUpload === 'function' &&
+      typeof bucket.resumeMultipartUpload === 'function');
+    if (!connected) return { ...config, connected: false };
+    return {
+      ...config,
+      connected: true,
+      list: (...args) => bucket.list(...args),
+      get: (...args) => bucket.get(...args),
+      head: (...args) => bucket.head(...args),
+      delete: (...args) => bucket.delete(...args),
+      createMultipartUpload: (...args) => bucket.createMultipartUpload(...args),
+      resumeMultipartUpload: (...args) => bucket.resumeMultipartUpload(...args)
+    };
   });
 }
 
