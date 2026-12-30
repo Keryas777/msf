@@ -47,6 +47,7 @@ let userState = { version: 1, favorites: [], progress: {}, bookmarks: {} };
 let stateTimer = 0;
 let stateWrite = Promise.resolve();
 let stateErrorShown = false;
+let stateApiAvailable = false;
 let coverObserver = null;
 
 const stateEndpoint = '/api/comics/me/state';
@@ -240,6 +241,7 @@ function serializeReaderData(id) {
 }
 
 function scheduleStateSave() {
+  if (!stateApiAvailable) return;
   clearTimeout(stateTimer);
   stateTimer = setTimeout(() => {
     const body = JSON.stringify({ state: userState });
@@ -288,6 +290,23 @@ async function openItem(item) {
   await reader.open(item);
 }
 
+function loadLocalState() {
+  const local = { version: 1, favorites: [], progress: {}, bookmarks: {} };
+  try {
+    const favorites = JSON.parse(localStorage.getItem(favoriteKey) || '[]');
+    if (Array.isArray(favorites)) local.favorites = [...new Set(favorites.filter(id => typeof id === 'string'))].slice(0, 500);
+  } catch {}
+  for (const item of items) {
+    try {
+      const progress = JSON.parse(localStorage.getItem('losp-media:comic:' + item.id) || 'null');
+      const bookmarks = JSON.parse(localStorage.getItem('losp-media:comic:bookmarks:' + item.id) || '[]');
+      if (progress && typeof progress === 'object') local.progress[item.id] = progress;
+      if (Array.isArray(bookmarks)) local.bookmarks[item.id] = bookmarks.slice(0, 100);
+    } catch {}
+  }
+  userState = local;
+}
+
 function applyState(state) {
   if (!state || typeof state !== 'object') return;
   userState = {
@@ -305,6 +324,7 @@ async function loadState() {
   if (!response.ok) throw new Error('État de lecture indisponible.');
   const result = await response.json();
   applyState(result.state);
+  stateApiAvailable = true;
 }
 
 async function checkAdmin() {
@@ -333,7 +353,8 @@ async function refresh() {
     setMessage(message, 'Le catalogue LoSP Comics est momentanément indisponible.', true);
   }
   if (stateResult.status === 'rejected') {
-    setMessage(message, 'La collection est chargée ; la progression synchronisée est momentanément indisponible.', true);
+    loadLocalState();
+    setMessage(message, 'La progression est conservée sur cet appareil. La synchronisation entre appareils sera active quand le service commun sera disponible.', true);
   } else if (items.length) {
     setMessage(message, '');
   }
