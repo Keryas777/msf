@@ -272,3 +272,164 @@ export async function getLocalCover(book) {
   if (book.pages && book.pages.length && book.file) return loadPageBlob(book, book.pages[0]);
   return null;
 }
+
+const OPTIMIZED_CBZ_MAX_BYTES = 256 * 1024 * 1024;
+const OPTIMIZED_CBZ_MAX_PAGES = 2500;
+const OPTIMIZED_CBZ_CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let value = n;
+    for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+    table[n] = value >>> 0;
+  }
+  return table;
+})();
+
+function optimizedCbzCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) crc = OPTIMIZED_CBZ_CRC_TABLE[(crc ^ bytes[i]) & 255] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function optimizedCbzLocalHeader(name, size, crc) {
+  const header = new Uint8Array(30 + name.length);
+  const view = new DataView(header.buffer);
+  view.setUint32(0, 0x04034b50, true);
+  view.setUint16(4, 20, true);
+  view.setUint16(6, 0x0800, true);
+  view.setUint16(8, 0, true);
+  view.setUint16(10, 0, true);
+  view.setUint16(12, 0x21, true);
+  view.setUint32(14, crc, true);
+  view.setUint32(18, size, true);
+  view.setUint32(22, size, true);
+  view.setUint16(26, name.length, true);
+  view.setUint16(28, 0, true);
+  header.set(name, 30);
+  return header;
+}
+
+function optimizedCbzCentralHeader(name, size, crc, offset) {
+  const header = new Uint8Array(46 + name.length);
+  const view = new DataView(header.buffer);
+  view.setUint32(0, 0x02014b50, true);
+  view.setUint16(4, 20, true);
+  view.setUint16(6, 20, true);
+  view.setUint16(8, 0x0800, true);
+  view.setUint16(10, 0, true);
+  view.setUint16(12, 0, true);
+  view.setUint16(14, 0x21, true);
+  view.setUint32(16, crc, true);
+  view.setUint32(20, size, true);
+  view.setUint32(24, size, true);
+  view.setUint16(28, name.length, true);
+  view.setUint16(30, 0, true);
+  view.setUint16(32, 0, true);
+  view.setUint16(34, 0, true);
+  view.setUint16(36, 0, true);
+  view.setUint32(38, 0, true);
+  view.setUint32(42, offset, true);
+  header.set(name, 46);
+  return header;
+}
+
+async function optimizedComicJpeg(blob, maxEdge, quality) {
+  let drawable = null;
+  let fallbackUrl = '';
+  try {
+    if (typeof createImageBitmap === 'function') {
+      try { drawable = await createImageBitmap(blob); } catch {}
+    }
+    if (!drawable) {
+      fallbackUrl = URL.createObjectURL(blob);
+      const image = new Image();
+      image.src = fallbackUrl;
+      await image.decode();
+      drawable = image;
+    }
+    const width = drawable.width || drawable.naturalWidth;
+    const height = drawable.height || drawable.naturalHeight;
+    if (!width || !height) return null;
+    const scale = Math.min(1, maxEdge / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) return null;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
+    const optimized = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!optimized) return null;
+    return scale < 1 || optimized.size < blob.size ? optimized : null;
+  } catch {
+    return null;
+  } finally {
+    if (drawable && typeof drawable.close === 'function') drawable.close();
+    if (fallbackUrl) URL.revokeObjectURL(fallbackUrl);
+  }
+}
+
+function optimizedCbzExtension(page, blob, converted) {
+  if (converted) return 'jpg';
+  const name = typeof page === 'string' ? page : String(page?.name || page?.path || '');
+  const match = name.match(/\.([a-z0-9]+)$/i);
+  if (match) return match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+  const mimeExtension = String(blob.type || '').split('/')[1] || 'bin';
+  return mimeExtension === 'jpeg' ? 'jpg' : mimeExtension;
+}
+
+export async function createOptimizedCbz(book, onProgress = () => {}, options = {}) {
+  if (!book?.local || !['cbz', 'zip', 'cbr', 'cb7'].includes(book.format)) {
+    throw new Error('La conversion en CBZ concerne les archives comics importées sur cet appareil.');
+  }
+  const pages = Array.isArray(book.pagePaths) && book.pagePaths.length
+    ? book.pagePaths.map(path => ({ path }))
+    : book.pages;
+  if (!Array.isArray(pages) || !pages.length) throw new Error('Aucune planche locale à convertir.');
+  if (pages.length > OPTIMIZED_CBZ_MAX_PAGES) throw new Error('Cette archive dépasse 2 500 planches.');
+  const maxEdge = Math.max(800, Math.min(4000, Number(options.maxEdge) || 2400));
+  const quality = Math.max(0.75, Math.min(0.98, Number(options.quality) || 0.9));
+  const encoder = new TextEncoder();
+  const zipParts = [];
+  const centralParts = [];
+  let offset = 0;
+  let imageBytes = 0;
+
+  for (let index = 0; index < pages.length; index++) {
+    onProgress('Optimisation locale des planches ' + (index + 1) + '/' + pages.length + '…', Math.round(index / pages.length * 100));
+    const pageRef = pages[index];
+    const blob = await loadPageBlob(book, pageRef);
+    if (!blob) throw new Error('Une planche est introuvable sur cet appareil.');
+    const optimized = await optimizedComicJpeg(blob, maxEdge, quality);
+    const output = optimized || blob;
+    const data = new Uint8Array(await output.arrayBuffer());
+    imageBytes += data.length;
+    if (imageBytes > OPTIMIZED_CBZ_MAX_BYTES) {
+      throw new Error('La copie optimisée dépasserait 256 Mo. L’original reste intact.');
+    }
+    const extension = optimizedCbzExtension(pageRef, blob, Boolean(optimized));
+    const name = encoder.encode(String(index + 1).padStart(5, '0') + '.' + extension);
+    const crc = optimizedCbzCrc32(data);
+    const localOffset = offset;
+    const localHeader = optimizedCbzLocalHeader(name, data.length, crc);
+    zipParts.push(localHeader, data);
+    offset += localHeader.length + data.length;
+    centralParts.push(optimizedCbzCentralHeader(name, data.length, crc, localOffset));
+  }
+
+  const centralSize = centralParts.reduce((total, part) => total + part.length, 0);
+  if (offset > 0xffffffff || centralSize > 0xffffffff) throw new Error('Cette copie dépasse la limite ZIP classique.');
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(4, 0, true);
+  endView.setUint16(6, 0, true);
+  endView.setUint16(8, pages.length, true);
+  endView.setUint16(10, pages.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, offset, true);
+  endView.setUint16(20, 0, true);
+  onProgress('Archive CBZ optimisée prête.', 100);
+  return new Blob([...zipParts, ...centralParts, end], { type: 'application/vnd.comicbook+zip' });
+}
