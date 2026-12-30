@@ -69,7 +69,7 @@ function safeDate(value) {
 function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'zip'];
-  const videos = ['mp4', 'm4v', 'webm', 'm3u8', 'mpd'];
+  const videos = ['mp4', 'm4v', 'webm', 'mov', 'mkv', 'avi', 'mpg', 'mpeg', 'mts', 'm2ts', 'ts', 'flv', 'wmv', '3gp', 'ogv', 'm3u8', 'mpd'];
   const audio = ['m4a', 'mp3', 'wav', 'aac', 'ogg', 'opus'];
   const subtitles = ['vtt'];
   const thumbnails = ['jpg', 'jpeg', 'png', 'webp'];
@@ -90,6 +90,8 @@ function contentType(filename, kind) {
     pdf: 'application/pdf', epub: 'application/epub+zip',
     mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime',
     mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo',
+    mpg: 'video/mpeg', mpeg: 'video/mpeg', mts: 'video/mp2t', m2ts: 'video/mp2t', ts: 'video/mp2t',
+    flv: 'video/x-flv', wmv: 'video/x-ms-wmv', '3gp': 'video/3gpp', ogv: 'video/ogg',
     m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac',
     ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', wav: 'audio/wav',
     m3u8: 'application/vnd.apple.mpegurl', mpd: 'application/dash+xml',
