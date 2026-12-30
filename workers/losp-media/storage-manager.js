@@ -5,6 +5,8 @@ const DEFAULT_PROVIDER = Object.freeze({
   binding: 'MEDIA_BUCKET',
   quotaBytes: 3900000000,
   maxFileBytes: 3900000000,
+  quotaGroup: 'cloudflare-r2-account',
+  quotaGroupBytes: 3900000000,
   freeOnly: true,
   enabled: true,
   priority: 100
@@ -20,6 +22,8 @@ function parseProviderConfig(env) {
     throw new Error('invalid-media-storage-provider-config');
   }
   const ids = new Set();
+  const bindings = new Set();
+  const groupLimits = new Map();
   return rows.map(row => {
     const id = String(row?.id || '');
     const binding = String(row?.binding || '');
@@ -27,15 +31,26 @@ function parseProviderConfig(env) {
     const driver = String(row?.driver || '');
     const quotaBytes = Number(row?.quotaBytes);
     const maxFileBytes = Number(row?.maxFileBytes ?? quotaBytes);
+    const quotaGroup = String(row?.quotaGroup || driver + '-account');
+    const quotaGroupBytes = Number(row?.quotaGroupBytes ?? quotaBytes);
     const priority = Number(row?.priority ?? 0);
     if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(id) || ids.has(id) ||
-        !/^[A-Z][A-Z0-9_]{2,63}$/.test(binding) || !name || name.length > 120 ||
-        driver !== 'r2' || !Number.isSafeInteger(quotaBytes) || quotaBytes <= 0 ||
+        !/^[A-Z][A-Z0-9_]{2,63}$/.test(binding) || bindings.has(binding) ||
+        !/^[a-z0-9][a-z0-9-]{0,47}$/.test(quotaGroup) ||
+        !name || name.length > 120 || driver !== 'r2' ||
+        !Number.isSafeInteger(quotaBytes) || quotaBytes <= 0 ||
         !Number.isSafeInteger(maxFileBytes) || maxFileBytes <= 0 ||
+        !Number.isSafeInteger(quotaGroupBytes) || quotaGroupBytes <= 0 ||
         !Number.isFinite(priority) || row?.freeOnly !== true) {
       throw new Error('invalid-media-storage-provider-config');
     }
+    const configuredGroupLimit = groupLimits.get(quotaGroup);
+    if (configuredGroupLimit !== undefined && configuredGroupLimit !== quotaGroupBytes) {
+      throw new Error('conflicting-media-storage-quota-group');
+    }
     ids.add(id);
+    bindings.add(binding);
+    groupLimits.set(quotaGroup, quotaGroupBytes);
     return {
       id,
       name,
@@ -43,6 +58,8 @@ function parseProviderConfig(env) {
       binding,
       quotaBytes,
       maxFileBytes: Math.min(maxFileBytes, quotaBytes),
+      quotaGroup,
+      quotaGroupBytes,
       freeOnly: true,
       enabled: row.enabled !== false,
       priority
