@@ -378,6 +378,29 @@ test('does not count the same free quota twice across provider bindings', async 
   assert.equal(secondary.uploads.size, 0);
 });
 
+test('fails closed when a provider in a shared free quota group is disconnected', async () => {
+  const primary = new FakeBucket();
+  const worker = createMediaWorker({ verifyIdentity: async () => owner });
+  const env = {
+    MEDIA_BUCKET: primary,
+    MEDIA_ADMIN_EMAILS: owner,
+    MEDIA_STORAGE_PROVIDERS: JSON.stringify([
+      { id: 'r2-main', name: 'R2 principal', driver: 'r2', binding: 'MEDIA_BUCKET', quotaBytes: 1000, maxFileBytes: 1000, quotaGroup: 'r2-account', quotaGroupBytes: 1000, freeOnly: true, enabled: true, priority: 1 },
+      { id: 'r2-secondary', name: 'R2 secondaire', driver: 'r2', binding: 'MEDIA_BUCKET_SECONDARY', quotaBytes: 1000, maxFileBytes: 1000, quotaGroup: 'r2-account', quotaGroupBytes: 1000, freeOnly: true, enabled: true, priority: 1 }
+    ])
+  };
+  const call = (path, init = {}) => worker.fetch(new Request('https://media.example' + path, init), env);
+  const usage = await (await call('/api/admin/storage')).json();
+  assert.equal(usage.limitBytes, 0);
+  assert.equal(usage.providers.find(provider => provider.id === 'r2-secondary').status, 'disconnected');
+  const denied = await call('/api/admin/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'video', filename: 'guide.mp4', title: 'Guide', size: 1 })
+  });
+  assert.equal(denied.status, 507);
+});
+
 test('rejects media formats that the current readers cannot open', async () => {
   const { call } = harness();
   for (const [kind, filename] of [
