@@ -283,6 +283,59 @@ async function uploadCover(itemId, blob, label = 'Couverture') {
   }, () => {});
 }
 
+async function extractCover(book, sourceFile) {
+  if (book?.pages?.length || book?.pagePaths?.length) return getLocalCover(book);
+  const ext = extension(sourceFile.name);
+  if (ext === 'pdf') {
+    const version = '6.5.438';
+    const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + version + '/build/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + version + '/build/pdf.worker.mjs';
+    const pdfDocument = await pdfjs.getDocument({ data: await sourceFile.arrayBuffer() }).promise;
+    try {
+      const page = await pdfDocument.getPage(1);
+      const base = page.getViewport({ scale: 1 });
+      const scale = Math.min(1.5, MAX_COVER_EDGE / Math.max(base.width, base.height));
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) return null;
+      await page.render({ canvasContext: context, viewport }).promise;
+      return await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    } finally {
+      await pdfDocument.destroy();
+    }
+  }
+  if (ext === 'epub') {
+    if (!window.ePub) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Le moteur EPUB est indisponible.'));
+        document.head.append(script);
+      });
+    }
+    const book = window.ePub(sourceFile);
+    try {
+      await book.ready;
+      if (typeof book.coverUrl !== 'function') return null;
+      const url = await book.coverUrl();
+      if (!url) return null;
+      try {
+        const response = await fetch(url);
+        return response.ok ? await response.blob() : null;
+      } finally {
+        if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+      }
+    } finally {
+      try { book.destroy(); } catch {}
+    }
+  }
+  return null;
+}
+
 async function uploadQueuedItem(item) {
   const file = item.file;
   progressText.textContent = 'Préparation de ' + file.name + '…';
@@ -295,7 +348,7 @@ async function uploadQueuedItem(item) {
   });
   let coverMessage = '';
   try {
-    const cover = await getLocalCover(built.book);
+    const cover = await extractCover(built.book, file);
     if (cover) await uploadCover(uploaded.id, cover);
   } catch (error) {
     coverMessage = ' La couverture automatique n’a pas pu être ajoutée (' + error.message + ').';
