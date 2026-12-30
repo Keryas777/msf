@@ -53,7 +53,7 @@ function safeDuration(value) { const duration = Number(value); return Number.isF
 
 function videoDeliveryReady(record) {
   if (record?.streamPath) return ['application/vnd.apple.mpegurl', 'application/dash+xml'].includes(record.contentType);
-  return /\\.(mp4|m4v)$/i.test(String(record?.filename || ''));
+  return /\.(mp4|m4v)$/i.test(String(record?.filename || ''));
 }
 
 function safeChapters(value) {
