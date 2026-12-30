@@ -73,7 +73,7 @@ function applyProfileState(value){
  localSet(profileCacheKey,JSON.stringify(profileState));
  for(const [id,item]of Object.entries(profileState.progress))localSet(key(id),String(item.seconds));
 }
-function saved(id){const entry=profileState.progress[id];return Number(entry&&entry.seconds||localGet(key(id))||0)||0}
+function saved(id){const entry=profileState.progress[id];return Number(entry?entry.seconds:localGet(key(id))||0)||0}
 function favoriteIds(){return profileState.favorites}
 function isFavorite(id){return favoriteIds().includes(id)}
 function scheduleProfileSync(){
