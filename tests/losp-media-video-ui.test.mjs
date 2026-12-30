@@ -23,7 +23,7 @@ test('catalogue opens a metadata detail sheet before playback', () => {
 
 test('poster catalogue stays portrait, uncropped, and free of cross-module player navigation', () => {
   assert.match(videoHtml, /id="back-button"/);
-  assert.ok(videoHtml.includes('class="video-home-button" href="../../"'));
+  assert.match(videoHtml, /class="[^"]*\bvideo-home-button\b[^"]*" href="\.\.\/\.\.\/"/);
   assert.doesNotMatch(videoHtml, /Pôle Media|Retour à LoSP Media|brand-logo/);
   assert.match(mediaCss, /\.app-video \.media-card\.video \.media-poster[^\{]*\{[^}]*aspect-ratio:2\/3/s);
   assert.match(mediaCss, /\.app-video \.media-card\.video \.media-cover[^\{]*\{[^}]*object-fit:contain/s);
