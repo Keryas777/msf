@@ -25,6 +25,7 @@ jobs:
       - run: node --test tests/losp-media-*.test.mjs
       - run: node --check workers/losp-media/access.js
       - run: node --check workers/losp-media/zip-index.js
+      - run: node --check workers/losp-media/storage-manager.js
       - run: node --check workers/losp-media/worker.js
       - run: node --check docs/losp-media/home.js
       - run: node --check docs/losp-media/shared.js
@@ -32,3 +33,4 @@ jobs:
       - run: node --check docs/losp-media/videos/videos.js
       - run: node --check docs/losp-media/admin/admin.js
       - run: node -e "const c=JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc','utf8')); if(c.assets.run_worker_first!==true) throw new Error('All LoSP Media assets must pass through the Access-gated Worker')"
+      - run: node -e "const c=JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc','utf8')); const p=JSON.parse(c.vars.MEDIA_STORAGE_PROVIDERS); if(!p.length||p.some(x=>x.freeOnly!==true||(x.enabled&&x.driver!=='r2'))) throw new Error('Only explicitly free, supported storage providers may be enabled')"
