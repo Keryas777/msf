@@ -118,6 +118,8 @@ async function storageUsage(env) {
     driver: provider.driver,
     quotaBytes: provider.quotaBytes,
     maxFileBytes: provider.maxFileBytes,
+    quotaGroup: provider.quotaGroup,
+    quotaGroupBytes: provider.quotaGroupBytes,
     freeOnly: provider.freeOnly,
     enabled: provider.enabled,
     connected: provider.connected,
@@ -154,12 +156,22 @@ async function storageUsage(env) {
     uploadCursor = page.truncated ? page.cursor : undefined;
   } while (uploadCursor);
   const activeRows = rows.filter(row => row.connected && row.enabled && row.freeOnly);
-  for (const row of rows) row.availableBytes = row.connected && row.enabled && row.freeOnly
-    ? Math.max(0, row.quotaBytes - row.usedBytes - row.reservedBytes)
-    : 0;
+  const quotaGroups = new Map();
+  for (const row of activeRows) {
+    const group = quotaGroups.get(row.quotaGroup) || { quotaBytes: row.quotaGroupBytes, usedBytes: 0, reservedBytes: 0 };
+    group.usedBytes += row.usedBytes;
+    group.reservedBytes += row.reservedBytes;
+    quotaGroups.set(row.quotaGroup, group);
+  }
+  for (const row of rows) {
+    const group = quotaGroups.get(row.quotaGroup);
+    const providerRemaining = Math.max(0, row.quotaBytes - row.usedBytes - row.reservedBytes);
+    const groupRemaining = group ? Math.max(0, group.quotaBytes - group.usedBytes - group.reservedBytes) : 0;
+    row.availableBytes = row.connected && row.enabled && row.freeOnly ? Math.min(providerRemaining, groupRemaining) : 0;
+  }
   const usedBytes = activeRows.reduce((sum, row) => sum + row.usedBytes, 0);
   const reservedBytes = activeRows.reduce((sum, row) => sum + row.reservedBytes, 0);
-  const limitBytes = activeRows.reduce((sum, row) => sum + row.quotaBytes, 0);
+  const limitBytes = [...quotaGroups.values()].reduce((sum, group) => sum + group.quotaBytes, 0);
   return {
     usedBytes,
     reservedBytes,
