@@ -155,23 +155,39 @@ async function storageUsage(env) {
     }
     uploadCursor = page.truncated ? page.cursor : undefined;
   } while (uploadCursor);
-  const activeRows = rows.filter(row => row.connected && row.enabled && row.freeOnly);
+  const accountedRows = rows.filter(row => row.connected && row.freeOnly);
   const quotaGroups = new Map();
-  for (const row of activeRows) {
-    const group = quotaGroups.get(row.quotaGroup) || { quotaBytes: row.quotaGroupBytes, usedBytes: 0, reservedBytes: 0 };
+  for (const row of rows.filter(item => item.freeOnly)) {
+    const group = quotaGroups.get(row.quotaGroup) || {
+      quotaBytes: row.quotaGroupBytes,
+      usedBytes: 0,
+      reservedBytes: 0,
+      blocked: false
+    };
+    if (!row.connected) group.blocked = true;
+    quotaGroups.set(row.quotaGroup, group);
+  }
+  for (const row of accountedRows) {
+    const group = quotaGroups.get(row.quotaGroup);
+    if (!group) continue;
     group.usedBytes += row.usedBytes;
     group.reservedBytes += row.reservedBytes;
-    quotaGroups.set(row.quotaGroup, group);
   }
   for (const row of rows) {
     const group = quotaGroups.get(row.quotaGroup);
     const providerRemaining = Math.max(0, row.quotaBytes - row.usedBytes - row.reservedBytes);
-    const groupRemaining = group ? Math.max(0, group.quotaBytes - group.usedBytes - group.reservedBytes) : 0;
-    row.availableBytes = row.connected && row.enabled && row.freeOnly ? Math.min(providerRemaining, groupRemaining) : 0;
+    const groupRemaining = group && !group.blocked
+      ? Math.max(0, group.quotaBytes - group.usedBytes - group.reservedBytes)
+      : 0;
+    row.availableBytes = row.connected && row.enabled && row.freeOnly
+      ? Math.min(providerRemaining, groupRemaining)
+      : 0;
   }
-  const usedBytes = activeRows.reduce((sum, row) => sum + row.usedBytes, 0);
-  const reservedBytes = activeRows.reduce((sum, row) => sum + row.reservedBytes, 0);
-  const limitBytes = [...quotaGroups.values()].reduce((sum, group) => sum + group.quotaBytes, 0);
+  const usedBytes = accountedRows.reduce((sum, row) => sum + row.usedBytes, 0);
+  const reservedBytes = accountedRows.reduce((sum, row) => sum + row.reservedBytes, 0);
+  const limitBytes = [...quotaGroups.values()]
+    .filter(group => !group.blocked)
+    .reduce((sum, group) => sum + group.quotaBytes, 0);
   return {
     usedBytes,
     reservedBytes,
