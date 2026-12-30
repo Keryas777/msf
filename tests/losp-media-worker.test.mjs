@@ -160,6 +160,20 @@ function harness({ identity = owner } = {}) {
   return { bucket, call };
 }
 
+function sharedHarness() {
+  const bucket = new FakeBucket();
+  const env = { MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner + ',', ASSETS: { fetch: async () => new Response('app') } };
+  const createCall = identity => {
+    const worker = createMediaWorker({ verifyIdentity: async () => identity });
+    return (path, init = {}) => worker.fetch(new Request('https://media.example' + path, init), env);
+  };
+  return {
+    bucket,
+    admin: { call: createCall(owner) },
+    member: { call: createCall(viewer) }
+  };
+}
+
 test('requests without a verified Cloudflare Access identity are rejected', async () => {
   const bucket = new FakeBucket();
   const worker = createMediaWorker({ verifyIdentity: async () => null });
@@ -574,8 +588,7 @@ test('admin-only media is hidden from viewers and metadata can be edited by an o
 
 
 test('portal tile settings are editable only by an administrator and visibility is enforced by the Worker', async () => {
-  const admin = harness();
-  const member = harness({ identity: viewer });
+  const { admin, member } = sharedHarness();
   const defaults = await member.call('/api/portal/config');
   const defaultTiles = (await defaults.json()).tiles;
   assert.equal(defaultTiles.length, 4);
@@ -603,8 +616,7 @@ test('portal tile settings are editable only by an administrator and visibility 
 });
 
 test('infographics upload, metadata, favorites, and archived access use the shared protected catalog', async () => {
-  const admin = harness();
-  const member = harness({ identity: viewer });
+  const { admin, member } = sharedHarness();
   const created = await admin.call('/api/admin/uploads', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
