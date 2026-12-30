@@ -467,6 +467,32 @@ test('invalid range requests return 416 with the full object size', async () => 
   assert.equal(response.headers.get('Content-Range'), 'bytes */3');
 });
 
+test('requires prepared video delivery before group publication', async () => {
+  const { bucket, call } = harness();
+  const id = '12345678-1234-1234-1234-123456789abc';
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'video', filename: 'source.mkv',
+    title: 'Source', visibility: 'admins', contentType: 'video/x-matroska'
+  }));
+  const blocked = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'group' })
+  });
+  assert.equal(blocked.status, 409);
+  assert.equal((await blocked.json()).error, 'video-not-prepared-for-publication');
+
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/manifest', kind: 'video', filename: 'master.m3u8',
+    title: 'Prepared', visibility: 'admins', contentType: 'application/vnd.apple.mpegurl',
+    streamPath: 'master.m3u8', streamAssets: []
+  }));
+  const published = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'group' })
+  });
+  assert.equal(published.status, 200);
+});
+
 test('video audio and subtitle assets follow the parent visibility', async () => {
   const { bucket, call } = harness();
   const id = '12345678-1234-1234-1234-123456789abc';
