@@ -623,6 +623,7 @@ export class ComicReader {
     else rows.push({ page: this.pageIndex, cfi: savedValue(this.item.id).cfi || '', title: 'Page ' + (this.pageIndex + 1) });
     try { localStorage.setItem('losp-media:comic:bookmarks:' + this.item.id, JSON.stringify(rows)); } catch {}
     this.refreshBookmarks();
+    this.onProgress();
   }
 
   openBookmark(value) {
