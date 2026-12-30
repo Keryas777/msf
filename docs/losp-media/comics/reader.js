@@ -367,6 +367,7 @@ export class ComicReader {
       this.el.surface.append(slot);
     }
     this.continuousObserver = new IntersectionObserver(entries => {
+      if (token !== this.renderToken) return;
       let best = null;
       const visible = [];
       for (const entry of entries) {
