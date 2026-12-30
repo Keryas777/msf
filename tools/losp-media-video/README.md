@@ -83,3 +83,13 @@ Sintel est distribué sous CC BY 3.0. Son site de téléchargement fournit des s
 ## Stockage et publication
 
 Le Worker garde l’authentification, les contrôles d’accès et le routage vers le fournisseur configuré; le lecteur ne reçoit pas l’identité du fournisseur. Le quota R2 connu est de 3,9 Go. La vidéothèque complète dépasse cette capacité : l’import de masse dépend du multistockage gratuit et du gestionnaire commun pris en charge par LoSP Media. Aucun forfait payant n’est requis par ces outils locaux.
+
+## Vérifier la chaîne de compression et de diffusion
+
+Exécutez le test local synthétique (il ne lit aucun média personnel et n’envoie rien au stockage) :
+
+    bash tools/losp-media-video/test-pipeline.sh
+
+Le workflow GitHub Actions LoSP Video exécute le même contrôle sur un runner Linux hébergé. Il vérifie FFmpeg/ffprobe, la compression MP4 H.264/AAC, la conservation de deux pistes audio et le manifeste HLS avec deux renditions audio et deux qualités vidéo.
+
+Cette recette valide les outils avec des données synthétiques. Elle ne constitue pas encore le traitement cloud des vidéos du catalogue : ce dernier demande un transfert privé et temporaire depuis/vers le stockage LoSP. Les scripts restent utilisables localement tant que cette orchestration n’est pas branchée.
