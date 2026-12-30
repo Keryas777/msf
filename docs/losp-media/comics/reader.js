@@ -78,6 +78,7 @@ export class ComicReader {
     this.pageLoadPromises = new Map();
     this.cacheWindow = new Set();
     this.visiblePageIndexes = [];
+    this.continuousActiveIndexes = new Set();
     this.readerSession = 0;
     this.objectUrls = new Map();
     this.continuousObserver = null;
@@ -353,6 +354,7 @@ export class ComicReader {
     this.el.surface.classList.add('is-continuous');
     this.el.surface.replaceChildren();
     this.visiblePageIndexes = [this.pageIndex];
+    this.continuousActiveIndexes.clear();
     this.setCacheWindow(this.visiblePageIndexes, 2);
     this.releaseObjectUrlsExcept([]);
     const slots = [];
@@ -387,6 +389,11 @@ export class ComicReader {
         this.syncControls();
         this.onProgress();
       }
+      for (const index of [...this.continuousActiveIndexes]) {
+        if (Math.abs(index - this.pageIndex) <= 2) continue;
+        const slot = this.el.surface.querySelector('[data-page="' + index + '"]');
+        if (slot) this.unloadContinuousSlot(slot, index);
+      }
     }, { root: this.el.surface, rootMargin: '95% 0px', threshold: [0.1, 0.35, 0.65] });
     slots.forEach(slot => this.continuousObserver.observe(slot));
     this.setStatus('');
@@ -400,6 +407,7 @@ export class ComicReader {
     const loadId = String((Number(slot.dataset.loadId) || 0) + 1);
     slot.dataset.loadId = loadId;
     slot.dataset.loading = 'true';
+    this.continuousActiveIndexes.add(index);
     try {
       const page = this.pages[index] || { name: 'Page ' + (index + 1) };
       const image = new Image();
@@ -425,11 +433,15 @@ export class ComicReader {
         slot.textContent = error instanceof Error ? error.message : 'Page indisponible.';
       }
     } finally {
-      if (slot.dataset.loadId === loadId) slot.dataset.loading = 'false';
+      if (slot.dataset.loadId === loadId) {
+        slot.dataset.loading = 'false';
+        if (slot.dataset.loaded !== 'true') this.continuousActiveIndexes.delete(index);
+      }
     }
   }
 
   unloadContinuousSlot(slot, index) {
+    this.continuousActiveIndexes.delete(index);
     const loadId = String((Number(slot.dataset.loadId) || 0) + 1);
     slot.dataset.loadId = loadId;
     slot.dataset.loading = 'false';
@@ -725,6 +737,7 @@ export class ComicReader {
     this.pageLoadPromises.clear();
     this.cacheWindow.clear();
     this.visiblePageIndexes = [];
+    this.continuousActiveIndexes.clear();
     this.pointers.clear();
     this.pointerOrigin = null;
     if (this.pdf) {
