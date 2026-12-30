@@ -191,3 +191,39 @@ body.app-video{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",san
  .app-video .details-subsection .library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .app-video .video-nav-button{min-height:40px;padding:0 10px;font-size:12px}
 }
+
+
+/* Commandes communes : retour et accueil principal MSF. */
+body .media-topbar {
+  justify-content: space-between;
+  height: 58px;
+  padding-inline: clamp(14px, 4vw, 42px);
+  gap: 12px;
+}
+.media-topbar .media-nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 6px;
+  background: #ffffff08;
+  color: #eef2f8;
+  font: 600 12px/1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.media-topbar .media-nav-link > span:first-child { font-size: 19px; line-height: 1; }
+.media-topbar .media-nav-link:hover,
+.media-topbar .media-nav-link:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
+@media (max-width: 600px) {
+  body .media-topbar { height: 54px; padding-inline: 12px; }
+  .media-topbar .media-nav-link { min-height: 42px; padding-inline: 11px; font-size: 11px; }
+}

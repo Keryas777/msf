@@ -10,15 +10,14 @@
   <script type="module" src="./infographics.js"></script>
 </head>
 <body class="app-infographics">
-<header class="topbar">
-  <a class="brand" href="../"><img class="brand-logo" src="../assets/losp-logo.png" alt=""><span>LoSP <b>MEDIA</b></span></a>
-  <nav aria-label="Espaces LoSP Media"><a href="../">Pôle</a><a class="active" href="./">Infographies</a><a href="../comics/">Comics</a><a href="../videos/">Vidéos</a></nav>
-  <a class="admin-link" href="../admin/infographics.html">Gestion</a>
+<header class="topbar media-topbar">
+  <button class="media-nav-link media-back-button" id="media-back" type="button" aria-label="Retour à la page précédente"><span aria-hidden="true">‹</span><span>Retour</span></button>
+  <a class="media-nav-link media-home-link" href="https://keryas777.github.io/msf/" aria-label="Accueil principal MSF"><span aria-hidden="true">⌂</span><span>Accueil</span></a>
 </header>
 <main class="page infographic-page">
   <section class="infographic-heading">
     <div><p class="eyebrow">GUIDES · STRATÉGIES · ARCHIVES</p><h1>Infographies LoSP</h1></div>
-    <a class="infographic-admin" href="../admin/infographics.html">Administration <span>↗</span></a>
+    <a class="infographic-admin" href="../admin/infographics.html" hidden>Administration <span>↗</span></a>
   </section>
   <section class="infographic-toolbar" aria-label="Filtres">
     <label class="infographic-search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Rechercher un guide, un événement, un auteur…" autocomplete="off"></label>
@@ -32,7 +31,7 @@
   <p class="notice" id="message" role="status" hidden></p>
   <section class="infographic-grid" id="library" aria-live="polite"></section>
 </main>
-<footer class="footer"><span>LOSP MEDIA · INFOGRAPHIES</span><a href="../">Retour au pôle ↗</a></footer>
+<footer class="footer"><span>LOSP MEDIA · INFOGRAPHIES</span></footer>
 <dialog class="dialog infographic-viewer" id="viewer">
   <header class="viewer-header">
     <div><span class="viewer-kicker" id="viewer-kicker"></span><h2 id="viewer-title"></h2></div>

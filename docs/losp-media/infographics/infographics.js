@@ -1,6 +1,9 @@
 import { loadCatalog, escapeHtml, setMessage } from '../shared.js';
+import { setupMediaNavigation, revealAdminLinks } from '../navigation.js';
 
 const library = document.querySelector('#library');
+setupMediaNavigation();
+revealAdminLinks('.infographic-admin');
 const message = document.querySelector('#message');
 const search = document.querySelector('#search');
 const filters = {

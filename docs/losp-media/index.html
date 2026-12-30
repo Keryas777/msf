@@ -10,21 +10,15 @@
   <script type="module" src="./home.js"></script>
 </head>
 <body class="media-hub">
-  <header class="topbar">
-    <a class="brand" href="./"><img class="brand-logo" src="./assets/losp-logo.png" alt=""><span>LoSP <b>MEDIA</b></span></a>
-    <nav aria-label="Espaces LoSP Media"><a class="active" href="./">Pôle</a><a href="./infographics/">Infographies</a><a href="./comics/">Comics</a><a href="./videos/">Vidéos</a></nav>
-    <a class="admin-link" href="./admin/">Administration</a>
+  <header class="topbar media-topbar">
+    <button class="media-nav-link media-back-button" id="media-back" type="button" aria-label="Retour à la page précédente"><span aria-hidden="true">‹</span><span>Retour</span></button>
+    <a class="media-nav-link media-home-link" href="https://keryas777.github.io/msf/" aria-label="Accueil principal MSF"><span aria-hidden="true">⌂</span><span>Accueil</span></a>
   </header>
   <main class="page">
-    <section class="hero portal-hero">
-      <div>
-        <p class="eyebrow">LE PÔLE CRÉATIF ET MULTIMÉDIA LoSP</p>
-        <h1>LoSP <em>Media</em></h1>
-        <p class="lede">Création, guides et médias du groupement réunis en quatre espaces.</p>
-      </div>
-      <div class="portal-status"><span class="status-spark">✦</span><strong>ESPACE PRIVÉ</strong><small>Accès réservé au groupement</small></div>
+    <section class="portal-heading">
+      <h1>LoSP Media</h1>
     </section>
-    <section class="section-head"><div><p class="eyebrow">ACCÈS RAPIDE</p><h2>Choisissez votre espace</h2></div><a class="portal-settings" href="./admin/portal.html">Configurer le portail <span>↗</span></a></section>
+    <section class="section-head"><div><p class="eyebrow">ACCÈS RAPIDE</p><h2>Choisissez votre espace</h2></div><a class="portal-settings" href="./admin/portal.html" hidden>Configurer le portail <span>↗</span></a></section>
     <section class="feature-grid portal-grid" id="portal-tiles" aria-live="polite">
       <div class="empty-state"><strong>Chargement des espaces…</strong></div>
     </section>
