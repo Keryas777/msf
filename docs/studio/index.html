@@ -13,10 +13,8 @@
 <body>
   <div class="studio-app">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="LoSP Studio">
-        <img src="../icon-192.png" alt="" class="brand-mark" width="42" height="42">
-        <span class="brand-word"><strong>LoSP <em>STUDIO</em></strong><small>MARVEL STRIKE FORCE</small></span>
-      </a>
+      <button class="nav-button back-button" id="backButton" type="button" aria-label="Retour" title="Retour">←</button>
+      <div class="brand-word" aria-label="LoSP Studio"><strong>LoSP <em>STUDIO</em></strong><small>MARVEL STRIKE FORCE</small></div>
       <div class="topbar-center"><span class="live-dot"></span><span id="saveStatus">Enregistré sur cet appareil</span></div>
       <div class="topbar-actions">
         <button class="icon-button" id="undoButton" type="button" aria-label="Annuler" title="Annuler">↶</button>
@@ -24,13 +22,14 @@
         <span class="topbar-divider"></span>
         <button class="button button-quiet" id="projectsButton" type="button">Mes créations</button>
         <button class="button button-gold" id="exportButton" type="button"><span>Exporter</span><b>↗</b></button>
+        <a class="nav-button home-button" href="../home.html" aria-label="Accueil" title="Accueil">⌂</a>
       </div>
     </header>
 
     <main class="studio-shell">
       <nav class="tool-rail" aria-label="Outils">
-        <button class="rail-button active" type="button" data-panel="design" aria-label="Mise en page" title="Mise en page"><span>✦</span><small>Design</small></button>
-        <button class="rail-button" type="button" data-panel="data" aria-label="Génération automatique" title="Génération automatique"><span>✦</span><small>Générer</small></button>
+        <button class="rail-button active" type="button" data-panel="design" aria-label="Style graphique" title="Style graphique"><span>✦</span><small>Style</small></button>
+        <button class="rail-button" id="generatorRailButton" type="button" data-panel="data" aria-label="Génération automatique" title="Génération automatique" hidden><span>✦</span><small>Générer</small></button>
         <button class="rail-button rail-bottom" type="button" id="newDocumentButton" aria-label="Nouvelle création" title="Nouvelle création"><span>＋</span><small>Créer</small></button>
       </nav>
 
@@ -62,7 +61,14 @@
           </div>
         </div>
 
-        <div class="mobile-shortcuts" aria-label="Outils rapides"><button type="button" data-panel="data"><span>✦</span> Générer depuis un roster</button></div>
+        <nav class="mobile-shortcuts" aria-label="Outils de création">
+          <button type="button" data-design-focus="style" aria-label="Style"><span>✦</span><small>Style</small></button>
+          <button type="button" data-design-focus="background" aria-label="Fond"><span>◐</span><small>Fond</small></button>
+          <button type="button" data-design-focus="banner" aria-label="Bannière"><span>▱</span><small>Bannière</small></button>
+          <button type="button" data-design-focus="text" aria-label="Textes"><span>≡</span><small>Textes</small></button>
+          <button type="button" data-design-focus="structure" aria-label="Structure"><span>▦</span><small>Structure</small></button>
+          <button class="generator-shortcut" id="generatorMobileButton" type="button" data-panel="data" aria-label="Génération automatique" hidden><span>✦</span><small>Générer</small></button>
+        </nav>
       </section>
 
       <button class="inspector-backdrop" id="inspectorBackdrop" type="button" aria-label="Fermer les réglages" hidden></button>
@@ -105,6 +111,12 @@
           <select id="frameStyleSelect" class="select-field">
             <option value="neon">Énergie lumineuse</option><option value="steel">Armure</option><option value="comic">Comics</option>
           </select>
+          <div class="custom-art">
+            <div class="custom-art-heading"><strong>Illustrations personnelles</strong><small>Facultatives · compressées et conservées sur cet appareil</small></div>
+            <div class="art-import-row"><span>Fond</span><input id="backgroundImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseBackgroundImageButton">Importer</button><button type="button" id="clearBackgroundImageButton" class="art-clear" aria-label="Retirer le fond importé" hidden>×</button></div>
+            <div class="art-import-row"><span>Bannière</span><input id="bannerImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseBannerImageButton">Importer</button><button type="button" id="clearBannerImageButton" class="art-clear" aria-label="Retirer la bannière importée" hidden>×</button></div>
+            <a class="external-art-catalog" href="https://msf-datamines.magneticzero.dev/keyart" target="_blank" rel="noopener noreferrer">Parcourir le catalogue externe MagneticZero ↗</a>
+          </div>
 
           <div class="section-rule"></div>
           <div class="palette-heading"><div><h3>Informations des héros</h3><p>Affichez uniquement les détails utiles.</p></div></div>
