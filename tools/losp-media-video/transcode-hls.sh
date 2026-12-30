@@ -6,5 +6,5 @@ if [[ $# -ne 2 ]]; then
   exit 2
 fi
 
-script_dir="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")" && pwd)"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 exec python3 "$script_dir/transcode-hls.py" "$1" "$2"
