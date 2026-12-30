@@ -749,8 +749,14 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         new Response('Authentication required', { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
       email = String(email).trim().toLowerCase();
       const isAdmin = adminEmails(env).has(email);
+      let decodedPath = url.pathname;
+      try { decodedPath = decodeURIComponent(url.pathname); } catch {}
+      const isAdminAsset = decodedPath.split('/').some(segment => segment.toLowerCase() === 'admin');
 
       if (!isApi) {
+        if (isAdminAsset && !isAdmin) {
+          return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+        }
         if ((request.method === 'GET' || request.method === 'HEAD') && env.ASSETS) return env.ASSETS.fetch(request);
         return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
       }
