@@ -97,3 +97,97 @@ body.media-hub{--gold:#ffc66e;background:radial-gradient(ellipse at 10% 5%,#f04e
 }
 
 .video-shelf{margin-top:24px}.video-shelf-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}.video-shelf-heading h2{margin:0;color:#f5f7fb;font-size:clamp(1.05rem,3vw,1.35rem)}.video-shelf-heading span{color:var(--muted,#a6b1c2);font-size:.8rem}
+
+
+/* Catalogue vidéo inspiré des bibliothèques de streaming */
+body.app-video{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#070a10;color:#f5f6f8}
+.app-video .video-topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:0 clamp(14px,4vw,48px);background:#080b12ed;border-bottom:1px solid #ffffff14;backdrop-filter:blur(16px)}
+.app-video .video-nav-button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;color:#f4f5f7;text-decoration:none;background:transparent;border:1px solid #ffffff22;border-radius:999px;font:600 13px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.app-video .video-nav-button:hover,.app-video .video-nav-button:focus-visible{background:#ffffff12;border-color:#ffffff55;outline:none}
+.app-video .video-nav-button span{font-size:19px;line-height:1}
+.app-video .video-page{width:min(1580px,100%);margin:0 auto;padding:18px clamp(14px,3vw,42px) 56px}
+.app-video .video-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:10px;align-items:center;margin:0 0 16px}
+.app-video .video-search input,.app-video .video-select select{width:100%;min-height:44px;padding:0 14px;color:#f4f5f7;background:#111720;border:1px solid #ffffff20;border-radius:8px;font:500 14px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app-video .video-search input:focus,.app-video .video-select select:focus{outline:2px solid #ed1c24;outline-offset:1px}
+.app-video .video-select select{min-width:145px}
+.app-video .video-status{margin:8px 0 18px}
+.app-video .video-browse-section{margin:18px 0 22px}
+.app-video .video-browse-section h2{margin:0 0 10px;color:#b9c0ca;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.app-video .video-chip-list{display:flex;gap:8px;overflow-x:auto;padding:1px 0 5px;scrollbar-width:thin}
+.app-video .video-chip{flex:0 0 auto;min-height:34px;padding:0 13px;color:#d9dde3;background:#111720;border:1px solid #ffffff20;border-radius:999px;font:600 12px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.app-video .video-chip:hover{border-color:#ffffff65}
+.app-video .video-chip.is-active{color:#fff;background:#b81721;border-color:#e42a35}
+.app-video .video-shelf{margin-top:24px}
+.app-video .video-shelf-heading{margin-bottom:13px}
+.app-video .video-shelf-heading h1,.app-video .video-shelf-heading h2{margin:0;color:#f5f6f8;font:700 clamp(20px,3vw,28px)/1.2 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.02em}
+.app-video .library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 13px;padding:0 0 28px}
+.app-video .media-card.video{position:relative;min-width:0;overflow:visible;border:0;background:transparent;box-shadow:none}
+.app-video .media-card.video:hover{transform:none;border:0;box-shadow:none}
+.app-video .media-card.video .media-open{display:block;width:100%;padding:0;color:inherit;text-align:left;background:transparent;border:0;cursor:pointer}
+.app-video .media-card.video .media-poster{position:relative;display:grid;place-items:center;width:100%;height:auto;aspect-ratio:2/3;overflow:hidden;background:linear-gradient(145deg,#17202d,#0c1018);border-radius:8px;box-shadow:0 9px 22px #0006;transition:transform .18s,box-shadow .18s}
+.app-video .media-card.video .media-open:hover .media-poster,.app-video .media-card.video .media-open:focus-visible .media-poster{transform:translateY(-3px) scale(1.015);box-shadow:0 15px 28px #0009}
+.app-video .media-card.video .media-open:focus-visible{outline:2px solid #e7242d;outline-offset:4px;border-radius:9px}
+.app-video .media-card.video .media-cover{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#11151d}
+.app-video .media-card.video .poster-placeholder{color:#798392;font-size:34px}
+.app-video .media-card.video .poster-type{position:absolute;top:8px;left:8px;padding:5px 7px;color:#fff;background:#080b12c9;border:1px solid #ffffff22;border-radius:4px;font-size:8px;font-weight:800;letter-spacing:.09em}
+.app-video .media-card.video .watch-progress{position:absolute;right:0;bottom:0;left:0;height:4px;background:#ffffff45}
+.app-video .media-card.video .watch-progress::after{content:"";display:block;width:var(--watch-progress,0);height:100%;background:#ed1c24}
+.app-video .media-card.video .poster-card-caption{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:8px 1px 0}
+.app-video .media-card.video .poster-card-caption strong{overflow:hidden;color:#e8ebef;font-size:12px;font-weight:650;line-height:1.35;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.app-video .media-card.video .poster-card-caption>span{flex:0 0 auto;color:#929ba7;font-size:10px;line-height:1.5}
+.app-video .media-card.video .favorite-toggle{position:absolute;top:7px;right:7px;z-index:2;display:grid;place-items:center;width:34px;height:34px;color:#fff;background:#090c12c9;border:1px solid #ffffff35;border-radius:50%;font-size:19px;cursor:pointer}
+.app-video .media-card.video .favorite-toggle[aria-pressed="true"]{color:#ffdc62}
+.app-video .empty-state{grid-column:1/-1;color:#afb7c1;background:#111720;border:1px solid #ffffff18;border-radius:10px}
+.app-video .video-details-dialog{width:min(960px,calc(100vw - 18px));max-height:calc(100dvh - 16px);padding:16px;color:#f5f6f8;background:#0b0f16;border:1px solid #ffffff24;border-radius:14px;overflow:auto}
+.app-video .details-close-row{display:flex;justify-content:flex-end}
+.app-video .video-details-layout{display:grid;grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:clamp(18px,4vw,38px);padding:4px 8px 18px}
+.app-video .details-poster-column{align-self:start}
+.app-video .details-poster,.app-video .details-poster-empty{display:grid;width:100%;aspect-ratio:2/3;object-fit:contain;background:#121721;border-radius:8px}
+.app-video .details-poster-empty{place-items:center;color:#718092;font-size:38px}
+.app-video .details-copy h2{margin:5px 0 10px;color:#fff;font-size:clamp(24px,4vw,36px);line-height:1.12;letter-spacing:-.03em}
+.app-video .details-kind{margin:0;color:#f04a52;font-size:10px;font-weight:800;letter-spacing:.14em}
+.app-video .details-description{margin:0 0 15px;color:#c4cbd4;font-size:14px;line-height:1.6;white-space:pre-line}
+.app-video .details-actions{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+.app-video .details-actions .primary-button,.app-video .details-actions .secondary-button{min-height:44px;padding:0 18px;border:0;border-radius:7px;font:700 13px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+.app-video .details-actions .primary-button{color:#fff;background:#d71921}
+.app-video .details-actions .secondary-button{color:#edf0f4;background:#222a35;border:1px solid #ffffff22}
+.app-video .details-progress{margin:14px 0;padding:12px;background:#121721;border-radius:8px}
+.app-video .details-progress-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;color:#cbd1d9;font-size:11px}
+.app-video .details-progress .progress-track{height:4px}
+.app-video .details-facts{display:grid;gap:9px;margin:18px 0}
+.app-video .details-facts>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px}
+.app-video .details-facts dt{color:#858f9c;font-size:11px}
+.app-video .details-facts dd{margin:0;color:#dfe3e8;font-size:12px;line-height:1.45}
+.app-video .details-tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.app-video .detail-tag{padding:5px 9px;color:#dce1e8;background:#151c26;border:1px solid #ffffff17;border-radius:999px;font-size:10px}
+.app-video .details-subsection{margin:20px 0 0;padding-top:13px;border-top:1px solid #ffffff15}
+.app-video .details-subsection h3{margin:0 0 10px;font-size:14px}
+.app-video .details-chapters{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.app-video .details-chapters li{display:flex;gap:12px;color:#ccd2da;font-size:12px}
+.app-video .details-chapters time{min-width:48px;color:#98a1ad;font-variant-numeric:tabular-nums}
+.app-video .details-subsection .library-grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px}
+.app-video .video-player-dialog,.app-video .video-player-dialog button,.app-video .video-player-dialog select{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app-video .reader-head h2{font:650 16px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app-video .video-player-dialog .video-detail{display:none}
+.app-video .footer{display:none}
+.app-video .poster-admin-preview{display:flex;align-items:flex-start;gap:12px;margin:12px 0}
+.poster-admin-preview{display:flex;align-items:flex-start;gap:12px;margin:12px 0}
+.poster-admin-frame{display:grid;place-items:center;width:100px;min-height:130px;max-height:210px;aspect-ratio:auto;overflow:hidden;background:#101b28;border:1px solid #ffffff24;border-radius:6px}
+.poster-admin-frame.is-video{aspect-ratio:2/3}
+.poster-admin-image{width:100%;height:100%;object-fit:contain}
+.poster-admin-empty{padding:10px;color:#aab5c0;font-size:10px;text-align:center}
+.poster-admin-preview>p{margin:2px 0;color:#aab5c0;font-size:11px}
+@media(min-width:1200px){.app-video .library-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:680px){
+ .app-video .video-page{padding-top:12px}
+ .app-video .video-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .app-video .video-search{grid-column:1/-1}
+ .app-video .video-select select{min-width:0}
+ .app-video .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+ .app-video .video-details-dialog{padding:10px}
+ .app-video .video-details-layout{grid-template-columns:minmax(0,1fr);gap:16px;padding:0 4px 12px}
+ .app-video .details-poster-column{width:min(56vw,220px);margin:0 auto}
+ .app-video .details-facts>div{grid-template-columns:96px minmax(0,1fr)}
+ .app-video .details-subsection .library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app-video .video-nav-button{min-height:40px;padding:0 10px;font-size:12px}
+}

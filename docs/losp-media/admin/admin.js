@@ -1,5 +1,6 @@
 import{loadCatalog,escapeHtml,formatDate,setMessage}from'../shared.js';
-const form=document.querySelector('#upload-form'),streamForm=document.querySelector('#stream-package-form'),streamInput=document.querySelector('#stream-package'),streamStatus=document.querySelector('#stream-status'),streamText=document.querySelector('#stream-text'),streamProgress=document.querySelector('#stream-progress'),streamSubmit=document.querySelector('#stream-submit'),editor=document.querySelector('#edit-dialog'),editForm=document.querySelector('#edit-form'),assetForm=document.querySelector('#asset-form'),fileInput=document.querySelector('#file'),status=document.querySelector('#upload-status'),statusText=document.querySelector('#upload-text'),progress=document.querySelector('#progress'),submit=document.querySelector('#submit'),assetFile=document.querySelector('#asset-file'),assetStatus=document.querySelector('#asset-status'),assetText=document.querySelector('#asset-text'),assetProgress=document.querySelector('#asset-progress'),assetSubmit=document.querySelector('#asset-submit'),message=document.querySelector('#message'),list=document.querySelector('#admin-list'),storageLabel=document.querySelector('#storage-label'),storageProgress=document.querySelector('#storage-progress'),storageProvidersList=document.querySelector('#storage-providers'),parentSelect=document.querySelector('#parent'),kindSelect=document.querySelector('#asset-kind'),PART_SIZE=8*1024*1024;
+const form=document.querySelector('#upload-form'),streamForm=document.querySelector('#stream-package-form'),streamInput=document.querySelector('#stream-package'),streamStatus=document.querySelector('#stream-status'),streamText=document.querySelector('#stream-text'),streamProgress=document.querySelector('#stream-progress'),streamSubmit=document.querySelector('#stream-submit'),editor=document.querySelector('#edit-dialog'),editForm=document.querySelector('#edit-form'),assetForm=document.querySelector('#asset-form'),fileInput=document.querySelector('#file'),status=document.querySelector('#upload-status'),statusText=document.querySelector('#upload-text'),progress=document.querySelector('#progress'),submit=document.querySelector('#submit'),assetFile=document.querySelector('#asset-file'),assetStatus=document.querySelector('#asset-status'),assetText=document.querySelector('#asset-text'),assetProgress=document.querySelector('#asset-progress'),assetSubmit=document.querySelector('#asset-submit'),message=document.querySelector('#message'),list=document.querySelector('#admin-list'),storageLabel=document.querySelector('#storage-label'),storageProgress=document.querySelector('#storage-progress'),storageProvidersList=document.querySelector('#storage-providers'),parentSelect=document.querySelector('#parent'),kindSelect=document.querySelector('#asset-kind'),posterPreview=document.querySelector('#poster-preview'),posterPreviewFrame=document.querySelector('#poster-preview-frame'),posterPreviewImage=document.querySelector('#poster-preview-image'),posterPreviewEmpty=document.querySelector('#poster-preview-empty'),posterPreviewLabel=document.querySelector('#poster-preview-label'),PART_SIZE=8*1024*1024;
+let adminCatalogRows=[],posterPreviewFile=null,posterPreviewObjectUrl='';
 async function api(url,init){const r=await fetch(url,Object.assign({credentials:'same-origin'},init||{}));if(!r.ok){let detail='';try{detail=(await r.json()).error||''}catch{}const messages={'video-not-prepared-for-publication':'Convertissez la source en MP4 H.264 ou importez son flux HLS/DASH avant publication.'};throw Error(messages[detail]||detail||'Erreur '+r.status)}return r.status===204?null:r.json()}
 function formatChapters(rows){return(Array.isArray(rows)?rows:[]).map(chapter=>{const time=Math.max(0,Number(chapter.time)||0),hours=Math.floor(time/3600),minutes=Math.floor(time/60)%60,seconds=Math.floor(time%60),stamp=hours?hours+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0'):Math.floor(time/60)+':'+String(seconds).padStart(2,'0');return stamp+' '+String(chapter.label||'').trim()}).join('\n')}
 function parseChapters(value){const lines=String(value||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean),chapters=[];for(const line of lines){const match=line.match(/^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?\s+(.+)$/);if(!match)return null;const time=match[3]?Number(match[1])*3600+Number(match[2])*60+Number(match[3]):Number(match[1])*60+Number(match[2]),label=match[4].trim();if(time>86400||!label)return null;chapters.push({time,label})}return chapters.sort((a,b)=>a.time-b.time)}
@@ -128,6 +129,24 @@ streamForm.onsubmit=async event=>{
   setMessage(message,'Import du flux interrompu : '+error.message+'. Le transfert reprend si vous resélectionnez exactement le même dossier.',true);
  }finally{streamSubmit.disabled=false}
 };
+function updatePosterPreview(){
+ const selected=kindSelect.value==='thumbnail',item=adminCatalogRows.find(row=>row.id===parentSelect.value),file=selected?assetFile.files?.[0]:null;
+ posterPreview.hidden=!selected;
+ if(!selected){if(posterPreviewObjectUrl){URL.revokeObjectURL(posterPreviewObjectUrl);posterPreviewObjectUrl='';posterPreviewFile=null}return}
+ posterPreviewFrame.classList.toggle('is-video',item?.kind==='video');
+ let source='';
+ if(file){
+  if(posterPreviewFile!==file){if(posterPreviewObjectUrl)URL.revokeObjectURL(posterPreviewObjectUrl);posterPreviewFile=file;posterPreviewObjectUrl=URL.createObjectURL(file)}
+  source=posterPreviewObjectUrl;
+ }else{
+  if(posterPreviewObjectUrl){URL.revokeObjectURL(posterPreviewObjectUrl);posterPreviewObjectUrl='';posterPreviewFile=null}
+  if(item?.thumbnailId)source='/api/media/'+encodeURIComponent(item.thumbnailId);
+ }
+ posterPreviewImage.hidden=!source;posterPreviewEmpty.hidden=Boolean(source);
+ if(source){posterPreviewImage.src=source;posterPreviewImage.alt=file?'Prévisualisation de la nouvelle affiche':(item?.kind==='video'?'Affiche actuelle de '+item.title:'Couverture actuelle de '+(item?.title||''))}
+ else posterPreviewImage.removeAttribute('src');
+ posterPreviewLabel.textContent=file?'Nouvelle image · aperçu avant envoi':item?.thumbnailId?(item.kind==='video'?'Affiche vidéo associée':'Couverture associée'):'Aucune affiche associée';
+}
 function filterParents(){
  const allowAll=kindSelect.value==='thumbnail';let fallback='';
  [...parentSelect.options].forEach(option=>{if(!option.value)return;const visible=allowAll||option.dataset.kind==='video';option.hidden=!visible;if(visible&&!fallback)fallback=option.value});
@@ -150,10 +169,10 @@ async function refresh(){
     return '<div class="storage-provider"><div><strong>'+escapeHtml(provider.name||provider.id)+'</strong><small>'+escapeHtml(detail)+'</small></div><span class="storage-provider-status '+escapeHtml(provider.status||'disconnected')+'">'+label+'</span></div>';
    }).join(''):'<div class="storage-provider-empty">Aucun fournisseur gratuit connecté.</div>';
   }
-  const rows=a.concat(b).sort((x,y)=>String(y.updatedAt).localeCompare(String(x.updatedAt)));
+  const rows=a.concat(b).sort((x,y)=>String(y.updatedAt).localeCompare(String(x.updatedAt)));adminCatalogRows=rows;
   parentSelect.innerHTML='<option value="">Choisir un média</option>'+rows.map(x=>'<option data-kind="'+escapeHtml(x.kind)+'" value="'+escapeHtml(x.id)+'">'+(x.kind==='comic'?'Comic · ':'Vidéo · ')+escapeHtml(x.title)+'</option>').join('');
-  filterParents();
-  list.innerHTML=rows.length?rows.map(x=>'<div class="admin-row"><strong>'+escapeHtml(x.title)+'</strong><small>'+(x.kind==='comic'?'Comic':'Vidéo')+' · '+escapeHtml(formatDate(x.updatedAt))+' · '+(x.visibility==='admins'?'Privé':'Groupement')+(x.thumbnailId?' · couverture':'')+(x.kind==='video'?' · '+(x.audioTracks||[]).length+' audio · '+(x.subtitles||[]).length+' sous-titres':'')+'</small><div class="admin-actions">'+(x.kind==='video'?'<button data-preview="'+escapeHtml(x.id)+'">Prévisualiser</button>':'')+'<button data-edit="'+escapeHtml(x.id)+'">Modifier</button><button data-toggle="'+escapeHtml(x.id)+'">'+(x.visibility==='admins'?'Publier au groupement':'Rendre privé')+'</button><button data-delete="'+escapeHtml(x.id)+'">Supprimer</button></div></div>').join(''):'<div class="empty-state"><strong>La bibliothèque est vide</strong>Importez un premier média pour commencer.</div>';
+  filterParents();updatePosterPreview();
+  list.innerHTML=rows.length?rows.map(x=>'<div class="admin-row"><strong>'+escapeHtml(x.title)+'</strong><small>'+(x.kind==='comic'?'Comic':'Vidéo')+' · '+escapeHtml(formatDate(x.updatedAt))+' · '+(x.visibility==='admins'?'Privé':'Groupement')+(x.thumbnailId?(x.kind==='video'?' · affiche':' · couverture'):'')+(x.kind==='video'?' · '+(x.audioTracks||[]).length+' audio · '+(x.subtitles||[]).length+' sous-titres':'')+'</small><div class="admin-actions">'+(x.kind==='video'?'<button data-preview="'+escapeHtml(x.id)+'">Prévisualiser</button>':'')+'<button data-edit="'+escapeHtml(x.id)+'">Modifier</button><button data-toggle="'+escapeHtml(x.id)+'">'+(x.visibility==='admins'?'Publier au groupement':'Rendre privé')+'</button><button data-delete="'+escapeHtml(x.id)+'">Supprimer</button></div></div>').join(''):'<div class="empty-state"><strong>La bibliothèque est vide</strong>Importez un premier média pour commencer.</div>';
   list.querySelectorAll('[data-preview]').forEach(x=>x.onclick=()=>{location.href='../videos/?preview='+encodeURIComponent(x.dataset.preview)});
   list.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>edit(rows.find(i=>i.id===x.dataset.edit)));
   list.querySelectorAll('[data-toggle]').forEach(x=>x.onclick=()=>toggle(rows.find(i=>i.id===x.dataset.toggle)));
@@ -231,13 +250,13 @@ assetForm.onsubmit=async e=>{
   for(let index=0;index<files.length;index++){
    const original=files[index],detected=inferredTrack(original,kind),language=detected.language||fallbackLanguage;
    const file=kind==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;
-   const title=kind==='thumbnail'?'Couverture':label?(files.length===1?label:label+' · '+detected.title):detected.title;
+   const parentItem=adminCatalogRows.find(item=>item.id===parentId),title=kind==='thumbnail'?(parentItem?.kind==='video'?'Affiche vidéo 2:3':'Couverture'):label?(files.length===1?label:label+' · '+detected.title):detected.title;
    await transfer(file,{kind,parentId,title,language},(text,value)=>{
     assetText.textContent=(files.length>1?'Piste '+(index+1)+'/'+files.length+' · ':'')+text;
     assetProgress.style.width=Math.round(((index+value/100)/files.length)*100)+'%';
    });
   }
-  setMessage(message,kind==='thumbnail'?'La couverture a été ajoutée.':files.length+' '+(kind==='audio'?'piste(s) audio':'fichier(s) de sous-titres')+' ajouté(s).');
+  setMessage(message,kind==='thumbnail'?(adminCatalogRows.find(item=>item.id===parentId)?.kind==='video'?'L’affiche vidéo a été mise à jour.':'La couverture a été mise à jour.'):files.length+' '+(kind==='audio'?'piste(s) audio':'fichier(s) de sous-titres')+' ajouté(s).');
   assetForm.reset();document.querySelector('#asset-language').value='en';await refresh();
  }catch(error){setMessage(message,'Ajout interrompu : '+error.message+'. Resélectionnez les mêmes fichiers pour reprendre les transferts partiels.',true)}
  finally{assetSubmit.disabled=false}
@@ -245,5 +264,5 @@ assetForm.onsubmit=async e=>{
 kindSelect.onchange=()=>{
  assetFile.accept=kindSelect.value==='audio'?'.m4a,.mp3,.wav,.aac,.ogg,.opus':kindSelect.value==='thumbnail'?'.jpg,.jpeg,.png,.webp':'.vtt,.srt';
  assetFile.multiple=kindSelect.value!=='thumbnail';
- filterParents();
-};fileInput.onchange=()=>{const file=fileInput.files[0],kind=file&&/\.(mp4|m4v|webm|mov|mkv|avi|mpg|mpeg|mts|m2ts|ts|flv|wmv|3gp|ogv)$/i.test(file.name)?'video':'comic';document.querySelector('#chapter-field').hidden=kind!=='video';restoreDraft(file,kind)};assetFile.onchange=async()=>{const original=assetFile.files[0],file=original&&kindSelect.value==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;restoreDraft(file,kindSelect.value,parentSelect.value)};refresh();
+ filterParents();updatePosterPreview();
+};parentSelect.onchange=updatePosterPreview;fileInput.onchange=()=>{const file=fileInput.files[0],kind=file&&/\.(mp4|m4v|webm|mov|mkv|avi|mpg|mpeg|mts|m2ts|ts|flv|wmv|3gp|ogv)$/i.test(file.name)?'video':'comic';document.querySelector('#chapter-field').hidden=kind!=='video';restoreDraft(file,kind)};assetFile.onchange=async()=>{updatePosterPreview();const original=assetFile.files[0],file=original&&kindSelect.value==='subtitle'&&/\.srt$/i.test(original.name)?await srtToVtt(original):original;restoreDraft(file,kindSelect.value,parentSelect.value)};refresh();
