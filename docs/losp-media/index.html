@@ -1,7 +1,34 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1b30"><title>LoSP Media</title><link rel="stylesheet" href="./media.css"><script type="module" src="./home.js"></script></head><body class="media-hub">
-<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="./assets/losp-logo.png" alt=""><span>LoSP <b>MEDIA</b></span></a><nav><a class="active" href="./">Pôle</a><a href="./comics/">LoSP Comics</a><a href="./videos/">LoSP Video</a></nav><a class="admin-link" href="./admin/">Administration</a></header>
-<main class="page"><section class="hero"><div><p class="eyebrow">LE PÔLE MULTIMÉDIA LoSP</p><h1>LoSP<br><em>Media</em></h1><p class="lede">Retrouvez les comics et les vidéos du groupement dans un pôle commun, avec deux applications indépendantes : une bibliothèque dédiée aux comics et un espace consacré aux vidéos.</p><div class="hero-actions"><a class="button gold" href="./comics/">Explorer les comics <span>→</span></a><a class="button quiet" href="./videos/">Voir les vidéos <span>→</span></a></div></div><div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="art-card back"><b>LoSP</b><small>ARCHIVES</small></div><div class="art-card front"><span>L</span><small>MEDIA LIBRARY</small></div><i>✦</i></div></section>
-<section class="section-head"><div><p class="eyebrow">À DÉCOUVRIR</p><h2>Deux applications, un même pôle</h2></div><span class="live-pill">● ESPACE PRIVÉ</span></section>
-<section class="feature-grid"><a class="feature-card" href="./comics/"><div class="feature-visual comic-visual"><small>LECTURE</small><b>C</b><span>COMICS<br>COLLECTION</span></div><div class="feature-info"><div><p class="eyebrow">LOSP COMICS</p><h3>La bibliothèque de comics</h3></div><strong id="comic-count">—</strong></div><p>Collections, séries et lecture adaptée à votre écran.</p><div class="card-arrow">Ouvrir la bibliothèque <b>↗</b></div></a>
-<a class="feature-card" href="./videos/"><div class="feature-visual video-visual"><span class="play-disc">▶</span><span>GUIDES<br>& TUTORIELS</span></div><div class="feature-info"><div><p class="eyebrow">LOSP VIDEO</p><h3>LoSP Video</h3></div><strong id="video-count">—</strong></div><p>Les tutoriels et communications du groupement, au même endroit.</p><div class="card-arrow">Ouvrir la vidéothèque <b>↗</b></div></a></section>
-<div class="status-row"><span>↗</span><div><strong>Reprenez où vous en étiez</strong><p>Votre progression est mémorisée sur cet appareil.</p></div></div></main><footer class="footer"><span>LOSP MEDIA</span><span>Comics · Vidéos · Archives du groupement</span></footer></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091522">
+  <title>LoSP Media · Pôle créatif et multimédia</title>
+  <link rel="stylesheet" href="./media.css">
+  <script type="module" src="./home.js"></script>
+</head>
+<body class="media-hub">
+  <header class="topbar">
+    <a class="brand" href="./"><img class="brand-logo" src="./assets/losp-logo.png" alt=""><span>LoSP <b>MEDIA</b></span></a>
+    <nav aria-label="Espaces LoSP Media"><a class="active" href="./">Pôle</a><a href="./infographics/">Infographies</a><a href="./comics/">Comics</a><a href="./videos/">Vidéos</a></nav>
+    <a class="admin-link" href="./admin/">Administration</a>
+  </header>
+  <main class="page">
+    <section class="hero portal-hero">
+      <div>
+        <p class="eyebrow">LE PÔLE CRÉATIF ET MULTIMÉDIA LoSP</p>
+        <h1>LoSP <em>Media</em></h1>
+        <p class="lede">Création, guides et médias du groupement réunis en quatre espaces.</p>
+      </div>
+      <div class="portal-status"><span class="status-spark">✦</span><strong>ESPACE PRIVÉ</strong><small>Accès réservé au groupement</small></div>
+    </section>
+    <section class="section-head"><div><p class="eyebrow">ACCÈS RAPIDE</p><h2>Choisissez votre espace</h2></div><a class="portal-settings" href="./admin/portal.html">Configurer le portail <span>↗</span></a></section>
+    <section class="feature-grid portal-grid" id="portal-tiles" aria-live="polite">
+      <div class="empty-state"><strong>Chargement des espaces…</strong></div>
+    </section>
+    <p class="notice portal-error" id="portal-error" role="status" hidden></p>
+  </main>
+  <footer class="footer"><span>LOSP MEDIA</span><span>Studio · Infographies · Comics · Vidéos</span></footer>
+</body>
+</html>
