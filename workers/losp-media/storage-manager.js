@@ -1,0 +1,80 @@
+const DEFAULT_PROVIDER = Object.freeze({
+  id: 'r2-eu',
+  name: 'Cloudflare R2 · Europe',
+  driver: 'r2',
+  binding: 'MEDIA_BUCKET',
+  quotaBytes: 3900000000,
+  maxFileBytes: 3900000000,
+  freeOnly: true,
+  enabled: true,
+  priority: 100
+});
+
+function parseProviderConfig(env) {
+  const raw = env?.MEDIA_STORAGE_PROVIDERS;
+  if (raw === undefined || raw === null || raw === '') return [DEFAULT_PROVIDER];
+  let rows;
+  try { rows = typeof raw === 'string' ? JSON.parse(raw) : raw; }
+  catch { throw new Error('invalid-media-storage-provider-config'); }
+  if (!Array.isArray(rows) || rows.length < 1 || rows.length > 16) {
+    throw new Error('invalid-media-storage-provider-config');
+  }
+  const ids = new Set();
+  return rows.map(row => {
+    const id = String(row?.id || '');
+    const binding = String(row?.binding || '');
+    const name = String(row?.name || '');
+    const driver = String(row?.driver || '');
+    const quotaBytes = Number(row?.quotaBytes);
+    const maxFileBytes = Number(row?.maxFileBytes ?? quotaBytes);
+    const priority = Number(row?.priority ?? 0);
+    if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(id) || ids.has(id) ||
+        !/^[A-Z][A-Z0-9_]{2,63}$/.test(binding) || !name || name.length > 120 ||
+        driver !== 'r2' || !Number.isSafeInteger(quotaBytes) || quotaBytes <= 0 ||
+        !Number.isSafeInteger(maxFileBytes) || maxFileBytes <= 0 ||
+        !Number.isFinite(priority) || row?.freeOnly !== true) {
+      throw new Error('invalid-media-storage-provider-config');
+    }
+    ids.add(id);
+    return {
+      id,
+      name,
+      driver,
+      binding,
+      quotaBytes,
+      maxFileBytes: Math.min(maxFileBytes, quotaBytes),
+      freeOnly: true,
+      enabled: row.enabled !== false,
+      priority
+    };
+  });
+}
+
+export function storageProviders(env) {
+  return parseProviderConfig(env).map(config => {
+    const bucket = env?.[config.binding];
+    const connected = Boolean(bucket && typeof bucket.get === 'function' &&
+      typeof bucket.put === 'function' && typeof bucket.list === 'function');
+    return { ...config, bucket: connected ? bucket : null, connected };
+  });
+}
+
+export function storageProvider(env, id) {
+  return storageProviders(env).find(provider => provider.id === id && provider.connected) || null;
+}
+
+export function defaultStorageProvider(env) {
+  return storageProviders(env).find(provider => provider.enabled && provider.connected) || null;
+}
+
+export function chooseStorageProvider(providers, size) {
+  const eligible = providers.filter(provider => provider.enabled && provider.connected &&
+    provider.freeOnly === true && Number.isSafeInteger(size) && size > 0 &&
+    size <= provider.maxFileBytes && size <= provider.availableBytes);
+  eligible.sort((a, b) => {
+    const aRatio = a.quotaBytes ? a.availableBytes / a.quotaBytes : 0;
+    const bRatio = b.quotaBytes ? b.availableBytes / b.quotaBytes : 0;
+    return bRatio - aRatio || b.priority - a.priority || a.id.localeCompare(b.id);
+  });
+  return eligible[0] || null;
+}
