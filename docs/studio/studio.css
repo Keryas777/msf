@@ -208,7 +208,7 @@
   .nav-button{flex-basis:35px;width:35px;height:38px;min-height:38px}
   .mobile-shortcuts button small{font-size:7px}
 }
-.artboard .character-slot{touch-action:pan-y pinch-zoom}
+.artboard .character-slot{touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .artboard .character-slot.drag-source{opacity:.42;filter:saturate(.6)}
 .artboard .character-slot.drag-target rect:first-of-type{stroke:#f3d477!important;stroke-width:6!important;filter:drop-shadow(0 0 7px rgba(243,212,119,.85))}
 .canvas-scroll.dragging-character,.canvas-scroll.dragging-character .artboard{user-select:none;cursor:grabbing}
