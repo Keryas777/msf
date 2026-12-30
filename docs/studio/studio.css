@@ -163,3 +163,5 @@
 @media print{
   #artboard [data-editor-only],#artboard [data-empty-slot="true"]{display:none!important}
 }
+
+@media print{.inline-picker,.inspector-backdrop{display:none!important}}
