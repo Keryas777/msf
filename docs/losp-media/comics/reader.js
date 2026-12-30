@@ -76,6 +76,8 @@ export class ComicReader {
     this.renderToken = 0;
     this.pageCache = new Map();
     this.pageLoadPromises = new Map();
+    this.cacheWindow = new Set();
+    this.visiblePageIndexes = [];
     this.readerSession = 0;
     this.objectUrls = new Map();
     this.continuousObserver = null;
@@ -295,7 +297,10 @@ export class ComicReader {
     this.el.surface.append(sheet);
     this.setStatus('');
     this.syncControls();
-    for (const index of indexes) {
+    this.visiblePageIndexes = indexes.slice();
+    this.setCacheWindow(indexes, 2);
+    const pageTasks = indexes.map(async index => {
+      const page = this.pages[index] || { name: 'Page ' + (index + 1) };
       const slot = document.createElement('section');
       slot.className = 'reader-page';
       slot.setAttribute('aria-label', 'Page ' + (index + 1));
@@ -305,7 +310,6 @@ export class ComicReader {
       slot.append(spinner);
       sheet.append(slot);
       try {
-        const page = this.pages[index];
         if (page.url) {
           const image = new Image();
           image.className = 'reader-page-media is-image';
@@ -313,7 +317,7 @@ export class ComicReader {
           image.decoding = 'async';
           image.src = page.url;
           if (token === this.renderToken) slot.replaceChildren(image);
-          continue;
+          return;
         }
         const blob = await this.getPageBlob(index);
         if (token !== this.renderToken) return;
@@ -327,14 +331,16 @@ export class ComicReader {
         slot.replaceChildren(image);
       } catch (error) {
         if (token === this.renderToken) {
-          slot.innerHTML = '';
+          slot.replaceChildren();
           const message = document.createElement('p');
           message.className = 'reader-context';
           message.textContent = error instanceof Error ? error.message : 'Page indisponible.';
           slot.append(message);
         }
       }
-    }
+    });
+    await Promise.all(pageTasks);
+    if (token !== this.renderToken) return;
     this.applyZoom();
     this.preloadAhead();
   }
@@ -346,6 +352,8 @@ export class ComicReader {
     const token = this.renderToken;
     this.el.surface.classList.add('is-continuous');
     this.el.surface.replaceChildren();
+    this.visiblePageIndexes = [this.pageIndex];
+    this.setCacheWindow(this.visiblePageIndexes, 2);
     this.releaseObjectUrlsExcept([]);
     const slots = [];
     for (let index = 0; index < this.pageCount; index++) {
@@ -358,14 +366,20 @@ export class ComicReader {
     }
     this.continuousObserver = new IntersectionObserver(entries => {
       let best = null;
+      const visible = [];
       for (const entry of entries) {
         const index = Number(entry.target.dataset.page);
         if (entry.isIntersecting) {
-          this.loadContinuousSlot(entry.target, index, token);
+          visible.push({ slot: entry.target, index });
           if (!best || entry.intersectionRatio > best.ratio) best = { index, ratio: entry.intersectionRatio };
         } else if (Math.abs(index - this.pageIndex) > 3) {
           this.unloadContinuousSlot(entry.target, index);
         }
+      }
+      if (visible.length) {
+        this.visiblePageIndexes = visible.map(row => row.index);
+        this.setCacheWindow(this.visiblePageIndexes, 0);
+        visible.forEach(row => this.loadContinuousSlot(row.slot, row.index, token));
       }
       if (best && best.ratio >= 0.35) {
         this.pageIndex = best.index;
@@ -382,40 +396,68 @@ export class ComicReader {
   }
 
   async loadContinuousSlot(slot, index, token) {
-    if (slot.dataset.loaded === 'true' || token !== this.renderToken) return;
-    slot.dataset.loaded = 'true';
+    if (slot.dataset.loaded === 'true' || slot.dataset.loading === 'true' || token !== this.renderToken) return;
+    const loadId = String((Number(slot.dataset.loadId) || 0) + 1);
+    slot.dataset.loadId = loadId;
+    slot.dataset.loading = 'true';
     try {
-      const page = this.pages[index];
+      const page = this.pages[index] || { name: 'Page ' + (index + 1) };
       const image = new Image();
       image.className = 'reader-page-media is-image';
       image.alt = 'Page ' + (index + 1) + ' · ' + safeText(page.name);
       image.decoding = 'async';
-      if (page.url) image.src = page.url;
-      else {
+      if (page.url) {
+        image.src = page.url;
+      } else {
         const blob = await this.getPageBlob(index);
-        if (token !== this.renderToken) return;
+        if (token !== this.renderToken || slot.dataset.loadId !== loadId || !slot.isConnected) return;
         const url = URL.createObjectURL(blob);
         this.objectUrls.set(index, url);
         image.src = url;
       }
-      if (token === this.renderToken) slot.replaceChildren(image);
+      if (token === this.renderToken && slot.dataset.loadId === loadId && slot.isConnected) {
+        slot.dataset.loaded = 'true';
+        slot.replaceChildren(image);
+      }
     } catch (error) {
-      if (token === this.renderToken) {
+      if (token === this.renderToken && slot.dataset.loadId === loadId && slot.isConnected) {
         slot.dataset.loaded = 'false';
         slot.textContent = error instanceof Error ? error.message : 'Page indisponible.';
       }
+    } finally {
+      if (slot.dataset.loadId === loadId) slot.dataset.loading = 'false';
     }
   }
 
   unloadContinuousSlot(slot, index) {
+    const loadId = String((Number(slot.dataset.loadId) || 0) + 1);
+    slot.dataset.loadId = loadId;
+    slot.dataset.loading = 'false';
     const url = this.objectUrls.get(index);
     if (url) {
       URL.revokeObjectURL(url);
       this.objectUrls.delete(index);
     }
-    if (slot.dataset.loaded === 'true') {
+    if (slot.dataset.loaded === 'true' || slot.childNodes.length) {
       slot.dataset.loaded = 'false';
       slot.replaceChildren();
+    }
+  }
+
+  setCacheWindow(indexes, lookahead = 2) {
+    const valid = [...new Set(indexes.map(Number))]
+      .filter(index => Number.isInteger(index) && index >= 0 && index < this.pageCount);
+    const keep = new Set(valid.slice(0, 5));
+    const target = Math.min(5, keep.size + Math.max(0, Number(lookahead) || 0));
+    let cursor = keep.size ? Math.max(...keep) + 1 : Math.max(0, this.pageIndex);
+    while (keep.size < target && cursor < this.pageCount) keep.add(cursor++);
+    if (keep.size < target && valid.length) {
+      cursor = Math.min(...valid) - 1;
+      while (keep.size < target && cursor >= 0) keep.add(cursor--);
+    }
+    this.cacheWindow = keep;
+    for (const index of this.pageCache.keys()) {
+      if (!keep.has(index)) this.pageCache.delete(index);
     }
   }
 
@@ -434,6 +476,7 @@ export class ComicReader {
       const blob = this.pdf ? await this.pdfPageBlob(index) : await loadPageBlob(this.item, page);
       const result = asBlob(blob);
       if (session !== this.readerSession) return result;
+      if (!this.cacheWindow.has(index)) return result;
       this.pageCache.set(index, result);
       while (this.pageCache.size > 5) this.pageCache.delete(this.pageCache.keys().next().value);
       return result;
@@ -474,11 +517,10 @@ export class ComicReader {
   }
 
   preloadAhead() {
-    if (!this.item || this.pdf || this.continuous || this.pages.length < 2) return;
-    const amount = this.spread ? 2 : 1;
-    for (let offset = 1; offset <= amount + 1; offset++) {
-      const index = this.pageIndex + offset;
-      if (index < this.pageCount && !this.pages[index].url) this.getPageBlob(index).catch(() => {});
+    if (!this.item || this.continuous || this.pageCount < 2) return;
+    const visible = new Set(this.visiblePageIndexes.length ? this.visiblePageIndexes : [this.pageIndex]);
+    for (const index of this.cacheWindow) {
+      if (!visible.has(index) && !this.pages[index]?.url) this.getPageBlob(index).catch(() => {});
     }
   }
 
@@ -681,6 +723,8 @@ export class ComicReader {
     this.objectUrls.clear();
     this.pageCache.clear();
     this.pageLoadPromises.clear();
+    this.cacheWindow.clear();
+    this.visiblePageIndexes = [];
     this.pointers.clear();
     this.pointerOrigin = null;
     if (this.pdf) {
