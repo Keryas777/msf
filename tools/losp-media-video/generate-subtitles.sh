@@ -10,7 +10,7 @@ input=$1
 model=$2
 language=$3
 output=$4
-audio_index=\${5:-0}
+audio_index=${5:-0}
 
 if [[ ! -f "$input" || ! -f "$model" ]]; then
   echo "Le média source et le modèle Whisper doivent exister localement." >&2
