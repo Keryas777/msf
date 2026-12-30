@@ -62,7 +62,7 @@ Le script traduit le texte des répliques et garde les identifiants, réglages e
 [Piper](https://github.com/OHF-Voice/piper1-gpl) peut générer gratuitement une voix locale. Installez Piper, téléchargez un modèle de voix compatible et vérifiez sa licence :
 
     python3 -m pip install piper-tts numpy
-    python3 -m piper_tts.download_voices fr_FR-siwis-medium
+    python3 -m piper_tts.download_voices --data-dir voices fr_FR-siwis-medium
 
 À partir d’un WebVTT français et d’une piste d’ambiance sans dialogues (musique/effets), générez un vrai fichier audio calé sur les timecodes :
 
