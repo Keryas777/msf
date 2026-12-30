@@ -225,6 +225,63 @@ async function writeRecord(bucket, record) {
   });
 }
 
+async function profileVideoStateKey(email) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase()));
+  const hash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
+  return 'profiles/' + hash + '/video-state.json';
+}
+
+function profileIds(value, limit) {
+  return [...new Set((Array.isArray(value) ? value : []).filter(validId))].slice(0, limit);
+}
+
+function profileProgress(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const rows = {};
+  for (const [id, entry] of Object.entries(value).slice(0, 200)) {
+    if (!validId(id)) continue;
+    const seconds = Number(entry && typeof entry === 'object' ? entry.seconds : entry);
+    const updatedAt = Number(entry && typeof entry === 'object' ? entry.updatedAt : 0);
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 86400) continue;
+    rows[id] = { seconds: Math.floor(seconds), updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.floor(updatedAt) : 0 };
+  }
+  return rows;
+}
+
+async function visibleVideoIds(bucket, ids, isAdmin) {
+  const checks = await Promise.all(ids.map(async id => {
+    const record = await readRecord(bucket, id);
+    return record?.kind === 'video' && canView(record, isAdmin) ? id : null;
+  }));
+  return checks.filter(Boolean);
+}
+
+async function normalizedProfileVideoState(bucket, value, isAdmin) {
+  const favorites = await visibleVideoIds(bucket, profileIds(value.favorites, 200), isAdmin);
+  const history = await visibleVideoIds(bucket, profileIds(value.history, 100), isAdmin);
+  const sourceProgress = profileProgress(value.progress);
+  const progressIds = await visibleVideoIds(bucket, Object.keys(sourceProgress), isAdmin);
+  const progress = Object.fromEntries(progressIds.map(id => [id, sourceProgress[id]]));
+  return { version: 1, favorites, history, progress, updatedAt: value.updatedAt || '' };
+}
+
+async function readProfileVideoState(env, email, isAdmin) {
+  const key = await profileVideoStateKey(email);
+  const object = await env.MEDIA_BUCKET.get(key);
+  if (!object) return { version: 1, favorites: [], history: [], progress: {}, updatedAt: '' };
+  try { return await normalizedProfileVideoState(env.MEDIA_BUCKET, await object.json(), isAdmin); }
+  catch { return { version: 1, favorites: [], history: [], progress: {}, updatedAt: '' }; }
+}
+
+async function writeProfileVideoState(env, email, isAdmin, value) {
+  const state = await normalizedProfileVideoState(env.MEDIA_BUCKET, value || {}, isAdmin);
+  state.updatedAt = new Date().toISOString();
+  await env.MEDIA_BUCKET.put(await profileVideoStateKey(email), JSON.stringify(state), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
+  });
+  return state;
+}
+
 function publicRecord(record) {
   const result = {
     id: record.id,
@@ -731,6 +788,13 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       }
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/user/video-state') {
+        return json(await readProfileVideoState(env, email, isAdmin));
+      }
+      if (request.method === 'PUT' && url.pathname === '/api/user/video-state') {
+        const body = await readJson(request, 65536);
+        return json(await writeProfileVideoState(env, email, isAdmin, body));
       }
       if (request.method === 'GET' && url.pathname === '/api/admin/storage') {
         if (!isAdmin) return json({ error: 'admin-required' }, 403);
