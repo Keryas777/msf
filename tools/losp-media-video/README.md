@@ -57,9 +57,28 @@ Puis traduisez un fichier VTT ou SRT en VTT :
 
 Le script traduit le texte des répliques et garde les identifiants, réglages et timecodes des cues. L’installation des modèles nécessite Internet; la traduction utilise ensuite les modèles installés localement. Vérifiez la paire de langues disponible et relisez toujours le résultat avant publication.
 
-## Doublage gratuit
+## Générer une piste de doublage
 
-[Piper](https://github.com/OHF-Voice/piper1-gpl) peut générer localement une voix à partir de texte. Une piste française peut être préparée depuis des répliques traduites, exportée en audio puis importée dans l’administration comme piste indépendante. Il faut encore régler le rythme, les silences, les chevauchements, les noms et la synchronisation à la vidéo. Vérifiez la licence de chaque modèle de voix. La synthèse ne fabrique pas un doublage aligné automatiquement et ne remplace pas une validation humaine.
+[Piper](https://github.com/OHF-Voice/piper1-gpl) peut générer gratuitement une voix locale. Installez Piper, téléchargez un modèle de voix compatible et vérifiez sa licence :
+
+    python3 -m pip install piper-tts numpy
+    python3 -m piper_tts.download_voices fr_FR-siwis-medium
+
+À partir d’un WebVTT français et d’une piste d’ambiance sans dialogues (musique/effets), générez un vrai fichier audio calé sur les timecodes :
+
+    python3 tools/losp-media-video/generate-dub-track.py "film.fr.vtt" "voices/fr_FR-siwis-medium.onnx" "film-music-effects.wav" "film.fr.m4a"
+
+Le script synthétise chaque réplique localement, la place à son timecode et la mixe avec la piste sans voix. Écoutez le résultat entier; les répliques longues, chevauchements, noms MSF et niveaux demandent une vérification humaine. La sortie M4A peut ensuite être ajoutée dans l’administration comme piste audio française distincte.
+
+## Extraire une affiche ou une miniature
+
+    bash tools/losp-media-video/extract-thumbnail.sh "film.mp4" "film-poster.jpg" 42
+
+Le script extrait une image locale, la réduit au grand côté de 1 280 pixels et la laisse prête à importer comme couverture de la vidéo.
+
+## Démonstration sous licence libre
+
+Sintel est distribué sous CC BY 3.0. Son site de téléchargement fournit des sous-titres français/anglais et une piste musique/effets sans dialogues. L’administration peut y préparer un package HLS local, générer une piste française avec Piper, importer l’anglais d’origine, le doublage français, les deux sous-titres et une affiche, puis prévisualiser le brouillon privé avant publication. Le lecteur ne charge que cette copie publiée par LoSP; il ne lit pas une URL de démonstration externe.
 
 ## Stockage et publication
 
