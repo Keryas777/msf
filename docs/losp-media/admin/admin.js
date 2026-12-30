@@ -167,7 +167,45 @@ async function edit(x){
 }
 async function toggle(x){try{await api('/api/admin/media/'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({visibility:x.visibility==='admins'?'group':'admins'})});await refresh()}catch(e){setMessage(message,e.message,true)}}
 async function remove(x){if(!confirm('Supprimer « '+x.title+' » et ses pistes ?'))return;try{await api('/api/admin/media/'+encodeURIComponent(x.id),{method:'DELETE'});await refresh()}catch(e){setMessage(message,e.message,true)}}
-form.onsubmit=async e=>{e.preventDefault();const file=fileInput.files[0];if(!file)return;submit.disabled=true;status.hidden=false;setMessage(message,'');try{const chapters=parseChapters(document.querySelector('#chapters').value);if(!chapters)throw Error('Format de chapitre invalide. Utilisez 00:00 Titre.');const kind=/\.(mp4|m4v|webm)$/i.test(file.name)?'video':'comic',duration=kind==='video'?await videoDuration(file):0;await transfer(file,{kind,duration,title:document.querySelector('#title').value.trim(),description:document.querySelector('#description').value.trim(),language:document.querySelector('#language').value.trim()||'und',collection:document.querySelector('#collection').value.trim(),category:document.querySelector('#category').value.trim(),series:document.querySelector('#series').value.trim(),volume:document.querySelector('#volume').value.trim(),issue:document.querySelector('#issue').value.trim(),authors:document.querySelector('#authors').value.split(',').map(x=>x.trim()).filter(Boolean),characters:document.querySelector('#characters').value.split(',').map(x=>x.trim()).filter(Boolean),universe:document.querySelector('#universe').value.trim(),publicationDate:document.querySelector('#publication-date').value,readingOrder:document.querySelector('#reading-order').value.trim(),chapters,visibility:document.querySelector('#visibility').value},(text,value)=>{statusText.textContent=text;progress.style.width=value+'%'});setMessage(message,'Le média a été importé et ajouté à la bibliothèque.');form.reset();document.querySelector('#language').value='fr';document.querySelector('#chapter-field').hidden=true;await refresh()}catch(e){setMessage(message,'Import interrompu : '+e.message+'. Le transfert partiel est conservé jusqu’à 24 h; résélectionnez le même fichier pour reprendre.',true)}finally{submit.disabled=false}};
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const files=[...fileInput.files],prefix=document.querySelector('#title').value.trim();
+ if(!files.length)return;
+ if(files.length===1&&!prefix){setMessage(message,'Saisissez un titre pour ce média.',true);return}
+ const chapterText=document.querySelector('#chapters').value.trim(),chapters=parseChapters(chapterText);
+ if(!chapters){setMessage(message,'Format de chapitre invalide. Utilisez 00:00 Titre.',true);return}
+ if(files.length>1&&chapterText){setMessage(message,'Pour un import par lots, réglez les chapitres après importation, vidéo par vidéo.',true);return}
+ submit.disabled=true;status.hidden=false;setMessage(message,'');
+ try{
+  for(let index=0;index<files.length;index++){
+   const file=files[index],kind=/\.(mp4|m4v|webm|m3u8|mpd)$/i.test(file.name)?'video':'comic';
+   const rawTitle=file.name.replace(/\.[^.]+$/,'').replace(/[._-]+/g,' ').replace(/\s+/g,' ').trim();
+   const title=prefix?(files.length>1?prefix+' · '+rawTitle:prefix):rawTitle;
+   const duration=kind==='video'?await videoDuration(file):0;
+   await transfer(file,{
+    kind,duration,title,description:document.querySelector('#description').value.trim(),
+    language:document.querySelector('#language').value.trim()||'und',
+    collection:document.querySelector('#collection').value.trim(),
+    category:document.querySelector('#category').value.trim(),
+    series:document.querySelector('#series').value.trim(),
+    volume:document.querySelector('#volume').value.trim(),
+    issue:document.querySelector('#issue').value.trim(),
+    authors:document.querySelector('#authors').value.split(',').map(x=>x.trim()).filter(Boolean),
+    characters:document.querySelector('#characters').value.split(',').map(x=>x.trim()).filter(Boolean),
+    universe:document.querySelector('#universe').value.trim(),
+    publicationDate:document.querySelector('#publication-date').value,
+    readingOrder:document.querySelector('#reading-order').value.trim(),
+    chapters:files.length===1?chapters:[],visibility:document.querySelector('#visibility').value
+   },(text,value)=>{
+    statusText.textContent=(files.length>1?'Média '+(index+1)+'/'+files.length+' · ':'')+text;
+    progress.style.width=Math.round(((index+value/100)/files.length)*100)+'%';
+   });
+  }
+  setMessage(message,files.length===1?'Le média a été importé. Gardez-le privé pour le prévisualiser avant publication.':files.length+' médias ont été importés. Gardez-les privés pour les prévisualiser avant publication.');
+  form.reset();document.querySelector('#language').value='fr';document.querySelector('#chapter-field').hidden=true;await refresh();
+ }catch(error){setMessage(message,'Import interrompu : '+error.message+'. Le transfert partiel est conservé jusqu’à 24 h; résélectionnez les mêmes fichiers pour reprendre.',true)}
+ finally{submit.disabled=false}
+};
 editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.dataset.id;const body={title:document.querySelector('#edit-title').value.trim(),description:document.querySelector('#edit-description').value,language:document.querySelector('#edit-language').value.trim(),category:document.querySelector('#edit-category').value.trim(),collection:document.querySelector('#edit-collection').value.trim(),series:document.querySelector('#edit-series').value.trim(),volume:document.querySelector('#edit-volume').value.trim(),issue:document.querySelector('#edit-issue').value.trim(),authors:document.querySelector('#edit-authors').value.split(',').map(x=>x.trim()).filter(Boolean),characters:document.querySelector('#edit-characters').value.split(',').map(x=>x.trim()).filter(Boolean),universe:document.querySelector('#edit-universe').value.trim(),publicationDate:document.querySelector('#edit-date').value,readingOrder:document.querySelector('#edit-order').value.trim(),chapters:parseChapters(document.querySelector('#edit-chapters').value)};try{if(!body.chapters)throw Error('Format de chapitre invalide. Utilisez 00:00 Titre.');await api('/api/admin/media/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});editor.close();await refresh()}catch(error){setMessage(message,error.message,true)}};
 document.querySelector('#editor-close').onclick=()=>editor.close();document.querySelector('#editor-cancel').onclick=()=>editor.close();
 function srtToVtt(file){return file.text().then(text=>{let vtt=text.replace(/\r/g,'').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').trim();if(!/^WEBVTT/m.test(vtt))vtt='WEBVTT\n\n'+vtt;return new File([vtt],file.name.replace(/\.srt$/i,'.vtt'),{type:'text/vtt',lastModified:file.lastModified})})}
