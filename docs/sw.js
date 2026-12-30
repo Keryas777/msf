@@ -1,6 +1,6 @@
 // docs/sw.js
 
-const CACHE = "losp-v36";
+const CACHE = "losp-v37";
 
 const CORE_ASSETS = [
   "./",

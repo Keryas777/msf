@@ -29,14 +29,17 @@
     <link rel="stylesheet" href="./hub-chantier.css?v=1" />
     <style>
       .homeTile[hidden], .homeRosterUpdate[hidden] { display: none !important; }
-      .homeRosterUpdate { display: flex; flex-wrap: nowrap; justify-content: space-evenly; align-items: center; gap: 4px; text-align: center; padding-inline: 4px; container-type: inline-size; white-space: nowrap; }
+      .homeRosterUpdate { display: flex; flex-direction: column; align-items: stretch; gap: 3px; text-align: center; padding-inline: 4px; container-type: inline-size; }
+      .homeFreshnessIndicators { display: flex; flex-wrap: nowrap; justify-content: space-evenly; align-items: center; gap: 4px; width: 100%; white-space: nowrap; }
       .homeFreshnessRow { display: flex; align-items: baseline; justify-content: center; gap: 2px; flex: 0 0 auto; line-height: 1.25; }
       .homeFreshnessLabel { white-space: nowrap; font-size: min(14px, 2.8cqw); }
       .homeFreshnessRow[data-state="complete"] .homeFreshnessLabel { color: #86e6a3; }
       .homeFreshnessRow[data-state="partial"] .homeFreshnessLabel { color: #ffbf55; }
       .homeFreshnessRow[data-state="empty"] .homeFreshnessLabel { color: #ff8989; }
-      .homeFreshnessDetail { white-space: normal; font-size: 0.75rem; }
-      .homeFreshnessDetail[open] { position: absolute; z-index: 3; right: 4px; background: #17191c; padding: 8px; max-width: min(90vw, 360px); }
+      .homeFreshnessDetail { align-self: flex-end; width: min(100%, 360px); box-sizing: border-box; white-space: normal; text-align: left; font-size: 0.75rem; }
+      .homeFreshnessDetail summary { cursor: pointer; min-height: 44px; box-sizing: border-box; padding-block: 10px; text-align: right; touch-action: manipulation; }
+      .homeFreshnessDetail[open] { position: static; width: min(100%, 360px); box-sizing: border-box; background: #17191c; padding: 8px; }
+      .homeFreshnessDetail p { margin: 6px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
       .homeFreshnessDate { white-space: nowrap; font-size: min(12px, 2.5cqw); }
     </style>
 
@@ -50,9 +53,10 @@
       <header class="header homeHeader" aria-label="Accueil LoSP"></header>
 
       <section class="homeRosterUpdate" role="status" aria-live="polite">
-        <div id="homeRosterUpdatedAt">Fraîcheur des données : vérification…</div>
-        <div id="homeInfosFreshness"></div>
-            <details class="homeFreshnessDetail"><summary>Détail des données</summary><p id="homeCollectionDetail">État indisponible</p></details>
+        <div class="homeFreshnessIndicators">
+          <div id="homeRosterUpdatedAt">Fraîcheur des données : vérification…</div>
+          <div id="homeInfosFreshness"></div>
+        </div>
       </section>
 
       <section class="homeGrid" aria-label="Outils">
@@ -272,6 +276,31 @@
         if (!el) return;
 
         let refreshCounter = 0;
+        const authReady = window.LoSP_AUTH_READY;
+        const adminDetailPromise = authReady && typeof authReady.then === "function" ?
+          Promise.resolve(authReady).then((session) => {
+            if (session?.ok !== true || session.role !== "admin" || session.previewMode === true)
+              return null;
+            const section = document.querySelector(".homeRosterUpdate");
+            if (!section) return null;
+            const details = document.createElement("details");
+            details.className = "homeFreshnessDetail";
+            const summary = document.createElement("summary");
+            summary.textContent = "Détail des données";
+            const content = document.createElement("p");
+            content.id = "homeCollectionDetail";
+            content.textContent = "État indisponible";
+            details.append(summary, content);
+            section.appendChild(details);
+            return content;
+          }).catch(() => null) : Promise.resolve(null);
+
+        window.addEventListener("losp:auth-ready", (event) => {
+          const session = event.detail;
+          if (session?.ok !== true || session.role !== "admin" || session.previewMode === true)
+            document.querySelector(".homeFreshnessDetail")?.remove();
+        });
+
         function summarizeFreshness(alliances, field, label) {
           const now = Date.now();
           const observed = alliances.map((alliance) => {
@@ -338,11 +367,12 @@
             const eligible = registry.filter((alliance) => alliance.active !== false && alliance.group);
             const normalize = (value) => String(value || "").replace(/<[^>]*>/g, "")
               .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+            const detail = await adminDetailPromise;
             const keys = new Set();
             let awaiting = 0, unavailable = 0;
             for (const entry of scope.alliances) {
-              if (entry.status === "awaiting-connection") { awaiting++; continue; }
-              if (entry.status === "connection-unavailable") { unavailable++; continue; }
+              if (detail && entry.status === "awaiting-connection") { awaiting++; continue; }
+              if (detail && entry.status === "connection-unavailable") { unavailable++; continue; }
               if (entry.collectable === false) continue;
               const matches = eligible.filter((alliance) => entry.allianceKey ?
                 alliance.key === entry.allianceKey && alliance.group !== "losp" :
@@ -361,7 +391,6 @@
               const infos = summarizeFreshness(rows, "infosCapturedAt", "Infos");
               renderFreshness(el, rosters);
               if (infosEl) renderFreshness(infosEl, infos);
-              const detail = document.getElementById("homeCollectionDetail");
               if (detail) {
                 const oldest = (field) => active.filter(a => {
                   const time = Date.parse(data.alliances[a.key]?.[field]);
