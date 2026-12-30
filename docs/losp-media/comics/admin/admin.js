@@ -272,7 +272,9 @@ async function optimizeCover(blob) {
 async function uploadCover(itemId, blob, label = 'Couverture') {
   if (!blob) return null;
   const optimized = await optimizeCover(blob);
-  const file = new File([optimized], 'cover-' + itemId + '.jpg', { type: optimized.type || 'image/jpeg' });
+  const mime = optimized.type || 'image/jpeg';
+  const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+  const file = new File([optimized], 'cover-' + itemId + '.' + ext, { type: mime });
   return transfer(file, {
     kind: 'thumbnail',
     parentId: itemId,
