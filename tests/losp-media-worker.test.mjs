@@ -605,7 +605,7 @@ test('portal tile settings are editable only by an administrator and visibility 
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ tiles: [
-      { id: 'comics', title: 'Archives graphiques', description: 'Accès réservé.', image: './assets/tile-comics.svg', href: './comics/', order: 4, enabled: true, visibilityCondition: 'admins' }
+      { id: 'comics', title: 'Archives graphiques', description: 'Accès réservé.', image: './assets/tile-comics.svg', href: '//external.example/path', order: 4, enabled: true, visibilityCondition: 'admins' }
     ] })
   });
   assert.equal(saved.status, 200);
@@ -613,6 +613,9 @@ test('portal tile settings are editable only by an administrator and visibility 
   const tiles = (await visible.json()).tiles;
   assert.equal(tiles.some(tile => tile.id === 'comics'), false);
   assert.equal(tiles.find(tile => tile.id === 'infographics').href, './infographics/');
+  const adminConfig = await admin.call('/api/portal/config');
+  const adminTiles = (await adminConfig.json()).tiles;
+  assert.equal(adminTiles.find(tile => tile.id === 'comics').href, './comics/');
 });
 
 test('infographics upload, metadata, favorites, and archived access use the shared protected catalog', async () => {
