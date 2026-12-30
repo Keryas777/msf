@@ -86,7 +86,12 @@ streamForm.onsubmit=async event=>{
  if(!files.length)return;
  streamSubmit.disabled=true;streamStatus.hidden=false;setMessage(message,'');
  try{
-  const {rows,root}=streamFiles(files),fingerprint=streamPackageFingerprint(rows,root),key=streamPackageKey+fingerprint;
+  const {rows,root}=streamFiles(files);
+  if(rows.length<2)throw Error('Le dossier doit contenir le manifeste et au moins un segment.');
+  const supported=new Set(['m3u8','mpd','m4s','mp4','m4v','m4a','ts','aac','mp3','ac3','ec3','ogg','webm','vtt','ttml','xml','bin','key','jpg','jpeg','png','webp']);
+  const unsupported=rows.filter(row=>row.path!==root.path&&!supported.has(row.path.split('.').pop().toLowerCase()));
+  if(unsupported.length)throw Error('Format de segment non pris en charge : '+unsupported[0].path);
+  const fingerprint=streamPackageFingerprint(rows,root),key=streamPackageKey+fingerprint;
   const title=document.querySelector('#stream-title').value.trim(),language=document.querySelector('#stream-language').value.trim()||'und',duration=Math.max(0,Number(document.querySelector('#stream-duration').value)||0);
   const fields={title,description:document.querySelector('#stream-description').value.trim(),language,duration,collection:document.querySelector('#stream-collection').value.trim(),category:document.querySelector('#stream-category').value.trim(),visibility:document.querySelector('#stream-visibility').value};
   const known=JSON.parse(localStorage.getItem(key)||'null');
@@ -108,8 +113,7 @@ streamForm.onsubmit=async event=>{
   existing=new Set((parent.streamAssets||[]).map(asset=>asset.path));
   const pendingRows=rows.filter(row=>row.path!==root.path&&!existing.has(row.path));
   for(let index=0;index<pendingRows.length;index++){
-   const row=pendingRows[index],extension=row.path.split('.').pop().toLowerCase();
-   if(!/^(?:m3u8|mpd|m4s|mp4|m4v|m4a|ts|aac|mp3|ac3|ec3|ogg|webm|vtt|ttml|xml|bin|key|jpg|jpeg|png|webp)$/.test(extension))throw Error('Format de segment non pris en charge : '+row.path);
+   const row=pendingRows[index];
    const ratio=(index+1)/Math.max(1,pendingRows.length);
    await transfer(row.file,{kind:'stream-segment',parentId:mediaId,streamPath:row.path,title:row.path,language},(label,value)=>{
     const overall=Math.round((.15+ratio*.85)*value);
