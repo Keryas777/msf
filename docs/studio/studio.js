@@ -114,7 +114,7 @@
     return {
       version:1,id:"studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),
       template:def.id,title:def.title,subtitle:def.subtitle,note:"",theme:"strike",themeOverride:null,
-      backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",backgroundImage:"",bannerImage:"",format:def.format,
+      backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",backgroundImage:"",bannerImage:"",artElements:[],format:def.format,
       font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",align:"left",titleSize:isTower?68:54,
       spacing:"compact",showPower:false,showStars:false,showIso:false,showNames:!isTower,showFloorPower:true,showFloorRestrictions:true,showFloorNotes:true,
       compositionType:"Création personnalisée",profileStats:null,showSubtitle:true,showNote:true,showAnnotations:true,
@@ -387,8 +387,9 @@
     const logo='<image data-losp-logo="true" href="'+escapeText(LOGO_SRC)+'" x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>';
     const customBackground=doc.backgroundImage?'<image href="'+escapeText(doc.backgroundImage)+'" x="0" y="0" width="'+dim.w+'" height="'+dim.h+'" preserveAspectRatio="xMidYMid slice" opacity=".54"/>':"";
     const customBanner=doc.bannerImage?'<image href="'+escapeText(doc.bannerImage)+'" x="0" y="0" width="'+dim.w+'" height="314" preserveAspectRatio="xMidYMid meet" opacity=".96"/>':"";
+    const artElements=renderArtElements(dim);
     const comicDefs='<pattern id="studio-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="'+theme.accent+'" fill-opacity=".65"/></pattern>';
-    const markup='<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><pattern id="'+motifId+'" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M 56 0 L 0 0 0 56" fill="none" stroke="'+theme.glow+'" stroke-opacity=".12" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="'+theme.accent+'" fill-opacity=".26"/></pattern>'+comicDefs+'</defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/>'+customBackground+'<rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+customBanner+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text>'+towerMetaSvg+'<text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text>'+(doc.showSubtitle===false?"":'<text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text>')+'<rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+towerConnector+groups+arrow+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize||60)+'px '+doc.font+';letter-spacing:-1.2px;paint-order:stroke;stroke:'+(doc.theme==="comic"?"#08090d":"rgba(2,8,7,.82)")+';stroke-width:'+(doc.theme==="comic"?8:5)+'px}.art-subtitle{font:800 18px '+doc.font+';letter-spacing:3px;paint-order:stroke;stroke:#08090d;stroke-width:'+(doc.theme==="comic"?5:0)+'px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:900 16px '+doc.font+';letter-spacing:1.8px}.group-sub-label{font:900 10px '+doc.font+';letter-spacing:1px}.tower-meta{font:650 10px '+doc.font+';letter-spacing:.3px}.floor-number{font:900 19px '+doc.font+'}.tower-banner-meta{font:900 15px '+doc.font+';letter-spacing:2px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:700 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 27px '+doc.font+'}.stats-side{font:700 15px '+doc.font+'}.stats-foot{font:600 10px '+doc.font+'}.brand-footer{font:900 18px '+doc.font+';letter-spacing:1px}.footer-sub{font:600 8px '+doc.font+';letter-spacing:1.1px}</style></svg>';
+    const markup='<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><pattern id="'+motifId+'" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M 56 0 L 0 0 0 56" fill="none" stroke="'+theme.glow+'" stroke-opacity=".12" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="'+theme.accent+'" fill-opacity=".26"/></pattern>'+comicDefs+'</defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/>'+customBackground+'<rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+customBanner+artElements+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text>'+towerMetaSvg+'<text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text>'+(doc.showSubtitle===false?"":'<text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text>')+'<rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+towerConnector+groups+arrow+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize||60)+'px '+doc.font+';letter-spacing:-1.2px;paint-order:stroke;stroke:'+(doc.theme==="comic"?"#08090d":"rgba(2,8,7,.82)")+';stroke-width:'+(doc.theme==="comic"?8:5)+'px}.art-subtitle{font:800 18px '+doc.font+';letter-spacing:3px;paint-order:stroke;stroke:#08090d;stroke-width:'+(doc.theme==="comic"?5:0)+'px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:900 16px '+doc.font+';letter-spacing:1.8px}.group-sub-label{font:900 10px '+doc.font+';letter-spacing:1px}.tower-meta{font:650 10px '+doc.font+';letter-spacing:.3px}.floor-number{font:900 19px '+doc.font+'}.tower-banner-meta{font:900 15px '+doc.font+';letter-spacing:2px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:700 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 27px '+doc.font+'}.stats-side{font:700 15px '+doc.font+'}.stats-foot{font:600 10px '+doc.font+'}.brand-footer{font:900 18px '+doc.font+';letter-spacing:1px}.footer-sub{font:600 8px '+doc.font+';letter-spacing:1.1px}</style></svg>';
     return {markup,dim};
   }
   function renderArtboard() {
@@ -505,6 +506,17 @@
       return '<button type="button" class="inline-character-choice" data-inline-character="'+escapeText(character.id)+'">'+(src?'<img loading="lazy" src="'+escapeText(src)+'" alt="">':'<span class="inline-fallback">◇</span>')+'<span>'+escapeText(name)+'</span></button>';
     }).join("")||'<div class="inline-empty">Aucun personnage correspondant.</div>';
   }
+  function renderArtElementEditor() {
+    const list=$("artElementEditor"),items=Array.isArray(doc.artElements)?doc.artElements:[];
+    list.innerHTML=items.map((item,index)=>'<div class="art-element-card"><img src="'+escapeText(item.src)+'" alt=""><div class="art-element-controls"><strong>'+escapeText(item.label||"Élément "+(index+1))+'</strong><label>Emplacement<select data-art-anchor="'+escapeText(item.id)+'"><option value="banner-left" '+(item.anchor==="banner-left"?"selected":"")+'>Bannière · gauche</option><option value="banner-right" '+(item.anchor==="banner-right"?"selected":"")+'>Bannière · droite</option></select></label><label>Taille<input type="range" min="160" max="340" step="10" value="'+escapeText(item.size||240)+'" data-art-size="'+escapeText(item.id)+'"></label><label>Opacité<input type="range" min="25" max="100" step="5" value="'+Math.round((Number(item.opacity)||.82)*100)+'" data-art-opacity="'+escapeText(item.id)+'"></label></div><button type="button" class="art-element-delete" data-art-delete="'+escapeText(item.id)+'" aria-label="Retirer '+escapeText(item.label||"l’élément")+'">×</button></div>').join("");
+  }
+  function renderArtElements(dim) {
+    return (Array.isArray(doc.artElements)?doc.artElements:[]).map(item=>{
+      if(!item||!item.src)return "";
+      const size=Math.max(160,Math.min(340,Number(item.size)||240)),x=item.anchor==="banner-left"?34:dim.w-size-34,y=34,opacity=Math.min(1,Math.max(.25,Number(item.opacity)||.82));
+      return '<image data-art-element="'+escapeText(item.id)+'" href="'+escapeText(item.src)+'" x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" preserveAspectRatio="xMidYMid meet" opacity="'+opacity+'"/>';
+    }).join("");
+  }
   function renderAll() {
     renderArtboard();
     renderThemeGrid();
@@ -516,6 +528,9 @@
     $("chooseBannerImageButton").textContent=doc.bannerImage?"Remplacer":"Importer";
     $("clearBackgroundImageButton").hidden=!doc.backgroundImage;
     $("clearBannerImageButton").hidden=!doc.bannerImage;
+    $("chooseArtElementButton").disabled=(doc.artElements||[]).length>=2;
+    $("chooseArtElementButton").textContent="Ajouter · "+(doc.artElements||[]).length+"/2";
+    renderArtElementEditor();
     $("backgroundStyleSelect").value=doc.backgroundStyle||"cosmic";
     $("bannerStyleSelect").value=doc.bannerStyle||"hero";
     $("frameStyleSelect").value=doc.frameStyle||"neon";
@@ -1092,6 +1107,10 @@
     const safeImage=value=>typeof value==="string"&&value.length<=1300000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)?value:"";
     result.backgroundImage=safeImage(raw.backgroundImage);
     result.bannerImage=safeImage(raw.bannerImage);
+    result.artElements=(Array.isArray(raw.artElements)?raw.artElements:[]).slice(0,2).map((value,index)=>{
+      const item=value&&typeof value==="object"?value:{},anchor=["banner-left","banner-right"].includes(item.anchor)?item.anchor:(index?"banner-left":"banner-right");
+      return {id:"art-"+(index+1),src:safeImage(item.src),label:text(item.label,60)||"Élément "+(index+1),anchor:anchor,size:Math.min(340,Math.max(160,number(item.size,240,340)||240)),opacity:Math.min(1,Math.max(.25,Number(item.opacity)||.82))};
+    }).filter(item=>item.src);
     result.theme=THEMES[raw.theme]?raw.theme:"night";
     result.backgroundStyle=["cosmic","energy","tactical","comic"].includes(raw.backgroundStyle)?raw.backgroundStyle:"cosmic";
     result.bannerStyle=["hero","comic","minimal"].includes(raw.bannerStyle)?raw.bannerStyle:"hero";
@@ -1362,7 +1381,7 @@
     dragState=null;
     clearSlotDragVisuals();
   }
-  async function compressLocalIllustration(file) {
+  async function compressLocalIllustration(file,maxDataLength=1300000) {
     if(!file||!/^image\/(?:png|jpeg|webp)$/i.test(file.type||""))throw new Error("Choisissez une image PNG, JPEG ou WebP.");
     if(file.size>25000000)throw new Error("L’image dépasse 25 Mo.");
     const source=await new Promise((resolve,reject)=>{
@@ -1386,7 +1405,7 @@
       if(!context)throw new Error("Compression d’image indisponible sur ce navigateur.");
       context.drawImage(image,0,0,canvas.width,canvas.height);
       const data=canvas.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/webp",Math.max(.5,.82-attempt*.05));
-      if(data.length<=1300000&&/^data:image\/(?:png|jpeg|webp);base64,/.test(data))return data;
+      if(data.length<=maxDataLength&&/^data:image\/(?:png|jpeg|webp);base64,/.test(data))return data;
       scale*=.78;
     }
     throw new Error("Image trop volumineuse après compression. Essayez une illustration plus légère.");
@@ -1401,6 +1420,19 @@
       doc[field]=data;recordBefore(before);saveSoon();renderAll();
       toast(field==="backgroundImage"?"Fond importé et enregistré localement.":"Bannière importée et enregistrée localement.");
     }catch(error){toast(error&&error.message?error.message:"Import de l’illustration impossible.");}
+    finally{if(input)input.value="";}
+  }
+  async function importArtElement(file,input) {
+    if(!file)return;
+    const targetDocumentId=doc.id;
+    try{
+      if((doc.artElements||[]).length>=2){toast("Cette création contient déjà deux éléments graphiques.");return;}
+      const src=await compressLocalIllustration(file,450000);
+      if(doc.id!==targetDocumentId){toast("Projet modifié avant la fin de l’import.");return;}
+      const before=clone(doc),index=doc.artElements.length;
+      doc.artElements.push({id:"art-"+Date.now().toString(36),src:src,label:String(file.name||"Élément graphique").slice(0,60),anchor:index===0?"banner-right":"banner-left",size:260,opacity:.88});
+      recordBefore(before);saveSoon();renderAll();toast("Élément ajouté à la composition.");
+    }catch(error){toast(error&&error.message?error.message:"Import de l’élément impossible.");}
     finally{if(input)input.value="";}
   }
   function bindEvents() {
@@ -1441,6 +1473,33 @@
     $("clearBannerImageButton").addEventListener("click",()=>mutate(current=>{current.bannerImage="";}));
     $("backgroundImageFile").addEventListener("change",event=>importIllustration("backgroundImage",event.target.files&&event.target.files[0],event.target));
     $("bannerImageFile").addEventListener("change",event=>importIllustration("bannerImage",event.target.files&&event.target.files[0],event.target));
+    $("chooseArtElementButton").addEventListener("click",()=>$("artElementImageFile").click());
+    $("artElementImageFile").addEventListener("change",event=>importArtElement(event.target.files&&event.target.files[0],event.target));
+    $("magneticCatalogSearch").addEventListener("submit",event=>{
+      event.preventDefault();
+      const query=$("magneticCatalogQuery").value.trim(),url=new URL("https://msf-datamines.magneticzero.dev/keyart");
+      if(query)url.searchParams.set("q",query);
+      window.open(url.toString(),"_blank","noopener,noreferrer");
+    });
+    $("artElementEditor").addEventListener("focusin",event=>{
+      if(event.target.matches("[data-art-anchor],[data-art-size],[data-art-opacity]"))startFieldEdit();
+    });
+    $("artElementEditor").addEventListener("input",event=>{
+      const id=event.target.getAttribute("data-art-anchor")||event.target.getAttribute("data-art-size")||event.target.getAttribute("data-art-opacity");
+      if(!id)return;
+      const item=(doc.artElements||[]).find(element=>element.id===id);if(!item)return;
+      if(event.target.hasAttribute("data-art-anchor"))item.anchor=event.target.value==="banner-left"?"banner-left":"banner-right";
+      if(event.target.hasAttribute("data-art-size"))item.size=Math.max(160,Math.min(340,Number(event.target.value)||240));
+      if(event.target.hasAttribute("data-art-opacity"))item.opacity=Math.max(.25,Math.min(1,(Number(event.target.value)||82)/100));
+      renderArtboard();saveSoon();
+    });
+    $("artElementEditor").addEventListener("change",finishFieldEdit);
+    $("artElementEditor").addEventListener("click",event=>{
+      const button=event.target.closest("[data-art-delete]");if(!button)return;
+      const before=clone(doc),id=button.getAttribute("data-art-delete");
+      doc.artElements=(doc.artElements||[]).filter(item=>item.id!==id);
+      recordBefore(before);saveSoon();renderAll();toast("Élément retiré.");
+    });
     $("showPowerInput").addEventListener("change",()=>mutate(current=>{current.showPower=$("showPowerInput").checked;}));
     $("showStarsInput").addEventListener("change",()=>mutate(current=>{current.showStars=$("showStarsInput").checked;}));
     $("showIsoInput").addEventListener("change",()=>mutate(current=>{current.showIso=$("showIsoInput").checked;}));
