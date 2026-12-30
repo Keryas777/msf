@@ -44,8 +44,8 @@ def run():
     audio = [stream for stream in streams if stream.get("codec_type") == "audio"]
     if not audio:
         fail("La source doit contenir au moins une piste audio.")
-    if len(audio) > 9:
-        fail("FFmpeg HLS limite ici le manifeste à neuf pistes audio.")
+    if len(audio) > 10:
+        fail("FFmpeg HLS limite ici le manifeste à dix pistes audio.")
 
     aliases = {
         "en": "eng", "fr": "fra", "de": "deu", "es": "spa", "it": "ita",
