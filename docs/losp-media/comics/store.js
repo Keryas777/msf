@@ -3,7 +3,7 @@ const DB_VERSION = 1;
 const MAX_DOCUMENT_BYTES = 250 * 1024 * 1024;
 const IMAGE_TYPES = new Map([
   ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['png', 'image/png'],
-  ['webp', 'image/webp'], ['gif', 'image/gif'], ['avif', 'image/avif']
+  ['webp', 'image/webp'], ['gif', 'image/gif'], ['avif', 'image/avif'], ['svg', 'image/svg+xml']
 ]);
 
 let dbPromise;
