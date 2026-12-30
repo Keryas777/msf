@@ -19,10 +19,10 @@ const playButton=document.querySelector('#play-toggle');
 const timeCurrent=document.querySelector('#time-current');
 const timeDuration=document.querySelector('#time-duration');
 const stage=document.querySelector('#video-stage');
-let items=[],active=null,shakaPlayer=null,nativeTracks=[],adaptiveAudio=[],adaptiveText=[],variants=[];
+let items=[],active=null,shakaPlayer=null,nativeTracks=[],adaptiveAudio=[],adaptiveText=[],variants=[],resumeRestoreHandler=null;
 let trackUrls=[],speechCue=-1,lastSaved=0;
 
-const DEMO_VIDEO={id:'sintel-demo-cc-by',title:'Sintel · extrait de démonstration',description:'Un extrait de court métrage libre, avec dialogues, sous-titres français et anglais, et une voix française de démonstration.',category:'Cinéma libre',collection:'Démonstrations',language:'en',duration:0,streamingFormat:'file',streamUrl:'https://mdn.github.io/learning-area/javascript/apis/video-audio/finished/video/sintel-short.mp4',posterUrl:'https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg',sourceUrl:'https://durian.blender.org/sharing/',sourceLabel:'© copyright Blender Foundation · Sintel Open Movie',license:'CC BY 3.0',audioLabel:'Anglais · audio original',chapters:[{time:0,label:'Extrait'},{time:18,label:'La lame'},{time:54,label:'Le dragon'},{time:118,label:'Épilogue'}],demoSpeech:true};
+const DEMO_VIDEO={id:'sintel-demo-cc-by',title:'Sintel · extrait de démonstration',description:'Extrait dialogué sous licence libre, avec sous-titres français et anglais. Une voix française de démonstration est synthétisée localement dans le navigateur.',category:'Cinéma libre',collection:'Démonstrations',language:'en',duration:0,streamingFormat:'file',streamUrl:'https://mdn.github.io/learning-area/javascript/apis/video-audio/finished/video/sintel-short.mp4',posterUrl:'https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg',sourceUrl:'https://durian.blender.org/sharing/',sourceLabel:'© copyright Blender Foundation · Sintel Open Movie',license:'CC BY 3.0',audioLabel:'Anglais · audio original',chapters:[{time:0,label:'Extrait'},{time:18,label:'La lame'},{time:54,label:'Le dragon'},{time:118,label:'Épilogue'}],demoSpeech:true};
 const DEMO_CUES=[
 [18.7,21.5,'This blade has a dark past.','Cette lame a un sombre passé.'],
 [22.8,26.8,'It has shed much innocent blood.','Elle a fait couler bien du sang innocent.'],
@@ -161,7 +161,7 @@ function isAdaptive(item){return item.streamingFormat==='hls'||item.streamingFor
 async function loadMedia(item){
  const url=item.streamUrl||mediaUrl(item.id),resume=saved(item.id);
  let restored=false;const restore=()=>{if(restored)return;restored=true;if(resume>0&&(!Number.isFinite(video.duration)||resume<video.duration-2)){video.currentTime=resume;formatPlayerMessage('Reprise à '+formatTime(resume)+'.',false)}else formatPlayerMessage('',false);syncTimeline()};
- video.addEventListener('loadedmetadata',restore,{once:true});
+ if(resumeRestoreHandler)video.removeEventListener('loadedmetadata',resumeRestoreHandler);resumeRestoreHandler=restore;video.addEventListener('loadedmetadata',restore,{once:true});
  video.poster=item.posterUrl||(item.thumbnailId?mediaUrl(item.thumbnailId):'');video.preload='metadata';
  if(isAdaptive(item)){
   try{
@@ -252,7 +252,7 @@ video.addEventListener('pause',()=>{updatePlayButton();audio.pause();if(window.s
 video.addEventListener('ended',()=>{pauseAll();localRemove(key(active?.id||''));lastSaved=0;draw()});
 video.addEventListener('timeupdate',syncTimeline);video.addEventListener('durationchange',syncTimeline);video.addEventListener('seeked',()=>{syncTimeline();saveProgress()});video.addEventListener('volumechange',()=>{if(audio.src)audio.volume=video.volume});
 document.querySelector('#close-player').onclick=()=>dialog.close();
-dialog.addEventListener('close',()=>{pauseAll();saveProgress();clearTracks();video.removeAttribute('src');video.load();destroyAdaptive();active=null;draw()});
+dialog.addEventListener('close',()=>{pauseAll();saveProgress();clearTracks();if(resumeRestoreHandler)video.removeEventListener('loadedmetadata',resumeRestoreHandler);resumeRestoreHandler=null;video.removeAttribute('src');video.load();destroyAdaptive();active=null;draw()});
 dialog.addEventListener('keydown',event=>{if(event.target.matches('input,select,textarea,button,summary'))return;if(event.code==='Space'){event.preventDefault();video.paused?video.play().catch(()=>{}):pauseAll()}else if(event.key==='ArrowRight'){video.currentTime=Math.min(video.duration||Infinity,video.currentTime+5)}else if(event.key==='ArrowLeft'){video.currentTime=Math.max(0,video.currentTime-5)}});
 search.oninput=draw;sort.onchange=draw;filter.onchange=draw;
 
