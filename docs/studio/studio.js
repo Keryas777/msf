@@ -65,6 +65,9 @@
   let redoStack = [];
   let selectedSlot = null;
   let selectedGroupId = "";
+  let dragState = null;
+  let dragTimer = null;
+  let lastPointerHandledAt = 0;
   let zoomFactor = 1;
   let pinchState = null;
   let saveTimer = null;
@@ -111,7 +114,7 @@
     return {
       version:1,id:"studio-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),
       template:def.id,title:def.title,subtitle:def.subtitle,note:"",theme:"strike",themeOverride:null,
-      backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",format:def.format,
+      backgroundStyle:"energy",bannerStyle:"hero",frameStyle:"neon",backgroundImage:"",bannerImage:"",format:def.format,
       font:"Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",align:"left",titleSize:isTower?68:54,
       spacing:"compact",showPower:false,showStars:false,showIso:false,showNames:!isTower,showFloorPower:true,showFloorRestrictions:true,showFloorNotes:true,
       compositionType:"Création personnalisée",profileStats:null,showSubtitle:true,showNote:true,showAnnotations:true,
@@ -286,14 +289,15 @@
     const placeholder=character?"":'<rect x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" rx="'+(radius>5?radius-2:3)+'" fill="rgba(210,223,236,.035)" stroke="rgba(210,223,236,.2)" stroke-dasharray="4 5"/><text x="'+(x+width/2)+'" y="'+(y+height/2+8)+'" text-anchor="middle" fill="rgba(219,228,235,.38)" font-size="'+(compact?22:31)+'">＋</text>';
     const portrait=image?'<image data-character="'+escapeText(id)+'" href="'+escapeText(image)+'" x="'+(x+pad)+'" y="'+(y+pad)+'" width="'+(width-pad*2)+'" height="'+portraitHeight+'" preserveAspectRatio="xMidYMid meet"/>':"";
     const name=showName&&character?'<text x="'+(x+width/2)+'" y="'+(y+height-5)+'" class="slot-name" font-size="'+labelFontSize+'px" text-anchor="middle" fill="'+theme.ink+'">'+escapeText(label)+'</text>':"";
-    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" data-track="'+slotTrack+'" '+(character?"":'data-empty-slot="true" ')+'class="character-slot" style="cursor:pointer">'+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.78)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+selected+placeholder+portrait+name+details+'</g>';
+    const accessibleName=character?"Modifier "+label+" · position "+(slotIndex+1):"Ajouter un personnage · position "+(slotIndex+1);
+    return '<g data-group="'+escapeText(group.id)+'" data-slot="'+slotIndex+'" data-track="'+slotTrack+'" role="button" tabindex="0" aria-label="'+escapeText(accessibleName)+'" '+(character?"":'data-empty-slot="true" ')+'class="character-slot" style="cursor:pointer">'+'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="'+radius+'" fill="rgba(4,11,18,.78)" stroke="'+border+'" stroke-width="'+frameWidth+'"/>'+selected+placeholder+portrait+name+details+'</g>';
   }
   function groupMarkup(group,index,dimensions,theme) {
     const tower=doc.template==="tower",counter=doc.template==="counter";
     const baseY=counter?560:(tower?342+index*148:435+index*groupStride());
     const x=counter?70+index*800:(tower?54:68),groupWidth=counter?700:(tower?980:dimensions.w-x*2);
     const floor=Number(group.floorNumber)||index+1;
-    const teamButton=(track,cx,cy,r,hit)=>'<g data-editor-only="true" data-team-picker="'+escapeText(group.id)+'" data-team-track="'+track+'" role="button" aria-label="Choisir une équipe" style="cursor:pointer"><rect x="'+(cx-hit/2)+'" y="'+(cy-hit/2)+'" width="'+hit+'" height="'+hit+'" fill="#ffffff" fill-opacity=".001"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle" fill="'+theme.ink+'" font-size="'+(r*.82)+'" font-weight="900">＋</text></g>';
+    const teamButton=(track,cx,cy,r,hit)=>'<g data-editor-only="true" data-team-picker="'+escapeText(group.id)+'" data-team-track="'+track+'" role="button" tabindex="0" aria-label="Choisir une équipe" style="cursor:pointer"><rect x="'+(cx-hit/2)+'" y="'+(cy-hit/2)+'" width="'+hit+'" height="'+hit+'" fill="#ffffff" fill-opacity=".001"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+theme.bg2+'" stroke="'+theme.accent+'" stroke-width="3"/><text x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle" fill="'+theme.ink+'" font-size="'+(r*.82)+'" font-weight="900">＋</text></g>';
     if(tower){
       const rowTop=baseY,stageLabel=(group.label||"").trim(),meta=[doc.showFloorPower!==false&&Number(group.power)>0?"⚡ "+compactPower(group.power):"",doc.showFloorRestrictions!==false&&String(group.restriction||"").trim()?"⛔ "+String(group.restriction).trim():"",doc.showFloorNotes!==false&&String(group.note||"").trim()?String(group.note).trim():""].filter(Boolean).join(" · ");
       const labelText="ÉTAGE "+floor+(stageLabel&&stageLabel!=="Étage "+floor?"  ·  "+stageLabel.toUpperCase():"");
@@ -381,8 +385,10 @@
     const towerMetaSvg=towerMeta?'<text x="'+(dim.w-72)+'" y="64" text-anchor="end" class="tower-banner-meta" fill="'+theme.accent+'">'+escapeText(towerMeta)+'</text>':"";
     const arrow=isCounter?'<g transform="translate('+(dim.w/2-38)+' 660)"><path d="M 0 0 H 76 M 54 -18 L 76 0 54 18" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></g>':"";
     const logo='<image data-losp-logo="true" href="'+escapeText(LOGO_SRC)+'" x="'+(dim.w-148)+'" y="'+(footerY-30)+'" width="52" height="52" preserveAspectRatio="xMidYMid meet"/>';
+    const customBackground=doc.backgroundImage?'<image href="'+escapeText(doc.backgroundImage)+'" x="0" y="0" width="'+dim.w+'" height="'+dim.h+'" preserveAspectRatio="xMidYMid slice" opacity=".54"/>':"";
+    const customBanner=doc.bannerImage?'<image href="'+escapeText(doc.bannerImage)+'" x="0" y="0" width="'+dim.w+'" height="314" preserveAspectRatio="xMidYMid meet" opacity=".96"/>':"";
     const comicDefs='<pattern id="studio-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="'+theme.accent+'" fill-opacity=".65"/></pattern>';
-    const markup='<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><pattern id="'+motifId+'" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M 56 0 L 0 0 0 56" fill="none" stroke="'+theme.glow+'" stroke-opacity=".12" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="'+theme.accent+'" fill-opacity=".26"/></pattern>'+comicDefs+'</defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text>'+towerMetaSvg+'<text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text>'+(doc.showSubtitle===false?"":'<text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text>')+'<rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+towerConnector+groups+arrow+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize||60)+'px '+doc.font+';letter-spacing:-1.2px;paint-order:stroke;stroke:'+(doc.theme==="comic"?"#08090d":"rgba(2,8,7,.82)")+';stroke-width:'+(doc.theme==="comic"?8:5)+'px}.art-subtitle{font:800 18px '+doc.font+';letter-spacing:3px;paint-order:stroke;stroke:#08090d;stroke-width:'+(doc.theme==="comic"?5:0)+'px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:900 16px '+doc.font+';letter-spacing:1.8px}.group-sub-label{font:900 10px '+doc.font+';letter-spacing:1px}.tower-meta{font:650 10px '+doc.font+';letter-spacing:.3px}.floor-number{font:900 19px '+doc.font+'}.tower-banner-meta{font:900 15px '+doc.font+';letter-spacing:2px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:700 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 27px '+doc.font+'}.stats-side{font:700 15px '+doc.font+'}.stats-foot{font:600 10px '+doc.font+'}.brand-footer{font:900 18px '+doc.font+';letter-spacing:1px}.footer-sub{font:600 8px '+doc.font+';letter-spacing:1.1px}</style></svg>';
+    const markup='<svg xmlns="http://www.w3.org/2000/svg" width="'+dim.w+'" height="'+dim.h+'" viewBox="0 0 '+dim.w+' '+dim.h+'"><defs><linearGradient id="studio-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.bg+'"/><stop offset="1" stop-color="'+theme.bg2+'"/></linearGradient><radialGradient id="studio-glow"><stop stop-color="'+theme.glow+'" stop-opacity=".24"/><stop offset="1" stop-color="'+theme.glow+'" stop-opacity="0"/></radialGradient><filter id="studio-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter><pattern id="'+motifId+'" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M 56 0 L 0 0 0 56" fill="none" stroke="'+theme.glow+'" stroke-opacity=".12" stroke-width="1"/><circle cx="0" cy="0" r="1.5" fill="'+theme.accent+'" fill-opacity=".26"/></pattern>'+comicDefs+'</defs><rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#studio-bg)"/>'+customBackground+'<rect width="'+dim.w+'" height="'+dim.h+'" fill="url(#'+motifId+')" opacity=".35"/>'+backgroundDecor(dim,theme)+bannerMarkup(dim,theme)+customBanner+'<circle cx="'+(dim.w-70)+'" cy="175" r="245" fill="url(#studio-glow)" filter="url(#studio-blur)"/><path d="M 0 218 C 270 165 680 280 '+dim.w+' 200" fill="none" stroke="'+theme.accent+'" stroke-opacity=".2" stroke-width="1"/><path d="M 0 231 C 270 178 680 293 '+dim.w+' 213" fill="none" stroke="'+theme.glow+'" stroke-opacity=".11" stroke-width="1"/><text x="72" y="62" fill="'+theme.accent+'" class="brand-kicker">LOSP  ·  STRATEGY STUDIO</text>'+towerMetaSvg+'<text x="'+titleX+'" y="154" text-anchor="'+titleAnchor+'" fill="'+theme.ink+'" class="art-title">'+title.toUpperCase()+'</text>'+(doc.showSubtitle===false?"":'<text x="'+titleX+'" y="190" text-anchor="'+titleAnchor+'" fill="rgba(239,243,245,.67)" class="art-subtitle">'+subtitle.toUpperCase()+'</text>')+'<rect x="72" y="218" width="58" height="3" rx="2" fill="'+theme.accent+'"/>'+(note?'<text x="72" y="251" class="art-note" fill="rgba(239,243,245,.78)">'+note+'</text>':"")+profileStats+towerConnector+groups+arrow+'<path d="M 72 '+(footerY-7)+' H '+(dim.w-72)+'" stroke="rgba(224,207,166,.25)"/>'+logo+'<text x="'+(dim.w-72)+'" y="'+(footerY+4)+'" text-anchor="end" class="brand-footer" fill="'+theme.ink+'">LoSP</text><text x="72" y="'+(footerY+14)+'" class="footer-sub" fill="rgba(239,243,245,.5)">MARVEL STRIKE FORCE  ·  CRÉÉ AVEC LOSP STUDIO</text><style>.art-title{font:900 '+(doc.titleSize||60)+'px '+doc.font+';letter-spacing:-1.2px;paint-order:stroke;stroke:'+(doc.theme==="comic"?"#08090d":"rgba(2,8,7,.82)")+';stroke-width:'+(doc.theme==="comic"?8:5)+'px}.art-subtitle{font:800 18px '+doc.font+';letter-spacing:3px;paint-order:stroke;stroke:#08090d;stroke-width:'+(doc.theme==="comic"?5:0)+'px}.brand-kicker{font:800 15px '+doc.font+';letter-spacing:3px}.slot-name{font:750 15px '+doc.font+'}.slot-stat{font:750 12px '+doc.font+'}.slot-stat-mini{font:700 10px '+doc.font+';letter-spacing:.7px}.group-label{font:900 16px '+doc.font+';letter-spacing:1.8px}.group-sub-label{font:900 10px '+doc.font+';letter-spacing:1px}.tower-meta{font:650 10px '+doc.font+';letter-spacing:.3px}.floor-number{font:900 19px '+doc.font+'}.tower-banner-meta{font:900 15px '+doc.font+';letter-spacing:2px}.group-note-svg{font:600 11px '+doc.font+'}.art-note{font:700 14px '+doc.font+'}.stats-label{font:800 12px '+doc.font+';letter-spacing:2px}.stats-value{font:900 27px '+doc.font+'}.stats-side{font:700 15px '+doc.font+'}.stats-foot{font:600 10px '+doc.font+'}.brand-footer{font:900 18px '+doc.font+';letter-spacing:1px}.footer-sub{font:600 8px '+doc.font+';letter-spacing:1.1px}</style></svg>';
     return {markup,dim};
   }
   function renderArtboard() {
@@ -502,6 +508,14 @@
   function renderAll() {
     renderArtboard();
     renderThemeGrid();
+    const generatorAvailable=doc.template==="profile"||doc.template==="alliance";
+    $("generatorRailButton").hidden=!generatorAvailable;
+    $("generatorMobileButton").hidden=!generatorAvailable;
+    $("generatorMobileButton").parentElement.classList.toggle("has-generator",generatorAvailable);
+    $("chooseBackgroundImageButton").textContent=doc.backgroundImage?"Remplacer":"Importer";
+    $("chooseBannerImageButton").textContent=doc.bannerImage?"Remplacer":"Importer";
+    $("clearBackgroundImageButton").hidden=!doc.backgroundImage;
+    $("clearBannerImageButton").hidden=!doc.bannerImage;
     $("backgroundStyleSelect").value=doc.backgroundStyle||"cosmic";
     $("bannerStyleSelect").value=doc.bannerStyle||"hero";
     $("frameStyleSelect").value=doc.frameStyle||"neon";
@@ -541,13 +555,24 @@
   }
   function openPanel(name) {
     const valid=["design","data","projects"];
-    if(!valid.includes(name))return;
+    if(!valid.includes(name)||(name==="data"&&doc.template!=="profile"&&doc.template!=="alliance"))return;
     valid.forEach(key=>{const panel=$("panel-"+key);if(panel)panel.hidden=key!==name;});
     document.querySelectorAll("[data-panel]").forEach(button=>button.classList.toggle("active",button.getAttribute("data-panel")===name));
-    $("inspectorHeading").textContent=name==="design"?"Design de l’infographie":name==="data"?"Génération depuis les rosters":"Mes créations";
+    $("inspectorHeading").textContent=name==="design"?"Style de l’infographie":name==="data"?"Génération depuis les rosters":"Mes créations";
     $("inspector").classList.add("open");
     $("inspectorBackdrop").hidden=false;
     if(name==="projects")renderProjects();
+  }
+  function focusDesignTarget(section) {
+    const targets={style:"themeGrid",background:"backgroundStyleSelect",banner:"bannerStyleSelect",text:"titleInput",structure:doc.template==="tower"?"towerSettings":"groupEditor"};
+    const target=$(targets[section]||"themeGrid");
+    if(!target)return;
+    openPanel("design");
+    document.querySelectorAll("[data-design-focus]").forEach(button=>button.classList.toggle("active",button.getAttribute("data-design-focus")===section));
+    setTimeout(()=>{
+      const inspector=$("inspector"),rect=target.getBoundingClientRect(),panelRect=inspector.getBoundingClientRect();
+      inspector.scrollTo({top:inspector.scrollTop+rect.top-panelRect.top-70,behavior:"smooth"});
+    },240);
   }
   function openTemplateDialog() {
     renderTemplateGrid();
@@ -568,6 +593,7 @@
     undoStack.length=0;redoStack.length=0;
     $("templateDialog").close();
     renderAll();
+    openPanel("design");
     saveSoon();
     toast(templateById(id).name+" prêt à personnaliser");
   }
@@ -1063,6 +1089,9 @@
     result.title=text(raw.title,70);
     result.subtitle=text(raw.subtitle,100);
     result.note=text(raw.note,220);
+    const safeImage=value=>typeof value==="string"&&value.length<=1300000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)?value:"";
+    result.backgroundImage=safeImage(raw.backgroundImage);
+    result.bannerImage=safeImage(raw.bannerImage);
     result.theme=THEMES[raw.theme]?raw.theme:"night";
     result.backgroundStyle=["cosmic","energy","tactical","comic"].includes(raw.backgroundStyle)?raw.backgroundStyle:"cosmic";
     result.bannerStyle=["hero","comic","minimal"].includes(raw.bannerStyle)?raw.bannerStyle:"hero";
@@ -1262,9 +1291,117 @@
     node.addEventListener("blur",()=>{if(editingSnapshot) finishFieldEdit();});
   }
 
+  function slotTargetAt(x,y) {
+    const node=document.elementFromPoint(x,y);
+    return node&&node.closest?node.closest("#artboard [data-group][data-slot]"):null;
+  }
+  function clearSlotDragVisuals() {
+    document.querySelectorAll("#artboard .drag-source,#artboard .drag-target").forEach(node=>node.classList.remove("drag-source","drag-target"));
+    $("canvas-scroll").classList.remove("dragging-character");
+  }
+  function beginSlotPointer(event) {
+    if(event.button!==undefined&&event.button!==0)return;
+    const target=event.target.closest&&event.target.closest("[data-group][data-slot]");
+    if(!target)return;
+    const slot={groupId:target.getAttribute("data-group"),index:Number(target.getAttribute("data-slot")),track:target.getAttribute("data-track")==="alternate"?"alternate":"primary"};
+    const group=groupById(slot.groupId),slots=group?(slot.track==="alternate"?group.altSlots:group.slots):[];
+    if(!group||!Array.isArray(slots))return;
+    if(dragState&&event.pointerType==="touch"){cancelSlotPointer();return;}
+    dragState={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,slot:slot,occupied:!!slots[slot.index],active:false,cancelled:false,targetIndex:slot.index,targetElement:target};
+    clearTimeout(dragTimer);
+    dragTimer=setTimeout(()=>{
+      if(!dragState||dragState.pointerId!==event.pointerId||!dragState.occupied||dragState.cancelled)return;
+      dragState.active=true;
+      dragState.targetElement.classList.add("drag-source");
+      $("canvas-scroll").classList.add("dragging-character");
+      try{dragState.targetElement.setPointerCapture(event.pointerId);}catch(_){}
+    },280);
+  }
+  function moveSlotPointer(event) {
+    if(!dragState||dragState.pointerId!==event.pointerId)return;
+    const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
+    if(!dragState.active&&Math.hypot(dx,dy)>13){clearTimeout(dragTimer);dragState.cancelled=true;return;}
+    if(!dragState.active)return;
+    if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(dx)*1.25){cancelSlotPointer();return;}
+    event.preventDefault();
+    const target=slotTargetAt(event.clientX,event.clientY);
+    document.querySelectorAll("#artboard .drag-target").forEach(node=>node.classList.remove("drag-target"));
+    if(!target||target.getAttribute("data-group")!==dragState.slot.groupId||target.getAttribute("data-track")!==dragState.slot.track){dragState.targetIndex=null;return;}
+    dragState.targetIndex=Number(target.getAttribute("data-slot"));
+    dragState.targetElement=target;
+    if(dragState.targetIndex!==dragState.slot.index)target.classList.add("drag-target");
+  }
+  function endSlotPointer(event) {
+    if(!dragState||dragState.pointerId!==event.pointerId)return;
+    clearTimeout(dragTimer);
+    const state=dragState;
+    dragState=null;
+    lastPointerHandledAt=Date.now();
+    clearSlotDragVisuals();
+    if(state.cancelled)return;
+    if(state.active){
+      if(state.targetIndex===null||state.targetIndex===state.slot.index)return;
+      const group=groupById(state.slot.groupId),slots=group?(state.slot.track==="alternate"?group.altSlots:group.slots):null;
+      if(!Array.isArray(slots)||state.slot.index<0||state.slot.index>=slots.length)return;
+      const before=clone(doc),item=slots.splice(state.slot.index,1)[0];
+      slots.splice(Math.max(0,Math.min(slots.length,state.targetIndex)),0,item);
+      selectedSlot=null;closeInlinePicker();recordBefore(before);saveSoon();renderAll();toast("Ordre des personnages modifié · Annuler pour revenir");
+      return;
+    }
+    selectSlot(state.slot.groupId,state.slot.index,state.slot.track);
+  }
+  function cancelSlotPointer(event) {
+    if(event&&dragState&&dragState.pointerId!==event.pointerId)return;
+    clearTimeout(dragTimer);
+    dragState=null;
+    clearSlotDragVisuals();
+  }
+  async function compressLocalIllustration(file) {
+    if(!file||!/^image\/(?:png|jpeg|webp)$/i.test(file.type||""))throw new Error("Choisissez une image PNG, JPEG ou WebP.");
+    if(file.size>25000000)throw new Error("L’image dépasse 25 Mo.");
+    const source=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(new Error("Lecture de l’image impossible."));
+      reader.readAsDataURL(file);
+    });
+    const image=await new Promise((resolve,reject)=>{
+      const element=new Image();
+      element.onload=()=>resolve(element);
+      element.onerror=()=>reject(new Error("Format d’image non pris en charge."));
+      element.src=source;
+    });
+    let scale=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
+    for(let attempt=0;attempt<7;attempt++){
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      const context=canvas.getContext("2d");
+      if(!context)throw new Error("Compression d’image indisponible sur ce navigateur.");
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      const data=canvas.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/webp",Math.max(.5,.82-attempt*.05));
+      if(data.length<=1300000&&/^data:image\/(?:png|jpeg|webp);base64,/.test(data))return data;
+      scale*=.78;
+    }
+    throw new Error("Image trop volumineuse après compression. Essayez une illustration plus légère.");
+  }
+  async function importIllustration(field,file,input) {
+    if(!file)return;
+    const targetDocumentId=doc.id;
+    try{
+      const data=await compressLocalIllustration(file);
+      if(doc.id!==targetDocumentId){toast("Projet modifié avant la fin de l’import.");return;}
+      const before=clone(doc);
+      doc[field]=data;recordBefore(before);saveSoon();renderAll();
+      toast(field==="backgroundImage"?"Fond importé et enregistré localement.":"Bannière importée et enregistrée localement.");
+    }catch(error){toast(error&&error.message?error.message:"Import de l’illustration impossible.");}
+    finally{if(input)input.value="";}
+  }
   function bindEvents() {
     $("undoButton").addEventListener("click",undo);
     $("redoButton").addEventListener("click",redo);
+    $("backButton").addEventListener("click",()=>{if(window.history.length>1)window.history.back();else window.location.href="../home.html";});
+    document.querySelectorAll("[data-design-focus]").forEach(button=>button.addEventListener("click",()=>focusDesignTarget(button.getAttribute("data-design-focus"))));
     $("chooseTemplateButton").addEventListener("click",openTemplateDialog);
     $("newDocumentButton").addEventListener("click",openTemplateDialog);
     $("newFromProjectsButton").addEventListener("click",openTemplateDialog);
@@ -1292,6 +1429,12 @@
     $("backgroundStyleSelect").addEventListener("change",()=>mutate(current=>{current.backgroundStyle=$("backgroundStyleSelect").value;}));
     $("bannerStyleSelect").addEventListener("change",()=>mutate(current=>{current.bannerStyle=$("bannerStyleSelect").value;}));
     $("frameStyleSelect").addEventListener("change",()=>mutate(current=>{current.frameStyle=$("frameStyleSelect").value;}));
+    $("chooseBackgroundImageButton").addEventListener("click",()=>$("backgroundImageFile").click());
+    $("chooseBannerImageButton").addEventListener("click",()=>$("bannerImageFile").click());
+    $("clearBackgroundImageButton").addEventListener("click",()=>mutate(current=>{current.backgroundImage="";}));
+    $("clearBannerImageButton").addEventListener("click",()=>mutate(current=>{current.bannerImage="";}));
+    $("backgroundImageFile").addEventListener("change",event=>importIllustration("backgroundImage",event.target.files&&event.target.files[0],event.target));
+    $("bannerImageFile").addEventListener("change",event=>importIllustration("bannerImage",event.target.files&&event.target.files[0],event.target));
     $("showPowerInput").addEventListener("change",()=>mutate(current=>{current.showPower=$("showPowerInput").checked;}));
     $("showStarsInput").addEventListener("change",()=>mutate(current=>{current.showStars=$("showStarsInput").checked;}));
     $("showIsoInput").addEventListener("change",()=>mutate(current=>{current.showIso=$("showIsoInput").checked;}));
@@ -1348,13 +1491,19 @@
       if(character)assignCharacter(character.getAttribute("data-inline-character"));
       else if(team)assignTeam(team.getAttribute("data-inline-team"));
     });
+    $("artboard").addEventListener("pointerdown",beginSlotPointer);
+    document.addEventListener("pointermove",moveSlotPointer,{passive:false});
+    document.addEventListener("pointerup",endSlotPointer);
+    document.addEventListener("pointercancel",cancelSlotPointer);
     $("artboard").addEventListener("click",event=>{
+      if(event.detail!==0&&Date.now()-lastPointerHandledAt<700){event.preventDefault();return;}
       const team=event.target.closest("[data-team-picker]");
       if(team){openInlinePicker("team",{groupId:team.getAttribute("data-team-picker"),track:team.getAttribute("data-team-track")});return;}
       const target=event.target.closest("[data-group][data-slot]");
       if(target)selectSlot(target.getAttribute("data-group"),target.getAttribute("data-slot"),target.getAttribute("data-track"));
     });
     document.addEventListener("pointerdown",event=>{
+      if(dragState&&event.pointerId!==dragState.pointerId&&event.pointerType==="touch"){cancelSlotPointer();return;}
       if(!inlinePickerState)return;
       if(event.target.closest("#inlinePicker")||event.target.closest("[data-group][data-slot]")||event.target.closest("[data-team-picker]"))return;
       closeInlinePicker();selectedSlot=null;renderArtboard();
