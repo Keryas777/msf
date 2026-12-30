@@ -54,6 +54,7 @@ try{
   const owner=await createScenario({role:"admin"});
   const detail=owner.page.locator(".homeFreshnessDetail");
   assert.equal(await detail.count(),1,"authenticated administrator gets the detail control");
+  await owner.page.waitForFunction(()=>document.querySelector("#homeCollectionDetail")?.textContent.includes("1 en attente"));
   assert.match(await owner.page.locator("#homeCollectionDetail").innerText(),/1 en attente/);
   const summary=owner.page.locator(".homeFreshnessDetail summary");
   await summary.tap();
