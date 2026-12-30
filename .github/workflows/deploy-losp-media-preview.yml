@@ -1,0 +1,55 @@
+name: LoSP Media private preview version
+
+on:
+  push:
+    branches:
+      - work/losp-media-integration-20261230
+    paths:
+      - "docs/losp-media/**"
+      - "workers/losp-media/**"
+      - ".github/workflows/deploy-losp-media-preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: losp-media-preview-version
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run LoSP Media integration checks
+        run: node --test tests/losp-media-*.test.mjs
+      - name: Check Worker modules and shared pages
+        run: |
+          node --check workers/losp-media/access.js
+          node --check workers/losp-media/zip-index.js
+          node --check workers/losp-media/storage-manager.js
+          node --check workers/losp-media/worker.js
+          node --check docs/losp-media/home.js
+          node --check docs/losp-media/navigation.js
+
+  upload-preview-version:
+    needs: qualify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Upload a 0%-traffic Worker version
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/losp-media
+          wranglerVersion: "4.34.0"
+          command: versions upload

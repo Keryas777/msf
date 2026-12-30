@@ -4,7 +4,9 @@
   "compatibility_date": "2026-12-29",
   "workers_dev": true,
   "vars": {
-    "MEDIA_STORAGE_PROVIDERS": "[{\"id\":\"r2-eu\",\"name\":\"Cloudflare R2 · Europe\",\"driver\":\"r2\",\"binding\":\"MEDIA_BUCKET\",\"quotaBytes\":3900000000,\"maxFileBytes\":3900000000,\"freeOnly\":true,\"enabled\":true,\"priority\":100,\"quotaGroup\":\"cloudflare-r2-account\",\"quotaGroupBytes\":3900000000}]"
+    "MEDIA_STORAGE_PROVIDERS": "[{\"id\":\"r2-eu\",\"name\":\"Cloudflare R2 · Europe\",\"driver\":\"r2\",\"binding\":\"MEDIA_BUCKET\",\"quotaBytes\":3900000000,\"maxFileBytes\":3900000000,\"freeOnly\":true,\"enabled\":true,\"priority\":100,\"quotaGroup\":\"cloudflare-r2-account\",\"quotaGroupBytes\":3900000000}]",
+    "CF_ACCESS_AUD": "1fa10bfd233e1cd08daa19f88318904d40d55e90a7fe730b72c7df211515a92c",
+    "CF_ACCESS_TEAM_DOMAIN": "crimson-mountain-12e3.cloudflareaccess.com"
   },
   "assets": {
     "directory": "../../docs/losp-media",
