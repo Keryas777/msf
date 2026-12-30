@@ -7,3 +7,10 @@ LoSP Comics charge les bibliothèques ci-dessous à la demande depuis jsDelivr. 
 - **epub.js 0.3.93** — rendu EPUB paginé ou en défilement. Licence BSD-2-Clause. Dépôt : https://github.com/futurepress/epub.js
 
 Les versions sont épinglées dans reader.js et archive-worker.js. Le lecteur EPUB désactive le contenu scripté des publications.
+
+
+## Contenu de démonstration
+
+- **Pepper&Carrot, épisode 16, planche 1 (extrait français)** — art, scénario et univers Hereva : David Revoy ; traduction française : David Revoy ; corrections : Rémi Rampin. Licence **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Source et avis de licence : https://github.com/Deevad/peppercarrot_ep16_translation
+
+La prévisualisation privée conserve le dessin et le lettrage fournis. Le fichier est reconditionné en CBZ et l’image liée par la planche SVG est intégrée à celle-ci pour permettre une lecture distante autonome.
