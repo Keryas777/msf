@@ -69,10 +69,10 @@ function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'zip'];
   const videos = ['mp4', 'm4v', 'webm', 'm3u8', 'mpd'];
-  const audio = ['m4a', 'mp3', 'wav'];
+  const audio = ['m4a', 'mp3', 'wav', 'aac', 'ogg', 'opus'];
   const subtitles = ['vtt'];
   const thumbnails = ['jpg', 'jpeg', 'png', 'webp'];
-  const streamSegments = ['m4s', 'mp4', 'm4v', 'ts', 'aac', 'mp3', 'ac3', 'ec3', 'webm', 'vtt', 'ttml', 'xml', 'bin'];
+  const streamSegments = ['m3u8', 'mpd', 'm4s', 'mp4', 'm4v', 'm4a', 'ts', 'aac', 'mp3', 'ac3', 'ec3', 'ogg', 'webm', 'vtt', 'ttml', 'xml', 'bin', 'key', 'jpg', 'jpeg', 'png', 'webp'];
   return kind === 'comic' ? comics.includes(ext) :
     kind === 'video' ? videos.includes(ext) :
     kind === 'audio' ? audio.includes(ext) :
@@ -91,7 +91,7 @@ function contentType(filename, kind) {
     mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo',
     m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac',
     ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', wav: 'audio/wav',
-    m3u8: 'application/vnd.apple.mpegurl', mpd: 'application/dash+xml',
+    m3u8: 'application/vnd.apple.mpegurl', mpd: 'application/dash+xml', key: 'application/octet-stream',
     m4s: 'video/iso.segment', ts: 'video/mp2t', ac3: 'audio/ac3', ec3: 'audio/eac3',
     ttml: 'application/ttml+xml', xml: 'application/xml', bin: 'application/octet-stream',
     vtt: 'text/vtt; charset=utf-8',
@@ -463,6 +463,7 @@ function resolveManifestReference(record, reference) {
   const suffixAt = clean.search(/[?#]/);
   const pathname = suffixAt < 0 ? clean : clean.slice(0, suffixAt);
   const suffix = suffixAt < 0 ? '' : clean.slice(suffixAt);
+  const trailingSlash = pathname.endsWith('/');
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { decoded = pathname; }
   const base = String(record.streamPath || '').split('/').slice(0, -1);
@@ -479,7 +480,7 @@ function resolveManifestReference(record, reference) {
   const path = safeStreamPath(parts.join('/'));
   if (!path) return '';
   const encoded = path.split('/').map(part => encodeURIComponent(part).replace(/%24/gi, String.fromCharCode(36))).join('/');
-  return '/api/media/' + encodeURIComponent(record.id) + '/stream/' + encoded + suffix;
+  return '/api/media/' + encodeURIComponent(record.parentId || record.id) + '/stream/' + encoded + (trailingSlash ? '/' : '') + suffix;
 }
 
 async function adaptiveManifest(request, env, record) {
@@ -536,7 +537,7 @@ async function streamAsset(request, env, parent, encodedPath) {
 }
 
 async function mediaObject(request, env, record) {
-  if (record.kind === 'video' && record.streamPath) return adaptiveManifest(request, env, record);
+  if (record.streamPath && (record.kind === 'video' || (record.kind === 'stream-segment' && (record.contentType === 'application/vnd.apple.mpegurl' || record.contentType === 'application/dash+xml')))) return adaptiveManifest(request, env, record);
   const range = request.headers.has('If-Range') ? undefined : request.headers;
   let object;
   try { object = await env.MEDIA_BUCKET.get(record.key, range ? { range } : undefined); }
