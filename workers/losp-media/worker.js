@@ -354,7 +354,7 @@ async function completeUpload(request, env, id, email) {
   if (!session) return json({ error: 'upload-not-found-or-expired' }, 404);
   const provider = session.storageProvider ? storageProvider(env, session.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (!provider) return json({ error: 'media-storage-provider-unavailable' }, 503);
-  const targetBucket = provider.bucket;
+  const targetProvider = provider;
   const body = await readJson(request, 128 * 1024);
   if (!Array.isArray(body.parts) || body.parts.length < 1 || body.parts.length > MAX_PARTS) {
     return json({ error: 'invalid-parts' }, 400);
@@ -370,12 +370,12 @@ async function completeUpload(request, env, id, email) {
     parts.push({ partNumber, etag });
   }
   parts.sort((a, b) => a.partNumber - b.partNumber);
-  const upload = targetBucket.resumeMultipartUpload(session.key, session.uploadId);
+  const upload = targetProvider.resumeMultipartUpload(session.key, session.uploadId);
   let object;
   try { object = await upload.complete(parts); }
   catch { return json({ error: 'upload-completion-failed' }, 400); }
   if (object.size !== session.expectedSize) {
-    await targetBucket.delete(session.key);
+    await targetProvider.delete(session.key);
     await env.MEDIA_BUCKET.delete(uploadKey(id));
     return json({ error: 'uploaded-size-mismatch' }, 400);
   }
@@ -414,7 +414,7 @@ async function completeUpload(request, env, id, email) {
     }
     await env.MEDIA_BUCKET.delete(uploadKey(id));
   } catch {
-    await targetBucket.delete(session.key);
+    await targetProvider.delete(session.key);
     await env.MEDIA_BUCKET.delete(recordKey(session.record.id));
     await env.MEDIA_BUCKET.delete(uploadKey(id));
     return json({ error: 'catalog-write-failed' }, 503);
