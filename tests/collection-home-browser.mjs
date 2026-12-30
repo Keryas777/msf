@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import {chromium,webkit} from "playwright";
 
 const html=await readFile("docs/home.html","utf8");
-const script=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]
+const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map(m=>m[1]).find(s=>s.includes("async function refreshRosterDate"));
 assert.ok(script,"freshness script exists");
-assert.doesNotMatch(html,/<details\\b[^>]*class="homeFreshnessDetail"/,
+assert.doesNotMatch(html,/<details\b[^>]*class="homeFreshnessDetail"/,
   "admin detail panel is not shipped in the static page markup");
-assert.doesNotMatch(html,/<p\\b[^>]*id="homeCollectionDetail"/,
+assert.doesNotMatch(html,/<p\b[^>]*id="homeCollectionDetail"/,
   "admin detail content is not shipped in the static page markup");
 
 const browser=await ({chromium,webkit}[process.env.BROWSER||"chromium"]).launch(
@@ -80,7 +80,7 @@ try{
     const player=await createScenario(session);
     assert.equal(await player.page.locator(".homeFreshnessDetail").count(),0,
       "players and simulated roles never receive the admin detail panel");
-    assert.match(await player.page.locator("#homeRosterUpdatedAt").innerText(),/1\\/1/,
+    assert.match(await player.page.locator("#homeRosterUpdatedAt").innerText(),/1\/1/,
       "freshness indicators stay available");
     assert.deepEqual(player.errors,[]);
     await player.page.close();
