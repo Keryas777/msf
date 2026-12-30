@@ -282,4 +282,6 @@ loadCatalog('video').then(async rows=>{
  const options=new Map();rows.forEach(item=>{if(item.category)options.set('category:'+item.category,'Catégorie · '+item.category);if(item.collection)options.set('collection:'+item.collection,'Collection · '+item.collection)});
  filter.innerHTML='<option value="">Toutes les vidéos</option><option value="favorites">Favoris</option><option value="history">Historique</option><option value="shorts">Clips courts</option>'+[...options].sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([value,label])=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(label)+'</option>').join('');
  draw();setMessage(message,'');
+ const previewId=new URLSearchParams(location.search).get('preview'),preview=previewId&&rows.find(item=>item.id===previewId);
+ if(preview)play(preview);
 }).catch(error=>{items=[];draw();setMessage(message,error.message||'Vidéothèque indisponible.',true)});
