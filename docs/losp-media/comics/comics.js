@@ -6,6 +6,8 @@ const continueSection = document.querySelector('#continue-section');
 const continueGrid = document.querySelector('#continue-grid');
 const newSection = document.querySelector('#new-section');
 const newGrid = document.querySelector('#new-grid');
+const favoritesSection = document.querySelector('#favorites-section');
+const favoritesGrid = document.querySelector('#favorites-grid');
 const message = document.querySelector('#message');
 const search = document.querySelector('#search');
 const filter = document.querySelector('#filter');
@@ -13,6 +15,7 @@ const sort = document.querySelector('#sort');
 const grouping = document.querySelector('#grouping');
 const collectionFilter = document.querySelector('#collection-filter');
 const categoryFilter = document.querySelector('#category-filter');
+const universeFilter = document.querySelector('#universe-filter');
 const countLabel = document.querySelector('#library-count');
 const adminLink = document.querySelector('#admin-link');
 const nextIssueButton = document.querySelector('#next-issue');
@@ -200,8 +203,8 @@ function draw() {
   if (coverObserver) coverObserver.disconnect();
   coverObserver = null;
   const query = search.value.trim().toLocaleLowerCase('fr');
-  let visible = items.filter(item => {
-    if (item.visibility === 'admins') return false;
+  const publicItems = items.filter(item => item.visibility !== 'admins');
+  let visible = publicItems.filter(item => {
     if (query && !searchText(item).includes(query)) return false;
     const progress = hasProgress(item.id);
     if (filter.value === 'favorites' && !isFavorite(item.id)) return false;
@@ -209,22 +212,26 @@ function draw() {
     if (filter.value === 'unread' && isRead(item.id)) return false;
     if (filter.value === 'read' && !isRead(item.id)) return false;
     if (collectionFilter.value && item.collection !== collectionFilter.value) return false;
+    if (universeFilter.value && item.universe !== universeFilter.value) return false;
     if (categoryFilter.value && item.category !== categoryFilter.value) return false;
     return true;
   });
   visible = sortedRows(visible);
   countLabel.textContent = visible.length + (visible.length > 1 ? ' titres' : ' titre');
-  drawShelf(continueGrid, continueSection, sortedRows(items.filter(item => item.visibility !== 'admins' && hasProgress(item.id) && !isRead(item.id))).slice(0, 10));
-  drawShelf(newGrid, newSection, sortedRows(items.filter(item => item.visibility !== 'admins')).slice(0, 10));
+  drawShelf(continueGrid, continueSection, sortedRows(publicItems.filter(item => hasProgress(item.id) && !isRead(item.id))).slice(0, 10));
+  drawShelf(newGrid, newSection, sortedRows([...publicItems]).slice(0, 10));
+  drawShelf(favoritesGrid, favoritesSection, sortedRows(publicItems.filter(item => isFavorite(item.id))).slice(0, 10));
   if (!visible.length) {
     library.innerHTML = '<div class="empty-state"><strong>' + (items.length ? 'Aucun résultat dans cette sélection' : 'La collection attend son premier numéro') + '</strong>' +
       (items.length ? 'Modifiez la recherche ou les filtres.' : 'Les prochains comics publiés par LoSP apparaîtront ici.') + '</div>';
     return;
   }
-  if (grouping.value === 'series') {
+  if (grouping.value !== 'flat') {
+    const field = grouping.value;
+    const emptyLabel = field === 'series' ? 'Séries diverses' : field === 'collection' ? 'Sans collection' : 'Univers divers';
     const groups = new Map();
     visible.forEach(item => {
-      const name = item.series || item.collection || 'Autres comics';
+      const name = String(item[field] || '').trim() || emptyLabel;
       if (!groups.has(name)) groups.set(name, []);
       groups.get(name).push(item);
     });
@@ -248,6 +255,7 @@ function refreshFilters() {
   };
   fill(collectionFilter, items.map(item => item.collection), 'Toutes les collections');
   fill(categoryFilter, items.map(item => item.category), 'Toutes les catégories');
+  fill(universeFilter, items.map(item => item.universe), 'Tous les univers');
 }
 
 function syncReaderKeys(id) {
@@ -418,8 +426,8 @@ async function checkAdmin() {
 }
 
 function bindFilters() {
-  [search, filter, sort, grouping, collectionFilter, categoryFilter].forEach(element => element.addEventListener('input', draw));
-  [filter, sort, grouping, collectionFilter, categoryFilter].forEach(element => element.addEventListener('change', draw));
+  [search, filter, sort, grouping, collectionFilter, universeFilter, categoryFilter].forEach(element => element.addEventListener('input', draw));
+  [filter, sort, grouping, collectionFilter, universeFilter, categoryFilter].forEach(element => element.addEventListener('change', draw));
 }
 
 async function refresh() {
@@ -444,6 +452,12 @@ async function refresh() {
   }
   draw();
 }
+
+document.querySelector('#back-button')?.addEventListener('click', () => {
+  const referrer = document.referrer;
+  if (referrer && new URL(referrer, location.href).origin === location.origin) history.back();
+  else location.assign('../../home.html');
+});
 
 window.addEventListener('online', restoreStateSync);
 document.addEventListener('visibilitychange', () => {
