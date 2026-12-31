@@ -186,6 +186,7 @@ catalog_path, package_path = Path(sys.argv[1]), Path(sys.argv[2])
 video_id, run_id, source_key, source_filename = sys.argv[3:7]
 source_language, target_language, include_dub = sys.argv[7:10]
 record = json.loads(catalog_path.read_text(encoding="utf-8"))
+source_size = int(record.get("sourceSize") or record.get("size") or 0)
 hls = package_path / "hls"
 master = hls / "master.m3u8"
 now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -244,6 +245,7 @@ for language, code, label, file_name in (
 
 record["sourceKey"] = record.get("sourceKey") or source_key
 record["sourceFilename"] = record.get("sourceFilename") or source_filename
+record["sourceSize"] = source_size
 record["key"] = root_key
 record["contentType"] = "application/vnd.apple.mpegurl"
 record["streamPath"] = "master.m3u8"
@@ -262,7 +264,6 @@ root_file = package_path / "records" / "root.json"
 root_file.write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 upload_rows.append((root_key, str(master)))
 uploaded_keys.append(root_key)
-record["sourceSize"] = int(record.get("sourceSize") or record.get("size") or 0)
 payload = sum(Path(file_name).stat().st_size for _, file_name in upload_rows)
 (package_path / "upload.tsv").write_text("".join(f"{key}\t{file_name}\n" for key, file_name in upload_rows), encoding="utf-8")
 (package_path / "uploaded-keys.txt").write_text("".join(key + "\n" for key in uploaded_keys), encoding="utf-8")
