@@ -7,6 +7,32 @@ if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; 
   exit 2
 fi
 
+python3 - "$script_dir/transcode-hls.py" <<'PY'
+import importlib.util
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("transcode_hls", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+cases = {
+    360: [360],
+    480: [480],
+    720: [720, 480],
+    872: [872, 720, 480],
+    1080: [1080, 720, 480],
+    1440: [1440, 1080, 720, 480],
+    2160: [2160, 1440, 1080, 720, 480],
+    4320: [2160, 1440, 1080, 720, 480],
+}
+for source_height, expected in cases.items():
+    actual = module.available_heights(source_height)
+    if actual != expected:
+        raise SystemExit(f"Ladder {source_height}p incorrecte : {actual}, attendu {expected}")
+print("Échelle vérifiée pour les sources 360p à 4320p, sans qualité inventée.")
+PY
+
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 source="$work_dir/source-bilingual.mkv"
