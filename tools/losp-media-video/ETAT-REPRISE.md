@@ -4,9 +4,9 @@ Mise à jour : 31 décembre 2026
 
 ## PR et branches
 
-- PR Vidéo [#809](https://github.com/Keryas777/msf/pull/809) : ouverte en brouillon, branche `work/losp-video-v0.2-20261230-rebased`, tête vérifiée `acecc1109b85e02c3362f6941fd362677fe2a4ee`.
-- PR d’intégration Media [#810](https://github.com/Keryas777/msf/pull/810) : ouverte en brouillon, branche `work/losp-media-integration-20261230`, tête actuelle `0a2eee675e21d02982898464b89cad2e982f83d2`, base Comics `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`.
-- Le diff #810 compte 34 fichiers et ne modifie aucun fichier propre à Comics. Les acquis de #807 restent dans sa branche et dans la base de l’intégration.
+- PR Vidéo [#809](https://github.com/Keryas777/msf/pull/809) : ouverte en brouillon, branche `work/losp-video-v0.2-20261230-rebased`.
+- PR d’intégration Media [#810](https://github.com/Keryas777/msf/pull/810) : ouverte en brouillon. Tête de code observée avant cette mise à jour : `adfb46c10f87dc5448256aacfa3b510ee6463fb4`, branche `work/losp-media-integration-20261230`, basée sur la tête Comics `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`.
+- Le diff #810 compte 36 fichiers et ne modifie aucun fichier propre à Comics. Les acquis de #807 restent dans sa branche et dans la base de l’intégration.
 - Aucune de ces PR n’est fusionnée dans `main`.
 
 ## Fonctionnalités joueur présentes
@@ -22,40 +22,39 @@ Mise à jour : 31 décembre 2026
 
 - Administration protégée pour l’import distant, les affiches et leur aperçu, les métadonnées, les pistes audio, les sous-titres, les chapitres facultatifs et la publication.
 - Le Worker conserve les métadonnées HLS dans `stream-assets/`, hors des pages du catalogue joueur; il lit encore les anciennes fiches segment dans `catalog/` afin d’assurer la compatibilité.
-- Le workflow manuel `.github/workflows/process-private-video.yml` traite un brouillon administrateur depuis R2 sur un runner GitHub, avec Whisper.cpp, Argos, FFmpeg et Piper; Demucs est facultatif. Les sorties restent en brouillon privé et sans artefact média dans GitHub.
-- Le chemin générique est câblé et sa syntaxe est testée, mais aucun média source fourni par le propriétaire n’a encore été traité par ce workflow. Il accepte actuellement les sources privées hébergées dans le fournisseur R2 qualifié.
-- Le workflow de démonstration Sintel est désormais manuel afin que les commits intermédiaires ne relancent plus un transcodage complet.
-- Les vérifications R2 utilisent le paramètre documenté `per_page=1000`. La future publication Sintel place aussi les fiches de segments sous `stream-assets/`.
-- La limite applicative du bucket reste 3,9 Go. Cela protège le compte dans le stockage R2 gratuit actuel, mais ne couvre pas les quelque 65 Go estimés pour la vidéothèque réelle; la fédération multistockage relève du chantier LoSP Media.
+- Le workflow manuel `.github/workflows/process-private-video.yml` traite un brouillon administrateur depuis R2 sur un runner GitHub, avec Whisper.cpp, Argos, FFmpeg et Piper; Demucs est facultatif. Les sorties restent en brouillon privé et aucun média n’est archivé dans GitHub.
+- Le workflow générique est câblé et sa syntaxe est testée, mais aucun média source fourni par le propriétaire n’a encore été traité par ce workflow. Il accepte actuellement les sources privées hébergées dans le fournisseur R2 qualifié.
+- Un téléverseur R2 Python sans dépendance envoie les segments avec huit requêtes concurrentes, reprend les erreurs temporaires et publie le record vidéo en dernier. Les fiches de segments Sintel sont désormais préparées sous `stream-assets/`.
+- La limite applicative du bucket reste 3,9 Go. Cela protège le compte dans le stockage R2 gratuit actuel, mais ne couvre pas plusieurs dizaines de Go de la vidéothèque réelle; la fédération multistockage relève du chantier LoSP Media.
 
 ## CI observée
 
-Sur la tête #810 `0a2eee675e21d02982898464b89cad2e982f83d2` :
+Sur la tête de code #810 `adfb46c10f87dc5448256aacfa3b510ee6463fb4` :
 
-- LoSP Video tooling #52895849426 : succès.
-- LoSP Media checks #52895849421, guest access #52895849440 et publications #52895849505 : succès.
-- Validate unified season history PR #52895849431 : 76/80; quatre assertions échouent sur « Invalid or duplicate season rank » dans `tests/season-history.test.mjs`, fichier hors du diff Vidéo.
-- Le changement de workflow et l’exécution longue Sintel sont vérifiés séparément ci-dessous.
+- LoSP Video tooling #52898987679 : succès, avec les tests du téléverseur parallèle et le test réel compression/HLS.
+- LoSP Media checks #52898987691, guest access #52898987621 et publications #52898987713 : succès.
+- Validate unified season history PR #52898987797 : quatre assertions échouent sur « Invalid or duplicate season rank » dans `tests/season-history.test.mjs`, fichier hors du diff Vidéo.
 
 ## Prévisualisation privée
 
 - URL : https://losp-media-preview.deliriousfan7.workers.dev/
 - Worker version 31 `8751ff36-85ad-42f4-b3e8-2bbd968d948d`, active à 100 % via le déploiement `50991cfc-2f6a-4f3f-902c-f77fae76ca3a`.
-- Cloudflare Access OTP reste limité au propriétaire, sur le domaine exact, avec session de 4 h. Le bucket R2 reste privé.
-- Le vrai parcours authentifié n’a pas été exécuté sur appareil iPhone/iPad dans cette session. Ne pas annoncer une recette physique Safari comme réussie.
+- Cloudflare Access OTP reste limité au propriétaire sur le domaine exact, avec session de 4 h. Le bucket R2 reste privé.
+- Le vrai parcours authentifié sur Safari iPhone/iPad n’a pas été exécuté dans cette session. Ne pas annoncer une recette physique comme réussie.
 
-## Démonstration légale Sintel — traitement encore en cours
+## Démonstration légale Sintel — traitement actuel
 
-- Le film Blender Sintel est sous licence CC BY 3.0. Le script utilise sa vidéo et son affiche, extrait les sous-titres anglais/français, transcrit l’anglais avec Whisper, traduit avec Argos, génère une piste française Piper distincte sur l’accompagnement officiel musique/effets, et produit un HLS source-aware.
-- La source réelle fait 1920×818. Les variantes attendues sont 818p natif, 720p et 480p; aucun faux 1080p ni agrandissement n’est ajouté. Le paquet comprend deux pistes audio et les sous-titres EN/FR.
-- Le run #52893491654, démarré depuis le commit `7d663d4d676b2f59be753f3582c6f49af697f71f`, était encore en cours lors de la dernière vérification; aucun enregistrement Sintel n’était alors visible dans R2.
-- Le run #52894993742 a été mis en attente par l’ancien déclencheur push avant sa suppression. Il peut relancer une fois la même publication idempotente. Il faut vérifier les deux runs avant d’annoncer la démo, puis contrôler le catalogue, les pistes, les sous-titres, l’affiche et le volume R2.
-- Le run en cours utilise une version précédente du script, qui enregistre les fiches HLS dans `catalog/`. Si la publication aboutit, migrer seulement les fiches de segments Sintel vers `stream-assets/` après avoir vérifié que les nouvelles fiches sont lisibles; préserver le record vidéo, l’affiche et les sous-titres.
+- Le film Blender Sintel est sous licence CC BY 3.0. Le pipeline télécharge et vérifie la source officielle, extrait les sous-titres EN/FR, transcrit l’anglais avec Whisper, traduit avec Argos, génère une piste française Piper distincte sur l’accompagnement officiel musique/effets et produit HLS avec FFmpeg.
+- La source réelle fait 1920×818. Les variantes sont 818p natif, 720p et 480p; aucun faux 1080p ni agrandissement. La démonstration a deux pistes audio et les sous-titres EN/FR.
+- Les anciens runs #52893491654 et #52894993742 ont été annulés après avoir montré que l’envoi séquentiel des centaines d’objets R2 prenait trop longtemps. Ils ont laissé des objets partiels privés, sans record vidéo publié.
+- Dernier relevé R2 : 877 objets, 742 539 425 octets au total; 862 objets créés pendant les runs partiels, dont 120 anciennes fiches segment sous `catalog/`. Le record Sintel n’était pas publié. Ces fichiers restent sous le plafond applicatif de 3,9 Go.
+- Le run optimisé #52898982693 est en cours depuis le commit `adfb46c10f87dc5448256aacfa3b510ee6463fb4`. Il remplace les assets déterministes et enverra son record vidéo en dernier. Après succès, supprimer en lot uniquement les anciennes fiches segment `catalog/{id}.json` dont les copies `stream-assets/{id}.json` sont confirmées. Ne supprimer aucun média ni record source.
+- Le workflow de démonstration est limité aux changements ciblés et utilise `cancel-in-progress: true`; ne pas modifier ses scripts pendant ce traitement sans intention de le redémarrer.
 
 ## Prochaines actions
 
-1. Vérifier la fin des runs #52893491654 et #52894993742 ainsi que les objets R2; ne pas relancer manuellement le pipeline.
-2. Corriger la localisation des fiches segment Sintel si les runs ont utilisé l’ancien script, sans supprimer les objets audio/vidéo.
-3. Vérifier les tests CI du commit actuel et garder la défaillance historique des saisons distincte du diff Vidéo.
-4. Mettre à jour ce fichier et l’état de reprise de #809 avec le résultat réel, puis garder les deux PR en brouillon et séparées des fichiers Comics.
-5. Présenter le lien privé au propriétaire pour la recette authentifiée sur Safari iPhone/iPad; cette vérification reste manuelle.
+1. Vérifier la fin de #52898982693 et le record Sintel dans R2; ne pas relancer un second traitement.
+2. Contrôler le record privé, le poster, la durée, deux pistes audio, sous-titres EN/FR, trois variantes réellement disponibles, et le volume stocké.
+3. Vérifier les copies dans `stream-assets/`, puis supprimer en lot les anciennes fiches segment Sintel sous `catalog/`.
+4. Remettre le pipeline Sintel en déclenchement manuel une fois la publication vérifiée; garder le traitement générique manuel.
+5. Actualiser le présent état après la recette, puis présenter le lien privé au propriétaire pour vérification authentifiée sur Safari iPhone/iPad.
