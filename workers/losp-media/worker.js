@@ -162,7 +162,7 @@ function contentType(filename, kind) {
     m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac',
     ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', wav: 'audio/wav',
     m3u8: 'application/vnd.apple.mpegurl', mpd: 'application/dash+xml',
-    m4s: 'video/iso.segment', ts: 'video/mp2t', ac3: 'audio/ac3', ec3: 'audio/eac3',
+    m4s: 'video/iso.segment', ac3: 'audio/ac3', ec3: 'audio/eac3',
     ttml: 'application/ttml+xml', xml: 'application/xml', bin: 'application/octet-stream',
     key: 'application/octet-stream', vtt: 'text/vtt; charset=utf-8',
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'
