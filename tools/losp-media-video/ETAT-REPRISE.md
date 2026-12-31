@@ -37,7 +37,7 @@ Mise à jour : 31 décembre 2026
 ## Prévisualisation et recette
 
 - Prévisualisation privée : https://losp-media-preview.deliriousfan7.workers.dev/
-- Dernière version Cloudflare vérifiée : Worker 25, trafic à 100 %, Access OTP propriétaire conservé, bucket R2 privé.
+- Prévisualisation mise à jour le 31 décembre à 03:02 UTC : Worker version 28 `736ce2d1-4636-471f-a52c-1a30b047164a` déployé à 100 % via `7cc955ac-432e-4d8c-a6a5-a7e3dbedb7ac`. Access OTP reste limité à l’adresse propriétaire avec session de 4 h; bucket R2 privé.
 - Les tests actuels sont des tests automatisés de source et de Worker. La recette physique authentifiée sur Safari iPhone/iPad reste à réaliser; ne pas annoncer une validation sur appareil réel.
 
 ## Suite
