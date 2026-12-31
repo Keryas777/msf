@@ -72,7 +72,7 @@ Sur l’assemblage #810 `45663b79fe1b3ea427ecbdeb04fc319b6693c869` :
 
 ### Traitement Sintel sur runner hébergé
 - Outils ajoutés sur la branche d’intégration #810 : `.github/workflows/publish-sintel-demo.yml` et `tools/losp-media-video/publish-sintel-demo.sh`.
-- Le runner télécharge l’archive officielle Sintel, contrôle le MKV avec le MD5 Blender, extrait l’affiche et les sous-titres anglais/français du conteneur, génère un doublage français sur la piste officielle musique/effets, puis vérifie transcription Whisper, traduction Argos et HLS FFmpeg.
+- Le runner télécharge l’archive officielle Sintel, contrôle le MKV avec le MD5 Blender, télécharge l’affiche et extrait les sous-titres anglais/français du conteneur, génère un doublage français sur la piste officielle musique/effets, puis vérifie transcription Whisper, traduction Argos et HLS FFmpeg.
 - La première exécution a confirmé le téléchargement, le MD5, l’extraction et le doublage. La traduction a échoué avant tout envoi R2 à cause de PyTorch 2.6 et du modèle Argos historique; le runner est maintenant épinglé à PyTorch CPU 2.5.1.
 - Exécution courante au moment de cette sauvegarde : workflow GitHub Actions `52884432088`, commit `ccf51f236d5ee8b63c962d20db847562cfc52599`, en cours. Aucun envoi média R2 n’est confirmé à ce stade. Vérifier son résultat avant toute déclaration de démonstration publiée.
 - Le stockage R2 observé juste avant le traitement : 15 objets, 5 953 256 octets. Le pipeline impose une prévalidation globale sous le plafond applicatif LoSP Media de 3,9 Go et garde le média en visibilité administrateur.
