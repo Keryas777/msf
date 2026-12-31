@@ -91,6 +91,10 @@ export class ComicReader {
     this.pointers = new Map();
     this.pointerOrigin = null;
     this.pinchDistance = 0;
+    this.gestureTimer = 0;
+    this.tapTimer = 0;
+    this.lastTap = null;
+    this.controlsVisible = false;
     this.pinchZoom = 1;
     this.isWide = false;
     this.bind();
@@ -121,12 +125,15 @@ export class ComicReader {
     this.el.zoomOut.addEventListener('click', () => this.setZoom(this.zoom - 0.25));
     this.el.zoomReset.addEventListener('click', () => this.setZoom(1));
     this.el.orientation.addEventListener('click', () => this.toggleWide());
+    this.el.controlsToggle?.addEventListener('click', () => this.toggleControls());
+    this.el.surface.addEventListener('contextmenu', event => event.preventDefault());
     this.el.surface.addEventListener('pointerdown', event => this.pointerDown(event));
     this.el.surface.addEventListener('pointermove', event => this.pointerMove(event));
     this.el.surface.addEventListener('pointerup', event => this.pointerUp(event));
-    this.el.surface.addEventListener('pointercancel', event => this.pointerUp(event));
+    this.el.surface.addEventListener('pointercancel', event => this.pointerUp(event, true));
     window.addEventListener('keydown', event => {
       if (!this.el.dialog.open) return;
+      if (event.key.toLowerCase() === 'c') this.toggleControls();
       if (event.key === 'ArrowRight') this.move(this.direction === 'rtl' ? -1 : 1);
       if (event.key === 'ArrowLeft') this.move(this.direction === 'rtl' ? 1 : -1);
       if (event.key === '+' || event.key === '=') this.setZoom(this.zoom + 0.25);
@@ -141,10 +148,10 @@ export class ComicReader {
     this.el.status.hidden = !text;
   }
 
-  async open(item) {
+  async open(item, { startAtStart = false } = {}) {
     this.close();
     this.item = item;
-    this.pageIndex = savedValue(item.id).page;
+    this.pageIndex = startAtStart ? 0 : savedValue(item.id).page;
     this.el.title.textContent = item.title || 'Lecture';
     this.el.context.textContent = this.contextLine(item);
     this.el.credit.replaceChildren();
@@ -161,6 +168,7 @@ export class ComicReader {
       this.el.credit.hidden = true;
     }
     this.el.dialog.showModal();
+    this.setControlsVisible(false);
     this.setStatus('Ouverture du numéro…');
     try {
       const format = item.local ? item.format : String(item.filename || '').split('.').pop().toLowerCase();
@@ -630,11 +638,69 @@ export class ComicReader {
     });
   }
 
+  isCenterPoint(x, y) {
+    const rect = this.el.surface.getBoundingClientRect();
+    const localX = (x - rect.left) / Math.max(1, rect.width);
+    const localY = (y - rect.top) / Math.max(1, rect.height);
+    return localX >= 0.3 && localX <= 0.7 && localY >= 0.22 && localY <= 0.78;
+  }
+
+  clearGestureTimer() {
+    if (this.gestureTimer) clearTimeout(this.gestureTimer);
+    this.gestureTimer = 0;
+  }
+
+  toggleControls() {
+    this.setControlsVisible(!this.controlsVisible);
+  }
+
+  setControlsVisible(visible) {
+    this.controlsVisible = Boolean(visible);
+    this.el.shell.classList.toggle('is-immersive', !this.controlsVisible);
+    if (this.el.controlsToggle) {
+      this.el.controlsToggle.setAttribute('aria-pressed', String(this.controlsVisible));
+      this.el.controlsToggle.setAttribute('aria-label', this.controlsVisible ? 'Masquer les commandes' : 'Afficher les commandes');
+      this.el.controlsToggle.textContent = this.controlsVisible ? '×' : '☰';
+    }
+  }
+
+  handleTap(x, y) {
+    if (!this.isCenterPoint(x, y)) return;
+    const now = Date.now();
+    if (this.lastTap && now - this.lastTap.at < 340 && Math.hypot(x - this.lastTap.x, y - this.lastTap.y) < 44) {
+      if (this.tapTimer) clearTimeout(this.tapTimer);
+      this.tapTimer = 0;
+      this.lastTap = null;
+      this.setZoom(this.zoom > 1 ? 1 : 2.25);
+      return;
+    }
+    this.lastTap = { x, y, at: now };
+    this.tapTimer = setTimeout(() => {
+      this.tapTimer = 0;
+      this.lastTap = null;
+      this.toggleControls();
+    }, 350);
+  }
+
   pointerDown(event) {
-    if (event.target.closest('button,select,input')) return;
-    this.el.surface.setPointerCapture(event.pointerId);
+    if (event.target.closest('button,select,input,summary')) return;
+    try { this.el.surface.setPointerCapture(event.pointerId); } catch {}
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (this.pointers.size === 1) this.pointerOrigin = { x: event.clientX, y: event.clientY, at: Date.now() };
+    if (this.pointers.size === 1) {
+      this.pointerOrigin = { x: event.clientX, y: event.clientY, at: Date.now(), moved: false, pinched: false, longPressed: false };
+      if (event.pointerType === 'touch') {
+        this.gestureTimer = setTimeout(() => {
+          if (this.pointers.size === 1 && this.pointerOrigin && !this.pointerOrigin.moved && this.isCenterPoint(event.clientX, event.clientY)) {
+            this.pointerOrigin.longPressed = true;
+            this.toggleControls();
+          }
+          this.gestureTimer = 0;
+        }, 560);
+      }
+    } else if (this.pointers.size >= 2) {
+      this.clearGestureTimer();
+      if (this.pointerOrigin) this.pointerOrigin.pinched = true;
+    }
     if (this.pointers.size === 2) {
       const points = Array.from(this.pointers.values());
       this.pinchDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
@@ -646,33 +712,47 @@ export class ComicReader {
     if (!this.pointers.has(event.pointerId)) return;
     const previous = this.pointers.get(event.pointerId);
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (this.pointerOrigin && Math.hypot(event.clientX - this.pointerOrigin.x, event.clientY - this.pointerOrigin.y) > 9) {
+      this.pointerOrigin.moved = true;
+      this.clearGestureTimer();
+    }
     if (this.pointers.size >= 2) {
+      if (this.pointerOrigin) this.pointerOrigin.pinched = true;
       const points = Array.from(this.pointers.values());
       const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
       if (this.pinchDistance) this.setZoom(this.pinchZoom * distance / this.pinchDistance);
     } else if (this.zoom > 1) {
-      this.panX += event.clientX - previous.x;
-      this.panY += event.clientY - previous.y;
-      this.applyZoom();
+      const dx = event.clientX - previous.x;
+      const dy = event.clientY - previous.y;
+      if (Math.abs(dx) + Math.abs(dy) > 0) {
+        if (this.pointerOrigin) this.pointerOrigin.moved = true;
+        this.panX += dx;
+        this.panY += dy;
+        this.applyZoom();
+      }
     }
   }
 
-  pointerUp(event) {
+  pointerUp(event, cancelled = false) {
     if (!this.pointers.has(event.pointerId)) return;
     const origin = this.pointerOrigin;
     this.pointers.delete(event.pointerId);
     if (this.pointers.size < 2) this.pinchDistance = 0;
-    if (origin && this.zoom === 1 && !this.continuous && Date.now() - origin.at < 900) {
+    if (this.pointers.size) return;
+    this.clearGestureTimer();
+    if (origin && !cancelled && !origin.pinched && !origin.longPressed) {
       const dx = event.clientX - origin.x;
       const dy = event.clientY - origin.y;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (this.zoom === 1 && !this.continuous && Date.now() - origin.at < 900 &&
+          Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         const forward = this.direction === 'rtl' ? dx > 0 : dx < 0;
         this.move(forward ? 1 : -1);
+      } else if (!origin.moved && Date.now() - origin.at < 420) {
+        this.handleTap(event.clientX, event.clientY);
       }
     }
-    if (!this.pointers.size) this.pointerOrigin = null;
+    this.pointerOrigin = null;
   }
-
   toggleWide() {
     this.isWide = !this.isWide;
     this.el.shell.classList.toggle('is-wide', this.isWide);
@@ -685,6 +765,7 @@ export class ComicReader {
       if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
     }
     this.el.orientation.setAttribute('aria-pressed', String(this.isWide));
+    this.el.orientation.setAttribute('aria-label', this.isWide ? 'Quitter le plein écran' : 'Mode plein écran');
   }
 
   bookmarks() {
@@ -741,6 +822,11 @@ export class ComicReader {
     this.continuousActiveIndexes.clear();
     this.pointers.clear();
     this.pointerOrigin = null;
+    this.clearGestureTimer();
+    if (this.tapTimer) clearTimeout(this.tapTimer);
+    this.tapTimer = 0;
+    this.lastTap = null;
+    this.setControlsVisible(false);
     if (this.pdf) {
       try { this.pdf.destroy(); } catch {}
     }
@@ -758,6 +844,7 @@ export class ComicReader {
     this.panY = 0;
     this.isWide = false;
     this.el.shell.classList.remove('is-wide');
+    this.el.orientation.setAttribute('aria-pressed', 'false');
     this.el.surface.classList.remove('is-continuous');
     this.el.surface.replaceChildren();
     if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
