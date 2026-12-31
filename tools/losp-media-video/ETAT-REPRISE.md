@@ -6,37 +6,38 @@ Mise à jour : 31 décembre 2026
 
 - Dépôt : `Keryas777/msf`
 - PR vidéo : [#809](https://github.com/Keryas777/msf/pull/809), ouverte en brouillon sur `work/losp-video-v0.2-20261230-rebased`.
-- Tête vidéo vérifiée avant cette mise à jour : `a8b899391b534afbb06431ff4157f33dea9d1445`.
-- PR d’assemblage commune : [#810](https://github.com/Keryas777/msf/pull/810), branche `work/losp-media-integration-20261230`, toujours basée sur la PR Comics #807.
-- Les quatre fichiers intégrés à #810 concernent exclusivement le lecteur Vidéo, sa fiche et ses tests. Les fichiers propres aux Comics restent inchangés.
+- Tête applicative vérifiée : `46378ccc282be3420ba483e52b7ee3150fdc1c9f`. Le présent commit actualise seulement cet état de reprise.
+- PR d’assemblage commune : [#810](https://github.com/Keryas777/msf/pull/810), branche `work/losp-media-integration-20261230`, toujours basée sur la branche Comics #807.
+- Les changements Vidéo intégrés à #810 restent limités au lecteur, à sa fiche, aux styles communs nécessaires et aux tests. Aucun fichier propre à Comics n’a été modifié.
+- Les PR #809 et #810 restent ouvertes en brouillon. Aucune fusion n’a été faite.
 
 ## Réalisé sur la branche Vidéo
 
-- Fiche d’abord : affiche 2:3 personnalisée, titre, résumé, publication, durée, catégories, progression, favoris et chapitres uniquement s’ils existent.
-- Sélecteur audio et sélecteur de sous-titres dans la fiche. Le choix est transmis au lecteur, qui garde ses propres commandes et les applique aux pistes annoncées par HLS/DASH ou aux pistes distantes annexes.
-- Sélection de qualité fondée sur les variantes réellement découvertes dans le flux. Le mode automatique est proposé; aucune résolution n’est inventée. Le contrôle manuel reste masqué quand le navigateur ne fournit pas de variantes sélectionnables.
-- La fiche retire codec, format, résolution technique et nom de fichier de l’expérience joueur. Les métadonnées et les sources sont conservées pour l’administration et la diffusion.
-- Reprise mémorisée dans l’état joueur local et synchronisée par identité via le Worker. La fermeture de page déclenche une sauvegarde courte avec `keepalive`; la fiche affiche « Reprendre », la progression et « Recommencer » lorsque la vidéo n’est pas terminée.
-- Commandes lecteur reliées : audio, sous-titres, qualité adaptative, vitesse, navigation temporelle, plein écran et Picture-in-Picture.
-- La fiche mobile réduit légèrement l’affiche et présente les sélecteurs sur une colonne.
+- La fiche ouvre avant lecture et présente l’affiche personnalisée en 2:3, le titre, le résumé, la publication, la durée, la progression, les favoris et les chapitres seulement s’ils existent.
+- Un sélecteur audio et un sélecteur de sous-titres avec option « Désactivés » sont présents dans la fiche. Le choix est transmis au lecteur, où il reste modifiable.
+- Les qualités sont dérivées des variantes réellement exposées par HLS/DASH; le mode automatique est disponible. La sélection manuelle reste cachée lorsqu’aucun choix distinct n’est exposé. Aucune résolution n’est inventée et aucun plafond 480p n’est codé.
+- La fiche joueur masque codecs, format, résolution technique et noms de fichiers; les métadonnées d’administration restent disponibles.
+- La reprise est enregistrée localement et synchronisée par identité via le Worker. La fermeture de page déclenche une sauvegarde `keepalive`. La fiche propose « Reprendre », affiche la progression et propose « Recommencer ».
+- Les commandes de lecture, la navigation temporelle, la vitesse, le plein écran, Picture-in-Picture et l’apparence des sous-titres sont raccordés.
+- L’administration conserve les outils de compression, de transcodage HLS, de pistes audio, de sous-titres et d’affiches. Les lecteurs ne disposent d’aucun outil d’import ou de conversion.
 
 ## Contrôles de la PR #809
 
-Sur la tête `a8b899391b534afbb06431ff4157f33dea9d1445` :
+Sur la tête applicative `46378ccc282be3420ba483e52b7ee3150fdc1c9f`, les runs GitHub Actions #52868490624, #52868490627, #52868490660 et #52868490587 ont réussi :
 
-- LoSP Media checks #52866337054 : succès, 31 tests réussis, y compris la syntaxe de `videos.js`.
-- LoSP Video tooling #52866336833 : succès.
-- Guest LoSP access checks #52866336911 : succès.
-- Qualify data publications #52866336922 : succès.
-- Validate unified season history #52866336878 : échec sur quatre assertions d’historique / rang hors du diff Vidéo. Ces fichiers ne sont pas modifiés par #809.
+- LoSP Video tooling : succès.
+- Guest LoSP access checks : succès.
+- LoSP Media checks : succès.
+- Qualify data publications : succès.
+- Validate unified season history #52868490796 : échec sur quatre assertions d’historique / rang hors du diff Vidéo. Aucun fichier de ces données n’est modifié par #809.
 
 ## Assemblage et prévisualisation privée
 
-- #810 contient les sélecteurs audio/sous-titres de la fiche, le lecteur mis à jour, les tests de reprise et les styles mobiles, tout en conservant le lien d’accueil de l’assemblage et les styles communs de navigation.
-- Le dernier état Cloudflare lu avant la nouvelle version indique encore l’ancien Worker actif : version `aff0a743-275d-41e6-834b-0c2c758f8c7f`, déploiement `775d74db-c56a-44cb-ad05-ec01cf0019e0`.
-- Le workflow `LoSP Media private preview version` a été lancé pour la tête d’assemblage `ad0e7f5de210e53bf219d6c9e941dc7cbb423dc7`. Il doit uploader une version sans trafic; contrôler le résultat et l’activation avant d’annoncer la prévisualisation actualisée.
-- URL conservée : https://losp-media-preview.deliriousfan7.workers.dev/
-- Accès Cloudflare Access OTP, URL de versions désactivées, secret admin, valeurs Access et binding R2 Europe à préserver.
+- #810 intègre les changements Vidéo dans l’assemblage commun, sans écraser les fichiers propres à Comics.
+- Sur la tête #810 `ad0e7f5de210e53bf219d6c9e941dc7cbb423dc7`, les contrôles LoSP Media, accès invité, publication des données et LoSP Video ont réussi. La validation d’historique échoue sur des données / rangs hors périmètre.
+- Le Worker `losp-media-preview` a été relu dans Cloudflare le 31 décembre 2026 à 00:20 UTC : version `70170de2-4910-4089-b6ad-3d483447c16d` active à 100 %, déploiement `629fb2d1-959e-47ca-9287-90a1de41609d`. Il conserve les assets et le binding R2 `losp-media`.
+- URL : https://losp-media-preview.deliriousfan7.workers.dev/
+- Cloudflare Access OTP et la politique propriétaire seulement sont conservés selon les contrôles précédents; aucune URL alternative de version n’est activée.
 
 ## Limites restantes, sans promesse implicite
 
