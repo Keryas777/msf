@@ -306,7 +306,7 @@ total = sum(Path(file_name).stat().st_size for _, file_name in upload_rows if no
 (work / "package" / "uploaded-keys.txt").write_text(
     "".join(key + "\n" for key, _ in upload_rows), encoding="utf-8"
 )
-print(f"Prepared {len(stream_assets)} stream assets, two subtitle tracks and one 2:3 poster.")
+print(f"Prepared {len(stream_assets)} stream assets, two subtitle tracks and one official vertical poster with source proportions.")
 print(f"R2 media payload: {total / 1_000_000:.1f} MB; visibility: {visibility}.")
 PY
 
