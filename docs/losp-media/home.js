@@ -1,7 +1,11 @@
 import { loadCatalog, escapeHtml } from './shared.js';
+import { setupMediaNavigation, revealAdminLinks } from './navigation.js';
 
 const root = document.querySelector('#portal-tiles');
 const error = document.querySelector('#portal-error');
+
+setupMediaNavigation();
+revealAdminLinks('.portal-settings');
 
 function tileArt(tile) {
   const visual = document.createElement('div');

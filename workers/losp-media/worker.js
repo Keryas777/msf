@@ -92,12 +92,29 @@ function portalConfigForUser(config, isAdmin) {
   return { version: 1, tiles: config.tiles.filter(tile => tile.enabled && (tile.visibilityCondition !== 'admins' || isAdmin)) };
 }
 
+function safeStreamPath(value) {
+  if (typeof value !== 'string') return '';
+  let normalized = value.replaceAll(String.fromCharCode(92), '/');
+  while (normalized.startsWith('/')) normalized = normalized.slice(1);
+  const segments = normalized.split('/').filter(Boolean);
+  if (!segments.length || segments.length > 16 || segments.some(part =>
+    part === '.' || part === '..' || part.length > 120 ||
+    Array.from(part).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))) return '';
+  const result = segments.join('/');
+  return result.length <= 240 ? result : '';
+}
+
 function safeList(value, maxItems = 40) {
   const values = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [];
   return [...new Set(values.map(item => safeText(item, 100)).filter(Boolean))].slice(0, maxItems);
 }
 
 function safeDuration(value) { const duration = Number(value); return Number.isFinite(duration) && duration > 0 && duration <= 86400 ? Math.floor(duration) : 0; }
+
+function videoDeliveryReady(record) {
+  if (record?.streamPath) return ['application/vnd.apple.mpegurl', 'application/dash+xml'].includes(record.contentType);
+  return /\.(mp4|m4v)$/i.test(String(record?.filename || ''));
+}
 
 function safeChapters(value) {
   return (Array.isArray(value) ? value : []).slice(0, 60).map(chapter => {
@@ -117,17 +134,19 @@ function safeDate(value) {
 function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'zip', 'pdf', 'epub'];
-  const videos = ['mp4', 'm4v', 'webm'];
-  const audio = ['m4a', 'mp3', 'wav'];
+  const videos = ['mp4', 'm4v', 'webm', 'mov', 'mkv', 'avi', 'mpg', 'mpeg', 'mts', 'm2ts', 'ts', 'flv', 'wmv', '3gp', 'ogv', 'm3u8', 'mpd'];
+  const audio = ['m4a', 'mp3', 'wav', 'aac', 'ogg', 'opus'];
   const subtitles = ['vtt'];
   const thumbnails = ['jpg', 'jpeg', 'png', 'webp'];
   const infographics = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+  const streamSegments = ['m3u8', 'mpd', 'm4s', 'mp4', 'm4v', 'm4a', 'ts', 'aac', 'mp3', 'ac3', 'ec3', 'ogg', 'webm', 'vtt', 'ttml', 'xml', 'bin', 'key', 'jpg', 'jpeg', 'png', 'webp'];
   return kind === 'comic' ? comics.includes(ext) :
     kind === 'video' ? videos.includes(ext) :
     kind === 'audio' ? audio.includes(ext) :
     kind === 'subtitle' ? subtitles.includes(ext) :
     kind === 'thumbnail' ? thumbnails.includes(ext) :
-    kind === 'infographic' && infographics.includes(ext);
+    kind === 'infographic' ? infographics.includes(ext) :
+    kind === 'stream-segment' && streamSegments.includes(ext);
 }
 
 function contentType(filename, kind) {
@@ -138,9 +157,14 @@ function contentType(filename, kind) {
     pdf: 'application/pdf', epub: 'application/epub+zip',
     mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime',
     mkv: 'video/x-matroska', webm: 'video/webm', avi: 'video/x-msvideo',
+    mpg: 'video/mpeg', mpeg: 'video/mpeg', mts: 'video/mp2t', m2ts: 'video/mp2t', ts: 'video/mp2t',
+    flv: 'video/x-flv', wmv: 'video/x-ms-wmv', '3gp': 'video/3gpp', ogv: 'video/ogg',
     m4a: 'audio/mp4', mp3: 'audio/mpeg', aac: 'audio/aac',
     ogg: 'audio/ogg', opus: 'audio/ogg; codecs=opus', wav: 'audio/wav',
-    vtt: 'text/vtt; charset=utf-8',
+    m3u8: 'application/vnd.apple.mpegurl', mpd: 'application/dash+xml',
+    m4s: 'video/iso.segment', ac3: 'audio/ac3', ec3: 'audio/eac3',
+    ttml: 'application/ttml+xml', xml: 'application/xml', bin: 'application/octet-stream',
+    key: 'application/octet-stream', vtt: 'text/vtt; charset=utf-8',
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp'
   };
   return types[ext] || 'application/octet-stream';
@@ -161,15 +185,32 @@ function recordKey(id) {
   return 'catalog/' + id + '.json';
 }
 
+function streamAssetRecordKey(id) {
+  return 'stream-assets/' + id + '.json';
+}
+
+function recordStorageKey(record) {
+  return record?.__recordKey || (record?.kind === 'stream-segment'
+    ? streamAssetRecordKey(record.id)
+    : recordKey(record.id));
+}
+
 function uploadKey(id) {
   return 'uploads/' + id + '.json';
 }
 
 async function readRecord(bucket, id) {
-  const object = await bucket.get(recordKey(id));
-  if (!object) return null;
-  try { return await object.json(); }
-  catch { return null; }
+  for (const key of [recordKey(id), streamAssetRecordKey(id)]) {
+    const object = await bucket.get(key);
+    if (!object) continue;
+    try {
+      const record = await object.json();
+      if (!record || typeof record !== 'object') continue;
+      Object.defineProperty(record, '__recordKey', { value: key, configurable: true });
+      return record;
+    } catch {}
+  }
+  return null;
 }
 
 async function comicUserStateKey(email) {
@@ -257,18 +298,34 @@ async function storageUsage(env) {
     freeOnly: provider.freeOnly,
     enabled: provider.enabled,
     connected: provider.connected,
+    location: provider.location || '',
+    supportsRange: provider.supportsRange === true,
+    supportsResumableUpload: provider.supportsResumableUpload === true,
+    rangeTestStatus: provider.rangeTestStatus || 'not-tested',
+    videoQualityQualified: provider.videoQualityQualified === true,
+    eligibleKinds: provider.eligibleKinds || [],
+    deliveryPath: provider.deliveryPath || '',
+    directUrls: provider.directUrls === true,
+    probeStatus: provider.connected ? 'pending' : 'not-configured',
     usedBytes: 0,
     reservedBytes: 0
   }));
   for (const provider of configured) {
-    if (!provider.connected || !provider.enabled) continue;
+    if (!provider.connected) continue;
     let mediaCursor;
-    do {
-      const page = await provider.list({ prefix: 'media/', limit: 1000, cursor: mediaCursor });
+    try {
+      do {
+        const page = await provider.list({ prefix: 'media/', limit: 1000, cursor: mediaCursor });
+        const row = rows.find(item => item.id === provider.id);
+        if (row) row.usedBytes += page.objects.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
+        mediaCursor = page.truncated ? page.cursor : undefined;
+      } while (mediaCursor);
       const row = rows.find(item => item.id === provider.id);
-      if (row) row.usedBytes += page.objects.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
-      mediaCursor = page.truncated ? page.cursor : undefined;
-    } while (mediaCursor);
+      if (row) row.probeStatus = 'ok';
+    } catch {
+      const row = rows.find(item => item.id === provider.id);
+      if (row) { row.connected = false; row.probeStatus = 'failed'; row.usedBytes = 0; }
+    }
   }
   const fallbackId = rows.find(row => row.id === 'r2-eu')?.id || rows.find(row => row.connected && row.enabled)?.id;
   let uploadCursor;
@@ -298,7 +355,7 @@ async function storageUsage(env) {
       reservedBytes: 0,
       blocked: false
     };
-    if (!row.connected) group.blocked = true;
+    if (!row.connected || !row.enabled) group.blocked = true;
     quotaGroups.set(row.quotaGroup, group);
   }
   for (const row of accountedRows) {
@@ -330,16 +387,73 @@ async function storageUsage(env) {
     providers: rows.map(row => ({
       ...row,
       status: !row.enabled ? 'disabled' : row.connected ? 'connected' : 'disconnected',
-      supportsRange: row.driver === 'r2',
-      supportsResumableUpload: row.driver === 'r2'
+      supportsRange: row.supportsRange,
+      supportsResumableUpload: row.supportsResumableUpload
     }))
   };
 }
 
 async function writeRecord(bucket, record) {
-  await bucket.put(recordKey(record.id), JSON.stringify(record), {
+  await bucket.put(record.kind === 'stream-segment' ? streamAssetRecordKey(record.id) : recordKey(record.id), JSON.stringify(record), {
     httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
   });
+}
+
+async function profileVideoStateKey(email) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email).trim().toLowerCase()));
+  const hash = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
+  return 'profiles/' + hash + '/video-state.json';
+}
+
+function profileIds(value, limit) {
+  return [...new Set((Array.isArray(value) ? value : []).filter(validId))].slice(0, limit);
+}
+
+function profileProgress(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const rows = {};
+  for (const [id, entry] of Object.entries(value).slice(0, 200)) {
+    if (!validId(id)) continue;
+    const seconds = Number(entry && typeof entry === 'object' ? entry.seconds : entry);
+    const updatedAt = Number(entry && typeof entry === 'object' ? entry.updatedAt : 0);
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds > 86400) continue;
+    rows[id] = { seconds: Math.floor(seconds), updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.floor(updatedAt) : 0 };
+  }
+  return rows;
+}
+
+async function visibleVideoIds(bucket, ids, isAdmin) {
+  const checks = await Promise.all(ids.map(async id => {
+    const record = await readRecord(bucket, id);
+    return record?.kind === 'video' && canView(record, isAdmin) ? id : null;
+  }));
+  return checks.filter(Boolean);
+}
+
+async function normalizedProfileVideoState(bucket, value, isAdmin) {
+  const favorites = await visibleVideoIds(bucket, profileIds(value.favorites, 200), isAdmin);
+  const history = await visibleVideoIds(bucket, profileIds(value.history, 100), isAdmin);
+  const sourceProgress = profileProgress(value.progress);
+  const progressIds = await visibleVideoIds(bucket, Object.keys(sourceProgress), isAdmin);
+  const progress = Object.fromEntries(progressIds.map(id => [id, sourceProgress[id]]));
+  return { version: 1, favorites, history, progress, updatedAt: value.updatedAt || '' };
+}
+
+async function readProfileVideoState(env, email, isAdmin) {
+  const key = await profileVideoStateKey(email);
+  const object = await env.MEDIA_BUCKET.get(key);
+  if (!object) return { version: 1, favorites: [], history: [], progress: {}, updatedAt: '' };
+  try { return await normalizedProfileVideoState(env.MEDIA_BUCKET, await object.json(), isAdmin); }
+  catch { return { version: 1, favorites: [], history: [], progress: {}, updatedAt: '' }; }
+}
+
+async function writeProfileVideoState(env, email, isAdmin, value) {
+  const state = await normalizedProfileVideoState(env.MEDIA_BUCKET, value || {}, isAdmin);
+  state.updatedAt = new Date().toISOString();
+  await env.MEDIA_BUCKET.put(await profileVideoStateKey(email), JSON.stringify(state), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
+  });
+  return state;
 }
 
 function publicRecord(record) {
@@ -386,6 +500,12 @@ function publicRecord(record) {
     result.subtitles = Array.isArray(record.subtitles) ? record.subtitles.map(track => ({
       id: track.id, label: track.label, language: track.language, format: track.format
     })) : [];
+    result.streamingFormat = record.streamPath
+      ? (record.contentType === 'application/vnd.apple.mpegurl' ? 'hls' : 'dash')
+      : 'file';
+    result.streamAssets = Array.isArray(record.streamAssets) ? record.streamAssets.map(asset => ({
+      id: asset.id, path: asset.path
+    })) : [];
   }
   return result;
 }
@@ -415,24 +535,35 @@ async function listCatalog(bucket, url, isAdmin) {
 
 async function createUpload(request, env, email) {
   const body = await readJson(request);
-  const kind = ['comic', 'video', 'audio', 'subtitle', 'thumbnail', 'infographic'].includes(body.kind) ? body.kind : '';
+  const kind = ['comic', 'video', 'audio', 'subtitle', 'thumbnail', 'infographic', 'stream-segment'].includes(body.kind) ? body.kind : '';
   const filename = safeText(body.filename, 240);
   const title = safeText(body.title, 160);
   const size = Number(body.size);
-  const parentId = ['audio', 'subtitle', 'thumbnail'].includes(kind) ? safeText(body.parentId, 64) : '';
+  const parentId = ['audio', 'subtitle', 'thumbnail', 'stream-segment'].includes(kind) ? safeText(body.parentId, 64) : '';
   const parent = parentId && validId(parentId) ? await readRecord(env.MEDIA_BUCKET, parentId) : null;
   const validParent = kind === 'thumbnail'
     ? parent && ['comic', 'video', 'infographic'].includes(parent.kind)
-    : kind === 'audio' || kind === 'subtitle' ? parent && parent.kind === 'video' : true;
+    : ['audio', 'subtitle', 'stream-segment'].includes(kind) ? parent && parent.kind === 'video' : true;
   const relatedVideoId = kind === 'infographic' ? safeText(body.relatedVideoId, 64) : '';
   const relatedVideo = relatedVideoId && validId(relatedVideoId) ? await readRecord(env.MEDIA_BUCKET, relatedVideoId) : null;
+  const streamPath = kind === 'stream-segment'
+    ? safeStreamPath(body.streamPath || filename)
+    : kind === 'video' && ['m3u8', 'mpd'].includes(filename.toLowerCase().split('.').pop())
+      ? safeStreamPath(body.streamPath || filename) : '';
+  const visibility = parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group';
   if (!kind || !filename || !title || !fileKind(filename, kind) ||
+      (kind === 'stream-segment' && !streamPath) ||
+      (kind === 'video' && ['m3u8', 'mpd'].includes(filename.toLowerCase().split('.').pop()) && !streamPath) ||
       !Number.isSafeInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES ||
       !validParent || (relatedVideoId && (!relatedVideo || relatedVideo.kind !== 'video'))) {
     return json({ error: 'invalid-media-metadata' }, 400);
   }
+  if (kind === 'video' && visibility === 'group' &&
+      !videoDeliveryReady({ filename, streamPath, contentType: contentType(filename, kind) })) {
+    return json({ error: 'video-not-prepared-for-publication' }, 409);
+  }
   const usage = await storageUsage(env);
-  const providerConfig = chooseStorageProvider(usage.providers, size);
+  const providerConfig = chooseStorageProvider(usage.providers, size, kind);
   const remainingBytes = Math.max(0, usage.limitBytes - usage.usedBytes - usage.reservedBytes);
   if (!providerConfig) {
     return json({ error: 'media-storage-quota-exceeded', remainingBytes, limitBytes: usage.limitBytes }, 507);
@@ -472,7 +603,9 @@ async function createUpload(request, env, email) {
     relatedVideoId: relatedVideo ? relatedVideo.id : '',
     duration: kind === 'video' ? safeDuration(body.duration) : 0,
     chapters: kind === 'video' ? safeChapters(body.chapters) : [],
-    visibility: parent ? parent.visibility : body.visibility === 'admins' ? 'admins' : 'group',
+    streamPath,
+    streamAssets: kind === 'video' ? [] : undefined,
+    visibility,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
@@ -582,22 +715,37 @@ async function completeUpload(request, env, id, email) {
         }
       } else {
         if (parent.kind !== 'video') throw new Error('parent-video-missing');
-        const field = session.record.kind === 'audio' ? 'audioTracks' : 'subtitles';
-        const tracks = Array.isArray(parent[field]) ? parent[field] : [];
-        parent[field] = tracks.filter(track => track.id !== session.record.id).concat({
-          id: session.record.id,
-          label: session.record.title,
-          language: session.record.language,
-          format: session.record.kind === 'subtitle' ? 'vtt' : undefined
-        });
-        parent.updatedAt = new Date().toISOString();
-        await writeRecord(env.MEDIA_BUCKET, parent);
+        if (session.record.kind === 'stream-segment') {
+          const previous = (Array.isArray(parent.streamAssets) ? parent.streamAssets : [])
+            .find(asset => asset.path === session.record.streamPath && asset.id !== session.record.id);
+          parent.streamAssets = (Array.isArray(parent.streamAssets) ? parent.streamAssets : [])
+            .filter(asset => asset.path !== session.record.streamPath && asset.id !== session.record.id)
+            .concat({ id: session.record.id, path: session.record.streamPath });
+          parent.updatedAt = new Date().toISOString();
+          await writeRecord(env.MEDIA_BUCKET, parent);
+          if (previous) {
+            const oldAsset = await readRecord(env.MEDIA_BUCKET, previous.id);
+            if (oldAsset) await deleteMedia(env, oldAsset);
+          }
+        } else {
+          const field = session.record.kind === 'audio' ? 'audioTracks' : 'subtitles';
+          const tracks = Array.isArray(parent[field]) ? parent[field] : [];
+          parent[field] = tracks.filter(track => track.id !== session.record.id).concat({
+            id: session.record.id,
+            label: session.record.title,
+            language: session.record.language,
+            format: session.record.kind === 'subtitle' ? 'vtt' : undefined
+          });
+          parent.updatedAt = new Date().toISOString();
+          await writeRecord(env.MEDIA_BUCKET, parent);
+        }
       }
     }
     await env.MEDIA_BUCKET.delete(uploadKey(id));
   } catch {
     await targetProvider.delete(session.key);
-    await env.MEDIA_BUCKET.delete(recordKey(session.record.id));
+    await env.MEDIA_BUCKET.delete(recordStorageKey(session.record));
+    if (session.record.kind === 'stream-segment') await env.MEDIA_BUCKET.delete(recordKey(session.record.id));
     await env.MEDIA_BUCKET.delete(uploadKey(id));
     return json({ error: 'catalog-write-failed' }, 503);
   }
@@ -647,15 +795,99 @@ async function comicIndex(env, record) {
   }
 }
 
+function resolveManifestReference(record, reference) {
+  const clean = String(reference || '').trim();
+  if (!clean || /^[a-z][a-z0-9+.-]*:/i.test(clean) || clean.startsWith('//') || clean.startsWith('#')) return '';
+  const suffixAt = clean.search(/[?#]/);
+  const pathname = suffixAt < 0 ? clean : clean.slice(0, suffixAt);
+  const suffix = suffixAt < 0 ? '' : clean.slice(suffixAt);
+  const trailingSlash = pathname.endsWith('/');
+  let decoded;
+  try { decoded = decodeURIComponent(pathname); } catch { decoded = pathname; }
+  const base = String(record.streamPath || '').split('/').slice(0, -1);
+  const parts = decoded.startsWith('/') ? [] : base;
+  for (const segment of decoded.split('/')) {
+    if (!segment || segment === '.') continue;
+    if (segment === '..') {
+      if (!parts.length) return '';
+      parts.pop();
+    } else parts.push(segment);
+  }
+  const path = safeStreamPath(parts.join('/'));
+  if (!path) return '';
+  const encoded = path.split('/').map(part => encodeURIComponent(part).replace(/%24/gi, String.fromCharCode(36))).join('/');
+  return '/api/media/' + encodeURIComponent(record.parentId || record.id) + '/stream/' + encoded + (trailingSlash ? '/' : '') + suffix;
+}
+
+async function adaptiveManifest(request, env, record) {
+  const provider = record.storageProvider ? storageProvider(env, record.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
+  if (!provider) return new Response('Media storage unavailable', { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
+  const object = await provider.get(record.key);
+  if (!object) return new Response('Not found', { status: 404 });
+  let body;
+  try { body = await object.text(); } catch { return new Response('Manifest unavailable', { status: 422 }); }
+  if (record.contentType === 'application/vnd.apple.mpegurl') {
+    body = body.split(/\r?\n/).map(line => {
+      if (!line.trim()) return line;
+      if (line.trim().startsWith('#')) {
+        return line.replace(/URI=(["'])(.*?)\1/g, (all, quote, uri) => {
+          const routed = resolveManifestReference(record, uri);
+          return routed ? 'URI=' + quote + routed + quote : all;
+        });
+      }
+      const routed = resolveManifestReference(record, line.trim());
+      return routed ? line.replace(line.trim(), routed) : line;
+    }).join('\n');
+  } else {
+    body = body.replace(/((?:media|initialization|sourceURL)\s*=\s*)(["'])(.*?)\2/gi,
+      (all, prefix, quote, uri) => {
+        const routed = resolveManifestReference(record, uri);
+        return routed ? prefix + quote + routed + quote : all;
+      }).replace(/(<BaseURL\b[^>]*>)([^<]+)(<\/BaseURL>)/gi,
+      (all, open, uri, close) => {
+        const routed = resolveManifestReference(record, uri);
+        return routed ? open + routed + close : all;
+      });
+  }
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('Content-Type', record.contentType);
+  headers.set('Content-Disposition', 'inline');
+  headers.set('Cache-Control', 'private, no-store');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Accept-Ranges', 'none');
+  if (request.method === 'HEAD') return new Response(null, { headers });
+  return new Response(body, { headers });
+}
+
+async function streamAsset(request, env, parent, encodedPath) {
+  let path;
+  try { path = encodedPath.split('/').map(decodeURIComponent).join('/'); } catch { return new Response('Not found', { status: 404 }); }
+  path = safeStreamPath(path);
+  if (!path) return new Response('Not found', { status: 404 });
+  const entry = (Array.isArray(parent.streamAssets) ? parent.streamAssets : []).find(asset => asset.path === path);
+  if (!entry || !validId(entry.id)) return new Response('Not found', { status: 404 });
+  const record = await readRecord(env.MEDIA_BUCKET, entry.id);
+  if (!record || record.kind !== 'stream-segment' || record.parentId !== parent.id) {
+    return new Response('Not found', { status: 404 });
+  }
+  return mediaObject(request, env, record);
+}
+
 async function mediaObject(request, env, record) {
+  if (record.streamPath && (record.kind === 'video' || (record.kind === 'stream-segment' && (record.contentType === 'application/vnd.apple.mpegurl' || record.contentType === 'application/dash+xml')))) return adaptiveManifest(request, env, record);
   const range = request.headers.has('If-Range') ? undefined : request.headers;
   const provider = record.storageProvider ? storageProvider(env, record.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (!provider) return new Response('Media storage unavailable', { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
   let object;
-  try { object = await provider.get(record.key, range ? { range } : undefined); }
+  try {
+    object = request.method === 'HEAD'
+      ? await provider.head(record.key)
+      : await provider.get(record.key, range ? { range } : undefined);
+  }
   catch (error) {
     if (error instanceof Error && error.message.endsWith('(10039)')) {
-      const head = await env.MEDIA_BUCKET.head(record.key);
+      const head = await provider.head(record.key);
       if (!head) return new Response('Not found', { status: 404 });
       return new Response('Range not satisfiable', {
         status: 416,
@@ -694,13 +926,16 @@ async function canViewMedia(bucket, record, isAdmin) {
 }
 
 async function syncAssetVisibility(bucket, record) {
-  const tracks = [...(record.audioTracks || []), ...(record.subtitles || []), ...(record.thumbnailId ? [{ id: record.thumbnailId }] : [])];
+  const tracks = [...(record.audioTracks || []), ...(record.subtitles || []), ...(record.streamAssets || []), ...(record.thumbnailId ? [{ id: record.thumbnailId }] : [])];
   for (const track of tracks) {
     const asset = await readRecord(bucket, track.id);
     if (!asset) continue;
     asset.visibility = record.visibility;
     asset.updatedAt = new Date().toISOString();
     await writeRecord(bucket, asset);
+    if (asset.kind === 'stream-segment' && asset.__recordKey === recordKey(asset.id)) {
+      await bucket.delete(recordKey(asset.id));
+    }
   }
 }
 
@@ -710,7 +945,7 @@ async function deleteMedia(env, record) {
     ? storageProvider(env, item.storageProvider)
     : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (record.kind === 'video' || record.kind === 'comic' || record.kind === 'infographic') {
-    const childIds = record.kind === 'video' ? [...(record.audioTracks || []), ...(record.subtitles || [])].map(track => track.id) : [];
+    const childIds = record.kind === 'video' ? [...(record.audioTracks || []), ...(record.subtitles || []), ...(record.streamAssets || [])].map(track => track.id) : [];
     if (record.thumbnailId) childIds.push(record.thumbnailId);
     for (const childId of childIds) {
       const asset = await readRecord(catalogBucket, childId);
@@ -719,7 +954,8 @@ async function deleteMedia(env, record) {
         if (!childProvider) throw new Error('media-storage-provider-unavailable');
         await childProvider.delete(asset.key);
       }
-      await catalogBucket.delete(recordKey(childId));
+      await catalogBucket.delete(recordStorageKey(asset || { id: childId, kind: 'stream-segment' }));
+      if (asset?.kind === 'stream-segment') await catalogBucket.delete(recordKey(childId));
     }
   }
   if (record.parentId) {
@@ -727,6 +963,7 @@ async function deleteMedia(env, record) {
     if (parent) {
       parent.audioTracks = (parent.audioTracks || []).filter(track => track.id !== record.id);
       parent.subtitles = (parent.subtitles || []).filter(track => track.id !== record.id);
+      parent.streamAssets = (parent.streamAssets || []).filter(asset => asset.id !== record.id);
       if (parent.thumbnailId === record.id) parent.thumbnailId = '';
       parent.updatedAt = new Date().toISOString();
       await writeRecord(catalogBucket, parent);
@@ -735,7 +972,9 @@ async function deleteMedia(env, record) {
   const provider = providerFor(record);
   if (!provider) throw new Error('media-storage-provider-unavailable');
   await provider.delete(record.key);
-  await catalogBucket.delete(recordKey(record.id));
+  if (record.sourceKey && record.sourceKey !== record.key) await provider.delete(record.sourceKey);
+  await catalogBucket.delete(recordStorageKey(record));
+  if (record.kind === 'stream-segment') await catalogBucket.delete(recordKey(record.id));
 }
 
 export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = {}) {
@@ -765,6 +1004,13 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
       }
       if (request.method === 'GET' && url.pathname === '/api/catalog') {
         return listCatalog(env.MEDIA_BUCKET, url, isAdmin);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/user/video-state') {
+        return json(await readProfileVideoState(env, email, isAdmin));
+      }
+      if (request.method === 'PUT' && url.pathname === '/api/user/video-state') {
+        const body = await readJson(request, 65536);
+        return json(await writeProfileVideoState(env, email, isAdmin, body));
       }
       if (request.method === 'GET' && url.pathname === '/api/admin/portal/config') {
         if (!isAdmin) return json({ error: 'admin-required' }, 403);
@@ -838,6 +1084,21 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (!canView(record, isAdmin)) return json({ error: 'media-not-found' }, 404);
         return comicIndex(env, record);
       }
+      const streamPrefix = '/api/media/';
+      const streamMarker = '/stream/';
+      const streamIndex = url.pathname.indexOf(streamMarker, streamPrefix.length);
+      if (url.pathname.startsWith(streamPrefix) && streamIndex > streamPrefix.length &&
+          (request.method === 'GET' || request.method === 'HEAD')) {
+        const parentId = url.pathname.slice(streamPrefix.length, streamIndex);
+        const streamPath = url.pathname.slice(streamIndex + streamMarker.length);
+        if (validId(parentId) && streamPath) {
+          const parent = await readRecord(env.MEDIA_BUCKET, parentId);
+          if (!await canViewMedia(env.MEDIA_BUCKET, parent, isAdmin) || parent.kind !== 'video') {
+            return json({ error: 'media-not-found' }, 404);
+          }
+          return streamAsset(request, env, parent, streamPath);
+        }
+      }
       const mediaMatch = url.pathname.match(/^\/api\/media\/([a-f0-9-]{36})$/i);
       if (mediaMatch && (request.method === 'GET' || request.method === 'HEAD')) {
         const record = await readRecord(env.MEDIA_BUCKET, mediaMatch[1]);
@@ -901,7 +1162,14 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         }
         if (body.duration !== undefined && record.kind === 'video') record.duration = safeDuration(body.duration);
         if (body.chapters !== undefined && record.kind === 'video') record.chapters = safeChapters(body.chapters);
-        if (body.visibility !== undefined) record.visibility = body.visibility === 'admins' ? 'admins' : 'group';
+        if (body.visibility !== undefined) {
+          const nextVisibility = body.visibility === 'admins' ? 'admins' : 'group';
+          if (record.kind === 'video' && nextVisibility === 'group' &&
+              record.visibility !== 'group' && !videoDeliveryReady(record)) {
+            return json({ error: 'video-not-prepared-for-publication' }, 409);
+          }
+          record.visibility = nextVisibility;
+        }
         if (!record.title) return json({ error: 'title-required' }, 400);
         record.updatedAt = new Date().toISOString();
         await writeRecord(env.MEDIA_BUCKET, record);

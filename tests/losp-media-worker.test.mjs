@@ -193,6 +193,44 @@ test('viewers can read the group catalog but cannot create uploads', async () =>
   assert.equal(upload.status, 403);
 });
 
+test('video viewing state is isolated by Access identity and filters private media', async () => {
+  const bucket = new FakeBucket();
+  const env = { MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner };
+  const publicId = '12345678-1234-1234-1234-123456789abc';
+  const privateId = '22345678-1234-1234-1234-123456789abc';
+  await bucket.put('catalog/' + publicId + '.json', JSON.stringify({
+    id: publicId, kind: 'video', title: 'Published', visibility: 'group'
+  }));
+  await bucket.put('catalog/' + privateId + '.json', JSON.stringify({
+    id: privateId, kind: 'video', title: 'Draft', visibility: 'admins'
+  }));
+  const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
+  const viewerCall = (path, init = {}) => viewerWorker.fetch(new Request('https://media.example' + path, init), env);
+  const saved = await viewerCall('/api/user/video-state', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      favorites: [publicId, privateId],
+      history: [privateId, publicId],
+      progress: { [publicId]: { seconds: 42, updatedAt: 100 }, [privateId]: { seconds: 18, updatedAt: 100 } }
+    })
+  });
+  assert.equal(saved.status, 200);
+  const state = await saved.json();
+  assert.deepEqual(state.favorites, [publicId]);
+  assert.deepEqual(state.history, [publicId]);
+  assert.deepEqual(Object.keys(state.progress), [publicId]);
+  const viewerRead = await (await viewerCall('/api/user/video-state')).json();
+  assert.deepEqual(viewerRead.favorites, [publicId]);
+
+  const ownerWorker = createMediaWorker({ verifyIdentity: async () => owner });
+  const ownerCall = (path, init = {}) => ownerWorker.fetch(new Request('https://media.example' + path, init), env);
+  const ownerState = await (await ownerCall('/api/user/video-state')).json();
+  assert.deepEqual(ownerState.favorites, []);
+  assert.deepEqual(ownerState.history, []);
+  assert.deepEqual(ownerState.progress, {});
+});
+
 test('owner can complete a multipart upload and video supports byte-range playback', async () => {
   const { call } = harness();
   const created = await call('/api/admin/uploads', {
@@ -415,13 +453,24 @@ test('fails closed when a provider in a shared free quota group is disconnected'
   assert.equal(denied.status, 507);
 });
 
+test('accepts administrator video sources for preprocessing', async () => {
+  const { call } = harness();
+  for (const filename of ['guide.mp4', 'guide.mov', 'guide.mkv', 'guide.avi', 'guide.mts', 'guide.webm']) {
+    const response = await call('/api/admin/uploads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'video', filename, title: 'Source test', size: 12, visibility: 'admins' })
+    });
+    assert.equal(response.status, 201, filename);
+  }
+});
+
 test('rejects formats not accepted by the remote upload API', async () => {
   const { call } = harness();
   for (const [kind, filename] of [
     ['comic', 'issue.cbr'],
-    ['video', 'guide.mkv'],
-    ['video', 'guide.mov'],
-    ['audio', 'guide.aac']
+    ['video', 'guide.m4a'],
+    ['audio', 'guide.flac']
   ]) {
     const response = await call('/api/admin/uploads', {
       method: 'POST',
@@ -468,13 +517,57 @@ test('invalid range requests return 416 with the full object size', async () => 
   assert.equal(response.headers.get('Content-Range'), 'bytes */3');
 });
 
+test('requires prepared video delivery before group publication', async () => {
+  const { bucket, call } = harness();
+  const rawSource = await call('/api/admin/uploads', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'video', filename: 'source.mkv', title: 'Source', size: 12, visibility: 'group' })
+  });
+  assert.equal(rawSource.status, 409);
+  assert.equal((await rawSource.json()).error, 'video-not-prepared-for-publication');
+  const id = '12345678-1234-1234-1234-123456789abc';
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'video', filename: 'source.mkv',
+    title: 'Source', visibility: 'admins', contentType: 'video/x-matroska'
+  }));
+  const blocked = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'group' })
+  });
+  assert.equal(blocked.status, 409);
+  assert.equal((await blocked.json()).error, 'video-not-prepared-for-publication');
+
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/manifest', kind: 'video', filename: 'master.m3u8',
+    title: 'Prepared', visibility: 'admins', contentType: 'application/vnd.apple.mpegurl',
+    streamPath: 'master.m3u8', streamAssets: []
+  }));
+  const published = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'group' })
+  });
+  assert.equal(published.status, 200);
+
+  await bucket.put('catalog/' + id + '.json', JSON.stringify({
+    id, key: 'media/' + id + '/original', kind: 'video', filename: 'optimized.mp4',
+    title: 'Prepared MP4', visibility: 'admins', contentType: 'video/mp4'
+  }));
+  const publishedMp4 = await call('/api/admin/media/' + id, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visibility: 'group' })
+  });
+  assert.equal(publishedMp4.status, 200);
+});
+
 test('video audio and subtitle assets follow the parent visibility', async () => {
   const { bucket, call } = harness();
   const id = '12345678-1234-1234-1234-123456789abc';
   await bucket.put('media/' + id + '/original', 'video-bytes');
+  await bucket.put('media/' + id + '/source-original', 'source-video-bytes');
   await bucket.put('catalog/' + id + '.json', JSON.stringify({
-    id, key: 'media/' + id + '/original', kind: 'video', filename: 'guide.mp4',
-    title: 'Guide', visibility: 'group', size: 11, audioTracks: [], subtitles: []
+    id, key: 'media/' + id + '/original', sourceKey: 'media/' + id + '/source-original',
+    kind: 'video', filename: 'guide.mp4', title: 'Guide',
+    visibility: 'group', size: 11, audioTracks: [], subtitles: []
   }));
   async function attach(kind, filename, title, language, bytes) {
     const created = await call('/api/admin/uploads', {
@@ -500,6 +593,7 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   const frenchSubtitleId = await attach('subtitle', 'guide-fr.vtt', 'Français', 'fr', 'WEBVTT');
   const englishSubtitleId = await attach('subtitle', 'guide-en.vtt', 'English', 'en', 'WEBVTT');
   const thumbnailId = await attach('thumbnail', 'guide-cover.webp', 'Cover', 'und', 'image');
+  const streamAssetId = await attach('stream-segment', 'hls/seg000.ts', 'hls/seg000.ts', 'und', 'ts-segment');
   const parent = await (await bucket.get('catalog/' + id + '.json')).json();
   assert.deepEqual(parent.audioTracks.map(track => track.language), ['fr', 'en']);
   assert.deepEqual(parent.subtitles.map(track => track.language), ['fr', 'en']);
@@ -508,6 +602,9 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal(parent.subtitles[0].id, frenchSubtitleId);
   assert.equal(parent.subtitles[1].id, englishSubtitleId);
   assert.equal(parent.thumbnailId, thumbnailId);
+  assert.deepEqual(parent.streamAssets, [{ id: streamAssetId, path: 'hls/seg000.ts' }]);
+  assert.equal(await bucket.get('catalog/' + streamAssetId + '.json'), null);
+  assert.ok(await bucket.get('stream-assets/' + streamAssetId + '.json'));
   const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
   const viewerCall = path => viewerWorker.fetch(new Request('https://media.example' + path), {
     MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
@@ -519,6 +616,10 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal(englishAudio.status, 200);
   assert.equal(englishAudio.headers.get('Content-Type'), 'audio/wav');
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 200);
+  const streamSegment = await viewerCall('/api/media/' + id + '/stream/hls/seg000.ts');
+  assert.equal(streamSegment.status, 200);
+  assert.equal(streamSegment.headers.get('Content-Type'), 'video/mp2t');
+  assert.equal(await streamSegment.text(), 'ts-segment');
   const privateParent = await call('/api/admin/media/' + id, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ visibility: 'admins' })
@@ -529,6 +630,11 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal((await viewerCall('/api/media/' + frenchSubtitleId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + englishSubtitleId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + id + '/stream/hls/seg000.ts')).status, 404);
+  const removed = await call('/api/admin/media/' + id, { method: 'DELETE' });
+  assert.equal(removed.status, 204);
+  assert.equal(await bucket.get('stream-assets/' + streamAssetId + '.json'), null);
+  assert.equal(await bucket.get('media/' + id + '/source-original'), null);
 });
 
 test('comic covers inherit access and are removed with their parent comic', async () => {
@@ -585,7 +691,6 @@ test('admin-only media is hidden from viewers and metadata can be edited by an o
   assert.equal(updated.status, 200);
   assert.equal((await updated.json()).item.title, 'Updated');
 });
-
 
 test('portal tile settings are editable only by an administrator and visibility is enforced by the Worker', async () => {
   const { admin, member } = sharedHarness();

@@ -1,0 +1,57 @@
+name: LoSP Video — traitement privé sur runner cloud
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: Identifiant de la vidéo brouillon dans le catalogue LoSP
+        required: true
+        type: string
+      source_language:
+        description: Langue principale à transcrire
+        required: true
+        type: choice
+        options:
+          - en
+          - fr
+      target_language:
+        description: Langue de traduction et de doublage facultatif
+        required: true
+        type: choice
+        options:
+          - fr
+          - en
+      include_dub:
+        description: Séparer les voix, générer un doublage Piper et ajouter une piste audio HLS
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: losp-video-private-${{ inputs.video_id }}
+  cancel-in-progress: false
+
+jobs:
+  process-private-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install free runner media tools
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg cmake build-essential file
+      - name: Check processing script syntax
+        run: bash -n tools/losp-media-video/process-private-video.sh
+      - name: Process the private R2 source
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          bash tools/losp-media-video/process-private-video.sh
+          "${{ inputs.video_id }}" "${{ inputs.source_language }}"
+          "${{ inputs.target_language }}" "${{ inputs.include_dub }}"

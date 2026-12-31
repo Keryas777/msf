@@ -1,0 +1,32 @@
+name: LoSP Video — Sintel hosted demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: losp-video-sintel-demo
+  cancel-in-progress: true
+
+jobs:
+  publish-private-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install free runner media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg cmake build-essential file
+      - name: Check script syntax
+        run: bash -n tools/losp-media-video/publish-sintel-demo.sh
+      - name: Transcribe, translate, dub, transcode and publish private Sintel demo
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash tools/losp-media-video/publish-sintel-demo.sh

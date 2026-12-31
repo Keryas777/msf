@@ -19,3 +19,17 @@ body.media-hub{--gold:#ffc66e;background:radial-gradient(ellipse at 10% 5%,#f04e
 .portal-tile .card-arrow{margin-top:9px;color:#d3dce4;font-size:9px}.portal-error{margin:8px 0}
 @media(max-width:900px){.media-hub .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portal-visual{aspect-ratio:1.7}}
 @media(max-width:600px){.media-hub .portal-hero{padding:16px 0 12px;align-items:center}.media-hub .portal-hero .eyebrow{font-size:8px;margin-bottom:6px}.media-hub .portal-hero h1{font-size:clamp(25px,7vw,34px);line-height:1}.media-hub .portal-hero .lede{font-size:10px;margin-top:5px}.portal-status{padding:7px 9px;grid-template-columns:21px auto;font-size:7px}.portal-status .status-spark{font-size:17px}.portal-status small{font-size:7px}.media-hub .section-head{margin:10px 0 9px}.media-hub .section-head h2{font-size:20px}.portal-settings{font-size:8px}.media-hub .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.media-hub .portal-tile{padding:7px}.portal-visual{aspect-ratio:1.55}.portal-tile .feature-info{margin-top:7px;align-items:center}.portal-tile .feature-info .eyebrow{font-size:7px;margin-bottom:3px}.portal-tile .feature-info h3{font-size:13px}.portal-count{font-size:15px}.portal-tile>p{font-size:9px;min-height:25px;margin:5px 0;line-height:1.3}.portal-tile .card-arrow{font-size:8px;padding-top:7px;margin-top:7px}.media-hub .footer{font-size:7px}}
+
+
+/* Le portail reste compact sur smartphone et place les quatre espaces au premier plan. */
+.portal-heading { padding: 20px 0 6px; }
+.portal-heading h1 {
+  margin: 0;
+  color: #f5f7fb;
+  font: 750 clamp(22px, 4vw, 30px)/1.1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -.035em;
+}
+.portal-settings[hidden] { display: none; }
+@media (max-width: 600px) {
+  .portal-heading { padding-top: 15px; }
+}
