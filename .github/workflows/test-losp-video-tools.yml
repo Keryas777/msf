@@ -30,6 +30,8 @@ jobs:
         run: |
           python3 -m py_compile tools/losp-media-video/*.py
           for script in tools/losp-media-video/*.sh; do bash -n "$script"; done
+      - name: Test direct R2 uploader and private publish ordering
+        run: python3 tools/losp-media-video/test-r2-uploader.py
       - name: Exercise compression and adaptive HLS
         run: bash tools/losp-media-video/test-pipeline.sh
 
