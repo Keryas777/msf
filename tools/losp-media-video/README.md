@@ -20,7 +20,7 @@ Le script encode en H.264/AAC, limite le grand côté à 1 920 pixels et garde t
 
     bash tools/losp-media-video/transcode-hls.sh "source-multilingue.mkv" "sortie-hls"
 
-Le transcodeur local produit deux qualités H.264 (HD et SD), des segments de six secondes et un manifeste maître. Chaque piste audio incorporée dans la source devient une vraie rendition AAC du groupe audio HLS; les deux qualités vidéo partagent ce groupe au lieu de dupliquer l’audio pour chaque qualité. Le premier audio est marqué par défaut. Les langues et noms proviennent des métadonnées de piste. Si elles manquent, attribuez-les avant le transcodage avec FFmpeg, par exemple : ffmpeg -i source.mkv -map 0 -metadata:s:a:0 language=eng -metadata:s:a:1 language=fra sortie.mkv.
+Le transcodeur local produit une échelle H.264 sans agrandir la source : 1080p, 720p et 480p lorsque ces niveaux sont présents, avec 1440p et/ou 2160p pour les sources correspondantes. Il garde également la résolution verticale native comme meilleure rendition lorsqu’elle se situe entre ces niveaux, puis écrit des segments de six secondes et un manifeste maître. Le débit audio est partagé entre les renditions vidéo. Chaque piste audio incorporée dans la source devient une vraie rendition AAC du groupe audio HLS; les deux qualités vidéo partagent ce groupe au lieu de dupliquer l’audio pour chaque qualité. Le premier audio est marqué par défaut. Les langues et noms proviennent des métadonnées de piste. Si elles manquent, attribuez-les avant le transcodage avec FFmpeg, par exemple : ffmpeg -i source.mkv -map 0 -metadata:s:a:0 language=eng -metadata:s:a:1 language=fra sortie.mkv.
 
 Dans LoSP Media Administration, choisissez **Importer un flux adaptatif** et sélectionnez le dossier complet, manifeste compris. Vérifiez la taille produite et gardez les segments ensemble. Les transcodages HLS/MP4 peuvent rester volumineux; ils ne créent pas de capacité de stockage.
 
@@ -96,6 +96,6 @@ Exécutez le test local synthétique (il ne lit aucun média personnel et n’en
 
     bash tools/losp-media-video/test-pipeline.sh
 
-Le workflow GitHub Actions LoSP Video exécute le même contrôle sur un runner Linux hébergé. Il vérifie FFmpeg/ffprobe, la compression MP4 H.264/AAC, la conservation de deux pistes audio et le manifeste HLS avec deux renditions audio et deux qualités vidéo.
+Le workflow GitHub Actions LoSP Video exécute le même contrôle sur un runner Linux hébergé. Il vérifie FFmpeg/ffprobe, la compression MP4 H.264/AAC, la conservation de deux pistes audio et un manifeste HLS bilingue avec deux renditions audio et les trois qualités 1080p, 720p et 480p. L’échelle ajoute 1440p ou 2160p uniquement si la source atteint ces résolutions.
 
 Cette recette valide les outils avec des données synthétiques. Elle ne constitue pas encore le traitement cloud des vidéos du catalogue : ce dernier demande un transfert privé et temporaire depuis/vers le stockage LoSP. Les scripts restent utilisables localement tant que cette orchestration n’est pas branchée.

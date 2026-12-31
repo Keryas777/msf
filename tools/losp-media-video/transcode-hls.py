@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a private-ready adaptive HLS package with shared multilingual audio renditions."""
+"""Create adaptive HLS renditions up to the source resolution, with shared audio."""
 
 import json
 import re
@@ -31,17 +31,19 @@ def run():
     video_probe = subprocess.run(
         [
             "ffprobe", "-v", "error", "-select_streams", "v:0",
-            "-show_entries", "stream=avg_frame_rate,r_frame_rate",
+            "-show_entries", "stream=width,height,avg_frame_rate,r_frame_rate",
             "-of", "json", str(source),
         ],
         check=False, capture_output=True, text=True,
     )
     if video_probe.returncode:
-        fail("Impossible de lire la cadence de la piste vidéo.")
+        fail("Impossible de lire la résolution ou la cadence de la piste vidéo.")
     try:
         video_streams = json.loads(video_probe.stdout).get("streams", [])
         if not video_streams:
             fail("La source ne contient pas de piste vidéo.")
+        width = int(video_streams[0].get("width") or 0)
+        source_height = int(video_streams[0].get("height") or 0)
         rate_text = str(video_streams[0].get("avg_frame_rate") or "0/0")
         try:
             frame_rate = Fraction(rate_text)
@@ -52,11 +54,22 @@ def run():
                 frame_rate = Fraction(str(video_streams[0].get("r_frame_rate") or "0/0"))
             except (ValueError, ZeroDivisionError):
                 frame_rate = Fraction(0, 1)
-    except (json.JSONDecodeError, TypeError, KeyError):
+    except (json.JSONDecodeError, TypeError, KeyError, ValueError):
         fail("Réponse ffprobe vidéo illisible.")
+    if width <= 0 or source_height <= 0:
+        fail("Dimensions vidéo invalides.")
     if frame_rate <= 0:
         frame_rate = Fraction(30, 1)
-    # Match the encoder's maximum GOP to HLS's six-second target.
+
+    # Keep portrait and cinema aspect ratios. The source's native height is kept
+    # as the top rendition when it falls between standard quality steps.
+    standard_heights = [2160, 1440, 1080, 720, 480]
+    video_heights = [height for height in standard_heights if height <= source_height]
+    if source_height < 2160 and source_height not in standard_heights:
+        video_heights.insert(0, source_height)
+    if not video_heights:
+        video_heights = [source_height]
+
     gop = max(1, min(6000, round(float(frame_rate) * 6)))
 
     probe = subprocess.run(
@@ -72,7 +85,7 @@ def run():
     try:
         streams = json.loads(probe.stdout).get("streams", [])
     except json.JSONDecodeError:
-        fail("Réponse ffprobe illisible.")
+        fail("Réponse ffprobe audio illisible.")
     audio = [stream for stream in streams if stream.get("codec_type") == "audio"]
     if not audio:
         fail("La source doit contenir au moins une piste audio.")
@@ -103,29 +116,43 @@ def run():
         track_meta.append((language, title, safe_name))
 
     output.mkdir(parents=True)
-    filters = (
-        "[0:v:0]split=2[vhd][vsd];"
-        "[vhd]scale=w=1280:h=1280:force_original_aspect_ratio=decrease:force_divisible_by=2[vhdout];"
-        "[vsd]scale=w=854:h=854:force_original_aspect_ratio=decrease:force_divisible_by=2[vsdout]"
-    )
+    split_outputs = "".join(f"[source{index}]" for index in range(len(video_heights)))
+    filters = [f"[0:v:0]split={len(video_heights)}{split_outputs}"]
+    for index, height in enumerate(video_heights):
+        if height == source_height:
+            filters.append(f"[source{index}]null[video{index}]")
+        else:
+            width_box = round(width * height / source_height / 2) * 2
+            filters.append(
+                f"[source{index}]scale=w={width_box}:h={height}:"
+                f"force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,"
+                f"setsar=1[video{index}]"
+            )
     command = [
         "ffmpeg", "-hide_banner", "-i", str(source),
-        "-filter_complex", filters,
-        "-map", "[vhdout]", "-map", "[vsdout]",
+        "-filter_complex", ";".join(filters),
     ]
+    for index in range(len(video_heights)):
+        command.extend(["-map", f"[video{index}]"])
     for index in range(len(audio)):
         command.extend(["-map", f"0:a:{index}"])
 
     command.extend([
-        "-c:v", "libx264", "-preset", "slow", "-profile:v", "main",
+        "-c:v", "libx264", "-preset", "slow", "-profile:v", "high",
         "-pix_fmt", "yuv420p", "-sc_threshold", "0",
         "-g", str(gop), "-keyint_min", "1",
         "-force_key_frames", "expr:gte(t,n_forced*6)",
-        "-crf:v:0", "21", "-maxrate:v:0", "2800k", "-bufsize:v:0", "5600k",
-        "-crf:v:1", "24", "-maxrate:v:1", "1400k", "-bufsize:v:1", "2800k",
         "-c:a", "aac", "-ac", "2", "-ar", "48000",
         "-b:a", "128k" if len(audio) == 1 else "96k",
     ])
+    for index, height in enumerate(video_heights):
+        maxrate = 14000 if height >= 2160 else 8500 if height >= 1440 else 5800 if height >= 1080 else 3200 if height >= 720 else 1600 if height >= 480 else 900
+        crf = 20 if height >= 1080 else 21
+        command.extend([
+            f"-crf:v:{index}", str(crf),
+            f"-maxrate:v:{index}", f"{maxrate}k",
+            f"-bufsize:v:{index}", f"{maxrate * 2}k",
+        ])
 
     audio_renditions = []
     for index, (language, title, name) in enumerate(track_meta):
@@ -138,8 +165,8 @@ def run():
             f"a:{index},agroup:audio{default},language:{language},name:{name}"
         )
     stream_map = audio_renditions + [
-        "v:0,agroup:audio,name:HD",
-        "v:1,agroup:audio,name:SD",
+        f"v:{index},agroup:audio,name:{height}p"
+        for index, height in enumerate(video_heights)
     ]
     command.extend([
         "-f", "hls", "-hls_time", "6", "-hls_playlist_type", "vod",
@@ -150,7 +177,9 @@ def run():
         str(output / "variant_%v" / "index.m3u8"),
     ])
 
-    print(f"Transcodage local : {len(audio)} piste(s) audio conservée(s) en renditions HLS séparées.")
+    print(f"Transcodage HLS : {len(video_heights)} qualité(s), source {width}x{source_height}.")
+    print("Renditions vidéo (hauteur maximale, sans agrandissement) : " + ", ".join(f"{height}p" for height in video_heights))
+    print(f"Audio : {len(audio)} piste(s) AAC partagée(s) entre les renditions.")
     print(f"Cadence source : {float(frame_rate):.3f} i/s · GOP cible : {gop} images (~6 s).")
     result = subprocess.run(command, check=False)
     if result.returncode:
