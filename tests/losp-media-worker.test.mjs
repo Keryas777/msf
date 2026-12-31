@@ -563,9 +563,11 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   const { bucket, call } = harness();
   const id = '12345678-1234-1234-1234-123456789abc';
   await bucket.put('media/' + id + '/original', 'video-bytes');
+  await bucket.put('media/' + id + '/source-original', 'source-video-bytes');
   await bucket.put('catalog/' + id + '.json', JSON.stringify({
-    id, key: 'media/' + id + '/original', kind: 'video', filename: 'guide.mp4',
-    title: 'Guide', visibility: 'group', size: 11, audioTracks: [], subtitles: []
+    id, key: 'media/' + id + '/original', sourceKey: 'media/' + id + '/source-original',
+    kind: 'video', filename: 'guide.mp4', title: 'Guide',
+    visibility: 'group', size: 11, audioTracks: [], subtitles: []
   }));
   async function attach(kind, filename, title, language, bytes) {
     const created = await call('/api/admin/uploads', {
@@ -632,6 +634,7 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   const removed = await call('/api/admin/media/' + id, { method: 'DELETE' });
   assert.equal(removed.status, 204);
   assert.equal(await bucket.get('stream-assets/' + streamAssetId + '.json'), null);
+  assert.equal(await bucket.get('media/' + id + '/source-original'), null);
 });
 
 test('comic covers inherit access and are removed with their parent comic', async () => {
