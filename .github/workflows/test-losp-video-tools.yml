@@ -5,6 +5,12 @@ on:
     paths:
       - "tools/losp-media-video/**"
       - ".github/workflows/test-losp-video-tools.yml"
+  push:
+    branches:
+      - work/losp-media-integration-20261230
+    paths:
+      - "tools/losp-media-video/**"
+      - ".github/workflows/test-losp-video-tools.yml"
   workflow_dispatch:
 
 permissions:
