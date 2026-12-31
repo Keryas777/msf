@@ -363,10 +363,7 @@ cd "$repo_root/workers/losp-media"
 
 echo "Uploading verified media to the existing private LoSP R2 bucket."
 upload_started=true
-while IFS=$'\t' read -r key file_path; do
-  "$wrangler" r2 object put "losp-media/$key" --file="$file_path" --remote --jurisdiction eu >/dev/null
-  printf '%s\n' "$key" >> "$uploaded_keys"
-done < "$work_root/package/upload.tsv"
+python3 "$repo_root/tools/losp-media-video/upload-r2-objects.py" "$work_root/package/upload.tsv" "$uploaded_keys"
 
 echo "Sintel bilingual HLS, poster, subtitles and private catalogue records are ready."
 {
