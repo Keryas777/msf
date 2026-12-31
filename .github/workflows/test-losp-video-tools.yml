@@ -51,10 +51,18 @@ jobs:
           probe_key="_video-pipeline-smoke/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
           uploaded=false
           cleanup() {
+            local cleanup_status=0
             if [[ "$uploaded" == true ]]; then
-              npx --yes wrangler@4.34.0 r2 object delete "losp-media/$probe_key" --remote --jurisdiction eu --force >/dev/null 2>&1 || true
+              curl --silent --show-error --fail --request DELETE \
+                "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/losp-media/objects/${probe_key}" \
+                --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+                --header "cf-r2-jurisdiction: eu" >/dev/null || cleanup_status=$?
             fi
             rm -rf "$probe_dir"
+            if (( cleanup_status != 0 )); then
+              echo "::error::Could not delete the temporary R2 smoke object."
+              exit 1
+            fi
           }
           trap cleanup EXIT
           printf 'LoSP Video remote runner round-trip\n' > "$probe_dir/source.txt"
