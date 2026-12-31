@@ -117,22 +117,37 @@
             <div class="art-import-row"><span>Bannière</span><input id="bannerImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseBannerImageButton">Importer</button><button type="button" id="clearBannerImageButton" class="art-clear" aria-label="Retirer la bannière importée" hidden>×</button></div>
             <div class="art-import-row"><span>Élément</span><input id="artElementImageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="chooseArtElementButton">Ajouter · 0/2</button><span class="art-empty-cell"></span></div>
             <div id="artElementEditor" class="art-element-editor"></div>
-            <form id="magneticCatalogSearch" class="magnetic-catalog-search">
-              <label for="magneticCatalogQuery">Catalogue MagneticZero</label>
-              <div><input id="magneticCatalogQuery" type="search" maxlength="80" placeholder="Personnage, équipe, événement, nom de fichier…"><button type="submit">Rechercher ↗</button></div>
-            </form>
-            <div class="magnetic-catalog-links" aria-label="Catégories MagneticZero">
-              <a href="https://msf-datamines.magneticzero.dev/keyart" target="_blank" rel="noopener noreferrer">Récents</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=battlepass%7C%5Egbp" target="_blank" rel="noopener noreferrer">Battle pass</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=motd" target="_blank" rel="noopener noreferrer">Accueil / MOTD</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=inbox" target="_blank" rel="noopener noreferrer">Bannières inbox</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=guidebook" target="_blank" rel="noopener noreferrer">Guidebook</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=%5Ebw_%7Cbattleworld" target="_blank" rel="noopener noreferrer">Battleworld</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=bossbar%7Cbossportrait" target="_blank" rel="noopener noreferrer">Portraits de boss</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=icon" target="_blank" rel="noopener noreferrer">Icônes</a>
-              <a href="https://msf-datamines.magneticzero.dev/keyart?q=splash" target="_blank" rel="noopener noreferrer">Splash art</a>
-            </div>
-            <small class="catalog-rights-note">Les ressources restent hébergées par MagneticZero. Téléchargez puis importez uniquement les fichiers dont l’usage est autorisé.</small>
+            <div class="local-art-library"><div class="local-art-library-heading"><strong>Mes visuels</strong><small>Favoris et imports récents · stockés sur cet appareil</small></div><div id="localArtItems" class="local-art-items"></div></div>
+            <details class="magnetic-catalog" id="magneticCatalog">
+              <summary><strong>Explorer le catalogue live</strong><small>Recherche, catégories et aperçu des ressources</small></summary>
+              <form id="magneticCatalogSearch" class="magnetic-catalog-search">
+                <label for="magneticCatalogQuery">Rechercher un nom, personnage, équipe ou événement</label>
+                <div><input id="magneticCatalogQuery" type="search" maxlength="80" placeholder="Ex. Annihilus, Sauron, StrikePass…"><button type="submit">Rechercher</button></div>
+              </form>
+              <div class="magnetic-catalog-links" id="magneticCatalogCategories" aria-label="Catégories MagneticZero">
+                <a href="https://msf-datamines.magneticzero.dev/keyart" data-magnetic-query="" target="_blank" rel="noopener noreferrer">Nouveautés / tout</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=battlepass%7C%5Egbp" data-magnetic-query="battlepass|^gbp" target="_blank" rel="noopener noreferrer">Battle pass</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=%5Eblitz" data-magnetic-query="^blitz" target="_blank" rel="noopener noreferrer">Blitz</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=%5Emilestone" data-magnetic-query="^milestone" target="_blank" rel="noopener noreferrer">Événements</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=motd" data-magnetic-query="motd" target="_blank" rel="noopener noreferrer">Accueil / MOTD</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=inbox" data-magnetic-query="inbox" target="_blank" rel="noopener noreferrer">Bannières inbox</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=raid" data-magnetic-query="raid" target="_blank" rel="noopener noreferrer">Raids</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=bossbar%7Cbossportrait" data-magnetic-query="bossbar|bossportrait" target="_blank" rel="noopener noreferrer">Portraits de boss</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=icon" data-magnetic-query="icon" target="_blank" rel="noopener noreferrer">Icônes</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=splash" data-magnetic-query="splash" target="_blank" rel="noopener noreferrer">Splash art</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=guidebook" data-magnetic-query="guidebook" target="_blank" rel="noopener noreferrer">Guidebook</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=%5Ebw_%7Cbattleworld" data-magnetic-query="^bw_|battleworld" target="_blank" rel="noopener noreferrer">Battleworld</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=roguelike" data-magnetic-query="roguelike" target="_blank" rel="noopener noreferrer">Roguelike</a>
+                <a href="https://msf-datamines.magneticzero.dev/keyart?q=calendar" data-magnetic-query="calendar" target="_blank" rel="noopener noreferrer">Calendriers</a>
+              </div>
+              <div class="magnetic-query-actions">
+                <button type="button" id="pinMagneticSearchButton">Épingler cette recherche ☆</button>
+                <a href="https://msf-datamines.magneticzero.dev/keyart" id="openMagneticCatalog" target="_blank" rel="noopener noreferrer">Ouvrir en plein écran ↗</a>
+              </div>
+              <div id="magneticSavedSearches" class="magnetic-saved-searches"></div>
+              <iframe id="magneticCatalogFrame" title="Catalogue graphique MSF MagneticZero" src="https://msf-datamines.magneticzero.dev/keyart" loading="lazy" referrerpolicy="no-referrer"></iframe>
+              <small class="catalog-rights-note">Si l’aperçu intégré est bloqué, ouvrez le catalogue en plein écran. Importez dans Studio un fichier dont l’usage est autorisé ; il est conservé dans ce projet.</small>
+            </details>
           </div>
 
           <div class="section-rule"></div>
@@ -173,6 +188,7 @@
         <section class="inspector-panel" id="panel-projects" hidden>
           <div class="panel-intro"><span class="step-index">04</span><div><h3>Mes créations</h3><p>Vos projets sont enregistrés dans ce navigateur.</p></div></div>
           <button class="button button-gold button-full" id="newFromProjectsButton" type="button">Nouvelle infographie <span>＋</span></button>
+          <div class="demo-library"><div class="demo-library-heading"><strong>Exemples Tour Stark</strong><small>Données du référentiel MSF · exemples visuels, pas des recommandations</small></div><div id="demoList" class="demo-list"></div></div>
           <div id="projectList" class="project-list"></div>
           <div class="section-rule"></div>
           <button class="button button-outline button-full" id="downloadProjectButton" type="button">Exporter le projet rééditable (.json)</button>
