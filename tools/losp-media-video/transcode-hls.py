@@ -15,6 +15,14 @@ def fail(message, code=2):
     raise SystemExit(code)
 
 
+def available_heights(source_height):
+    standard_heights = [2160, 1440, 1080, 720, 480]
+    video_heights = [height for height in standard_heights if height <= source_height]
+    if source_height < 2160 and source_height not in standard_heights:
+        video_heights.insert(0, source_height)
+    return video_heights or [source_height]
+
+
 def run():
     if len(sys.argv) != 3:
         fail("Usage: python3 transcode-hls.py input-video output-folder")
@@ -63,12 +71,7 @@ def run():
 
     # Keep portrait and cinema aspect ratios. The source's native height is kept
     # as the top rendition when it falls between standard quality steps.
-    standard_heights = [2160, 1440, 1080, 720, 480]
-    video_heights = [height for height in standard_heights if height <= source_height]
-    if source_height < 2160 and source_height not in standard_heights:
-        video_heights.insert(0, source_height)
-    if not video_heights:
-        video_heights = [source_height]
+    video_heights = available_heights(source_height)
 
     gop = max(1, min(6000, round(float(frame_rate) * 6)))
 
