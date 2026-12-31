@@ -185,15 +185,32 @@ function recordKey(id) {
   return 'catalog/' + id + '.json';
 }
 
+function streamAssetRecordKey(id) {
+  return 'stream-assets/' + id + '.json';
+}
+
+function recordStorageKey(record) {
+  return record?.__recordKey || (record?.kind === 'stream-segment'
+    ? streamAssetRecordKey(record.id)
+    : recordKey(record.id));
+}
+
 function uploadKey(id) {
   return 'uploads/' + id + '.json';
 }
 
 async function readRecord(bucket, id) {
-  const object = await bucket.get(recordKey(id));
-  if (!object) return null;
-  try { return await object.json(); }
-  catch { return null; }
+  for (const key of [recordKey(id), streamAssetRecordKey(id)]) {
+    const object = await bucket.get(key);
+    if (!object) continue;
+    try {
+      const record = await object.json();
+      if (!record || typeof record !== 'object') continue;
+      Object.defineProperty(record, '__recordKey', { value: key, configurable: true });
+      return record;
+    } catch {}
+  }
+  return null;
 }
 
 async function comicUserStateKey(email) {
@@ -377,7 +394,7 @@ async function storageUsage(env) {
 }
 
 async function writeRecord(bucket, record) {
-  await bucket.put(recordKey(record.id), JSON.stringify(record), {
+  await bucket.put(record.kind === 'stream-segment' ? streamAssetRecordKey(record.id) : recordKey(record.id), JSON.stringify(record), {
     httpMetadata: { contentType: 'application/json; charset=utf-8', cacheControl: 'private, no-store' }
   });
 }
@@ -727,7 +744,8 @@ async function completeUpload(request, env, id, email) {
     await env.MEDIA_BUCKET.delete(uploadKey(id));
   } catch {
     await targetProvider.delete(session.key);
-    await env.MEDIA_BUCKET.delete(recordKey(session.record.id));
+    await env.MEDIA_BUCKET.delete(recordStorageKey(session.record));
+    if (session.record.kind === 'stream-segment') await env.MEDIA_BUCKET.delete(recordKey(session.record.id));
     await env.MEDIA_BUCKET.delete(uploadKey(id));
     return json({ error: 'catalog-write-failed' }, 503);
   }
@@ -915,6 +933,9 @@ async function syncAssetVisibility(bucket, record) {
     asset.visibility = record.visibility;
     asset.updatedAt = new Date().toISOString();
     await writeRecord(bucket, asset);
+    if (asset.kind === 'stream-segment' && asset.__recordKey === recordKey(asset.id)) {
+      await bucket.delete(recordKey(asset.id));
+    }
   }
 }
 
@@ -933,7 +954,8 @@ async function deleteMedia(env, record) {
         if (!childProvider) throw new Error('media-storage-provider-unavailable');
         await childProvider.delete(asset.key);
       }
-      await catalogBucket.delete(recordKey(childId));
+      await catalogBucket.delete(recordStorageKey(asset || { id: childId, kind: 'stream-segment' }));
+      if (asset?.kind === 'stream-segment') await catalogBucket.delete(recordKey(childId));
     }
   }
   if (record.parentId) {
@@ -950,7 +972,8 @@ async function deleteMedia(env, record) {
   const provider = providerFor(record);
   if (!provider) throw new Error('media-storage-provider-unavailable');
   await provider.delete(record.key);
-  await catalogBucket.delete(recordKey(record.id));
+  await catalogBucket.delete(recordStorageKey(record));
+  if (record.kind === 'stream-segment') await catalogBucket.delete(recordKey(record.id));
 }
 
 export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = {}) {
