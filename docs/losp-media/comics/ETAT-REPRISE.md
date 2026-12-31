@@ -78,3 +78,9 @@ Dernière mise à jour : 31 décembre 2026
 - Coordination demandée à LoSP Media dans le commentaire #806 **8245822595** : récupération des originaux via l’environnement d’import Media, création d’un CBZ sans réencodage contenant P01–P06 dans l’ordre, couverture séparée, pageCount=6, contrôle de l’objet publié depuis la session protégée et validation de la version commune.
 - La prévisualisation commune annoncée par #810 est la v33 protégée à 100 %. Aucun déploiement Comics n’a été déclenché. La vérification du catalogue distant et de la recette tactile iPhone/iPad restent en attente de l’import et de la prévisualisation Media.
 - Sur le head #807 `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`, les workflows LoSP Media #392 et Guest LoSP access #1139 sont verts. Le run global #429 conserve les quatre échecs hors périmètre Comics déjà observés.
+
+### État de reprise après contrôle de la prévisualisation commune
+
+- Lecture seule de l’API Cloudflare : le Worker `losp-media-preview` version 33 (`1cb00e59-9f4c-4105-9638-850d8266f69a`) sert 100 % du trafic via le déploiement `e6860c0d-136b-46c6-81a6-45e21b9042d2`, créé le 31 décembre 2026 à 04:56 UTC. Aucun déploiement n’a été exécuté depuis Comics.
+- Après le commit documentaire `5a6730eca2a123eebf0c306af2f0159127759f88`, LoSP Media checks #480 et Guest LoSP access checks #1211 réussissent. Le contrôle unifié des saisons #501 échoue toujours sur les quatre assertions hors du périmètre Comics, sans modification de ces fichiers.
+- La preview v33 est confirmée comme active, mais cela ne valide pas l’objet de démonstration ni son import. Attendre la confirmation Media portant sur les octets originaux P01–P06, la couverture E16.jpg, `pageCount: 6`, le parcours joueur authentifié et l’ordre des pages.
