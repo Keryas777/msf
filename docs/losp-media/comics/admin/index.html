@@ -72,6 +72,21 @@
           <label>Langue
             <input id="language" maxlength="16" value="fr">
           </label>
+          <label>Auteur(s)
+            <input id="authors" maxlength="400" placeholder="Noms séparés par des virgules">
+          </label>
+          <label>Illustrateur(s)
+            <input id="illustrators" maxlength="400" placeholder="Noms séparés par des virgules">
+          </label>
+          <label>Univers
+            <input id="universe" maxlength="80">
+          </label>
+          <label>Date de publication
+            <input id="publication-date" type="date">
+          </label>
+          <label class="field-wide">Résumé
+            <textarea id="description" maxlength="2000"></textarea>
+          </label>
         </div>
         <p class="admin-hint">Les imports sont préparés en privé. La publication se fait après vérification. Les profils optimisent les archives d’images; les PDF et EPUB restent dans leur format natif pour préserver leur rendu. Le fichier source sélectionné n’est jamais modifié.</p>
         <div class="queue-head"><h3>À publier</h3><span id="queue-count">0 fichier</span></div>
@@ -100,26 +115,29 @@
     <div class="reader-shell">
       <header class="reader-head">
         <div class="reader-title-wrap"><p class="reader-eyebrow">LOSP COMICS · PRÉVISUALISATION ADMIN</p><h2 id="reader-title">Lecture</h2><p id="reader-context" class="reader-context"></p></div>
-        <div class="reader-head-actions"><button class="reader-icon" id="orientation" type="button" aria-label="Mode immersif">⛶</button><button class="reader-icon reader-close" id="close-reader" type="button" aria-label="Fermer">×</button></div>
+        <div class="reader-head-actions"><button class="reader-icon" id="controls-toggle" type="button" aria-label="Afficher les commandes" aria-pressed="false">☰</button><button class="reader-icon" id="orientation" type="button" aria-label="Mode plein écran" aria-pressed="false">⛶</button><button class="reader-icon reader-close" id="close-reader" type="button" aria-label="Fermer le lecteur">×</button></div>
       </header>
       <p class="reader-credit" id="reader-credit" hidden></p>
       <div class="reader-status" id="reader-status" role="status" hidden></div>
       <main class="reader-surface" id="reader-surface" aria-label="Pages du comic"></main>
       <footer class="reader-controls">
         <div class="reader-navigation">
-          <button class="reader-control page-turn" id="prev" type="button" aria-label="Page précédente">← <span class="control-caption">PRÉCÉDENT</span></button>
+          <button class="reader-control page-turn" id="prev" type="button" aria-label="Page précédente"><span aria-hidden="true">←</span><span class="control-caption">PRÉCÉDENT</span></button>
           <label class="page-slider-wrap"><span class="sr-only">Choisir une page</span><input id="page-slider" aria-label="Choisir une page" type="range" min="0" max="0" value="0"><span id="page-label">0 / 0</span></label>
-          <button class="reader-control page-turn" id="next" type="button" aria-label="Page suivante"><span class="control-caption">SUIVANT</span> →</button>
+          <button class="reader-control page-turn" id="next" type="button" aria-label="Page suivante"><span class="control-caption">SUIVANT</span><span aria-hidden="true">→</span></button>
         </div>
-        <div class="reader-tools">
-          <button class="reader-control" id="bookmark" type="button" aria-pressed="false">☆ <span>Marque-page</span></button>
-          <label class="reader-select"><span class="sr-only">Marque-pages enregistrés</span><select id="bookmark-list"><option value="">Marque-pages</option></select></label>
-          <label class="reader-select epub-toc-wrap"><span class="sr-only">Sommaire EPUB</span><select id="reader-toc"><option value="">Sommaire</option></select></label>
-          <button class="reader-control" id="mode" type="button" aria-pressed="false">1 page</button>
-          <button class="reader-control" id="scroll-mode" type="button" aria-pressed="false">Page par page</button>
-          <label class="reader-select direction-select"><span class="sr-only">Sens de lecture</span><select id="direction"><option value="ltr">← De gauche à droite</option><option value="rtl">→ De droite à gauche</option></select></label>
-          <div class="zoom-tools" aria-label="Zoom"><button class="reader-control" id="zoom-out" type="button" aria-label="Réduire le zoom">−</button><button class="reader-control zoom-value" id="zoom-reset" type="button" aria-label="Réinitialiser le zoom">100 %</button><button class="reader-control" id="zoom-in" type="button" aria-label="Agrandir">＋</button></div>
-        </div>
+        <details class="reader-settings">
+          <summary>Réglages et marque-pages</summary>
+          <div class="reader-tools">
+            <button class="reader-control" id="next-issue" type="button" hidden>Numéro suivant ↗</button>
+            <button class="reader-control" id="bookmark" type="button" aria-pressed="false">☆ <span>Marque-page</span></button>
+            <label class="reader-select"><span class="sr-only">Marque-pages enregistrés</span><select id="bookmark-list"><option value="">Marque-pages</option></select></label><label class="reader-select epub-toc-wrap"><span class="sr-only">Sommaire EPUB</span><select id="reader-toc"><option value="">Sommaire</option></select></label>
+            <button class="reader-control" id="mode" type="button" aria-pressed="false">1 page</button>
+            <button class="reader-control" id="scroll-mode" type="button" aria-pressed="false">Page par page</button>
+            <label class="reader-select direction-select"><span class="sr-only">Sens de lecture</span><select id="direction"><option value="ltr">← De gauche à droite</option><option value="rtl">→ De droite à gauche</option></select></label>
+            <div class="zoom-tools" aria-label="Zoom"><button class="reader-control" id="zoom-out" type="button" aria-label="Réduire le zoom">−</button><button class="reader-control zoom-value" id="zoom-reset" type="button" aria-label="Réinitialiser le zoom">100 %</button><button class="reader-control" id="zoom-in" type="button" aria-label="Agrandir">＋</button></div>
+          </div>
+        </details>
       </footer>
     </div>
   </dialog>
@@ -135,6 +153,8 @@
         <label>Collection<input name="collection" maxlength="120"></label>
         <label>Catégorie<input name="category" maxlength="80"></label>
         <label>Langue<input name="language" maxlength="16"></label>
+        <label>Illustrateurs (séparés par des virgules)<input name="illustrators"></label>
+        <label>Nombre de pages<input name="pageCount" type="number" min="1" max="100000" step="1"></label>
         <label>Date de publication<input name="publicationDate" type="date"></label>
         <label class="field-wide">Description<textarea name="description" maxlength="2000"></textarea></label>
         <label class="field-wide">Auteurs (séparés par des virgules)<input name="authors"></label>

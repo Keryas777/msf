@@ -36,6 +36,7 @@ const reader = new ComicReader({
   mode: document.querySelector('#mode'),
   scroll: document.querySelector('#scroll-mode'),
   direction: document.querySelector('#direction'),
+  controlsToggle: document.querySelector('#controls-toggle'),
   close: document.querySelector('#close-reader'),
   bookmark: document.querySelector('#bookmark'),
   bookmarkList: document.querySelector('#bookmark-list'),
@@ -139,21 +140,27 @@ clearButton.addEventListener('click', () => {
   renderQueue();
 });
 
-function globalMetadata(item) {
+function commaList(value) {
+  return String(value || '').split(',').map(part => part.trim()).filter(Boolean);
+}
+
+function globalMetadata(item, book) {
   return {
     kind: 'comic',
     title: String(item.title || baseTitle(item.file.name)).trim(),
-    description: '',
+    description: document.querySelector('#description').value.trim(),
     language: document.querySelector('#language').value.trim() || 'fr',
     collection: document.querySelector('#collection').value.trim(),
     category: document.querySelector('#category').value.trim(),
     series: document.querySelector('#series').value.trim(),
     volume: document.querySelector('#volume').value.trim(),
     issue: String(item.issue || '').trim(),
-    authors: [],
+    authors: commaList(document.querySelector('#authors').value),
+    illustrators: commaList(document.querySelector('#illustrators').value),
     characters: [],
-    universe: '',
-    publicationDate: '',
+    universe: document.querySelector('#universe').value.trim(),
+    publicationDate: document.querySelector('#publication-date').value,
+    pageCount: Math.max(0, Number(book?.pageCount) || (Array.isArray(book?.pages) ? book.pages.length : 0)),
     readingOrder: String(item.readingOrder || '').trim(),
     visibility: 'admins'
   };
@@ -341,7 +348,7 @@ async function uploadQueuedItem(item) {
   progressText.textContent = 'Préparation de ' + file.name + '…';
   progressBar.style.width = '1%';
   const built = await buildUploadFile(file);
-  const metadata = globalMetadata(item);
+  const metadata = globalMetadata(item, built.book);
   const uploaded = await transfer(built.file, metadata, (text, value) => {
     progressText.textContent = text;
     progressBar.style.width = Math.min(100, Math.max(0, Number(value) || 0)) + '%';
@@ -431,11 +438,12 @@ async function refreshCatalog() {
 function editItem(item) {
   const form = editForm;
   form.dataset.id = item.id;
-  for (const key of ['title', 'series', 'volume', 'issue', 'readingOrder', 'collection', 'category', 'language', 'publicationDate', 'description', 'universe']) {
+  for (const key of ['title', 'series', 'volume', 'issue', 'readingOrder', 'collection', 'category', 'language', 'publicationDate', 'description', 'universe', 'pageCount']) {
     const control = form.elements.namedItem(key);
     if (control) control.value = item[key] || '';
   }
   form.elements.namedItem('authors').value = (item.authors || []).join(', ');
+  form.elements.namedItem('illustrators').value = (item.illustrators || []).join(', ');
   form.elements.namedItem('characters').value = (item.characters || []).join(', ');
   editDialog.showModal();
 }
@@ -444,8 +452,10 @@ editForm.addEventListener('submit', async event => {
   event.preventDefault();
   const data = new FormData(editForm);
   const body = Object.fromEntries(data.entries());
-  body.authors = String(body.authors || '').split(',').map(value => value.trim()).filter(Boolean);
-  body.characters = String(body.characters || '').split(',').map(value => value.trim()).filter(Boolean);
+  body.authors = commaList(body.authors);
+  body.illustrators = commaList(body.illustrators);
+  body.characters = commaList(body.characters);
+  body.pageCount = Number(body.pageCount) || 0;
   try {
     await api('/api/admin/media/' + encodeURIComponent(editForm.dataset.id), {
       method: 'PATCH',

@@ -1,13 +1,13 @@
 # État de reprise — LoSP Comics
 
-Dernière mise à jour : 30 décembre 2026
+Dernière mise à jour : 31 décembre 2026
 
 ## Branche et intégration
 
 - PR dédiée : https://github.com/Keryas777/msf/pull/807
 - Branche : `work/losp-comics-v1-20261230`
-- Dernier head Comics : `89872353ab690686ac670eb108cb6521aac3b16f` (réorientation graphique et navigation du catalogue)
-- Base Media (#806) : `5bba7af038e30a26480e3d6957a3331cec28ab24`
+- Commit du lecteur et des gestes : `46c48b4d9cdf46b4bacf6d477c80b83550cc6002`; recherche des illustrateurs : `69f434fc32a2ca98d221bd7491d645b0f0340a40`; finitions de couverture et mode continu : `9691849f0b011deb11ed186a37db45772beeae27`
+- Base Media (#806) : `6571061748197b0c7a367ecbec83b34193f03e0f` (métadonnées comics partagées)
 - Les fichiers applicatifs et la documentation propres à Comics restent dans `docs/losp-media/comics/`; le test de régression du lecteur est dans `tests/losp-media-comics-reader.test.mjs`. Aucun fichier de LoSP Video n’est modifié.
 
 ## Acquis préservés
@@ -55,3 +55,16 @@ Dernière mise à jour : 30 décembre 2026
 - Les commits de cette reprise n’ont rien déployé. LoSP Media a été sollicité dans le commentaire #806 (commentaire 8227783567) pour piloter la mise à jour du bundle commun depuis le head `8987235`, après les contrôles, en conservant les bindings et Cloudflare Access existants. La prévisualisation n’a pas été redéployée par Comics.
 - La lecture EPUB actuelle utilise epub.js et télécharge temporairement le fichier EPUB complet en mémoire; les CBZ et PDF sont rendus page par page. Toute amélioration EPUB doit préserver les publications EPUB textuelles/reflowables et rester compatible avec l’accès protégé du Worker.
 - Étapes suivantes : faire la recette mobile sur iPhone/iPad (défilement continu, doubles pages, PDF volumineux, reprise entre appareils), puis comparer visuellement les profils sur des comics sous licences compatibles. Le déploiement privé commun doit être piloté par LoSP Media.
+
+
+## Avancée du 31 décembre 2026
+
+- Le joueur ouvre maintenant une fiche par comic avant la lecture. Elle affiche la couverture sans recadrage, le résumé et les métadonnées renseignées; les rangées vides sont omises. Le bouton devient Lire, Reprendre ou Relire.
+- Les cartes sont désormais centrées sur les couvertures réelles, avec titres limités à deux lignes et moins de métadonnées. Le lien d’accueil principal et le retour de secours pointent vers la WebApp.
+- Le lecteur est immersif par défaut. Toucher central ou appui long affiche les commandes; glissement horizontal, pincement, double toucher et déplacement zoomé ont des chemins séparés. Les réglages secondaires sont dans un panneau compact. Le cache de pages reste plafonné à cinq.
+- Le studio admin permet de modifier les illustrateurs et le nombre de pages; l’import peut aussi reprendre ces valeurs. Le Worker partagé expose ces deux champs uniquement sur les comics et protège leur modification par la permission admin.
+- Commits Media : `6ca23147134987c48b3ab2b8d892f04f2bf7d060` (test de contrat) et `6571061748197b0c7a367ecbec83b34193f03e0f` (Worker).
+- Sur le head Comics `9691849f0b011deb11ed186a37db45772beeae27`, « LoSP Media checks » run 391 et « Guest LoSP access checks » run 1138 réussissent. Le run global 428 échoue sur quatre tests hors Comics (graphique de calendrier, bandes de ligue et deux rangs invalides/dupliqués), comme le head Media de base.
+- Le dépôt décrit le Pepper&Carrot distant comme un extrait d’une page. Cela explique le compte, mais pas le fond presque noir observé. Les octets R2 ne figurent pas dans Git; l’objet et la chaîne réelle d’extraction/rendu ne sont donc pas certifiés. Une couche SVG texte seule ou une image relative absente reste une hypothèse. La page officielle propose six exports français assemblés et une couverture sous CC BY 4.0; Media a été sollicité pour contrôler l’objet par le parcours admin protégé, le remplacer et vérifier l’aperçu.
+- Prévisualisation commune : aucun déploiement Comics. Les commentaires de coordination #806 sont les `8239100988` et `8239185746`; Media doit rafraîchir l’aperçu commun après la validation de ses contrôles et la vérification du média de démo.
+- Recette physique iPhone/iPad encore à réaliser; les tests automatiques ne remplacent pas cette vérification tactile réelle.
