@@ -14,6 +14,7 @@ api_base="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}
 rm -rf "$work_root"
 mkdir -p "$work_root"/{source,voices,package}
 source_video="$work_root/source/Sintel.2010.1080p.mkv"
+source_archive="$work_root/source/Sintel.2010.1080p.mkv.zip"
 music_bed="$work_root/source/sintel-m+e-st.flac"
 english_srt="$work_root/source/sintel_en.srt"
 french_srt="$work_root/source/sintel_fr.srt"
@@ -47,8 +48,23 @@ download() {
 }
 
 echo "Downloading Blender Foundation's Sintel source and official supporting assets."
-download "https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv" "$source_video"
-download "https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv.md5" "$work_root/source/source.md5"
+download "https://download.blender.org/demo/movies/Sintel.2010.1080p.mkv.zip" "$source_archive"
+download "https://download.blender.org/demo/movies/Sintel.2010.1080p.mkv.md5" "$work_root/source/source.md5"
+python3 - "$source_archive" "$source_video" <<'PY'
+from pathlib import Path
+import sys
+import zipfile
+archive = zipfile.ZipFile(sys.argv[1])
+files = [name for name in archive.namelist() if Path(name).name == "Sintel.2010.1080p.mkv"]
+if len(files) != 1:
+    raise SystemExit(f"Expected one official Sintel MKV inside the archive, found {len(files)}.")
+with archive.open(files[0]) as source, open(sys.argv[2], "wb") as target:
+    while True:
+        block = source.read(8 * 1024 * 1024)
+        if not block:
+            break
+        target.write(block)
+PY
 download "https://download.blender.org/durian/movies/sintel-m+e-st.flac" "$music_bed"
 download "https://download.blender.org/durian/subs/sintel_en.srt" "$english_srt"
 download "https://download.blender.org/durian/subs/sintel_fr.srt" "$french_srt"
