@@ -261,6 +261,8 @@ record["updatedAt"] = now
 root_file = package_path / "records" / "root.json"
 root_file.write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 upload_rows.append((root_key, str(master)))
+uploaded_keys.append(root_key)
+record["sourceSize"] = int(record.get("sourceSize") or record.get("size") or 0)
 payload = sum(Path(file_name).stat().st_size for _, file_name in upload_rows)
 (package_path / "upload.tsv").write_text("".join(f"{key}\t{file_name}\n" for key, file_name in upload_rows), encoding="utf-8")
 (package_path / "uploaded-keys.txt").write_text("".join(key + "\n" for key in uploaded_keys), encoding="utf-8")
