@@ -354,11 +354,9 @@ done
 }
 echo "R2 preflight: current $((remote_bytes / 1000000)) MB + demo $((payload_bytes / 1000000)) MB remains below $((max_media_bytes / 1000000)) MB."
 
-curl --fail --silent --show-error --location \
-  "https://api.github.com/repos/ggml-org/whisper.cpp/releases/tags/v1.7.6" >/dev/null
-
 npm install --silent --no-audit --no-fund --prefix "$work_root/wrangler" wrangler@4.34.0
 wrangler="$work_root/wrangler/node_modules/.bin/wrangler"
+cd "$repo_root/workers/losp-media"
 : > "$uploaded_keys"
 
 echo "Uploading verified media to the existing private LoSP R2 bucket."
