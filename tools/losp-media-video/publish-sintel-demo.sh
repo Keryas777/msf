@@ -16,8 +16,6 @@ mkdir -p "$work_root"/{source,voices,package}
 source_video="$work_root/source/Sintel.2010.1080p.mkv"
 source_archive="$work_root/source/Sintel.2010.1080p.mkv.zip"
 music_bed="$work_root/source/sintel-m+e-st.flac"
-english_srt="$work_root/source/sintel_en.srt"
-french_srt="$work_root/source/sintel_fr.srt"
 poster="$work_root/source/sintel-poster.jpg"
 hls_dir="$work_root/package/hls"
 venv="$work_root/venv"
@@ -66,8 +64,6 @@ with archive.open(files[0]) as source, open(sys.argv[2], "wb") as target:
         target.write(block)
 PY
 download "https://download.blender.org/durian/movies/sintel-m+e-st.flac" "$music_bed"
-download "https://download.blender.org/durian/subs/sintel_en.srt" "$english_srt"
-download "https://download.blender.org/durian/subs/sintel_fr.srt" "$french_srt"
 download "https://commons.wikimedia.org/wiki/Special:FilePath/Sintel%20poster.jpg" "$poster"
 
 expected_md5="$(awk 'NR==1 {print $1}' "$work_root/source/source.md5")"
@@ -79,18 +75,46 @@ actual_md5="$(md5sum "$source_video" | awk '{print $1}')"
 file "$source_video" | grep -qi 'Matroska\|MKV'
 file "$poster" | grep -qi 'JPEG image'
 
-python3 - "$english_srt" "$french_srt" "$work_root/package/sintel.en.vtt" "$work_root/package/sintel.fr.vtt" <<'PY'
+python3 - "$source_video" "$work_root/package/sintel.en.vtt" "$work_root/package/sintel.fr.vtt" <<'PY'
+import json
 from pathlib import Path
-import re
+import subprocess
 import sys
 
-for source_name, destination_name in ((sys.argv[1], sys.argv[3]), (sys.argv[2], sys.argv[4])):
-    source = Path(source_name).read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
-    source = re.sub(r"(?m)(\d{2}:\d{2}:\d{2}),(\d{3})", r"\1.\2", source)
-    source = source.strip()
-    if not source or "-->" not in source:
-        raise SystemExit(f"Subtitle source has no usable cues: {source_name}")
-    Path(destination_name).write_text("WEBVTT\n\n" + source + "\n", encoding="utf-8")
+source = sys.argv[1]
+result = subprocess.run(
+    ["ffprobe", "-v", "error", "-select_streams", "s",
+     "-show_entries", "stream=index:stream_tags=language,title", "-of", "json", source],
+    capture_output=True, text=True, check=True,
+)
+streams = json.loads(result.stdout).get("streams", [])
+def language_of(stream):
+    tags = stream.get("tags", {})
+    lang = str(tags.get("language", "")).lower()
+    title = str(tags.get("title", "")).lower()
+    return lang, title
+
+def find_track(language):
+    for stream in streams:
+        lang, title = language_of(stream)
+        if language == "en" and (lang in {"en", "eng"} or lang.startswith("en-") or "english" in title):
+            return stream["index"]
+        if language == "fr" and (lang in {"fr", "fre", "fra"} or lang.startswith("fr-") or "french" in title or "français" in title):
+            return stream["index"]
+    return None
+
+for language, destination in (("en", sys.argv[2]), ("fr", sys.argv[3])):
+    index = find_track(language)
+    if index is None:
+        raise SystemExit(f"The official Sintel MKV does not contain its expected {language} subtitle track.")
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", source,
+         "-map", f"0:{index}", "-c:s", "webvtt", "-f", "webvtt", destination],
+        check=True,
+    )
+    text = Path(destination).read_text(encoding="utf-8-sig")
+    if not text.lstrip().startswith("WEBVTT") or "-->" not in text:
+        raise SystemExit(f"Could not extract usable {language} WebVTT subtitles.")
 PY
 
 echo "Installing free offline subtitle and dubbing tools in the hosted runner."
@@ -113,7 +137,7 @@ echo "Exercising local subtitle translation with the official English captions."
 "$venv/bin/argospm" update
 "$venv/bin/argospm" install translate-en_fr
 "$venv/bin/python" "$repo_root/tools/losp-media-video/translate-subtitles.py" \
-  "$english_srt" en fr "$work_root/package/translation-check.fr.vtt"
+  "$work_root/package/sintel.en.vtt" en fr "$work_root/package/translation-check.fr.vtt"
 grep -q '^WEBVTT' "$work_root/package/translation-check.fr.vtt"
 grep -q -- '-->' "$work_root/package/translation-check.fr.vtt"
 
