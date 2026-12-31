@@ -172,7 +172,7 @@ test -s "$master"
 [[ "$(grep -c '^#EXT-X-MEDIA:TYPE=AUDIO' "$master")" -ge 2 ]]
 grep -q 'LANGUAGE="eng"' "$master"
 grep -q 'LANGUAGE="fra"' "$master"
-grep -q '1080p' "$master"
+grep -q '818p' "$master"
 grep -q '720p' "$master"
 grep -q '480p' "$master"
 
@@ -374,7 +374,7 @@ echo "Sintel bilingual HLS, poster, subtitles and private catalogue records are 
   echo ""
   echo "- Source integrity: official Blender MD5 passed."
   echo "- Cloud processing: Piper French dub, Argos subtitle translation check, Whisper.cpp English transcription, FFmpeg HLS."
-  echo "- Actual HLS: 1080p, 720p, 480p; separate English and French audio renditions; official English/French subtitle files."
+  echo "- Actual HLS: native 818p (1920×818 source; no upscale), 720p, 480p; separate English and French audio renditions; official English/French subtitle files."
   echo "- Catalogue visibility: administrators only; full film credits retained."
   echo "- R2 preflight: $((remote_bytes / 1000000)) MB existing + $((payload_bytes / 1000000)) MB demo, below the 3.9 GB application cap."
 } >> "$GITHUB_STEP_SUMMARY"
