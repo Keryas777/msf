@@ -42,15 +42,16 @@ trap cleanup EXIT
 
 download() {
   local url="$1" destination="$2"
+  echo "Fetching $(basename "$destination")"
   curl --fail --location --retry 4 --retry-delay 2 --silent --show-error "$url" --output "$destination"
 }
 
 echo "Downloading Blender Foundation's Sintel source and official supporting assets."
-download "https://download.blender.org/demo/movies/Sintel.2010.1080p.mkv" "$source_video"
-download "https://download.blender.org/demo/movies/Sintel.2010.1080p.mkv.md5" "$work_root/source/source.md5"
-download "https://media.xiph.org/sintel/sintel-m+e-st.flac" "$music_bed"
-download "https://media.xiph.org/sintel/subtitles/sintel_en.srt" "$english_srt"
-download "https://media.xiph.org/sintel/subtitles/sintel_fr.srt" "$french_srt"
+download "https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv" "$source_video"
+download "https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv.md5" "$work_root/source/source.md5"
+download "https://download.blender.org/durian/movies/sintel-m+e-st.flac" "$music_bed"
+download "https://download.blender.org/durian/subs/sintel_en.srt" "$english_srt"
+download "https://download.blender.org/durian/subs/sintel_fr.srt" "$french_srt"
 download "https://commons.wikimedia.org/wiki/Special:FilePath/Sintel%20poster.jpg" "$poster"
 
 expected_md5="$(awk 'NR==1 {print $1}' "$work_root/source/source.md5")"
