@@ -306,13 +306,8 @@ done
 : > "$uploaded_keys"
 upload_started=true
 echo "Uploading verified private HLS, track and subtitle objects to the existing R2 bucket."
-while IFS=$'\t' read -r key file_path; do
-  [[ "$key" == "catalog/$video_id.json" ]] && continue
-  "$wrangler" r2 object put "losp-media/$key" --file="$file_path" --remote --jurisdiction eu >/dev/null
-  if grep -Fxq "$key" "$work_root/package/uploaded-keys.txt"; then
-    printf '%s\n' "$key" >> "$uploaded_keys"
-  fi
-done < "$work_root/package/upload.tsv"
+upload_started=true
+python3 "$repo_root/tools/losp-media-video/upload-r2-objects.py" "$work_root/package/upload.tsv" "$uploaded_keys"
 
 echo "Committing the processed draft to the protected catalogue."
 root_record_path="$(cat "$work_root/package/root-record-path.txt")"
