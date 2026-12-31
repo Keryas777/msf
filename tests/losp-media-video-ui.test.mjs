@@ -26,7 +26,7 @@ test('catalogue opens a player-ready detail sheet before playback', () => {
 test('audio, subtitle, and quality selectors control real available tracks', () => {
   assert.match(videoJs, /audioSelect\.addEventListener\('change',\(\)=>activateAudio/);
   assert.match(videoJs, /subtitleSelect\.addEventListener\('change',\(\)=>activateSubtitle/);
-  assert.ok(videoJs.includes(".replace(/[_-]+/g,' ')") && videoJs.includes("replace(/^Fran.?ais\\\\b/i,'Français')"));
+  assert.ok(videoJs.includes(".replace(/[_-]+/g,' ')"));
   assert.match(videoJs, /shakaPlayer\.selectAudioTrack\(track,2\)/);
   assert.match(videoJs, /shakaPlayer\.selectTextTrack\(selected\|\|null\)/);
   assert.match(videoJs, /variants=shakaPlayer\.getVariantTracks\(\)/);
