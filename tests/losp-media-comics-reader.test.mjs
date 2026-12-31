@@ -189,3 +189,88 @@ test('changement de mode : un ancien observateur ne déplace plus la lecture', t
   assert.equal(reader.pageIndex, 0);
   assert.ok(oldToken < reader.renderToken);
 });
+
+
+function gestureHarness({ zoom = 1, continuous = false, direction = 'ltr' } = {}) {
+  const reader = Object.create(ComicReader.prototype);
+  reader.pointers = new Map();
+  reader.pointerOrigin = null;
+  reader.pinchDistance = 0;
+  reader.pinchZoom = zoom;
+  reader.zoom = zoom;
+  reader.panX = 0;
+  reader.panY = 0;
+  reader.continuous = continuous;
+  reader.direction = direction;
+  reader.gestureTimer = 0;
+  reader.tapTimer = 0;
+  reader.lastTap = null;
+  reader.controlsVisible = false;
+  reader.el = {
+    surface: { setPointerCapture() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 }) },
+    shell: { classList: { toggle(_name, value) { reader.controlsVisible = !value; } } },
+    controlsToggle: { setAttribute() {}, set textContent(_value) {} }
+  };
+  reader.moves = [];
+  reader.move = value => reader.moves.push(value);
+  reader.applyZoom = () => {};
+  reader.setZoom = value => { reader.zoom = Math.max(1, Math.min(3, value)); };
+  return reader;
+}
+
+function pointer(id, x, y, type = 'touch') {
+  return { pointerId: id, pointerType: type, clientX: x, clientY: y, target: { closest: () => null } };
+}
+
+test('gestes du lecteur : glissement horizontal change la page sans afficher les commandes', () => {
+  const reader = gestureHarness();
+  reader.pointerDown(pointer(1, 260, 400));
+  reader.pointerMove(pointer(1, 170, 405));
+  reader.pointerUp(pointer(1, 170, 405));
+  assert.deepEqual(reader.moves, [1]);
+  assert.equal(reader.controlsVisible, false);
+});
+
+test('gestes du lecteur : pincement et déplacement zoomé ne déclenchent pas les commandes', () => {
+  const reader = gestureHarness();
+  reader.pointerDown(pointer(1, 130, 400));
+  reader.pointerDown(pointer(2, 230, 400));
+  reader.pointerMove(pointer(2, 280, 400));
+  reader.pointerUp(pointer(1, 130, 400));
+  reader.pointerUp(pointer(2, 280, 400));
+  assert.equal(reader.zoom, 1.5);
+  assert.equal(reader.controlsVisible, false);
+
+  reader.zoom = 2;
+  reader.pointerDown(pointer(3, 200, 400));
+  reader.pointerMove(pointer(3, 235, 430));
+  reader.pointerUp(pointer(3, 235, 430));
+  assert.deepEqual(reader.moves, []);
+  assert.equal(reader.controlsVisible, false);
+});
+
+test('gestes du lecteur : double toucher zoome sans faire apparaître les commandes', () => {
+  const reader = gestureHarness();
+  reader.handleTap(200, 400);
+  reader.handleTap(200, 400);
+  assert.equal(reader.zoom, 2.25);
+  assert.equal(reader.controlsVisible, false);
+});
+
+test('gestes du lecteur : un toucher central affiche les commandes après la détection du double toucher', async t => {
+  const reader = gestureHarness();
+  t.after(() => { if (reader.tapTimer) clearTimeout(reader.tapTimer); });
+  reader.pointerDown(pointer(1, 200, 400));
+  reader.pointerUp(pointer(1, 200, 400));
+  await new Promise(resolve => setTimeout(resolve, 370));
+  assert.equal(reader.controlsVisible, true);
+});
+
+test('gestes du lecteur : appui long affiche les commandes sans créer un toucher simple', async t => {
+  const reader = gestureHarness();
+  t.after(() => { if (reader.gestureTimer) clearTimeout(reader.gestureTimer); });
+  reader.pointerDown(pointer(1, 200, 400));
+  await new Promise(resolve => setTimeout(resolve, 580));
+  reader.pointerUp(pointer(1, 200, 400));
+  assert.equal(reader.controlsVisible, true);
+});
