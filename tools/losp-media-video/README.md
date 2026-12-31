@@ -6,7 +6,7 @@ La préparation, la compression, le transcodage, la transcription, la traduction
 
 ## Essai de traitement sur runner cloud
 
-Le workflow `.github/workflows/publish-sintel-demo.yml` télécharge la source publique Sintel, vérifie son empreinte, extrait les sous-titres intégrés, teste Whisper.cpp, Argos Translate et Piper, crée un flux HLS et charge le paquet directement dans le bucket R2 privé existant. Les secrets ne sont utilisés que par l’étape d’envoi. Le workflow ne conserve pas de vidéo comme artefact GitHub et prévalide la charge sous le plafond applicatif LoSP Media de 3,9 Go. La fiche de démonstration est privée, réservée à l’administration.
+Le workflow `.github/workflows/publish-sintel-demo.yml` télécharge la source publique Sintel, vérifie son empreinte, extrait les sous-titres intégrés, teste Whisper.cpp, Argos Translate et Piper, crée un flux HLS et charge le paquet directement dans le bucket R2 privé existant. Le jeton Cloudflare permet au script d’envoyer le paquet préparé au bucket existant; il n’est pas écrit dans les journaux. Le workflow ne conserve pas de vidéo comme artefact GitHub et prévalide la charge sous le plafond applicatif LoSP Media de 3,9 Go. La fiche de démonstration est privée, réservée à l’administration.
 
 Cet essai établit la faisabilité des traitements sur un runner hébergé sans dépendre de l’ordinateur personnel. Il reste limité à Sintel : l’administration ne dispose pas encore d’un bouton qui envoie une source quelconque du catalogue vers un traitement cloud générique.
 
