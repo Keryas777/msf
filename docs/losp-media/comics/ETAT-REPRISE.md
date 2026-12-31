@@ -6,7 +6,7 @@ Dernière mise à jour : 31 décembre 2026
 
 - PR dédiée : https://github.com/Keryas777/msf/pull/807
 - Branche : `work/losp-comics-v1-20261230`
-- Dernier head Comics : `be1cc0e10dc0a28612aa122f946c0804bb59d176` (état de reprise; dernier code lecteur `46c48b4d9cdf46b4bacf6d477c80b83550cc6002`)
+- Dernier commit fonctionnel Comics : `46c48b4d9cdf46b4bacf6d477c80b83550cc6002` (fiche, lecteur et tests de gestes)
 - Base Media (#806) : `6571061748197b0c7a367ecbec83b34193f03e0f` (métadonnées comics partagées)
 - Les fichiers applicatifs et la documentation propres à Comics restent dans `docs/losp-media/comics/`; le test de régression du lecteur est dans `tests/losp-media-comics-reader.test.mjs`. Aucun fichier de LoSP Video n’est modifié.
 
