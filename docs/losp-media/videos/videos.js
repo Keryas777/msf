@@ -122,7 +122,7 @@ function formatTime(seconds){const total=Math.max(0,Math.floor(Number(seconds)||
 function isShort(item){return Number(item.duration)>0&&Number(item.duration)<=180||/short|clip|extrait/i.test((item.category||'')+' '+(item.collection||''))}
 function mediaUrl(id){return '/api/media/'+encodeURIComponent(id)}
 function makeOption(value,label,selected){const option=document.createElement('option');option.value=value;option.textContent=label;if(selected)option.selected=true;return option}
-function textLabel(language,label){const known={fr:'Français',en:'English',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский'},code=String(language||'').slice(0,2).toLowerCase(),clean=String(label||'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().replace(/^Fran.?ais\b/i,'Français');return clean||known[code]||String(language||'Langue inconnue').toUpperCase()}
+function textLabel(language,label){const known={fr:'Français',en:'English',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский'},code=String(language||'').slice(0,2).toLowerCase(),clean=String(label||'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().replace(/^Fran.?ais\b/i,'Français');return (/^audio\s*\d*$/i.test(clean)?'':clean)||known[code]||String(language||'Langue inconnue').toUpperCase()}
 function posterSource(item){
  if(item.thumbnailId)return mediaUrl(item.thumbnailId);
  const value=String(item.posterUrl||'').trim();if(!value)return'';
