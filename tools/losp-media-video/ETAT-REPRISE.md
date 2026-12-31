@@ -58,3 +58,13 @@ Sur la tête de code #810 `adfb46c10f87dc5448256aacfa3b510ee6463fb4` :
 3. Vérifier les copies dans `stream-assets/`, puis supprimer en lot les anciennes fiches segment Sintel sous `catalog/`.
 4. Remettre le pipeline Sintel en déclenchement manuel une fois la publication vérifiée; garder le traitement générique manuel.
 5. Actualiser le présent état après la recette, puis présenter le lien privé au propriétaire pour vérification authentifiée sur Safari iPhone/iPad.
+
+## Point de reprise ajouté le 31 décembre 2026
+
+- Correction ciblée dans `docs/losp-media/videos/videos.js` : une piste HLS marquée `DEFAULT=YES`, ou la piste principale native/Shaka, ne s’affiche plus une deuxième fois en plus du choix « Audio d’origine ». Les pistes alternatives restent sélectionnables. Commit de branche : adac51e51410190633df354fe1cde10184f45cb3.
+- Les contrôles Video tooling, LoSP Media, guest access et publications sont verts sur les nouvelles têtes. Le contrôle général des saisons garde quatre assertions en échec, dans `tests/season-history.test.mjs`, hors du diff Vidéo/Media. Le smoke R2 du workflow Video a été sauté; la publication Sintel séparée reste le vrai essai distant en cours.
+- PR #810 a téléversé la version Worker 32 `e7fbc218-c229-48f4-84c9-cd2aa58bd9a1`; déploiement privé actif à 100 % `ee816761-5bd2-4c24-965e-e1e7ef07981e`. Cloudflare Access a été relu après déploiement : domaine exact, politique propriétaire uniquement, OTP, session 4 h. Le bucket est privé.
+- Le run Sintel #52898982693 reste en cours dans son étape de traitement/transcription/traduction/doublage/transcodage/publication. Dernier relevé : pas de record vidéo Sintel publié; R2 listait 877 objets / 742 539 425 octets. Laisser ce run terminer et valider sa publication avant tout nettoyage.
+- Aucune recette physique authentifiée dans Safari iPhone ou iPad n’a été exécutée.
+
+Prochaines actions immédiates : attendre #52898982693 sans le relancer; vérifier en R2 le record, la durée mesurée, le poster, l’anglais original, le doublage français distinct, les sous-titres EN/FR et les renditions HLS; confirmer les fiches `stream-assets/` avant suppression des anciennes fiches segment `catalog/`; repasser le workflow Sintel en manuel; actualiser ces états et les descriptions de PR.
