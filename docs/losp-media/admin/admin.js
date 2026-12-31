@@ -164,8 +164,8 @@ async function refresh(){
     const used=Number(provider.usedBytes)||0,reserved=Number(provider.reservedBytes)||0,limit=Number(provider.quotaBytes)||0,available=Number(provider.availableBytes)||0;
     const label=provider.status==='connected'?'Connecté':provider.status==='disabled'?'Désactivé':'Hors connexion';
     const detail=provider.status==='connected'
-     ?formatBytes(used+reserved)+' / '+formatBytes(limit)+' · '+formatBytes(available)+' disponibles · '+(provider.supportsRange?'lecture par plages':'lecture standard')+' · transfert reprenable'
-     :'Capacité non comptée tant que le fournisseur est indisponible.';
+     ?formatBytes(used+reserved)+' / '+formatBytes(limit)+' · '+formatBytes(available)+' disponibles · '+(provider.location?escapeHtml(provider.location)+' · ':'')+(provider.supportsRange?'HTTP Range':'sans HTTP Range')+' ('+escapeHtml(provider.rangeTestStatus||'non testé')+') · '+(provider.videoQualityQualified?'vidéo qualifiée':'vidéo non qualifiée')+' · accès via Worker'
+     :formatBytes(limit)+' indicatifs · capacité non comptée tant que le fournisseur est indisponible ou désactivé.'+(provider.driver==='b2-s3'?' HTTP Range implémenté, essai réel en attente; vidéos interdites.':'');
     return '<div class="storage-provider"><div><strong>'+escapeHtml(provider.name||provider.id)+'</strong><small>'+escapeHtml(detail)+'</small></div><span class="storage-provider-status '+escapeHtml(provider.status||'disconnected')+'">'+label+'</span></div>';
    }).join(''):'<div class="storage-provider-empty">Aucun fournisseur gratuit connecté.</div>';
   }
