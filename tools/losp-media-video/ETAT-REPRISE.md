@@ -59,3 +59,13 @@ Le commit d’état précédent `a3c864c697e4781b9761ab8e71645c71b3836339` conse
 3. Vérifier le succès des contrôles Vidéo/Media sur les dernières têtes des deux PR.
 4. Mettre à jour l’état dans #809 et #810 avec les résultats R2 réels.
 5. Présenter le lien privé au propriétaire pour recette authentifiée Safari iPhone/iPad; cette validation manuelle reste ouverte.
+
+## Point de reprise ajouté le 31 décembre 2026
+
+- Correction ciblée dans `docs/losp-media/videos/videos.js` : une piste HLS marquée `DEFAULT=YES`, ou la piste principale native/Shaka, ne s’affiche plus une deuxième fois en plus du choix « Audio d’origine ». Les pistes alternatives restent sélectionnables. Commit de branche : 52a1be6cd9929bae32b2826bf8b030cfb24578ff.
+- Les contrôles Video tooling, LoSP Media, guest access et publications sont verts sur les nouvelles têtes. Le contrôle général des saisons garde quatre assertions en échec, dans `tests/season-history.test.mjs`, hors du diff Vidéo/Media. Le smoke R2 du workflow Video a été sauté; la publication Sintel séparée reste le vrai essai distant en cours.
+- PR #810 a téléversé la version Worker 32 `e7fbc218-c229-48f4-84c9-cd2aa58bd9a1`; déploiement privé actif à 100 % `ee816761-5bd2-4c24-965e-e1e7ef07981e`. Cloudflare Access a été relu après déploiement : domaine exact, politique propriétaire uniquement, OTP, session 4 h. Le bucket est privé.
+- Le run Sintel #52898982693 reste en cours dans son étape de traitement/transcription/traduction/doublage/transcodage/publication. Dernier relevé : pas de record vidéo Sintel publié; R2 listait 877 objets / 742 539 425 octets. Laisser ce run terminer et valider sa publication avant tout nettoyage.
+- Aucune recette physique authentifiée dans Safari iPhone ou iPad n’a été exécutée.
+
+Prochaines actions immédiates : attendre #52898982693 sans le relancer; vérifier en R2 le record, la durée mesurée, le poster, l’anglais original, le doublage français distinct, les sous-titres EN/FR et les renditions HLS; confirmer les fiches `stream-assets/` avant suppression des anciennes fiches segment `catalog/`; repasser le workflow Sintel en manuel; actualiser ces états et les descriptions de PR.
