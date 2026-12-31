@@ -2,7 +2,13 @@
 
 LoSP Video diffuse exclusivement le catalogue distant publié par l’administration LoSP Media. Le lecteur ne prend pas de fichier personnel, ne crée aucune vidéothèque locale et n’offre aucun outil de conversion. Il lit les médias autorisés par le Worker, qui garde les permissions et masque le fournisseur de stockage.
 
-La préparation, la compression, le transcodage, la transcription, la traduction et le doublage sont des opérations d’administration effectuées avant publication. Les scripts de ce dossier travaillent localement sur le poste administrateur; les vidéos ne sont pas envoyées à un service tiers.
+La préparation, la compression, le transcodage, la transcription, la traduction et le doublage sont des opérations d’administration effectuées avant publication. Les scripts de compression, transcodage et sous-titres ci-dessous s’exécutent localement avec FFmpeg et les modèles installés. Un workflow GitHub Actions séparé met à l’essai sur runner hébergé le traitement complet de la seule démo publique Sintel, puis envoie directement le résultat au R2 privé. Il ne traite pas encore les vidéos originales arbitraires du catalogue.
+
+## Essai de traitement sur runner cloud
+
+Le workflow `.github/workflows/publish-sintel-demo.yml` télécharge la source publique Sintel, vérifie son empreinte, extrait les sous-titres intégrés, teste Whisper.cpp, Argos Translate et Piper, crée un flux HLS et charge le paquet directement dans le bucket R2 privé existant. Les secrets ne sont utilisés que par l’étape d’envoi. Le workflow ne conserve pas de vidéo comme artefact GitHub et prévalide la charge sous le plafond applicatif LoSP Media de 3,9 Go. La fiche de démonstration est privée, réservée à l’administration.
+
+Cet essai établit la faisabilité des traitements sur un runner hébergé sans dépendre de l’ordinateur personnel. Il reste limité à Sintel : l’administration ne dispose pas encore d’un bouton qui envoie une source quelconque du catalogue vers un traitement cloud générique.
 
 ## Format de publication recommandé
 
