@@ -4,7 +4,7 @@ Mise à jour : 31 décembre 2026
 
 ## PR et séparation des chantiers
 
-- PR Vidéo [#809](https://github.com/Keryas777/msf/pull/809) : ouverte en brouillon, branche `work/losp-video-v0.2-20261230-rebased`; tête actuelle `5e5bdc5bdc584177a82d081a0f9f02123b078b1a`.
+- PR Vidéo [#809](https://github.com/Keryas777/msf/pull/809) : ouverte en brouillon, branche `work/losp-video-v0.2-20261230-rebased`; dernier commit produit testé `5e5bdc5bdc584177a82d081a0f9f02123b078b1a`; les commits suivants ne modifient que ce fichier d’état.
 - PR d’intégration Media [#810](https://github.com/Keryas777/msf/pull/810) : ouverte en brouillon, branche séparée basée sur Comics `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`. Son diff vérifié ne modifie aucun fichier propre à Comics.
 - Aucune PR n’a été fusionnée dans `main`.
 
@@ -26,7 +26,7 @@ Mise à jour : 31 décembre 2026
 - Le workflow générique est câblé, mais n’a pas encore traité de source média fournie par le propriétaire. Le fournisseur qualifié est actuellement R2 seulement.
 - Le plafond applicatif du bucket est 3,9 Go. Cela ne couvre pas plusieurs dizaines de Go de sources annoncés; la fédération multistockage reste sous la responsabilité de LoSP Media.
 
-## CI sur les têtes actuelles
+## CI sur les dernières têtes de code (avant les commits documentaires)
 
 - PR #809, commit `5e5bdc5bdc584177a82d081a0f9f02123b078b1a` : Video tooling #52905042621, LoSP Media #52905042582, guest access #52905042581 et publications #52905042507 réussis.
 - PR #810, commit `1b2fddb2ec80ba7ec69e32e293048473dca1bec0` : Video tooling #52905040764, LoSP Media #52905040796, guest access #52905040761 et publications #52905040788 réussis. Le smoke R2 automatisé a été sauté; les objets R2 de Sintel ont été vérifiés directement.
@@ -60,7 +60,7 @@ Mise à jour : 31 décembre 2026
 
 ### Références et contrôles
 
-- PR #809 : branche `work/losp-video-v0.2-20261230-rebased`, tête `5e5bdc5bdc584177a82d081a0f9f02123b078b1a`; PR #810 : branche `work/losp-media-integration-20261230`, tête `1b2fddb2ec80ba7ec69e32e293048473dca1bec0`. Les deux restent ouvertes en brouillon, sans fusion.
+- PR #809 : branche `work/losp-video-v0.2-20261230-rebased`, dernier commit produit testé `5e5bdc5bdc584177a82d081a0f9f02123b078b1a`; PR #810 : branche `work/losp-media-integration-20261230`, dernier commit produit testé `1b2fddb2ec80ba7ec69e32e293048473dca1bec0`. Les commits suivants ne modifient que ce fichier d’état; les deux PR restent ouvertes en brouillon, sans fusion.
 - Le sélecteur n’affiche plus deux fois la piste audio par défaut; les noms HLS génériques retombent sur la langue détectée.
 - Les contrôles Vidéo/Media/guest/publications sont verts sur les deux têtes. Les quatre échecs du validateur de saisons restent hors périmètre, dans `tests/season-history.test.mjs`; le smoke R2 automatisé de #810 est sauté.
 - Le workflow Sintel reste manuel après le run réussi.
