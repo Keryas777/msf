@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091522">
+  <title>LoSP Media · Pôle créatif et multimédia</title>
+  <link rel="stylesheet" href="./media.css">
+  <link rel="stylesheet" href="./hub.css">
+  <script type="module" src="./home.js"></script>
+</head>
+<body class="media-hub">
+  <header class="topbar media-topbar">
+    <button class="media-nav-link media-back-button" id="media-back" type="button" aria-label="Retour à la page précédente"><span aria-hidden="true">‹</span><span>Retour</span></button>
+    <a class="media-nav-link media-home-link" href="https://keryas777.github.io/msf/" aria-label="Accueil principal MSF"><span aria-hidden="true">⌂</span><span>Accueil</span></a>
+  </header>
+  <main class="page">
+    <section class="portal-heading">
+      <h1>LoSP Media</h1>
+    </section>
+    <section class="section-head"><div><p class="eyebrow">ACCÈS RAPIDE</p><h2>Choisissez votre espace</h2></div><a class="portal-settings" href="./admin/portal.html" hidden>Configurer le portail <span>↗</span></a></section>
+    <section class="feature-grid portal-grid" id="portal-tiles" aria-live="polite">
+      <div class="empty-state"><strong>Chargement des espaces…</strong></div>
+    </section>
+    <p class="notice portal-error" id="portal-error" role="status" hidden></p>
+  </main>
+  <footer class="footer"><span>LOSP MEDIA</span><span>Studio · Infographies · Comics · Vidéos</span></footer>
+</body>
+</html>

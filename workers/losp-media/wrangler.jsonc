@@ -1,0 +1,21 @@
+{
+  "name": "losp-media-preview",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "vars": {
+    "MEDIA_STORAGE_PROVIDERS": "[{\"id\":\"r2-eu\",\"name\":\"Cloudflare R2 · Europe\",\"driver\":\"r2\",\"binding\":\"MEDIA_BUCKET\",\"quotaBytes\":3900000000,\"maxFileBytes\":3900000000,\"freeOnly\":true,\"enabled\":true,\"priority\":100,\"quotaGroup\":\"cloudflare-r2-account\",\"quotaGroupBytes\":3900000000},{\"id\":\"backblaze-b2\",\"name\":\"Backblaze B2 · Europe\",\"driver\":\"b2-s3\",\"quotaBytes\":10000000000,\"maxFileBytes\":10000000000,\"freeOnly\":true,\"enabled\":false,\"priority\":80,\"quotaGroup\":\"backblaze-b2-account\",\"quotaGroupBytes\":10000000000}]"
+  },
+  "assets": {
+    "directory": "../../docs/losp-media",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "losp-media",
+      "jurisdiction": "eu"
+    }
+  ]
+}

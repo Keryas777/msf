@@ -1,0 +1,39 @@
+name: LoSP Media checks
+on:
+  pull_request:
+    paths:
+      - 'workers/losp-media/**'
+      - 'docs/losp-media/**'
+      - 'tests/losp-media-*.test.mjs'
+      - '.github/workflows/test-losp-media.yml'
+  push:
+    branches:
+      - 'work/losp-media-*'
+    paths:
+      - 'workers/losp-media/**'
+      - 'docs/losp-media/**'
+      - 'tests/losp-media-*.test.mjs'
+      - '.github/workflows/test-losp-media.yml'
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/losp-media-*.test.mjs
+      - run: node --check workers/losp-media/access.js
+      - run: node --check workers/losp-media/zip-index.js
+      - run: node --check workers/losp-media/storage-manager.js
+      - run: node --check workers/losp-media/worker.js
+      - run: node --check docs/losp-media/home.js
+      - run: node --check docs/losp-media/shared.js
+      - run: node --check docs/losp-media/comics/comics.js
+      - run: node --check docs/losp-media/videos/videos.js
+      - run: node --check docs/losp-media/admin/admin.js
+      - run: node --check docs/losp-media/admin/portal.js
+      - run: node --check docs/losp-media/admin/infographics-admin.js
+      - run: node --check docs/losp-media/infographics/infographics.js
+      - run: node -e "const c=JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc','utf8')); if(c.assets.run_worker_first!==true) throw new Error('All LoSP Media assets must pass through the Access-gated Worker')"
+      - run: node -e "const c=JSON.parse(require('node:fs').readFileSync('workers/losp-media/wrangler.jsonc','utf8')); const p=JSON.parse(c.vars.MEDIA_STORAGE_PROVIDERS); const g=new Map(); if(!p.length||p.some(x=>x.freeOnly!==true||!['r2','b2-s3'].includes(x.driver)||(x.enabled&&x.driver==='b2-s3'&&x.quotaBytes>10000000000)||!x.quotaGroup||!Number.isSafeInteger(x.quotaGroupBytes)||x.quotaGroupBytes<1)) throw new Error('Only explicitly free, supported storage providers with a hard quota group may be enabled'); for(const x of p){if(g.has(x.quotaGroup)&&g.get(x.quotaGroup)!==x.quotaGroupBytes) throw new Error('Conflicting storage quota group caps');g.set(x.quotaGroup,x.quotaGroupBytes)}"
