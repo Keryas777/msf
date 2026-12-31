@@ -1,13 +1,6 @@
 name: LoSP Video — Sintel hosted demo
 
 on:
-  push:
-    branches:
-      - work/losp-media-integration-20261230
-    paths:
-      - "tools/losp-media-video/publish-sintel-demo.sh"
-      - "tools/losp-media-video/upload-r2-objects.py"
-      - ".github/workflows/publish-sintel-demo.yml"
   workflow_dispatch:
 
 permissions:
