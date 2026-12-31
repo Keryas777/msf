@@ -591,6 +591,7 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   const frenchSubtitleId = await attach('subtitle', 'guide-fr.vtt', 'Français', 'fr', 'WEBVTT');
   const englishSubtitleId = await attach('subtitle', 'guide-en.vtt', 'English', 'en', 'WEBVTT');
   const thumbnailId = await attach('thumbnail', 'guide-cover.webp', 'Cover', 'und', 'image');
+  const streamAssetId = await attach('stream-segment', 'hls/seg000.ts', 'hls/seg000.ts', 'und', 'ts-segment');
   const parent = await (await bucket.get('catalog/' + id + '.json')).json();
   assert.deepEqual(parent.audioTracks.map(track => track.language), ['fr', 'en']);
   assert.deepEqual(parent.subtitles.map(track => track.language), ['fr', 'en']);
@@ -599,6 +600,9 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal(parent.subtitles[0].id, frenchSubtitleId);
   assert.equal(parent.subtitles[1].id, englishSubtitleId);
   assert.equal(parent.thumbnailId, thumbnailId);
+  assert.deepEqual(parent.streamAssets, [{ id: streamAssetId, path: 'hls/seg000.ts' }]);
+  assert.equal(await bucket.get('catalog/' + streamAssetId + '.json'), null);
+  assert.ok(await bucket.get('stream-assets/' + streamAssetId + '.json'));
   const viewerWorker = createMediaWorker({ verifyIdentity: async () => viewer });
   const viewerCall = path => viewerWorker.fetch(new Request('https://media.example' + path), {
     MEDIA_BUCKET: bucket, MEDIA_ADMIN_EMAILS: owner
@@ -610,6 +614,10 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal(englishAudio.status, 200);
   assert.equal(englishAudio.headers.get('Content-Type'), 'audio/wav');
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 200);
+  const streamSegment = await viewerCall('/api/media/' + id + '/stream/hls/seg000.ts');
+  assert.equal(streamSegment.status, 200);
+  assert.equal(streamSegment.headers.get('Content-Type'), 'video/mp2t');
+  assert.equal(await streamSegment.text(), 'ts-segment');
   const privateParent = await call('/api/admin/media/' + id, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ visibility: 'admins' })
@@ -620,6 +628,7 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal((await viewerCall('/api/media/' + frenchSubtitleId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + englishSubtitleId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 404);
+  assert.equal((await viewerCall('/api/media/' + id + '/stream/hls/seg000.ts')).status, 404);
 });
 
 test('comic covers inherit access and are removed with their parent comic', async () => {
