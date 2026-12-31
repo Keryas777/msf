@@ -121,6 +121,7 @@ echo "Installing free offline subtitle and dubbing tools in the hosted runner."
 python3 -m venv "$venv"
 "$venv/bin/python" -m pip install --disable-pip-version-check --quiet --upgrade pip
 "$venv/bin/python" -m pip install --disable-pip-version-check --quiet numpy piper-tts argostranslate
+"$venv/bin/python" -m pip install --disable-pip-version-check --quiet --index-url https://download.pytorch.org/whl/cpu "torch==2.5.1+cpu"
 "$venv/bin/python" -m piper_tts.download_voices --data-dir "$work_root/voices" "$voice_model"
 test -s "$work_root/voices/$voice_model.onnx"
 test -s "$work_root/voices/$voice_model.onnx.json"
