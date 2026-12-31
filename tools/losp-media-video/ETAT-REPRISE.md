@@ -5,7 +5,7 @@ Mise à jour : 31 décembre 2026
 ## PR et branches
 
 - PR Vidéo [#809](https://github.com/Keryas777/msf/pull/809) : ouverte en brouillon, branche `work/losp-video-v0.2-20261230-rebased`.
-- PR d’intégration Media [#810](https://github.com/Keryas777/msf/pull/810) : ouverte en brouillon. Tête de code observée avant cette mise à jour : `adfb46c10f87dc5448256aacfa3b510ee6463fb4`, branche `work/losp-media-integration-20261230`, basée sur la tête Comics `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`.
+- PR d’intégration Media [#810](https://github.com/Keryas777/msf/pull/810) : ouverte en brouillon. tête actuelle `1b2fddb2ec80ba7ec69e32e293048473dca1bec0`, branche `work/losp-media-integration-20261230`, basée sur la tête Comics `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`.
 - Le diff #810 compte 36 fichiers et ne modifie aucun fichier propre à Comics. Les acquis de #807 restent dans sa branche et dans la base de l’intégration.
 - Aucune de ces PR n’est fusionnée dans `main`.
 
@@ -27,29 +27,28 @@ Mise à jour : 31 décembre 2026
 - Un téléverseur R2 Python sans dépendance envoie les segments avec huit requêtes concurrentes, reprend les erreurs temporaires et publie le record vidéo en dernier. Les fiches de segments Sintel sont désormais préparées sous `stream-assets/`.
 - La limite applicative du bucket reste 3,9 Go. Cela protège le compte dans le stockage R2 gratuit actuel, mais ne couvre pas plusieurs dizaines de Go de la vidéothèque réelle; la fédération multistockage relève du chantier LoSP Media.
 
-## CI observée
+## CI sur les têtes actuelles
 
-Sur la tête de code #810 `adfb46c10f87dc5448256aacfa3b510ee6463fb4` :
-
-- LoSP Video tooling #52898987679 : succès, avec les tests du téléverseur parallèle et le test réel compression/HLS.
-- LoSP Media checks #52898987691, guest access #52898987621 et publications #52898987713 : succès.
-- Validate unified season history PR #52898987797 : quatre assertions échouent sur « Invalid or duplicate season rank » dans `tests/season-history.test.mjs`, fichier hors du diff Vidéo.
+- PR #809, commit `5e5bdc5bdc584177a82d081a0f9f02123b078b1a` : Video tooling #52905042621, LoSP Media #52905042582, guest access #52905042581 et publications #52905042507 réussis.
+- PR #810, commit `1b2fddb2ec80ba7ec69e32e293048473dca1bec0` : Video tooling #52905040764, LoSP Media #52905040796, guest access #52905040761 et publications #52905040788 réussis. Le smoke R2 automatisé a été sauté; les objets R2 de Sintel ont été vérifiés directement.
+- Les contrôles généraux de saison #52905042460 (#809) et #52905040729 (#810) échouent sur quatre assertions `Invalid or duplicate season rank` dans `tests/season-history.test.mjs`, hors des diffs Vidéo/Media.
 
 ## Prévisualisation privée
 
-- URL : https://losp-media-preview.deliriousfan7.workers.dev/
-- Worker version 31 `8751ff36-85ad-42f4-b3e8-2bbd968d948d`, active à 100 % via le déploiement `50991cfc-2f6a-4f3f-902c-f77fae76ca3a`.
-- Cloudflare Access OTP reste limité au propriétaire sur le domaine exact, avec session de 4 h. Le bucket R2 reste privé.
-- Le vrai parcours authentifié sur Safari iPhone/iPad n’a pas été exécuté dans cette session. Ne pas annoncer une recette physique comme réussie.
+- https://losp-media-preview.deliriousfan7.workers.dev/
+- Worker version 33 `1cb00e59-9f4c-4105-9638-850d8266f69a`, active à 100 % via `e6860c0d-136b-46c6-81a6-45e21b9042d2`.
+- Cloudflare Access reste limité au propriétaire par OTP sur le domaine exact, session de 4 h; R2 reste privé.
+- Le test réel authentifié sur Safari iPhone/iPad reste à faire.
 
-## Démonstration légale Sintel — traitement actuel
+## Démonstration légale Sintel — état vérifié
 
-- Le film Blender Sintel est sous licence CC BY 3.0. Le pipeline télécharge et vérifie la source officielle, extrait les sous-titres EN/FR, transcrit l’anglais avec Whisper, traduit avec Argos, génère une piste française Piper distincte sur l’accompagnement officiel musique/effets et produit HLS avec FFmpeg.
-- La source réelle fait 1920×818. Les variantes sont 818p natif, 720p et 480p; aucun faux 1080p ni agrandissement. La démonstration a deux pistes audio et les sous-titres EN/FR.
-- Les anciens runs #52893491654 et #52894993742 ont été annulés après avoir montré que l’envoi séquentiel des centaines d’objets R2 prenait trop longtemps. Ils ont laissé des objets partiels privés, sans record vidéo publié.
-- Dernier relevé R2 : 877 objets, 742 539 425 octets au total; 862 objets créés pendant les runs partiels, dont 120 anciennes fiches segment sous `catalog/`. Le record Sintel n’était pas publié. Ces fichiers restent sous le plafond applicatif de 3,9 Go.
-- Le run optimisé #52898982693 est en cours depuis le commit `adfb46c10f87dc5448256aacfa3b510ee6463fb4`. Il remplace les assets déterministes et enverra son record vidéo en dernier. Après succès, supprimer en lot uniquement les anciennes fiches segment `catalog/{id}.json` dont les copies `stream-assets/{id}.json` sont confirmées. Ne supprimer aucun média ni record source.
-- Le workflow de démonstration est limité aux changements ciblés et utilise `cancel-in-progress: true`; ne pas modifier ses scripts pendant ce traitement sans intention de le redémarrer.
+- Run GitHub Actions `52898982693` terminé avec succès sur runner hébergé `ubuntu-latest`; aucun ordinateur du propriétaire n’a servi au traitement. Le workflow manuel générique traite des brouillons R2 avec Whisper.cpp, Argos, FFmpeg et Piper; Demucs reste facultatif.
+- Le catalogue privé admin contient Sintel CC BY 3.0, durée `888 s`, affiche JPEG officielle (`457 811` octets), sous-titres VTT officiels anglais/français et pistes audio HLS distinctes anglais original/français synthétique Piper, généré sur l’accompagnement officiel musique/effets sans dialogues.
+- Le master utilise trois variantes réellement disponibles pour la source `1920×818` : `818p`, `720p`, `480p`. Aucun faux 1080p ni agrandissement. Les 745 objets HLS référencés sous `stream-assets/` et leurs médias sont présents.
+- Whisper/Argos ont produit des résultats pour qualification cloud; les sous-titres publiés restent les VTT officiels EN/FR. Le workflow admin conserve ses nouvelles sorties en brouillon R2 avant publication.
+- Le paquet de démo de 736,9 MB est resté sous le plafond applicatif de 3,9 GB. Après vérification des copies HLS, 113 anciennes fiches segment redondantes ont été supprimées; les autres démos et Pepper&Carrot sont préservés.
+- Dernier relevé Cloudflare R2 du compte : 344 662 objets Standard publiés, 5 294 795 767 octets de payload et 20 792 084 octets de métadonnées. Le compteur est agrégé au compte et peut avoir du retard.
+- Le workflow de publication Sintel est revenu en déclenchement manuel; ne pas relancer le run réussi.
 
 ## Prochaines actions
 
@@ -59,26 +58,25 @@ Sur la tête de code #810 `adfb46c10f87dc5448256aacfa3b510ee6463fb4` :
 4. Remettre le pipeline Sintel en déclenchement manuel une fois la publication vérifiée; garder le traitement générique manuel.
 5. Actualiser le présent état après la recette, puis présenter le lien privé au propriétaire pour vérification authentifiée sur Safari iPhone/iPad.
 
-## État de reprise — 31 décembre 2026
+## État de reprise — 31 décembre 2026, vérification finale
 
-### Commits et contrôles
+### Références et contrôles
 
-- Branche `work/losp-media-integration-20261230`, tête code documentée : `f4361968cce294948489f5c09436c953b5405921`. PR #809 et #810 restent ouvertes en brouillon, sans fusion.
-- Correction audio commune : les libellés techniques génériques HLS comme `audio_0`/ `audio_1` retombent sur le nom de langue; le choix par défaut ne double plus la même piste dans le sélecteur. Les pistes alternatives restent disponibles.
-- Sur la tête #810, les contrôles Video tooling `52904467021`, LoSP Media `52904467072`, guest access `52904466988` et publications `52904467172` ont réussi; le smoke R2 automatisé a été sauté. Sur #809, Video tooling `52904430227`, guest `52904430233`, Media `52904430377` et publications `52904430234` ont réussi. Le contrôle général des saisons garde quatre assertions en échec hors diff, dans `tests/season-history.test.mjs`.
-- Le script de démonstration signale désormais une affiche verticale à proportions d’origine. `.github/workflows/publish-sintel-demo.yml` a été remis en déclenchement manuel après la recette pour éviter tout retraitement automatique.
+- PR #809 : branche `work/losp-video-v0.2-20261230-rebased`, tête `5e5bdc5bdc584177a82d081a0f9f02123b078b1a`; PR #810 : branche `work/losp-media-integration-20261230`, tête `1b2fddb2ec80ba7ec69e32e293048473dca1bec0`. Les deux restent ouvertes en brouillon, sans fusion.
+- Le sélecteur n’affiche plus deux fois la piste audio par défaut; les noms HLS génériques retombent sur la langue détectée.
+- Les contrôles Vidéo/Media/guest/publications sont verts sur les deux têtes. Les quatre échecs du validateur de saisons restent hors périmètre, dans `tests/season-history.test.mjs`; le smoke R2 automatisé de #810 est sauté.
+- Le workflow Sintel reste manuel après le run réussi.
 
-### Pipeline cloud et démonstration distante
+### Démonstration et traitements
 
-- Run GitHub Actions `52898982693` terminé avec succès sur runner hébergé `ubuntu-latest`; aucun ordinateur du propriétaire n’a servi au traitement. Whisper.cpp, Argos, Piper et FFmpeg ont tous été exécutés. La piste audio française Piper est synthétique et non officielle; elle est produite à partir des sous-titres français sur la piste officielle musique/effets sans dialogues.
-- Sintel CC BY 3.0 est enregistré dans R2 avec accès catalogue `admins`. Son record indique 888 secondes; l’affiche JPEG officielle fait 457 811 octets; les sous-titres WebVTT EN/FR font respectivement 1 295 et 1 396 octets.
-- Le master HLS réel contient deux pistes audio séparées `eng` et `fra`, plus trois renditions de source 1920×818 : 818p, 720p et 480p. Aucun 1080p fictif n’est produit pour cette source. Le record référence 745 objets `stream-assets/`, tous présents, avec 745 objets média correspondants.
-- La transcription Whisper et la traduction Argos ont été générées pour qualification dans le runner; les sous-titres associés à la démo publiée restent les sous-titres officiels EN/FR. Le workflow admin générique conserve ses sorties de traitement dans les brouillons R2.
-- Préflight R2 : environ 742 MB déjà présents + 736,9 MB pour le package Sintel, sous le plafond applicatif de 3,9 GB. Après publication, 113 anciennes fiches segment `catalog/{id}.json` redondantes ont été supprimées en lot, seulement après confirmation de leurs copies `stream-assets/` et objets média. Le record Sintel, l’affiche, les sous-titres, les vidéos de démonstration existantes et le record Pepper&Carrot sont préservés. Vérification finale : 11 fiches catalogue restantes, 745 fiches stream-assets, aucune fiche segment redondante.
-- Le traitement de démonstration est désormais manuel; ne pas relancer le run réussi.
+- Sintel CC BY 3.0 est bien publié en R2 pour l’accès privé admin : 14 min 48 s, affiche officielle, pistes HLS EN/FR distinctes et sous-titres VTT officiels EN/FR.
+- Variantes source-aware : 818p natif, 720p et 480p pour la source 1920×818. Les 745 objets HLS ont tous leur fiche et leur média présents.
+- Whisper.cpp et Argos ont été exécutés dans le runner GitHub; leurs sous-titres générés étaient des sorties de qualification, pas ceux publiés. Piper fournit la piste audio française synthétique sur le stem officiel musique/effets sans dialogues.
+- Les métriques R2 sont globales au compte : 344 662 objets Standard publiés, 5 294 795 767 octets payload et 20 792 084 octets metadata; Cloudflare indique que ces métriques peuvent être en retard. Aucun abonnement ni changement de forfait n’a été effectué.
 
-### Prévisualisation et recette mobile
+### Prévisualisation et prochaine recette
 
-- URL privée : https://losp-media-preview.deliriousfan7.workers.dev/
-- Worker version 33 `1cb00e59-9f4c-4105-9638-850d8266f69a`, active à 100 % via `e6860c0d-136b-46c6-81a6-45e21b9042d2`. La vérification Access après déploiement confirme le domaine exact, l’accès OTP propriétaire et une session de 4 h; R2 reste privé.
-- Le contrôle réel authentifié sur Safari iPhone/iPad reste à faire; ne pas annoncer de test physique.
+- https://losp-media-preview.deliriousfan7.workers.dev/
+- Worker version 33 `1cb00e59-9f4c-4105-9638-850d8266f69a`, active à 100 % via `e6860c0d-136b-46c6-81a6-45e21b9042d2`. Access OTP propriétaire, domaine exact, session de 4 h; R2 privé.
+- Recette authentifiée sur Safari iPhone/iPad non exécutée. À vérifier : choix EN/FR audio et sous-titres depuis la fiche puis dans le lecteur, navigation temporelle, fermeture/réouverture et reprise/recommencer, plein écran et PiP.
+- Après recette physique, corriger seulement les problèmes observés, puis poursuivre la revue d’intégration de #810 avec LoSP Media en conservant la base Comics intacte.
