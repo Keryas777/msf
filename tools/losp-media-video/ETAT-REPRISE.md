@@ -5,53 +5,56 @@ Mise à jour : 31 décembre 2026
 ## Références Git
 
 - Dépôt : `Keryas777/msf`
-- PR vidéo : [#809](https://github.com/Keryas777/msf/pull/809), ouverte en brouillon sur `work/losp-video-v0.2-20261230-rebased`.
-- Tête applicative vérifiée avant cette actualisation : `41bac371b926b7330c660cf64914cd3756873c68`.
-- PR d’assemblage commune : [#810](https://github.com/Keryas777/msf/pull/810), branche `work/losp-media-integration-20261230`, basée sur la branche Comics #807.
-- Les changements intégrés à #810 concernent les outils de transcodage et le contrôle CI Vidéo. Aucun fichier propre à Comics n’a été modifié.
-- Les PR #809 et #810 restent ouvertes en brouillon. Aucune fusion n’a été faite.
+- PR Vidéo : [#809](https://github.com/Keryas777/msf/pull/809), ouverte en brouillon sur `work/losp-video-v0.2-20261230-rebased`.
+- Tête actuelle de #809 avant cette mise à jour : `7ab4e4ba08020e4fcd6ee1320c90f1ac97ee57e0`.
+- Tête applicative du transcodeur et des contrôles HLS : `b1cdf6dfbb437d83ba697f3fdd6db1fb928a3dfe`.
+- PR d’assemblage Media : [#810](https://github.com/Keryas777/msf/pull/810), branche `work/losp-media-integration-20261230`, tête `52503a7c1c9fe8bdbb9e704931b0b65a0023c072`.
+- Les PR #809 et #810 restent en brouillon. Aucune fusion n’a été effectuée; les fichiers d’interface propres à Comics ne sont pas modifiés par ces changements Vidéo.
 
-## Réalisé sur la branche Vidéo
+## Fonctionnalités joueur présentes
 
-- La fiche ouvre avant lecture et présente l’affiche personnalisée 2:3, le titre, le résumé, la publication, la durée, la progression, les favoris et les chapitres uniquement lorsqu’ils existent.
-- Sélecteur audio et sélecteur de sous-titres avec option « Désactivés » dans la fiche; le choix est transmis au lecteur, où il reste modifiable.
-- La reprise est enregistrée localement et synchronisée par identité via le Worker. La fermeture déclenche une sauvegarde `keepalive`. La fiche propose « Reprendre », la progression et « Recommencer ».
-- Les qualités du lecteur sont déduites des variantes réellement exposées par HLS/DASH; le mode automatique est disponible. Aucune résolution n’est inventée et aucun plafond 480p n’est codé.
-- Le lecteur conserve les commandes de piste, la navigation temporelle, la vitesse, le plein écran, Picture-in-Picture et l’apparence des sous-titres.
-- L’administration conserve les outils de compression, de transcodage, d’ajout de pistes, de sous-titres, d’affiches et de métadonnées. Le joueur n’a aucun outil d’import ou de conversion.
-- Le transcodeur HLS est maintenant source-aware : 1080p, 720p et 480p si présents; 1440p/2160p uniquement si la source les permet; hauteur native conservée entre les niveaux standards; ratio cinéma/portrait préservé; audio partagé entre qualités.
-- Le contrôle synthétique CI encode une source 1080p avec deux pistes et valide les sorties 1080p/720p/480p, les renditions audio et les segments de six secondes. Des cas de limite couvrent les sources 360p, 480p, 720p, 872p, 1080p, 1440p, 2160p et 4320p.
+- Catalogue distant avec affiches personnalisées verticales 2:3, catégories, collections, favoris, historique, shorts et vidéos longues.
+- Une affiche ouvre la fiche détaillée avant lecture. Elle présente l’affiche, le titre, le résumé, la durée, la date de publication, la progression, les favoris et les chapitres uniquement lorsqu’ils existent.
+- Sélecteurs audio et sous-titres utilisables sur la fiche; l’option « Désactivés » est offerte pour les sous-titres. Les choix sont transmis au lecteur, où ils restent modifiables.
+- Boutons « Regarder », « Reprendre » et « Recommencer ». Progression conservée localement et synchronisée par identité via le Worker, avec sauvegarde de fermeture `keepalive`.
+- Sélection des pistes HLS/DASH et annexes; qualité automatique et choix manuel uniquement parmi les variantes réellement détectées. Pas de plafonnement codé à 480p ni de qualité fictive.
+- Lecture, navigation temporelle, vitesse, plein écran, Picture-in-Picture et personnalisation des sous-titres conservés.
+- Navigation indépendante Vidéo : retour en haut à gauche, accueil principal à droite, sans barre transversale entre modules.
 
-## Contrôles de la PR #809
+## Administration et chaîne média
 
-Sur la tête `41bac371b926b7330c660cf64914cd3756873c68` :
+- Administration protégée pour l’import des sources/flux, métadonnées, affiches, pistes et sous-titres. Aucun import, conversion ou accès à une bibliothèque personnelle dans l’interface joueur.
+- Compression MP4 H.264/AAC et transcodage HLS H.264 avec audio AAC en renditions multilingues partagées entre qualités.
+- Échelle HLS adaptée à la source : 1080p, 720p, 480p si présents; 1440p et 2160p seulement si la source les permet; résolution verticale native conservée entre paliers; aucune mise à l’échelle artificielle.
+- Whisper.cpp, Argos Translate et Piper sont documentés et intégrés comme outils de préparation. Leur exécution documentée reste locale; aucun traitement de film complet par ces outils n’a été qualifié.
+- CI synthétique : encode une source 1080p avec deux pistes audio et valide le MP4, les renditions audio HLS, les qualités 1080p/720p/480p, les segments et les limites de l’échelle.
 
-- LoSP Video tooling #52874672749 : succès.
-- LoSP Media checks #52874672787 : succès.
-- Guest LoSP access checks #52874672905 : succès.
-- Qualify data publications #52874672742 : succès.
-- Validate unified season history #52874672806 : échec sur quatre assertions d’historique / rang hors du diff Vidéo. Les fichiers concernés ne sont pas modifiés par #809.
+## CI observée sur la tête `7ab4e4ba08020e4fcd6ee1320c90f1ac97ee57e0`
 
-## Assemblage et prévisualisation privée
+- LoSP Video tooling #52875233181 : succès.
+- LoSP Media checks #52875233200 : succès, y compris les tests de l’interface Vidéo et les vérifications Worker.
+- Guest LoSP access checks #52875233183 : succès.
+- Qualify data publications #52875233266 : succès.
+- Validate unified season history PR #52875233255 : échec, 76/80 tests réussis. Quatre assertions historiques échouent dans `tests/season-history.test.mjs` avec « Invalid or duplicate season rank ». Le fichier ne fait pas partie des changements de #809; ce contrôle n’évalue pas une fonctionnalité vidéo.
 
-- #810 a reçu le transcodeur HLS, ses tests et sa documentation par commits ciblés; aucun travail Media ou Comics n’a été remplacé.
-- Tête #810 actuelle avant cette actualisation : `52503a7c1c9fe8bdbb9e704931b0b65a0023c072`. Le contrôle LoSP Video tooling #52874747942 a réussi.
-- Le Worker `losp-media-preview` a été relu dans Cloudflare le 31 décembre 2026 à 00:49 UTC : version `9f6db225-ced1-43e4-9b90-7e6e2d961dd2` active à 100 %, déploiement `3110d679-815d-46a4-aaa2-a6caf2dc334a`. Le binding R2 `losp-media` est présent.
+## Prévisualisation commune
+
 - URL : https://losp-media-preview.deliriousfan7.workers.dev/
-- Les contrôles précédents confirment Cloudflare Access OTP, l’autorisation du seul compte propriétaire et la désactivation des URL de prévisualisation de version.
-- Le bucket R2 `losp-media` contenait 15 objets, environ 5,95 Mo au dernier relevé. Le plafond de publication applicatif demeure 3,9 Go; cette capacité suffit à préparer une démonstration isolée, pas le catalogue complet.
+- Vérification Cloudflare API le 31 décembre à 01:11 UTC : Worker `losp-media-preview`, version `9f6db225-ced1-43e4-9b90-7e6e2d961dd2) active à 100 %, déploiement `3110d679-815d-46a4-aaa2-a6caf2dc334a`.
+- Binding R2 `MEDIA_BUCKET` vers `losp-media`; les prévisualisations de versions sont désactivées.
+- La protection Access OTP réservée au propriétaire et les bindings communs ont été vérifiés lors du déploiement précédent. Le code publié de #809 n’a pas changé depuis cette version 24.
+- Le stockage R2 constaté précédemment contenait 15 objets, environ 5,95 Mo; le plafond applicatif est de 3,9 Go. Cette capacité peut accueillir une démonstration isolée si le total reste sous les plafonds, mais pas la vidéothèque réelle entière.
 
-## Limites restantes, sans promesse implicite
+## Recette réelle et limites restantes
 
-- Sintel sous CC BY 3.0 est identifié comme source légale, avec une vraie affiche, une version 1080p, plusieurs sous-titres et une piste musique/effets sans dialogues. Aucun paquet Sintel n’a encore été importé ni publié dans le catalogue LoSP.
-- Les scripts Whisper.cpp, Argos et Piper existent. La CI valide la compression et HLS avec des médias synthétiques; aucune transcription, traduction ou génération de doublage n’a encore été vérifiée sur le film réel.
-- GitHub Actions standard peut exécuter des traitements sur un runner hébergé public sans coût de calcul, mais aucun transfert cloud sécurisé de la source vers un traitement, puis vers le catalogue distant, n’est encore câblé. Les contrôles actuels ne prouvent donc pas un pipeline audiovisuel cloud complet.
-- L’import HLS et les assets utilisent les formulaires administratifs du Worker; aucune recette authentifiée complète n’a été faite sur iPhone/iPad.
-- Aucun test physique de Safari sur iPhone/iPad n’a été réalisé. Les contrôles automatisés ne le remplacent pas.
+- Sintel sous CC BY 3.0 est identifié comme contenu de démonstration légal possible, avec version 1080p, sous-titres FR/EN et piste musique/effets sans dialogues. Aucun paquet Sintel n’a été importé ni publié dans le catalogue LoSP.
+- La CI prouve la compression et le transcodage sur un média synthétique uniquement. Elle ne prouve pas une transcription, traduction ou génération de doublage sur le film.
+- Aucun pipeline distant gratuit et sécurisé n’est actuellement câblé entre le stockage LoSP, un runner cloud et le stockage de sortie. Aucun secret ou transfert de média n’a été exposé pour contourner ce manque.
+- Aucun test de lecture authentifié sur Safari physique iPhone/iPad n’a été réalisé. Les tests Node et CI ne remplacent pas cette recette.
 
 ## Prochaines actions
 
-1. Finaliser avec LoSP Media le mode d’import/transfert distant utilisable par un traitement cloud gratuit, sans exposition de secrets ni altération des permissions.
-2. Préparer le paquet Sintel réel : vidéo HLS, pistes anglaise et française, sous-titres correspondants, affiche 2:3 et attribution; ne le publier qu’après génération et validation.
-3. Vérifier la transcription, la traduction et le doublage sur le film complet, puis vérifier leur synchronisation et leur taille dans le stockage distant.
-4. Recetter la fiche et le lecteur sur Safari iPhone/iPad et Android Chrome, puis consigner les observations réelles.
+1. Finaliser avec LoSP Media un chemin temporaire, privé et plafonné pour exécuter les préparations sur runner cloud gratuit et téléverser le résultat vers le stockage distant sans artefacts publics ni coût imprévu.
+2. Préparer Sintel en brouillon privé : HLS multirésolution, anglais d’origine, piste française doublée, sous-titres FR/EN, affiche, attribution CC BY 3.0; valider chaque fichier avant publication.
+3. Vérifier la synchronisation des pistes sur le film complet, les requêtes de navigation temporelle et la reprise.
+4. Recetter la fiche et le lecteur sur Safari iPhone/iPad et Android Chrome et consigner le résultat réel.
