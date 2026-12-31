@@ -293,7 +293,9 @@ root_record = {
 root_file = work / "package" / "records" / f"{root_id}.json"
 root_file.write_text(json.dumps(root_record, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 upload_rows.append((root_record["key"], str(master)))
-upload_rows.extend((f"catalog/{record['id']}.json", str(work / "package" / "records" / f"{record['id']}.json")) for record in records)
+for record in records:
+    record_prefix = 'stream-assets' if record['kind'] == 'stream-segment' else 'catalog'
+    upload_rows.append((f"{record_prefix}/{record['id']}.json", str(work / 'package' / 'records' / f"{record['id']}.json")))
 upload_rows.append((f"catalog/{root_id}.json", str(root_file)))
 
 total = sum(Path(file_name).stat().st_size for _, file_name in upload_rows if not _.startswith("catalog/"))
