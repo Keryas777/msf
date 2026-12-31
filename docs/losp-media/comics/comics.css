@@ -208,3 +208,5 @@ body.app-comics{background:radial-gradient(ellipse at 75% -5%,#276ee012,transpar
   .reader-navigation .page-turn{width:32px}
   .reader-settings[open] .reader-tools{grid-template-columns:1fr}
 }
+
+.comic-poster:after{display:none}
