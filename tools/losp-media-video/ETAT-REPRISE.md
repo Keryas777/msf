@@ -51,11 +51,10 @@ Mise à jour : 31 décembre 2026
 
 ## Prochaines actions
 
-1. Vérifier la fin de #52898982693, son record vidéo, affiche, pistes audio, sous-titres, résolutions et volume.
-2. Confirmer les copies HLS sous `stream-assets/`, puis supprimer les anciennes fiches segment de Sintel sous `catalog/` en lot.
-3. Vérifier le succès des contrôles Vidéo/Media sur les dernières têtes des deux PR.
-4. Mettre à jour l’état dans #809 et #810 avec les résultats R2 réels.
-5. Présenter le lien privé au propriétaire pour recette authentifiée Safari iPhone/iPad; cette validation manuelle reste ouverte.
+1. Réaliser la recette authentifiée sur Safari iPhone/iPad : fiche, pistes audio EN/FR, sous-titres ON/OFF, reprise après fermeture, recommencer, seek, qualité, plein écran et PiP.
+2. Corriger uniquement les anomalies réellement observées sur mobile.
+3. Revoir l’intégration avec LoSP Media, conserver les fichiers propres à Comics et garder les PR en brouillon jusqu’à validation de l’assemblage.
+4. Si une source privée représentative devient disponible dans le catalogue administrateur, valider le workflow générique de traitement sur cette source; le run Sintel public-domain/CC déjà réussi reste la preuve cloud actuellement disponible.
 
 ## État de reprise — 31 décembre 2026, vérification finale
 
