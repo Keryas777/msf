@@ -52,11 +52,10 @@ Mise à jour : 31 décembre 2026
 
 ## Prochaines actions
 
-1. Vérifier la fin de #52898982693 et le record Sintel dans R2; ne pas relancer un second traitement.
-2. Contrôler le record privé, le poster, la durée, deux pistes audio, sous-titres EN/FR, trois variantes réellement disponibles, et le volume stocké.
-3. Vérifier les copies dans `stream-assets/`, puis supprimer en lot les anciennes fiches segment Sintel sous `catalog/`.
-4. Remettre le pipeline Sintel en déclenchement manuel une fois la publication vérifiée; garder le traitement générique manuel.
-5. Actualiser le présent état après la recette, puis présenter le lien privé au propriétaire pour vérification authentifiée sur Safari iPhone/iPad.
+1. Réaliser la recette authentifiée sur Safari iPhone/iPad : fiche, pistes audio EN/FR, sous-titres ON/OFF, reprise après fermeture, recommencer, seek, qualité, plein écran et PiP.
+2. Corriger uniquement les anomalies réellement observées sur mobile.
+3. Revoir l’intégration avec LoSP Media, conserver les fichiers propres à Comics et garder les PR en brouillon jusqu’à validation de l’assemblage.
+4. Si une source privée représentative devient disponible dans le catalogue administrateur, valider le workflow générique de traitement sur cette source; le run Sintel public-domain/CC déjà réussi reste la preuve cloud actuellement disponible.
 
 ## État de reprise — 31 décembre 2026, vérification finale
 
