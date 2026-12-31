@@ -2,13 +2,23 @@
 
 LoSP Video diffuse exclusivement le catalogue distant publié par l’administration LoSP Media. Le lecteur ne prend pas de fichier personnel, ne crée aucune vidéothèque locale et n’offre aucun outil de conversion. Il lit les médias autorisés par le Worker, qui garde les permissions et masque le fournisseur de stockage.
 
-La préparation, la compression, le transcodage, la transcription, la traduction et le doublage sont des opérations d’administration effectuées avant publication. Les scripts de compression, transcodage et sous-titres ci-dessous s’exécutent localement avec FFmpeg et les modèles installés. Un workflow GitHub Actions séparé met à l’essai sur runner hébergé le traitement complet de la seule démo publique Sintel, puis envoie directement le résultat au R2 privé. Il ne traite pas encore les vidéos originales arbitraires du catalogue.
+La préparation, la compression, le transcodage, la transcription, la traduction et le doublage sont des opérations d’administration effectuées avant publication. Les scripts ci-dessous fonctionnent localement; le workflow cloud permet aussi de traiter un brouillon vidéo déjà présent dans le R2 LoSP, sans ordinateur personnel. Le joueur ne peut ni importer ni convertir de fichiers.
 
 ## Essai de traitement sur runner cloud
 
 Le workflow `.github/workflows/publish-sintel-demo.yml` télécharge la source publique Sintel, vérifie son empreinte, extrait les sous-titres intégrés, teste Whisper.cpp, Argos Translate et Piper, crée un flux HLS et charge le paquet directement dans le bucket R2 privé existant. Le jeton Cloudflare permet au script d’envoyer le paquet préparé au bucket existant; il n’est pas écrit dans les journaux. Le workflow ne conserve pas de vidéo comme artefact GitHub et prévalide la charge sous le plafond applicatif LoSP Media de 3,9 Go. La fiche de démonstration est privée, réservée à l’administration.
 
-Cet essai établit la faisabilité des traitements sur un runner hébergé sans dépendre de l’ordinateur personnel. Il reste limité à Sintel : l’administration ne dispose pas encore d’un bouton qui envoie une source quelconque du catalogue vers un traitement cloud générique.
+Cet essai couvre un film complet sur runner hébergé. Sintel est une démo privée réservée à l’administration.
+
+## Traiter un brouillon privé dans le cloud
+
+Depuis l’administration LoSP Media, importez le fichier original en choisissant **Administrateurs uniquement · brouillon**. Dans le panneau **Préparer une vidéo sur le runner cloud**, sélectionnez ce brouillon, copiez son identifiant et ouvrez le workflow GitHub. Collez l’identifiant, choisissez anglais ou français comme langue source et l’autre langue comme cible, puis cochez le doublage si vous souhaitez lancer aussi la séparation Demucs et la synthèse Piper.
+
+Le workflow est manuel et n’accepte que les vidéos brouillons stockées dans le fournisseur R2 LoSP qualifié. Il télécharge la source dans l’espace éphémère d’un runner hébergé, génère la transcription et sa traduction, crée les renditions HLS sans agrandir la source, puis envoie directement les résultats au bucket privé. Avec le doublage coché, Demucs sépare la voix de l’accompagnement avant que Piper fabrique la piste cible. Les sous-titres et le flux restent privés pour relecture; la publication reste une décision administrative distincte.
+
+Aucun artefact vidéo n’est conservé dans GitHub. Le workflow prévalide les objets existants et la sortie sous le plafond applicatif LoSP Media de 3,9 Go. Le traitement peut durer longtemps, surtout avec la séparation audio; aucun frais de runner n’est prévu pour ce dépôt public et l’envoi reste limité au quota existant. Les sources stockées chez un fournisseur autre que R2 ne sont pas encore prises en charge par ce workflow.
+
+
 
 ## Format de publication recommandé
 
