@@ -11,6 +11,9 @@ Les versions sont épinglées dans reader.js et archive-worker.js. Le lecteur EP
 
 ## Contenu de démonstration
 
-- **Pepper&Carrot, épisode 16, planche 1 (extrait français)** — art, scénario et univers Hereva : David Revoy ; traduction française : David Revoy ; corrections : Rémi Rampin. Licence **Creative Commons Attribution 4.0 International (CC BY 4.0)**. Source et avis de licence : https://github.com/Deevad/peppercarrot_ep16_translation
+Le catalogue privé décrit actuellement un extrait français d’une page de *Pepper&Carrot*, épisode 16, sous licence **CC BY 4.0**. Cette source explique le compte d’une page, mais ne permet pas de tester un véritable numéro multipage. Attribution de l’épisode : art et scénario de David Revoy; la page officielle indique les crédits de traduction et de correction.
 
-La prévisualisation privée conserve le dessin et le lettrage fournis. Le fichier est reconditionné en CBZ et l’image liée par la planche SVG est intégrée à celle-ci pour permettre une lecture distante autonome.
+La source officielle distingue les exports assemblés « illustration + texte » des exports « illustration seule » et « texte seul »; elle propose six pages françaises et une couverture originale. Pour remplacer l’extrait, importer les exports assemblés (pages 1–6) et la couverture depuis la page officielle, puis vérifier l’aperçu administrateur avant publication :
+https://www.peppercarrot.com/fr/article496/episode-16-the-boiling-point
+
+Les octets du CBZ actuellement stocké ne sont pas présents dans Git. Son intégrité, ses entrées, l’ordre, la transparence et le rendu distant ne peuvent donc pas être certifiés par la seule inspection du dépôt. Le rendu observé — fond sombre avec éléments de lettrage isolés — est cohérent avec une couche SVG de texte seule ou une illustration référencée qui n’a pas suivi la conversion; il reste à confirmer dans l’aperçu protégé. Ne pas annoncer le remplacement comme terminé tant que le nouvel objet distant n’a pas été vérifié.
