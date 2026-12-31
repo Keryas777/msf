@@ -684,3 +684,51 @@ test('infographics upload, metadata, favorites, and archived access use the shar
   const publicCatalog = await member.call('/api/catalog?kind=infographic');
   assert.equal((await publicCatalog.json()).items.some(row => row.id === id), false);
 });
+
+
+test('comic metadata publishes page count and illustrators through the protected shared catalog', async () => {
+  const { admin, member } = sharedHarness();
+  const created = await admin.call('/api/admin/uploads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'comic', filename: 'pepper-carrot.cbz', title: 'Pepper&Carrot',
+      description: 'Un épisode coloré.', series: 'Pepper&Carrot', issue: '16',
+      authors: ['David Revoy'], illustrators: ['David Revoy'], pageCount: 6,
+      publicationDate: '2021-06-01', visibility: 'group', size: 6
+    })
+  });
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+  const part = await admin.call('/api/admin/uploads/' + id + '/parts/1', {
+    method: 'PUT', headers: { 'Content-Length': '6' }, body: 'abcdef'
+  });
+  assert.equal(part.status, 200);
+  const { etag } = await part.json();
+  const completed = await admin.call('/api/admin/uploads/' + id + '/complete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ parts: [{ partNumber: 1, etag }] })
+  });
+  assert.equal(completed.status, 201);
+  assert.equal((await member.call('/api/catalog?kind=comic')).status, 200);
+  const privateRows = (await (await admin.call('/api/catalog?kind=comic')).json()).items;
+  const privateItem = privateRows.find(row => row.id === id);
+  assert.deepEqual(privateItem.illustrators, ['David Revoy']);
+  assert.equal(privateItem.pageCount, 6);
+  assert.equal((await member.call('/api/admin/media/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pageCount: 9, illustrators: ['Other'] })
+  })).status, 403);
+  const updated = await admin.call('/api/admin/media/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pageCount: 8, illustrators: ['David Revoy', 'Colorist'] })
+  });
+  assert.equal(updated.status, 200);
+  const publicItem = (await (await member.call('/api/catalog?kind=comic')).json()).items.find(row => row.id === id);
+  assert.equal(publicItem.pageCount, 8);
+  assert.deepEqual(publicItem.illustrators, ['David Revoy', 'Colorist']);
+  assert.equal(Object.hasOwn(publicItem, 'storageProvider'), false);
+});
