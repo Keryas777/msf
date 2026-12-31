@@ -154,7 +154,7 @@ root_uuid = uuid.UUID(root_id)
 storage_provider = "r2-eu"
 visibility = "admins"
 now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-duration = int(float(os.environ["VIDEO_DURATION"]))
+duration = int(float(os.environ.get("VIDEO_DURATION", "1")))
 description = (
     "Film de démonstration LoSP Video, version intégrale de Sintel (2010). "
     "Pistes audio distinctes : anglais original et doublage français de démonstration généré hors ligne par Piper "
