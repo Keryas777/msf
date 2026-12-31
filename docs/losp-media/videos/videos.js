@@ -197,7 +197,7 @@ async function inspectStream(item){
    for(const line of source.split(/\r?\n/)){
     if(!line.startsWith('#EXT-X-MEDIA:'))continue;
     const attributes=parseManifestAttributes(line),type=String(attributes.TYPE||'').toUpperCase();
-    const descriptor={language:attributes.LANGUAGE||'und',label:attributes.NAME||''};
+    const descriptor={language:attributes.LANGUAGE||'und',label:attributes.NAME||'',isDefault:String(attributes.DEFAULT||'').toUpperCase()==='YES'};
     if(type==='AUDIO')audio.push(descriptor);
     if(type==='SUBTITLES'||type==='CLOSED-CAPTIONS')subtitles.push(descriptor);
    }
@@ -269,7 +269,7 @@ function fillDetailTrackSelects(item,manifestTracks={audio:[],subtitles:[]}){
   const value='sidecar:'+track.id;if(audioSeen.has(value))return;audioSeen.add(value);
   audioOptions.push(makeOption(value,textLabel(track.language,track.label)));
  });
- (manifestTracks.audio||[]).forEach(track=>{
+ (manifestTracks.audio||[]).filter(track=>track.isDefault!==true).forEach(track=>{
   const value=encodedTrackChoice('adaptive',track);if(audioSeen.has(value))return;audioSeen.add(value);
   audioOptions.push(makeOption(value,textLabel(track.language,track.label)));
  });
@@ -378,8 +378,8 @@ function populateAudio(){
  const selected=audioSelect.value;audioSelect.replaceChildren(makeOption('','Audio d’origine'));
  (active?.audioTracks||[]).forEach(track=>audioSelect.append(makeOption('sidecar:'+track.id,textLabel(track.language,track.label))));
  adaptiveAudio=shakaPlayer?shakaPlayer.getAudioTracks():[];
- adaptiveAudio.forEach(track=>audioSelect.append(makeOption('shaka:'+track.id,textLabel(track.language,track.label),track.active)));
- nativeAudioRows().forEach(row=>audioSelect.append(makeOption('native-audio:'+row.id,textLabel(row.language,row.label),row.enabled)));
+ adaptiveAudio.filter(track=>!(track.primary&&adaptiveAudio.length>1)).forEach(track=>audioSelect.append(makeOption('shaka:'+track.id,textLabel(track.language,track.label),track.active)));
+ nativeAudioRows().filter(row=>Number(row.id)!==nativeAudioDefaultIndex).forEach(row=>audioSelect.append(makeOption('native-audio:'+row.id,textLabel(row.language,row.label),row.enabled)));
  if(selected&&[...audioSelect.options].some(option=>option.value===selected))audioSelect.value=selected;
  else selectSavedOption(audioSelect,'audio','losp-media:preferred-audio','');
 }
