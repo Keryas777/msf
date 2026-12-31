@@ -279,7 +279,7 @@ remote_bytes=0
 cursor=""
 while :; do
   page="$work_root/r2-list.json"
-  query="limit=1000"
+  query="per_page=1000"
   [[ -z "$cursor" ]] || query="$query&cursor=$cursor"
   curl --fail --silent --show-error --get "$api_base" \
     --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
