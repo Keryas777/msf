@@ -275,7 +275,7 @@ async function storageUsage(env) {
     reservedBytes: 0
   }));
   for (const provider of configured) {
-    if (!provider.connected || !provider.enabled) continue;
+    if (!provider.connected) continue;
     let mediaCursor;
     try {
       do {
@@ -319,7 +319,7 @@ async function storageUsage(env) {
       reservedBytes: 0,
       blocked: false
     };
-    if (!row.connected) group.blocked = true;
+    if (!row.connected || !row.enabled) group.blocked = true;
     quotaGroups.set(row.quotaGroup, group);
   }
   for (const row of accountedRows) {
