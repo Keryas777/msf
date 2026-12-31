@@ -51,6 +51,15 @@ test('poster catalogue stays portrait, uncropped, and free of cross-module playe
   assert.match(mediaCss, /\.app-video \.media-card\.video \.media-cover[^\{]*\{[^}]*object-fit:contain/s);
 });
 
+
+test('cloud processing is available only through the protected administrator area', () => {
+  assert.match(adminHtml, /id="cloud-video-select"/);
+  assert.match(adminHtml, /id="cloud-video-id" readonly/);
+  assert.match(adminHtml, /process-private-video\.yml/);
+  assert.match(adminJs, /item\.visibility==='admins'&&item\.streamingFormat==='file'/);
+  assert.match(adminJs, /navigator\.clipboard\.writeText/);
+});
+
 test('video administration can associate, preview, and replace a custom poster', () => {
   assert.match(adminHtml, /id="poster-preview"/);
   assert.match(adminHtml, /id="poster-preview-image"/);
