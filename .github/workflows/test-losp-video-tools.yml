@@ -1,0 +1,32 @@
+name: LoSP Video tooling
+
+on:
+  pull_request:
+    paths:
+      - "tools/losp-media-video/**"
+      - ".github/workflows/test-losp-video-tools.yml"
+  push:
+    branches:
+      - work/losp-media-integration-20261230
+    paths:
+      - "tools/losp-media-video/**"
+      - ".github/workflows/test-losp-video-tools.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  video-toolchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Check Python syntax
+        run: python3 -m py_compile tools/losp-media-video/*.py
+      - name: Exercise compression and adaptive HLS
+        run: bash tools/losp-media-video/test-pipeline.sh
