@@ -125,7 +125,7 @@ function sortByIssue(a, b) {
 
 function searchText(item) {
   return [item.title, item.description, item.filename, item.series, item.volume, item.issue, item.category, item.collection, item.universe,
-    ...(item.authors || []), ...(item.characters || [])].join(' ').toLocaleLowerCase('fr');
+    ...(item.authors || []), ...(item.illustrators || []), ...(item.characters || [])].join(' ').toLocaleLowerCase('fr');
 }
 
 function sortedRows(rows) {
