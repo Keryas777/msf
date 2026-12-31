@@ -281,18 +281,34 @@ async function storageUsage(env) {
     freeOnly: provider.freeOnly,
     enabled: provider.enabled,
     connected: provider.connected,
+    location: provider.location || '',
+    supportsRange: provider.supportsRange === true,
+    supportsResumableUpload: provider.supportsResumableUpload === true,
+    rangeTestStatus: provider.rangeTestStatus || 'not-tested',
+    videoQualityQualified: provider.videoQualityQualified === true,
+    eligibleKinds: provider.eligibleKinds || [],
+    deliveryPath: provider.deliveryPath || '',
+    directUrls: provider.directUrls === true,
+    probeStatus: provider.connected ? 'pending' : 'not-configured',
     usedBytes: 0,
     reservedBytes: 0
   }));
   for (const provider of configured) {
     if (!provider.connected || !provider.enabled) continue;
     let mediaCursor;
-    do {
-      const page = await provider.list({ prefix: 'media/', limit: 1000, cursor: mediaCursor });
+    try {
+      do {
+        const page = await provider.list({ prefix: 'media/', limit: 1000, cursor: mediaCursor });
+        const row = rows.find(item => item.id === provider.id);
+        if (row) row.usedBytes += page.objects.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
+        mediaCursor = page.truncated ? page.cursor : undefined;
+      } while (mediaCursor);
       const row = rows.find(item => item.id === provider.id);
-      if (row) row.usedBytes += page.objects.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
-      mediaCursor = page.truncated ? page.cursor : undefined;
-    } while (mediaCursor);
+      if (row) row.probeStatus = 'ok';
+    } catch {
+      const row = rows.find(item => item.id === provider.id);
+      if (row) { row.connected = false; row.probeStatus = 'failed'; row.usedBytes = 0; }
+    }
   }
   const fallbackId = rows.find(row => row.id === 'r2-eu')?.id || rows.find(row => row.connected && row.enabled)?.id;
   let uploadCursor;
@@ -354,8 +370,8 @@ async function storageUsage(env) {
     providers: rows.map(row => ({
       ...row,
       status: !row.enabled ? 'disabled' : row.connected ? 'connected' : 'disconnected',
-      supportsRange: row.driver === 'r2',
-      supportsResumableUpload: row.driver === 'r2'
+      supportsRange: row.supportsRange,
+      supportsResumableUpload: row.supportsResumableUpload
     }))
   };
 }
@@ -530,7 +546,7 @@ async function createUpload(request, env, email) {
     return json({ error: 'video-not-prepared-for-publication' }, 409);
   }
   const usage = await storageUsage(env);
-  const providerConfig = chooseStorageProvider(usage.providers, size);
+  const providerConfig = chooseStorageProvider(usage.providers, size, kind);
   const remainingBytes = Math.max(0, usage.limitBytes - usage.usedBytes - usage.reservedBytes);
   if (!providerConfig) {
     return json({ error: 'media-storage-quota-exceeded', remainingBytes, limitBytes: usage.limitBytes }, 507);
@@ -846,7 +862,11 @@ async function mediaObject(request, env, record) {
   const provider = record.storageProvider ? storageProvider(env, record.storageProvider) : (storageProvider(env, 'r2-eu') || defaultStorageProvider(env));
   if (!provider) return new Response('Media storage unavailable', { status: 503, headers: { 'Cache-Control': 'private, no-store' } });
   let object;
-  try { object = await provider.get(record.key, range ? { range } : undefined); }
+  try {
+    object = request.method === 'HEAD'
+      ? await provider.head(record.key)
+      : await provider.get(record.key, range ? { range } : undefined);
+  }
   catch (error) {
     if (error instanceof Error && error.message.endsWith('(10039)')) {
       const head = await provider.head(record.key);
