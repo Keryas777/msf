@@ -114,6 +114,11 @@ function safeDate(value) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '';
 }
 
+function safePageCount(value) {
+  const count = Number(value);
+  return Number.isSafeInteger(count) && count > 0 && count <= 100000 ? count : 0;
+}
+
 function fileKind(filename, kind) {
   const ext = filename.toLowerCase().split('.').pop();
   const comics = ['cbz', 'zip', 'pdf', 'epub'];
@@ -383,6 +388,10 @@ function publicRecord(record) {
     createdAt: record.createdAt,
     updatedAt: record.updatedAt
   };
+  if (record.kind === 'comic') {
+    result.illustrators = safeList(record.illustrators);
+    result.pageCount = safePageCount(record.pageCount);
+  }
   if (record.kind === 'infographic') {
     result.mode = record.mode || '';
     result.event = record.event || '';
@@ -474,6 +483,8 @@ async function createUpload(request, env, email) {
     volume: safeText(body.volume, 32),
     issue: safeText(body.issue, 32),
     authors: safeList(body.authors),
+    illustrators: kind === 'comic' ? safeList(body.illustrators) : [],
+    pageCount: kind === 'comic' ? safePageCount(body.pageCount) : 0,
     characters: safeList(body.characters),
     universe: safeText(body.universe, 80),
     publicationDate: safeDate(body.publicationDate),
@@ -902,6 +913,8 @@ export function createMediaWorker({ verifyIdentity = verifiedAccessIdentity } = 
         if (body.volume !== undefined) record.volume = safeText(body.volume, 32);
         if (body.issue !== undefined) record.issue = safeText(body.issue, 32);
         if (body.authors !== undefined) record.authors = safeList(body.authors);
+        if (body.illustrators !== undefined && record.kind === 'comic') record.illustrators = safeList(body.illustrators);
+        if (body.pageCount !== undefined && record.kind === 'comic') record.pageCount = safePageCount(body.pageCount);
         if (body.characters !== undefined) record.characters = safeList(body.characters);
         if (body.universe !== undefined) record.universe = safeText(body.universe, 80);
         if (body.publicationDate !== undefined) record.publicationDate = safeDate(body.publicationDate);
