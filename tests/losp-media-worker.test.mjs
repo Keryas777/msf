@@ -629,6 +629,9 @@ test('video audio and subtitle assets follow the parent visibility', async () =>
   assert.equal((await viewerCall('/api/media/' + englishSubtitleId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + thumbnailId)).status, 404);
   assert.equal((await viewerCall('/api/media/' + id + '/stream/hls/seg000.ts')).status, 404);
+  const removed = await call('/api/admin/media/' + id, { method: 'DELETE' });
+  assert.equal(removed.status, 204);
+  assert.equal(await bucket.get('stream-assets/' + streamAssetId + '.json'), null);
 });
 
 test('comic covers inherit access and are removed with their parent comic', async () => {
