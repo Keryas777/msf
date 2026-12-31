@@ -972,6 +972,7 @@ async function deleteMedia(env, record) {
   const provider = providerFor(record);
   if (!provider) throw new Error('media-storage-provider-unavailable');
   await provider.delete(record.key);
+  if (record.sourceKey && record.sourceKey !== record.key) await provider.delete(record.sourceKey);
   await catalogBucket.delete(recordStorageKey(record));
   if (record.kind === 'stream-segment') await catalogBucket.delete(recordKey(record.id));
 }
