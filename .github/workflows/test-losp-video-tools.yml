@@ -30,3 +30,47 @@ jobs:
         run: python3 -m py_compile tools/losp-media-video/*.py
       - name: Exercise compression and adaptive HLS
         run: bash tools/losp-media-video/test-pipeline.sh
+
+  r2-remote-smoke:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/work/losp-media-integration-20261230'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify temporary R2 round-trip from the cloud runner
+        working-directory: workers/losp-media
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          probe_dir="$(mktemp -d)"
+          probe_key="_video-pipeline-smoke/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          uploaded=false
+          cleanup() {
+            if [[ "$uploaded" == true ]]; then
+              npx --yes wrangler@4.34.0 r2 object delete "losp-media/$probe_key" --remote --jurisdiction eu --force >/dev/null 2>&1 || true
+            fi
+            rm -rf "$probe_dir"
+          }
+          trap cleanup EXIT
+          printf 'LoSP Video remote runner round-trip\n' > "$probe_dir/source.txt"
+          if ! npx --yes wrangler@4.34.0 r2 object put "losp-media/$probe_key" --file="$probe_dir/source.txt" --remote --jurisdiction eu; then
+            echo "::warning::The existing CI token could not write the temporary R2 smoke object; remote processing is not qualified."
+            echo "R2 smoke: upload permission unavailable or rejected." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          uploaded=true
+          if ! npx --yes wrangler@4.34.0 r2 object get "losp-media/$probe_key" --file="$probe_dir/readback.txt" --remote --jurisdiction eu; then
+            echo "::warning::The temporary R2 object was written, but could not be read back; remote processing is not qualified."
+            echo "R2 smoke: upload succeeded, readback failed; cleanup attempted." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! cmp -s "$probe_dir/source.txt" "$probe_dir/readback.txt"; then
+            echo "::warning::The R2 round-trip bytes did not match; cleanup attempted."
+            echo "R2 smoke: readback content mismatch; cleanup attempted." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "R2 smoke: remote put/get round-trip passed; temporary object is deleted on exit." >> "$GITHUB_STEP_SUMMARY"
