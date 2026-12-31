@@ -1,6 +1,106 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1b30"><title>LoSP Comics</title><link rel="stylesheet" href="../media.css"><script type="module" src="./comics.js"></script></head><body class="app-comics">
-<header class="topbar"><a class="brand app-brand" href="./"><img class="brand-logo" src="../assets/losp-logo.png" alt=""><span>LoSP <b>COMICS</b></span></a><nav><a href="../">Pôle Media</a><a class="active" href="./">Bibliothèque</a></nav><a class="admin-link" href="../admin/">Administration</a></header><main class="page">
-<section class="app-heading"><div><p class="eyebrow">LOSP COMICS · BIBLIOTHÈQUE</p><h1>À lire et à relire.</h1><p class="lede">Vos comics, leurs séries et vos lectures en cours.</p></div><span class="live-pill">LECTURE PRIVÉE</span></section>
-<div class="toolbar"><label class="search-box"><span class="sr-only">Rechercher un comic</span><input id="search" type="search" placeholder="Rechercher un titre, une série…" autocomplete="off"></label><select id="filter" aria-label="Filtrer par collection ou catégorie"><option value="">Toutes les collections</option><option value="favorites">Favoris</option></select><select id="sort"><option value="recent">Plus récents</option><option value="title">Titre A–Z</option><option value="progress">Reprendre la lecture</option></select></div><p class="notice" id="message" role="status">Chargement…</p><section class="library-grid" id="library"></section></main>
-<dialog class="dialog" id="reader"><div class="reader-head"><h2 id="reader-title">Lecture</h2><button class="icon-button" id="close-reader" aria-label="Fermer">×</button></div><p class="notice" id="reader-credit" hidden></p><div class="reader-surface" id="reader-surface"></div><div class="reader-controls"><button id="prev" aria-label="Page précédente">←</button><input id="page-slider" aria-label="Choisir une page" type="range" min="0" max="0" value="0"><span class="reader-label" id="page-label">0 / 0</span><button id="mode" aria-label="Double page">1×</button><button id="next" aria-label="Page suivante">→</button></div></dialog>
-<footer class="footer"><span>LOSP COMICS</span><a href="../">Retour à LoSP Media ↗</a></footer></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="Bibliothèque numérique et lecteur de comics LoSP.">
+  <title>LoSP Comics · Bibliothèque</title>
+  <link rel="stylesheet" href="../media.css">
+  <link rel="stylesheet" href="./comics.css">
+  <script type="module" src="./comics.js"></script>
+</head>
+<body class="app-comics">
+  <header class="topbar comics-topbar">
+    <button class="comic-nav-button" id="back-button" type="button" aria-label="Retour">‹</button>
+    <a class="admin-link" id="admin-link" href="./admin/" hidden>Administration ↗</a>
+    <a class="comic-home-button" href="https://keryas777.github.io/msf/" aria-label="Accueil principal" title="Accueil principal">⌂</a>
+  </header>
+
+  <main class="comics-page">
+    <section class="comic-shelf" id="continue-section" hidden>
+      <h2 class="shelf-title">Continuer la lecture <small>Reprenez où vous en étiez</small></h2>
+      <div class="comic-grid" id="continue-grid"></div>
+    </section>
+
+    <section class="comic-shelf" id="new-section" hidden>
+      <h2 class="shelf-title">Nouveautés <small>Les derniers numéros publiés</small></h2>
+      <div class="comic-grid" id="new-grid"></div>
+    </section>
+
+    <section class="comic-shelf" id="favorites-section" hidden>
+      <h2 class="shelf-title">Favoris <small>Vos numéros enregistrés</small></h2>
+      <div class="comic-grid" id="favorites-grid"></div>
+    </section>
+
+    <section class="library-section" id="library">
+      <div class="library-heading">
+        <div><p class="comic-kicker">CATALOGUE</p><h1>Bibliothèque comics</h1></div>
+        <span class="library-count" id="library-count">— titres</span>
+      </div>
+      <div class="comic-toolbar">
+        <label class="comic-search"><span aria-hidden="true">⌕</span><span class="sr-only">Rechercher dans la collection</span><input id="search" type="search" placeholder="Titre, série, auteur, personnage…" autocomplete="off"></label>
+        <label class="select-wrap"><span class="sr-only">Filtrer la collection</span><select id="filter"><option value="">Tous les comics</option><option value="favorites">★ Favoris</option><option value="continue">Reprendre la lecture</option><option value="unread">Non lus</option><option value="read">Déjà lus</option></select></label>
+        <label class="select-wrap"><span class="sr-only">Ordre de tri</span><select id="sort"><option value="recent">Ajouts récents</option><option value="title">Titre A–Z</option><option value="series">Série et numéro</option><option value="progress">Reprendre d’abord</option></select></label>
+        <label class="select-wrap series-toggle"><span class="sr-only">Affichage</span><select id="grouping"><option value="flat">Toutes les couvertures</option><option value="series">Par séries</option><option value="collection">Par collections</option><option value="universe">Par univers</option></select></label>
+      </div>
+      <div class="filter-row">
+        <label class="select-wrap"><span class="sr-only">Collection</span><select id="collection-filter"><option value="">Toutes les collections</option></select></label>
+        <label class="select-wrap"><span class="sr-only">Univers</span><select id="universe-filter"><option value="">Tous les univers</option></select></label>
+        <label class="select-wrap"><span class="sr-only">Catégorie</span><select id="category-filter"><option value="">Toutes les catégories</option></select></label>
+        <span class="filter-hint">Catalogue LoSP · lecture à distance</span>
+      </div>
+      <p class="notice comic-message" id="message" role="status">Chargement de la collection…</p>
+      <section class="comic-library" id="library-grid" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <footer class="footer comics-footer"><span>LOSP COMICS · BIBLIOTHÈQUE NUMÉRIQUE</span></footer>
+
+  <dialog class="comic-details" id="comic-details" aria-labelledby="detail-title">
+    <article class="comic-detail-card">
+      <button class="reader-icon comic-detail-close" id="detail-close" type="button" aria-label="Fermer la fiche">×</button>
+      <div class="comic-detail-cover-wrap"><img class="comic-detail-cover" id="detail-cover" alt=""><span class="comic-detail-cover-placeholder" id="detail-cover-placeholder" aria-hidden="true">▧</span></div>
+      <div class="comic-detail-content">
+        <p class="comic-kicker">FICHE DU NUMÉRO</p>
+        <h2 id="detail-title"></h2>
+        <p class="comic-detail-summary" id="detail-summary" hidden></p>
+        <dl class="comic-detail-metadata" id="detail-metadata"></dl>
+        <p class="comic-detail-progress" id="detail-progress" hidden></p>
+        <div class="comic-detail-actions"><button class="comic-button comic-button-hot" id="detail-read" type="button">Lire <span>→</span></button><button class="comic-button comic-button-quiet" id="detail-favorite" type="button" aria-pressed="false">☆ Favori</button></div>
+      </div>
+    </article>
+  </dialog>
+
+  <dialog class="comic-reader" id="reader" aria-label="Lecteur de comics">
+    <div class="reader-shell">
+      <header class="reader-head">
+        <div class="reader-title-wrap"><p class="reader-eyebrow">LOSP COMICS · LECTEUR</p><h2 id="reader-title">Lecture</h2><p id="reader-context" class="reader-context"></p></div>
+        <div class="reader-head-actions"><button class="reader-icon" id="controls-toggle" type="button" aria-label="Afficher les commandes" aria-pressed="false">☰</button><button class="reader-icon" id="orientation" type="button" aria-label="Mode plein écran" aria-pressed="false">⛶</button><button class="reader-icon reader-close" id="close-reader" type="button" aria-label="Fermer le lecteur">×</button></div>
+      </header>
+      <p class="reader-credit" id="reader-credit" hidden></p>
+      <div class="reader-status" id="reader-status" role="status" hidden></div>
+      <main class="reader-surface" id="reader-surface" aria-label="Pages du comic"></main>
+      <footer class="reader-controls">
+        <div class="reader-navigation">
+          <button class="reader-control page-turn" id="prev" type="button" aria-label="Page précédente"><span aria-hidden="true">←</span><span class="control-caption">PRÉCÉDENT</span></button>
+          <label class="page-slider-wrap"><span class="sr-only">Choisir une page</span><input id="page-slider" aria-label="Choisir une page" type="range" min="0" max="0" value="0"><span id="page-label">0 / 0</span></label>
+          <button class="reader-control page-turn" id="next" type="button" aria-label="Page suivante"><span class="control-caption">SUIVANT</span><span aria-hidden="true">→</span></button>
+        </div>
+        <details class="reader-settings">
+          <summary>Réglages et marque-pages</summary>
+          <div class="reader-tools">
+            <button class="reader-control" id="next-issue" type="button" hidden>Numéro suivant ↗</button>
+            <button class="reader-control" id="bookmark" type="button" aria-pressed="false">☆ <span>Marque-page</span></button>
+            <label class="reader-select"><span class="sr-only">Marque-pages enregistrés</span><select id="bookmark-list"><option value="">Marque-pages</option></select></label><label class="reader-select epub-toc-wrap"><span class="sr-only">Sommaire EPUB</span><select id="reader-toc"><option value="">Sommaire</option></select></label>
+            <button class="reader-control" id="mode" type="button" aria-pressed="false">1 page</button>
+            <button class="reader-control" id="scroll-mode" type="button" aria-pressed="false">Page par page</button>
+            <label class="reader-select direction-select"><span class="sr-only">Sens de lecture</span><select id="direction"><option value="ltr">← De gauche à droite</option><option value="rtl">→ De droite à gauche</option></select></label>
+            <div class="zoom-tools" aria-label="Zoom"><button class="reader-control" id="zoom-out" type="button" aria-label="Réduire le zoom">−</button><button class="reader-control zoom-value" id="zoom-reset" type="button" aria-label="Réinitialiser le zoom">100 %</button><button class="reader-control" id="zoom-in" type="button" aria-label="Agrandir">＋</button></div>
+          </div>
+        </details>
+      </footer>
+    </div>
+  </dialog>
+</body>
+</html>
