@@ -1,51 +1,53 @@
 # LoSP Video — état de reprise
 
-Mise à jour : 30 décembre 2026
+Mise à jour : 31 décembre 2026
 
 ## Références Git
 
 - Dépôt : `Keryas777/msf`
-- PR dédiée : [#809](https://github.com/Keryas777/msf/pull/809), toujours ouverte et en brouillon.
-- Branche : `work/losp-video-v0.2-20261230-rebased`
-- Base vidéo : head #807 Comics `3fe2fa9566dbbf96a9e0c53fc4e47c11731deb31`, elle-même empilée sur #806.
-- Référence applicative déployée : commit `a03bee2e3b87255249c4ad771b7d819709e58b79`.
-- La PR #809 ne contient pas de changement dans les fichiers propres à Comics.
+- PR vidéo : [#809](https://github.com/Keryas777/msf/pull/809), ouverte en brouillon sur `work/losp-video-v0.2-20261230-rebased`.
+- Tête vidéo vérifiée avant cette mise à jour : `a8b899391b534afbb06431ff4157f33dea9d1445`.
+- PR d’assemblage commune : [#810](https://github.com/Keryas777/msf/pull/810), branche `work/losp-media-integration-20261230`, toujours basée sur la PR Comics #807.
+- Les quatre fichiers intégrés à #810 concernent exclusivement le lecteur Vidéo, sa fiche et ses tests. Les fichiers propres aux Comics restent inchangés.
 
-## Réalisé
+## Réalisé sur la branche Vidéo
 
-- Catalogue joueur sans introduction promotionnelle, avec recherche, filtres, catégories, collections, clips, vidéos longues, favoris et reprise.
-- Affiches 2:3 non recadrées. Un appui ouvre une fiche détaillée; la lecture ne démarre qu’après le choix « Regarder » ou « Reprendre ».
-- Fiche construite depuis le catalogue publié : résumé, durée, publication, catégories, qualité et langues disponibles, progression, favoris, chapitres et éléments liés si les métadonnées existent.
-- Navigation indépendante, sans logo LoSP ni barre inter-modules. Retour en haut à gauche, accueil principal en haut à droite.
-- Administration protégée conservée; l’affiche personnalisée se choisit, se remplace et se prévisualise avant envoi.
-- Lecteur et routes de streaming inchangés par cette évolution graphique : HLS/DASH, choix de qualité, pistes audio, sous-titres, chapitres, vitesse, plein écran, Picture-in-Picture et reprise.
-- Bundle commun déployé à 100 % sur le Worker `losp-media-preview` :
-  - Version : `d648a4b9-fc29-401c-8744-4137605deaee`
-  - Déploiement : `d082fbf1-3cfc-42dc-8d5e-af7d6b374f38`
-  - Prévisualisation privée : https://losp-media-preview.deliriousfan7.workers.dev/
-  - Cloudflare Access OTP et politique propriétaire conservés; bindings du Worker, secret d’administration et bucket R2 Europe conservés.
+- Fiche d’abord : affiche 2:3 personnalisée, titre, résumé, publication, durée, catégories, progression, favoris et chapitres uniquement s’ils existent.
+- Sélecteur audio et sélecteur de sous-titres dans la fiche. Le choix est transmis au lecteur, qui garde ses propres commandes et les applique aux pistes annoncées par HLS/DASH ou aux pistes distantes annexes.
+- Sélection de qualité fondée sur les variantes réellement découvertes dans le flux. Le mode automatique est proposé; aucune résolution n’est inventée. Le contrôle manuel reste masqué quand le navigateur ne fournit pas de variantes sélectionnables.
+- La fiche retire codec, format, résolution technique et nom de fichier de l’expérience joueur. Les métadonnées et les sources sont conservées pour l’administration et la diffusion.
+- Reprise mémorisée dans l’état joueur local et synchronisée par identité via le Worker. La fermeture de page déclenche une sauvegarde courte avec `keepalive`; la fiche affiche « Reprendre », la progression et « Recommencer » lorsque la vidéo n’est pas terminée.
+- Commandes lecteur reliées : audio, sous-titres, qualité adaptative, vitesse, navigation temporelle, plein écran et Picture-in-Picture.
+- La fiche mobile réduit légèrement l’affiche et présente les sélecteurs sur une colonne.
 
-## Contrôles effectués
+## Contrôles de la PR #809
 
-Sur le commit applicatif `a03bee2` :
+Sur la tête `a8b899391b534afbb06431ff4157f33dea9d1445` :
 
-- `LoSP Media checks` #52809658184 : succès, y compris les tests UI, Worker et Comics.
-- `Guest LoSP access checks` #52809658196 : succès.
-- `Qualify data publications` #52809658340 : succès.
-- `LoSP Video tooling` #52809658263 : succès; syntaxe Python et pipeline FFmpeg sur média synthétique.
-- `Validate unified season history PR` #52809658191 : quatre échecs hors du périmètre Video (version d’asset attendue, qualification de bandes de ligue et validations de rang). Les fichiers concernés ne font pas partie du diff vidéo.
+- LoSP Media checks #52866337054 : succès, 31 tests réussis, y compris la syntaxe de `videos.js`.
+- LoSP Video tooling #52866336833 : succès.
+- Guest LoSP access checks #52866336911 : succès.
+- Qualify data publications #52866336922 : succès.
+- Validate unified season history #52866336878 : échec sur quatre assertions d’historique / rang hors du diff Vidéo. Ces fichiers ne sont pas modifiés par #809.
 
-## Limites techniques encore ouvertes
+## Assemblage et prévisualisation privée
 
-- La chaîne FFmpeg est vérifiée sur un média synthétique; sa qualification sur des sources réelles de 2 Go et ses rendements de stockage restent à mesurer.
-- Whisper.cpp, Argos Translate et Piper sont documentés et exercés localement. Un environnement cloud gratuit et durable pour traiter les vrais médias n’est pas encore établi.
-- La recette de démonstration Sintel CC BY 3.0 est documentée, mais aucun média bilingue réel avec dialogue, piste audio distincte et sous-titres synchronisés n’est encore publié dans le catalogue.
-- Aucun stockage additionnel n’a été raccordé. Le quota R2 connu reste 3,9 Go.
-- Recette manuelle sur iPhone/iPad non effectuée.
+- #810 contient les sélecteurs audio/sous-titres de la fiche, le lecteur mis à jour, les tests de reprise et les styles mobiles, tout en conservant le lien d’accueil de l’assemblage et les styles communs de navigation.
+- Le dernier état Cloudflare lu avant la nouvelle version indique encore l’ancien Worker actif : version `aff0a743-275d-41e6-834b-0c2c758f8c7f`, déploiement `775d74db-c56a-44cb-ad05-ec01cf0019e0`.
+- Le workflow `LoSP Media private preview version` a été lancé pour la tête d’assemblage `ad0e7f5de210e53bf219d6c9e941dc7cbb423dc7`. Il doit uploader une version sans trafic; contrôler le résultat et l’activation avant d’annoncer la prévisualisation actualisée.
+- URL conservée : https://losp-media-preview.deliriousfan7.workers.dev/
+- Accès Cloudflare Access OTP, URL de versions désactivées, secret admin, valeurs Access et binding R2 Europe à préserver.
+
+## Limites restantes, sans promesse implicite
+
+- Le média de démonstration Sintel est identifié : la page officielle du projet indique une licence CC BY 3.0, une version 1080p et des sous-titres français/anglais; une piste musique/effets sans dialogues est publiée pour le doublage. Aucun paquet bilingue LoSP n’a encore été importé ni publié. Les données synthétiques de CI ne constituent pas une démonstration éditoriale réelle.
+- Compression, HLS, sous-titres Whisper.cpp, traduction Argos et doublage Piper sont documentés et exercés via des outils locaux / CI synthétique. Aucun environnement cloud gratuit et durable n’est établi pour traiter les sources réelles de plusieurs Go.
+- Le plafond configuré pour le stockage R2 reste 3,9 Go. Le catalogue complet original (environ 20 × 2 Go et plusieurs dizaines de clips de 500 Mo) exige la qualification du multistockage et des fournisseurs par LoSP Media. Aucun plafond vidéo 480p imposé par le joueur n’est codé.
+- Recette physique Safari sur iPhone/iPad non effectuée dans cette exécution.
 
 ## Prochaines actions
 
-1. Vérifier la prévisualisation privée sur iPhone et iPad : navigation, fiche vidéo, proportions des affiches, lecteur, pistes, sous-titres et administration.
-2. Préparer puis publier une démonstration bilingue réellement licenciée, avec ses fichiers audio et sous-titres distincts.
-3. Évaluer un traitement distant gratuit sur une vraie source avant d’annoncer un transcodage cloud sans dépendance au poste administrateur.
-4. Mettre à jour cet état lors de toute nouvelle commit applicative, exécution de CI ou publication privée.
+1. Confirmer l’issue du workflow d’assemblage #810, vérifier les bindings, l’accès et l’activation 100 % du nouveau Worker.
+2. Obtenir / préparer les ressources légales Sintel dans le stockage distant, fabriquer et relire le doublage français et les sous-titres associés, puis vérifier reprise, seek, audio et sous-titres sur un média réellement publié.
+3. Recetter Safari iPhone et iPad et Android Chrome; consigner les résultats réels.
+4. Mettre à jour cet état après tout commit, contrôle ou version déployée.
