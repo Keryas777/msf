@@ -62,3 +62,23 @@ Sur l’assemblage #810 `45663b79fe1b3ea427ecbdeb04fc319b6693c869` :
 2. Préparer Sintel en brouillon privé : HLS multirésolution, anglais d’origine, piste française doublée, sous-titres FR/EN, affiche et attribution CC BY 3.0.
 3. Vérifier la synchronisation, la navigation temporelle et la reprise sur le film complet.
 4. Recetter la fiche et le lecteur sur Safari iPhone/iPad et Android Chrome, puis enregistrer les résultats réels.
+
+## Reprise cloud — 31 décembre 2026
+
+### Intégration et protections
+- PR #810 reste une PR brouillon, basée sur la tête Comics synchronisée `a9cbe78aaa9d6b1e096b88a371ba1d1cc8483f9f`; aucune modification propre à Comics n’est dans son diff.
+- Prévisualisation privée `https://losp-media-preview.deliriousfan7.workers.dev/` : version 25 observée à 100 %, Access OTP propriétaire conservé, binding R2 privé inchangé.
+- Test GitHub runner → R2 réussi sur un objet temporaire; l’objet a été supprimé. Le préfixe de smoke est vide.
+
+### Traitement Sintel sur runner hébergé
+- Outils ajoutés sur la branche d’intégration #810 : `.github/workflows/publish-sintel-demo.yml` et `tools/losp-media-video/publish-sintel-demo.sh`.
+- Le runner télécharge l’archive officielle Sintel, contrôle le MKV avec le MD5 Blender, extrait l’affiche et les sous-titres anglais/français du conteneur, génère un doublage français sur la piste officielle musique/effets, puis vérifie transcription Whisper, traduction Argos et HLS FFmpeg.
+- La première exécution a confirmé le téléchargement, le MD5, l’extraction et le doublage. La traduction a échoué avant tout envoi R2 à cause de PyTorch 2.6 et du modèle Argos historique; le runner est maintenant épinglé à PyTorch CPU 2.5.1.
+- Exécution courante au moment de cette sauvegarde : workflow GitHub Actions `52884432088`, commit `ccf51f236d5ee8b63c962d20db847562cfc52599`, en cours. Aucun envoi média R2 n’est confirmé à ce stade. Vérifier son résultat avant toute déclaration de démonstration publiée.
+- Le stockage R2 observé juste avant le traitement : 15 objets, 5 953 256 octets. Le pipeline impose une prévalidation globale sous le plafond applicatif LoSP Media de 3,9 Go et garde le média en visibilité administrateur.
+
+### CI et prochaines actions
+- Sur #810, commit `ccf51f236d5ee8b63c962d20db847562cfc52599` : LoSP Video tooling, LoSP Media, accès invité et qualifications de publications réussis; le contrôle général d’historique des saisons reste en échec sur des assertions hors diff Vidéo.
+- Contrôler le runner #52884432088. S’il réussit, vérifier les objets et enregistrements Sintel dans R2, puis le chargement du catalogue via le Worker privé; mettre à jour le README, la description des PR #809/#810 et ce fichier.
+- Si le runner échoue, lire l’étape fautive; corriger seulement cette cause et relancer, sans publier un brouillon incomplet.
+- La recette physique sur Safari iPhone/iPad reste à faire par le propriétaire dans la prévisualisation privée. Ne pas la présenter comme testée.
