@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "status": "ok",
   "source": "verified-daily-game-events",
-  "updatedAt": "2026-12-31T21:14:51.072Z",
-  "revision": "a4d56bc9afded0103b12",
-  "total": 172,
-  "count": 172,
+  "updatedAt": "2027-01-01T00:04:21.558Z",
+  "revision": "4705a943951b0af92e0c",
+  "total": 176,
+  "count": 176,
   "pages": 2,
   "events": [
     {
@@ -159,22 +159,22 @@
       }
     },
     {
-      "id": "6b343b70c08e198cb109ef03",
-      "type": "donation",
-      "startTime": 1798588800,
-      "endTime": 1798675200
-    },
-    {
       "id": "6b358cf0c08e198cb109faf7",
       "type": "donation",
       "startTime": 1798675200,
       "endTime": 1798761600
     },
     {
-      "id": "6b32e9f0673e3566cac9ff1b",
+      "id": "6b36de70c08e198cb10a033a",
       "type": "donation",
-      "startTime": 1798502400,
-      "endTime": 1798588800
+      "startTime": 1798761600,
+      "endTime": 1798848000
+    },
+    {
+      "id": "6b343b70c08e198cb109ef03",
+      "type": "donation",
+      "startTime": 1798588800,
+      "endTime": 1798675200
     },
     {
       "id": "6b2833c09af4460cb1c52b6c",
@@ -1527,6 +1527,77 @@
       }
     },
     {
+      "id": "6b36e8fcc08e198cb10a0368",
+      "type": "milestone",
+      "startTime": 1798761600,
+      "endTime": 1806192000,
+      "name": "S.T.R.I.K.E. : troisième assaut",
+      "subName": "Combattre dans l'Épreuve cosmique, en guerre et en arène",
+      "details": "Partez à la conquête de l'Épreuve cosmique, combattez en guerre d’alliances, grimpez les rangs dans l’arène et dépensez de l’énergie de campagne Iso-8 pour progresser.Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/CC_Card_01_665ded2272edc2982a83496889b1087266bb.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/CC_Banner_665ded6272edc2982a834969e5dd86b4b1e6.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre dans l'Épreuve cosmique, en guerre et en arène",
+          "methods": [],
+          "cappedScorings": [
+            {
+              "cap": 40000,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne d'iso-8",
+                  "points": 3
+                }
+              ]
+            },
+            {
+              "cap": 15000,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 150
+                }
+              ]
+            },
+            {
+              "cap": 15000,
+              "methods": [
+                {
+                  "description": "Combattre en arène",
+                  "points": 300
+                }
+              ]
+            },
+            {
+              "cap": 15000,
+              "methods": [
+                {
+                  "description": "Combattre en guerre (niveau d'alliance 20)",
+                  "points": 500
+                }
+              ]
+            },
+            {
+              "cap": 15000,
+              "methods": [
+                {
+                  "description": "Combattre dans l'Épreuve cosmique",
+                  "points": 5000
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "6b0e0a7cec4478b1650d39b5",
       "type": "milestone",
       "startTime": 1796083200,
@@ -1734,6 +1805,223 @@
       }
     },
     {
+      "id": "6b36e8fcc08e198cb10a036a",
+      "type": "milestone",
+      "startTime": 1798761600,
+      "endTime": 1804031100,
+      "name": "Coup du S.T.R.I.K.E.",
+      "subName": "Jouez à la campagne et combattez pour gagner des récompenses !",
+      "details": "Utilisez de l'énergie de campagne et combattez en choc, en raid, en arène, en guerre et dans l'Épreuve cosmique pour remporter de superbes récompenses dans Coup du S.T.R.I.K.E., une phase spéciale pour les commandants sur le retour !Obtenez des personnages et des ressources pour relever les derniers défis.Ne manquez pas cette occasion, commandant.",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/WBE_Doom_Strike_Card_6b0e02ef8ba6ab10e4bd4549b442b7dbae59.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/WBE_Strike_Back_Event_Banner_6b0e02b98ba6ab10e4bd4547961463ea65f4.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Jouez à la campagne et combattez pour gagner des récompenses !",
+          "methods": [
+            {
+              "description": "Dépenser 1 point d'énergie de campagne",
+              "points": 1
+            },
+            {
+              "description": "Combattre en choc",
+              "points": 15
+            },
+            {
+              "description": "Combattez en raid (niveau 25)",
+              "points": 75
+            },
+            {
+              "description": "Combattez en arène (niveau 30)",
+              "points": 200
+            },
+            {
+              "description": "Combattez en guerre (niveau 45)",
+              "points": 600
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 12000,
+              "methods": [
+                {
+                  "description": "Combattez dans l'Épreuve cosmique (niveau 60)",
+                  "points": 1000
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "42_54"
+          },
+          {
+            "id": "55_74"
+          },
+          {
+            "id": "75up"
+          },
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b36e8fcc08e198cb10a0367",
+      "type": "milestone",
+      "startTime": 1798761600,
+      "endTime": 1804377600,
+      "name": "Deuxième S.T.R.I.K.E.",
+      "subName": "Combattre en campagnes, raids et guerres",
+      "details": "Dépensez de l'énergie de campagne, combattez en raids, conquérez l'arène et utilisez des noyaux de puissance. Débloquez et jouez à de nouveaux modes : Guerre d'alliances (niveau d'alliance 20) et campagne Iso-8 (niveau de joueur 55).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_SecondStrike_Card_661ffc0bc537a11ec71cf2171fb19544e3c7.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_SecondStrike_Banner_6620213dbab88090975a8d4fb278be4c1e10.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en campagnes, raids et guerres",
+          "methods": [
+            {
+              "description": "Utiliser 1 noyau d’énergie",
+              "points": 5
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 70000,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne",
+                  "points": 4
+                }
+              ]
+            },
+            {
+              "cap": 35000,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 250
+                }
+              ]
+            },
+            {
+              "cap": 35000,
+              "methods": [
+                {
+                  "description": "Combattre en arène",
+                  "points": 500
+                }
+              ]
+            },
+            {
+              "cap": 20000,
+              "methods": [
+                {
+                  "description": "Combattre en guerre (niveau d'alliance 20)",
+                  "points": 20000
+                }
+              ]
+            },
+            {
+              "cap": 56500,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne Iso-8 (joueur de niveau 55)",
+                  "points": 20
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6ae67d7c80ca01738646722e",
+      "type": "milestone",
+      "startTime": 1793491200,
+      "endTime": 1799107200,
+      "name": "Deuxième S.T.R.I.K.E.",
+      "subName": "Combattre en campagnes, raids et guerres",
+      "details": "Dépensez de l'énergie de campagne, combattez en raids, conquérez l'arène et utilisez des noyaux de puissance. Débloquez et jouez à de nouveaux modes : Guerre d'alliances (niveau d'alliance 20) et campagne Iso-8 (niveau de joueur 55).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_SecondStrike_Card_661ffc0bc537a11ec71cf2171fb19544e3c7.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_SecondStrike_Banner_6620213dbab88090975a8d4fb278be4c1e10.jpg",
+      "milestone": {
+        "type": "solo",
+        "typeName": "Solo",
+        "scoring": {
+          "description": "Combattre en campagnes, raids et guerres",
+          "methods": [
+            {
+              "description": "Utiliser 1 noyau d’énergie",
+              "points": 5
+            }
+          ],
+          "cappedScorings": [
+            {
+              "cap": 70000,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne",
+                  "points": 4
+                }
+              ]
+            },
+            {
+              "cap": 35000,
+              "methods": [
+                {
+                  "description": "Combattre en raid",
+                  "points": 250
+                }
+              ]
+            },
+            {
+              "cap": 35000,
+              "methods": [
+                {
+                  "description": "Combattre en arène",
+                  "points": 500
+                }
+              ]
+            },
+            {
+              "cap": 20000,
+              "methods": [
+                {
+                  "description": "Combattre en guerre (niveau d'alliance 20)",
+                  "points": 20000
+                }
+              ]
+            },
+            {
+              "cap": 56500,
+              "methods": [
+                {
+                  "description": "Dépenser 1 point d'énergie de campagne Iso-8 (joueur de niveau 55)",
+                  "points": 20
+                }
+              ]
+            }
+          ]
+        },
+        "brackets": [
+          {
+            "id": "default"
+          }
+        ]
+      }
+    },
+    {
       "id": "6b0e0a7cec4478b1650d39b6",
       "type": "milestone",
       "startTime": 1796083200,
@@ -1875,20 +2163,20 @@
       }
     },
     {
-      "id": "6ae67d7c80ca01738646722e",
+      "id": "6b36e8fcc08e198cb10a0366",
       "type": "milestone",
-      "startTime": 1793491200,
-      "endTime": 1799107200,
-      "name": "Deuxième S.T.R.I.K.E.",
-      "subName": "Combattre en campagnes, raids et guerres",
-      "details": "Dépensez de l'énergie de campagne, combattez en raids, conquérez l'arène et utilisez des noyaux de puissance. Débloquez et jouez à de nouveaux modes : Guerre d'alliances (niveau d'alliance 20) et campagne Iso-8 (niveau de joueur 55).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_SecondStrike_Card_661ffc0bc537a11ec71cf2171fb19544e3c7.jpg",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_SecondStrike_Banner_6620213dbab88090975a8d4fb278be4c1e10.jpg",
+      "startTime": 1798761600,
+      "endTime": 1802649600,
+      "name": "S.T.R.I.K.E. : premier assaut",
+      "subName": "Participez aux campagnes, combattez en raid et dans l'arène",
+      "details": "Dépensez de l’énergie de campagne, utilisez des noyaux d’énergie et combattez en raid (à partir du niveau de joueur 25) et en arène (niveau 30).Les récompenses incluent de nouveaux personnages pour votre effectif, et d’autres surprises !",
+      "cardArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_Card_65c673d80339d98fca9097daf2d1019baf06.jpg",
+      "popupArt": "https://assets.marvelstrikeforce.com/key_art/Milestone_FirstStrike_EventBanner_65c677040339d98fca9097e1abdbdea223e5.jpg",
       "milestone": {
         "type": "solo",
         "typeName": "Solo",
         "scoring": {
-          "description": "Combattre en campagnes, raids et guerres",
+          "description": "Participez aux campagnes, combattez en raid et dans l'arène",
           "methods": [
             {
               "description": "Utiliser 1 noyau d’énergie",
@@ -1897,47 +2185,29 @@
           ],
           "cappedScorings": [
             {
-              "cap": 70000,
+              "cap": 35000,
               "methods": [
                 {
                   "description": "Dépenser 1 point d'énergie de campagne",
-                  "points": 4
+                  "points": 2
                 }
               ]
             },
             {
-              "cap": 35000,
+              "cap": 31500,
               "methods": [
                 {
-                  "description": "Combattre en raid",
+                  "description": "Combattre en raid (niveau de joueur 25)",
                   "points": 250
                 }
               ]
             },
             {
-              "cap": 35000,
+              "cap": 21000,
               "methods": [
                 {
-                  "description": "Combattre en arène",
+                  "description": "Combattre en arène (niveau de joueur 30)",
                   "points": 500
-                }
-              ]
-            },
-            {
-              "cap": 20000,
-              "methods": [
-                {
-                  "description": "Combattre en guerre (niveau d'alliance 20)",
-                  "points": 20000
-                }
-              ]
-            },
-            {
-              "cap": 56500,
-              "methods": [
-                {
-                  "description": "Dépenser 1 point d'énergie de campagne Iso-8 (joueur de niveau 55)",
-                  "points": 20
                 }
               ]
             }
@@ -4721,6 +4991,42 @@
       }
     },
     {
+      "id": "6b36e8fcc08e198cb10a0369",
+      "type": "episodic",
+      "startTime": 1798761600,
+      "endTime": 1804463100,
+      "name": "Fils à retordre",
+      "subName": "Présentation de la Société des araignées",
+      "details": "La Société des araignées voyage d'une dimension à une autre, pourchassant les Symbiotes et libérant Ghost-Spider de la conscience collective, mais se retrouve piégée en territoire hostile.",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "SSE_SPIDERSOCIETY_TD_LC_EARLY",
+          "SSE_SPIDERSOCIETY_STORY_LC_EARLY",
+          "SSE_SPIDERSOCIETY_CH_LC_EARLY"
+        ]
+      }
+    },
+    {
+      "id": "6b341f50c08e198cb109edfe",
+      "type": "episodic",
+      "startTime": 1798664400,
+      "endTime": 1798750800,
+      "name": "Compte à rebours de Groël",
+      "subName": "Avec Dents-de-sabre (Briseur)",
+      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
+      "episodic": {
+        "type": "eventCampaign",
+        "typeName": "Personnage",
+        "id": "",
+        "ids": [
+          "ECM_ADVENT_SABRETOOTHBREAKER"
+        ]
+      }
+    },
+    {
       "id": "6b356d4ec08e198cb109f927",
       "type": "milestone",
       "startTime": 1798664400,
@@ -4825,23 +5131,6 @@
       }
     },
     {
-      "id": "6b341f50c08e198cb109edfe",
-      "type": "episodic",
-      "startTime": 1798664400,
-      "endTime": 1798750800,
-      "name": "Compte à rebours de Groël",
-      "subName": "Avec Dents-de-sabre (Briseur)",
-      "details": "Obtenez des éclats pour le personnage en vedette, ainsi que de nombreux équipements !",
-      "episodic": {
-        "type": "eventCampaign",
-        "typeName": "Personnage",
-        "id": "",
-        "ids": [
-          "ECM_ADVENT_SABRETOOTHBREAKER"
-        ]
-      }
-    },
-    {
       "id": "6b2d844d673e3566cac9e391",
       "type": "raid",
       "startTime": 1798664400,
@@ -4849,42 +5138,6 @@
       "name": "Raids d'appréhension",
       "subName": "Gagnez de l'équipement allant jusqu'au palier 21",
       "details": "Coordonnez-vous avec votre alliance pour repousser la propagation de la peur. Confrontez-vous à vos propres difficultés pour obtenir de puissantes récompenses individuelles ou jouez avec toute votre alliance pour obtenir des récompenses de complétion de fin de raid encore plus précieuses !"
-    },
-    {
-      "id": "6b341bccc08e198cb109edec",
-      "type": "milestone",
-      "startTime": 1798578000,
-      "endTime": 1798664400,
-      "name": "Récomp. quot. du web",
-      "subName": "Dépenser des NOYAUX D'ÉNERGIE.",
-      "cardArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Card_OrbFountain_621576163f0bbec45e6889fb17d7dc7abeec.png",
-      "popupArt": "https://assets.marvelstrikeforce.com/key_art/UI_KeyArt_Blitz_Package_Orb_Banner_OrbFountain_62156c0e3f0bbec45e6889f01b9421b10556.png",
-      "locationHints": [
-        "portal_featured",
-        "portal_standard"
-      ],
-      "milestone": {
-        "type": "solo",
-        "typeName": "Solo",
-        "scoring": {
-          "description": "Dépensez des noyaux d’énergie",
-          "methods": [
-            {
-              "description": "Dépenser 1 noyau d'énergie",
-              "points": 1
-            }
-          ],
-          "cappedScorings": []
-        },
-        "brackets": [
-          {
-            "id": "levels_1_55"
-          },
-          {
-            "id": "default"
-          }
-        ]
-      }
     },
     {
       "id": "6b36c250c08e198cb10a01ed",
@@ -5603,12 +5856,12 @@
   ],
   "locale": "fr",
   "localizationStatus": "verified",
-  "localizedFields": 748,
-  "localizedAt": "2026-12-31T21:14:51.072Z",
+  "localizedFields": 784,
+  "localizedAt": "2027-01-01T00:04:21.558Z",
   "objectiveEligibility": {
     "source": "scopely-player-level110-reference",
     "bracket": "85_and_up",
-    "observedAt": "2026-12-31T21:14:51.072Z",
+    "observedAt": "2027-01-01T00:04:21.558Z",
     "eligibleEventIds": [
       "6b0de04cec4478b1650d35d0",
       "6b0de04cec4478b1650d35d2",
@@ -5636,8 +5889,8 @@
     "source": "scopely-player-events",
     "scope": "player-events",
     "status": "complete",
-    "observedAt": "2026-12-31T21:14:51.072Z",
-    "catalogUpdatedAt": "2026-12-31T21:14:51.072Z",
+    "observedAt": "2027-01-01T00:04:21.558Z",
+    "catalogUpdatedAt": "2027-01-01T00:04:21.558Z",
     "eligibleEventIds": [
       "5a85f95a5b821b4c70e3a211",
       "5a85f9605b821b4c70e3a212",
@@ -5727,7 +5980,6 @@
       "6b32ca4c673e3566cac9fd5f",
       "6b32ca4d673e3566cac9fd66",
       "6b32ca4d673e3566cac9fd68",
-      "6b32e9f0673e3566cac9ff1b",
       "6b341140c08e198cb109eda4",
       "6b341bccc08e198cb109edf2",
       "6b341f50c08e198cb109edfe",
@@ -5751,8 +6003,9 @@
       "6b36beccc08e198cb10a01e4",
       "6b36beccc08e198cb10a01e5",
       "6b36beccc08e198cb10a01e6",
-      "6b36c250c08e198cb10a01ed"
+      "6b36c250c08e198cb10a01ed",
+      "6b36de70c08e198cb10a033a"
     ]
   },
-  "lastChangedAt": "2026-12-31T21:14:51.072Z"
+  "lastChangedAt": "2027-01-01T00:04:21.558Z"
 }
